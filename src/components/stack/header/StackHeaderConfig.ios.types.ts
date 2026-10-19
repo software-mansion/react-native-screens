@@ -225,7 +225,9 @@ export interface StackHeaderButtonItemIOS
    * Icon displayed for the header item.
    *
    * @remarks
-   * Supports SF Symbols, xcassets, and image sources. For async image sources,
+   * Supports SF Symbols, xcassets, and image sources. Local files (including
+   * images bundled with a release build) are loaded synchronously. For other
+   * image sources (e.g. remote URLs or images served by Metro),
    * the item renders without an icon first and updates when loaded.
    *
    * @platform ios
