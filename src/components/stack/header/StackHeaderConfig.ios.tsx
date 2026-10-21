@@ -34,6 +34,7 @@ import type {
   StackHeaderMenuOptionsIOS,
   StackHeaderTitleCustomItemIOS,
 } from './StackHeaderConfig.ios.types';
+import type { DiscreteSymbolEffectIOS } from '../../shared/types';
 import { findMenuElementByIdInMenus, validateMenuCallbacks } from './utils';
 import { resolveIconAssetSources, resolveMenuIcons } from './ios/iconUtils.ios';
 
@@ -107,6 +108,23 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
           nativeRef.current,
           menuElementId,
           parseMenuElementOptionsToNative(options),
+        );
+      },
+      triggerItemSymbolEffect: (
+        itemId: string,
+        effect: DiscreteSymbolEffectIOS,
+      ) => {
+        if (!nativeRef.current) {
+          console.warn(
+            '[RNScreens] Reference to native header config component has not been updated yet.',
+          );
+          return;
+        }
+        // The effect is passed as it is and parsed by the same native mapper as the `symbolEffect` prop.
+        StackHeaderConfigIOSNativeCommands.triggerItemSymbolEffect(
+          nativeRef.current,
+          itemId,
+          [effect],
         );
       },
     },

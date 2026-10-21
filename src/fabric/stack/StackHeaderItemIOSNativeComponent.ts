@@ -72,6 +72,18 @@ export type PlatformIconIOS =
 
 export type StackHeaderItemVisibilityPriorityIOS = 'low' | 'standard' | 'high';
 
+export type StackHeaderItemSymbolEffectIOS = {
+  type:
+    | 'bounce'
+    | 'pulse'
+    | 'variableColor'
+    | 'scale'
+    | 'breathe'
+    | 'wiggle'
+    | 'rotate';
+  speed?: number | undefined;
+};
+
 export interface NativeProps extends ViewProps {
   placement?: CT.WithDefault<Placement, 'trailing'>;
   itemId?: string | undefined;
@@ -84,6 +96,7 @@ export interface NativeProps extends ViewProps {
   paddingRemoved?: CT.WithDefault<boolean, false>;
   title?: string | undefined;
   icon?: UnsafeMixed<PlatformIconIOS> | undefined;
+  symbolEffect?: UnsafeMixed<StackHeaderItemSymbolEffectIOS> | undefined;
   menu?: UnsafeMixed<StackHeaderMenuIOS> | undefined;
   menuRepresentation?: UnsafeMixed<StackHeaderMenuIOS> | undefined;
   variant?: CT.WithDefault<Variant, 'plain'>;

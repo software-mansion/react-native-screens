@@ -18,6 +18,9 @@ export type {
   PlatformIconImageRenderingModeIOS,
   PlatformIconSymbolRenderingModeIOS,
   PlatformIconTintingAndroid,
+  SymbolEffectTypeIOS,
+  SymbolEffectIOS,
+  DiscreteSymbolEffectIOS,
 } from './components/shared/types';
 
 // Compound types shared by the sheet components; `SheetBase` and its props

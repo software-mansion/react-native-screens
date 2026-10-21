@@ -6,6 +6,7 @@
 #import "RNSHeaderItemVisibilityPriority.h"
 #import "RNSStackHeaderIconData.h"
 #import "RNSStackHeaderMenuData.h"
+#import "RNSSymbolEffectData.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -16,6 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, nullable) NSString *identifier;
 @property (nonatomic, readonly, nullable) NSString *title;
 @property (nonatomic, readonly, nullable) RNSStackHeaderIconData *icon;
+@property (nonatomic, readonly, nullable) RNSSymbolEffectData *symbolEffect;
 @property (nonatomic, readonly, nullable) RNSStackHeaderMenuData *menu;
 @property (nonatomic, readonly, nullable) RNSStackHeaderMenuData *menuRepresentation;
 @property (nonatomic, readonly, nullable) UIView *customView;

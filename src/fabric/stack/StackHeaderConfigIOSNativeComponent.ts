@@ -9,6 +9,7 @@ import type {
 import { codegenNativeCommands, codegenNativeComponent } from 'react-native';
 import type {
   PlatformIconIOS,
+  StackHeaderItemSymbolEffectIOS,
   StackHeaderMenuIOS,
 } from './StackHeaderItemIOSNativeComponent';
 import { UnsafeMixed } from '../codegenUtils';
@@ -130,10 +131,20 @@ export interface NativeCommands {
     // Array wrapper due to codegen limitation — only the first element is used.
     options: NativeMenuElementOptionsIOS[],
   ) => void;
+  triggerItemSymbolEffect: (
+    viewRef: React.ComponentRef<ComponentType>,
+    itemId: string,
+    // Array wrapper due to codegen limitation — only the first element is used.
+    options: UnsafeMixed<StackHeaderItemSymbolEffectIOS>[],
+  ) => void;
 }
 
 export const Commands: NativeCommands = codegenNativeCommands<NativeCommands>({
-  supportedCommands: ['setMenuItemOptions', 'setMenuOptions'],
+  supportedCommands: [
+    'setMenuItemOptions',
+    'setMenuOptions',
+    'triggerItemSymbolEffect',
+  ],
 });
 
 export default codegenNativeComponent<NativeProps>('RNSStackHeaderConfigIOS', {

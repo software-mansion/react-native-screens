@@ -78,6 +78,7 @@ export type {
   StackHeaderSupportsInlineVisualModificationsIOS,
   StackHeaderSupportsVisibilityPriorityIOS,
   StackHeaderSupportsIdentifierIOS,
+  StackHeaderSupportsSymbolEffectIOS,
   StackHeaderConfigCommandsIOS,
   StackHeaderMenuIOS,
   StackHeaderMenuItemIOS,

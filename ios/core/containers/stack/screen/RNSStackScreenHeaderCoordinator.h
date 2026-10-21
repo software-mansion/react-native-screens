@@ -6,6 +6,7 @@
 #import "RNSStackHeaderEventsDelegate.h"
 #import "RNSStackHeaderItemSpacerDataProviding.h"
 #import "RNSStackHeaderMenuData.h"
+#import "RNSSymbolEffectData.h"
 #import "RNSViewFrameChangeDelegate.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -49,6 +50,16 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)invalidateSpacer:(id<RNSStackHeaderItemSpacerDataProviding>)spacer;
 
 - (void)reapplyMenuForItemWithId:(nullable NSString *)itemId;
+
+- (void)triggerSymbolEffect:(nullable RNSSymbolEffectData *)effectData forItemWithId:(nullable NSString *)itemId;
+
+/**
+ * Symbol effects are added only while the screen is shown, and added again each time it appears. The screen
+ * controller reports when that changes.
+ */
+- (void)screenDidAppear;
+
+- (void)screenWillDisappear;
 
 - (void)resetTrackerForItemWithId:(nullable NSString *)itemId;
 
