@@ -7,8 +7,9 @@ package com.swmansion.rnscreens.safearea
  * System insets (e.g. `systemBars`, `displayCutout`) are handled through Android inset
  * dispatch mechanism (via `onApplyWindowInsets`).
  *
- * Classes implementing this protocol are responsible for notifying `SafeAreaView`, which
+ * Classes implementing this protocol are responsible for notifying every `SafeAreaView`, which
  * registers as a listener, about changes to **interface** safe area insets.
+ * More than one listener can be registered at the same time.
  */
 interface SafeAreaProvider {
     /**
@@ -17,7 +18,7 @@ interface SafeAreaProvider {
      * @param listener `SafeAreaView` instance that wants to receive notifications
      * about changes to **interface** safe area insets via `onInterfaceInsetsChange`.
      */
-    fun setOnInterfaceInsetsChangeListener(listener: SafeAreaView)
+    fun addOnInterfaceInsetsChangeListener(listener: SafeAreaView)
 
     /**
      * Responsible for unregistering **interface** safe area insets listener.
