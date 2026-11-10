@@ -161,12 +161,16 @@ export type StackScreenProps = {
    * {@link StackScreenProps.replaceAnimation | replaceAnimation}. Changing the
    * value on the top screen takes effect for the next pop.
    *
+   * On iOS, `'default'` plays UIKit's own transition and `'none'` is the only
+   * other preset that plays; any other value logs a warning and plays
+   * `'default'`. A pop by the back swipe always plays UIKit's transition.
+   *
    * @note
    * A value the native side cannot use logs a warning and falls back to
    * `'default'` for the whole prop. This fallback may change.
    *
    * @defaultValue `'default'`
-   * @platform android
+   * @platform android, ios
    */
   animation?: StackScreenAnimation | undefined;
   /**
