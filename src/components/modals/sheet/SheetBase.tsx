@@ -67,6 +67,11 @@ export function SheetBase(props: SheetBaseProps) {
       initialDetentIndex={resolvedInitialDetentIndex}
       largestUndimmedDetentIndex={resolvedUndimmedDetentIndex}
       preferredCornerRadius={nativeCornerRadius}
+      preferredContentWidth={ios?.preferredContentSize?.width}
+      preferredContentHeight={ios?.preferredContentSize?.height}
+      widthFollowsPreferredContentSizeWhenEdgeAttached={
+        ios?.widthFollowsPreferredContentSizeWhenEdgeAttached
+      }
       nativeContainerBackgroundColor={
         StyleSheet.flatten(nativeContainerStyle)?.backgroundColor
       }
