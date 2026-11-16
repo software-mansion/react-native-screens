@@ -5,8 +5,8 @@
 #import "RNSStackAnimationTrack.h"
 #import "RNSStackAnimationTransitionTimeline.h"
 
-// UIKit's push on iOS 18, which Apple does not document: 350 ms on the curve of `kCAMediaTimingFunctionDefault`. iOS 26
-// moved the push to a spring, which this table does not follow.
+// UIKit's push on iOS 18, which Apple does not document: 350 ms on the curve of `kCAMediaTimingFunctionDefault`, which
+// is the `ease` easing. iOS 26 moved the push to a spring, which this table does not follow.
 static const NSInteger kRNSIosDurationMs = 350;
 
 // The legacy iOS `RNSScreenStackAnimator`: the covered screen recedes `containerWidth * 0.3` under a black shadow view
@@ -35,7 +35,7 @@ static const CGFloat kRNSIosDimAlpha = 0.1;
 
 + (RNSStackAnimationEasing *)easing
 {
-  return [RNSStackAnimationEasing bezierWithX1:0.25 y1:0.1 x2:0.25 y2:1];
+  return [RNSStackAnimationEasing named:RNSStackAnimationEasingNameEase];
 }
 
 + (RNSStackAnimationTrack *)travelFromEdge:(RNSStackAnimationEdge)edge
