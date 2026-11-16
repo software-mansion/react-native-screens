@@ -5,11 +5,17 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class RNSStackAnimationLength;
 @class RNSStackAnimationTrack;
 
 @interface RNSStackAnimationSlidePresets : NSObject
 
-+ (NSArray<RNSStackAnimationTrack *> *)tracksFromEdge:(RNSStackAnimationEdge)edge appearing:(BOOL)isAppearing;
+/**
+ * A nil `distance` is the full width or height.
+ */
++ (NSArray<RNSStackAnimationTrack *> *)tracksFromEdge:(RNSStackAnimationEdge)edge
+                                             distance:(nullable RNSStackAnimationLength *)distance
+                                            appearing:(BOOL)isAppearing;
 
 @end
 
