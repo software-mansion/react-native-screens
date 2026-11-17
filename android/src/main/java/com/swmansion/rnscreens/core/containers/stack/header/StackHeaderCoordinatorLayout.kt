@@ -7,7 +7,6 @@ import android.os.Parcelable
 import android.util.SparseArray
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
-import androidx.appcompat.view.ContextThemeWrapper
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import com.google.android.material.R
 import com.google.android.material.appbar.AppBarLayout
@@ -23,6 +22,7 @@ import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderDe
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderInvalidationFlags
 import com.swmansion.rnscreens.core.containers.stack.host.StackUpdateBatchStateProviding
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
+import com.swmansion.rnscreens.core.utils.ReplaceableThemeContextWrapper
 import java.lang.ref.WeakReference
 
 /**
@@ -160,7 +160,7 @@ internal class StackHeaderCoordinatorLayout(
     // region Header updates
 
     private val wrappedContext =
-        ContextThemeWrapper(
+        ReplaceableThemeContextWrapper(
             context,
             R.style.Theme_Material3Expressive_DayNight_NoActionBar,
         )
