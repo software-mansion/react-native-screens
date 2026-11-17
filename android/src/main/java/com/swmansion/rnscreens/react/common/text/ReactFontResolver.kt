@@ -1,32 +1,63 @@
 package com.swmansion.rnscreens.react.common.text
 
-import android.content.Context
+import android.content.res.AssetManager
 import android.graphics.Typeface
+import android.os.Build
 import com.facebook.react.common.ReactConstants
 import com.facebook.react.common.assets.ReactFontManager
-import com.facebook.react.uimanager.PixelUtil
+import com.facebook.react.common.assets.ReactFontManager.TypefaceStyle
+import com.facebook.react.views.text.ReactTypefaceUtils
 import com.swmansion.rnscreens.core.common.text.FontResolver
 
 /**
- * Resolves fonts like React Native resolves `Text` fonts: custom fonts registered with
- * [ReactFontManager], and sp sizes through [PixelUtil].
+ * Resolves fonts like React Native resolves `Text` fonts, including custom fonts registered with
+ * [ReactFontManager].
  */
 internal class ReactFontResolver(
-    private val context: Context,
+    private val assets: AssetManager,
 ) : FontResolver {
-    // React Native's defaults: an empty family is the platform default family, an unset weight
-    // makes ReactFontManager apply 400, and text is upright unless italic is requested.
     override fun resolveTypeface(
+        base: Typeface,
         family: String?,
         weight: Int?,
         isItalic: Boolean?,
-    ): Typeface =
-        ReactFontManager.getInstance().getTypeface(
-            family ?: "",
-            weight ?: ReactConstants.UNSET,
-            isItalic ?: false,
-            context.assets,
-        )
+    ): Typeface {
+        if (family == null && weight == null && isItalic == null) {
+            return base
+        }
 
-    override fun resolveTextSizePx(sizeSp: Float): Float = PixelUtil.toPixelFromSP(sizeSp)
+        // Below API 28 a typeface can only be made bold relative to its own weight, so on a weighted
+        // base (sans-serif-medium) regular is ignored and bold overshoots. As in React Native's Text,
+        // the weight goes on the default family there.
+        val weightBase =
+            if (weight != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.P) Typeface.DEFAULT else base
+
+        // ReactFontManager.TypefaceStyle turns an unset weight into 400 and an unset style into
+        // upright, which drops the base's styling, so both are resolved from the base first.
+        return ReactTypefaceUtils.applyStyles(
+            weightBase,
+            isItalic?.let { if (it) Typeface.ITALIC else Typeface.NORMAL } ?: base.resolveStyle(),
+            weight ?: base.resolveWeight(),
+            family,
+            assets,
+        )
+    }
 }
+
+/** React's `fontWeight` as a numeric weight; `null` when unset or not a value React accepts. */
+internal fun parseFontWeightOrNull(fontWeight: String?): Int? =
+    ReactTypefaceUtils.parseFontWeight(fontWeight).takeIf { it != ReactConstants.UNSET }
+
+/** React's `fontStyle` as an italic flag; `null` when unset or not a value React accepts. */
+internal fun parseFontItalicOrNull(fontStyle: String?): Boolean? =
+    ReactTypefaceUtils.parseFontStyle(fontStyle).takeIf { it != ReactConstants.UNSET }?.let { it == Typeface.ITALIC }
+
+// Typeface.getWeight requires API 28; below it only bold can be told apart from regular.
+private fun Typeface.resolveWeight(): Int =
+    when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.P -> weight
+        isBold -> TypefaceStyle.BOLD
+        else -> TypefaceStyle.NORMAL
+    }
+
+private fun Typeface.resolveStyle(): Int = if (isItalic) Typeface.ITALIC else Typeface.NORMAL

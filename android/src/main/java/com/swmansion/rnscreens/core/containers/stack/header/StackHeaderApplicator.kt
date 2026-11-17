@@ -321,8 +321,8 @@ internal class StackHeaderApplicator(
         setTextSizePx: (Float) -> Unit,
     ) {
         setColor(appearance.color ?: defaults.color)
-        setTypeface(appearance.resolveTypeface(defaults.typeface))
-        setTextSizePx(appearance.fontSize?.let { view.spToPx(it) } ?: defaults.textSizePx)
+        setTypeface(appearance.resolveTypeface(defaults.font.typeface))
+        setTextSizePx(appearance.fontSize?.let { view.spToPx(it) } ?: defaults.font.textSizePx)
     }
 
     internal fun applyContentInsets(
