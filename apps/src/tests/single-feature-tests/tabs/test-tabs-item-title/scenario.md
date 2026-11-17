@@ -104,6 +104,34 @@ iOS Known Issues:
          re-selected.
    - [ ] On iOS: The vertical offset is consistent across selections.
 
+3. Android only: Set "Font props" to `weight 700`.
+
+   - [ ] All three titles are bold and upright, at the default size.
+
+4. Android only: Set "Font props" to `style italic`.
+
+   - [ ] All three titles are italic and lighter than in step 3, at the
+         default size.
+
+5. Android only: Set "Font props" to `family monospace`.
+
+   - [ ] All three titles are in a monospace font, upright, not bold, at the
+         default size.
+
+6. Android only: Set "Font props" to `serif, weight normal`.
+
+   - [ ] All three titles are in a serif font, upright, not bold, at the
+         default size.
+
+7. Android only: Set "Font props" to `none`.
+
+   - [ ] All three titles are upright and lighter than in step 3, in the default
+         sans-serif font at the default size.
+
+8. Android only: Set "Font props" to `all`.
+
+   - [ ] The titles look the same as in step 1 of **Font and Position**.
+
 ---
 
 ### Stability check

@@ -9,6 +9,7 @@ import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.core.content.res.use
 import com.google.android.material.R
+import com.swmansion.rnscreens.core.common.text.TextAppearanceDefaults
 import com.swmansion.rnscreens.core.utils.resolveColorAttr
 import com.swmansion.rnscreens.core.utils.resolveStyleResAttr
 
@@ -18,9 +19,9 @@ import com.swmansion.rnscreens.core.utils.resolveStyleResAttr
  * The bar's own context holds a one-time copy of the theme (MaterialThemeOverlay), so the style is
  * read through a themed context, never from the widget.
  *
- * Sizes, the ripple and the background, indicator and badge colors come from the style behind
- * `?attr/bottomNavigationStyle`, its `itemActiveIndicatorStyle` and the badge style, the way Material
- * reads them. Icon and label colors are theme tokens, after the M3 navigation bar spec
+ * Sizes, label fonts, the ripple and the background, indicator and badge colors come from the style
+ * behind `?attr/bottomNavigationStyle`, its `itemActiveIndicatorStyle` and the badge style, the way
+ * Material reads them. Icon and label colors are theme tokens, after the M3 navigation bar spec
  * (https://m3.material.io/components/navigation-bar/specs), not the style's `itemTextColor` /
  * `itemIconTint` selectors: the props override single states and the selectors' states do not map
  * onto the four the model exposes.
@@ -40,8 +41,10 @@ internal class TabsAppearanceDefaults(
     val iconSizePx: Float,
     val activeIndicatorWidthPx: Int,
     val activeIndicatorHeightPx: Int,
-    val inactiveLabelTextSizePx: Float,
-    val activeLabelTextSizePx: Float,
+    // The text appearances the bar style names for the two labels. Their `color` is unused by the
+    // bar: the applicator sets the label colors from the four item states above as one state list.
+    val inactiveLabel: TextAppearanceDefaults,
+    val activeLabel: TextAppearanceDefaults,
 ) {
     companion object {
         @SuppressLint("PrivateResource")
@@ -55,6 +58,16 @@ internal class TabsAppearanceDefaults(
                 }
             val onSurfaceVariant = resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
             val badgeStyle = context.readBadgeStyle(barStyle)
+            val normal =
+                ItemStateAppearanceDefaults(
+                    iconColor = onSurfaceVariant,
+                    titleFontColor = resolveColorAttr(context, R.attr.colorSecondary),
+                )
+            val selected =
+                ItemStateAppearanceDefaults(
+                    iconColor = resolveColorAttr(context, R.attr.colorOnSecondaryContainer),
+                    titleFontColor = resolveColorAttr(context, R.attr.colorOnSurface),
+                )
 
             return TabsAppearanceDefaults(
                 backgroundColor =
@@ -63,16 +76,8 @@ internal class TabsAppearanceDefaults(
                         ?: resolveColorAttr(context, R.attr.colorSurfaceContainer),
                 activeIndicatorColor = context.readStyleAttr(indicatorStyle, android.R.attr.color) { it.getColorStateList(0) },
                 rippleColor = context.readStyleAttr(barStyle, R.attr.itemRippleColor) { it.getColorStateList(0) },
-                normal =
-                    ItemStateAppearanceDefaults(
-                        iconColor = onSurfaceVariant,
-                        titleFontColor = resolveColorAttr(context, R.attr.colorSecondary),
-                    ),
-                selected =
-                    ItemStateAppearanceDefaults(
-                        iconColor = resolveColorAttr(context, R.attr.colorOnSecondaryContainer),
-                        titleFontColor = resolveColorAttr(context, R.attr.colorOnSurface),
-                    ),
+                normal = normal,
+                selected = selected,
                 // The selectors have no focused or disabled entry, so both states show the inactive colors.
                 focused = ItemStateAppearanceDefaults(iconColor = onSurfaceVariant, titleFontColor = onSurfaceVariant),
                 disabled = ItemStateAppearanceDefaults(iconColor = onSurfaceVariant, titleFontColor = onSurfaceVariant),
@@ -92,22 +97,21 @@ internal class TabsAppearanceDefaults(
                     },
                 activeIndicatorWidthPx = indicatorWidthPx,
                 activeIndicatorHeightPx = indicatorHeightPx,
-                inactiveLabelTextSizePx = resolveLabelTextSizePx(context, barStyle, R.attr.itemTextAppearanceInactive),
-                activeLabelTextSizePx = resolveLabelTextSizePx(context, barStyle, R.attr.itemTextAppearanceActive),
+                inactiveLabel = resolveLabelDefaults(context, barStyle, R.attr.itemTextAppearanceInactive, normal.titleFontColor),
+                activeLabel = resolveLabelDefaults(context, barStyle, R.attr.itemTextAppearanceActive, selected.titleFontColor),
             )
         }
 
         // The text appearance the bar style names for a label is the one NavigationBarView applies to it.
-        private fun resolveLabelTextSizePx(
+        private fun resolveLabelDefaults(
             context: Context,
             @StyleRes barStyle: Int,
             @AttrRes textAppearanceAttr: Int,
-        ): Float {
+            color: Int,
+        ): TextAppearanceDefaults {
             val appearanceRes = context.readStyleAttr(barStyle, textAppearanceAttr) { it.getResourceId(0, 0) }
             require(appearanceRes != 0) { "[RNScreens] Bottom navigation style defines no label text appearance." }
-            val textSizePx = context.readStyleAttr(appearanceRes, android.R.attr.textSize) { it.getDimension(0, 0f) }
-            require(textSizePx > 0f) { "[RNScreens] Tab bar label text appearance defines no text size." }
-            return textSizePx
+            return TextAppearanceDefaults.resolveFromStyle(context, appearanceRes, color)
         }
 
         // BadgeDrawable.create resolves ?attr/badgeStyle through the bar's context, which layers the bar
