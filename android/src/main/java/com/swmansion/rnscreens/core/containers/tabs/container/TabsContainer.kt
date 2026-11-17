@@ -32,6 +32,7 @@ import com.swmansion.rnscreens.core.containers.common.ContainerUpdateScheduler
 import com.swmansion.rnscreens.core.containers.common.ParentContainerItemRegistry
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearance
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearanceCoordinator
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearanceDefaults
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItem
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItemDelegate
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsItemInvalidationFlags
@@ -454,12 +455,6 @@ class TabsContainer internal constructor(
         }
     }
 
-    private fun updateMenuItem(item: TabsContainerItem) {
-        getMenuItemForItem(item)?.let { menuItem ->
-            applyPendingMenuItemChanges(menuItem, item, selectedTab.item.appearance, appearanceCoordinator.resolveIconBoxDp())
-        }
-    }
-
     /**
      * The only consumer of a menu item's pending flags: takes them off the menu item's state, then
      * each coordinator applies the parts it owns.
@@ -468,10 +463,11 @@ class TabsContainer internal constructor(
         menuItem: MenuItem,
         item: TabsContainerItem,
         appearance: TabsAppearance?,
+        defaults: TabsAppearanceDefaults,
         iconBoxDp: Float,
     ) {
         val flags = bottomNavigationView.menuItemState(menuItem.itemId).consumePendingFlags()
-        appearanceCoordinator.updateMenuItemAppearance(themedContext, menuItem, item, appearance, iconBoxDp, flags)
+        appearanceCoordinator.updateMenuItemAppearance(menuItem, item, appearance, defaults, iconBoxDp, flags)
         if (flags.containsAny(TabsItemInvalidationFlags.ACCESSIBILITY)) {
             if (!a11yCoordinator.setA11yPropertiesToTabItem(menuItem, item)) {
                 // The menu item's view doesn't exist yet; keep it pending for the menu item's next update.
@@ -547,7 +543,14 @@ class TabsContainer internal constructor(
             return
         }
         invalidationFlags.isMenuItemsInvalidated = false
-        tabsModel.forEach { updateMenuItem(it.item) }
+        val appearance = selectedTab.item.appearance
+        val defaults = TabsAppearanceDefaults.resolve(themedContext)
+        val iconBoxDp = appearanceCoordinator.resolveIconBoxDp(defaults)
+        tabsModel.forEach { fragment ->
+            getMenuItemForItem(fragment.item)?.let { menuItem ->
+                applyPendingMenuItemChanges(menuItem, fragment.item, appearance, defaults, iconBoxDp)
+            }
+        }
     }
 
     private fun updateNavigationMenuStructureIfNeeded() {
@@ -831,7 +834,8 @@ class TabsContainer internal constructor(
      */
     private fun updateTabBarAppearance() {
         val appearance = selectedTab.item.appearance
-        val iconBoxDp = appearanceCoordinator.updateBarAppearance(themedContext, appearance, tabBarHidden)
+        val defaults = TabsAppearanceDefaults.resolve(themedContext)
+        val iconBoxDp = appearanceCoordinator.updateBarAppearance(appearance, defaults, tabBarHidden)
         // Badge colours come from the selected tab's appearance.
         bottomNavigationView.invalidateAllMenuItems(TabsItemInvalidationFlags.BADGE)
         tabsModel.forEach { fragment ->
@@ -839,10 +843,11 @@ class TabsContainer internal constructor(
                 bottomNavigationView.requireMenuItem(fragment.menuItemId),
                 fragment.item,
                 appearance,
+                defaults,
                 iconBoxDp,
             )
         }
-        appearanceCoordinator.updateFontStyles(themedContext, appearance) // It needs to be updated after the menu items
+        appearanceCoordinator.updateFontStyles(appearance, defaults) // It needs to be updated after the menu items
     }
 
     private fun getFragmentForMenuItemId(itemId: Int): TabsScreenFragment? = tabsModel.find { it.menuItemId == itemId }
