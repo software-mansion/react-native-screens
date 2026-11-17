@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ScrollView
-import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
@@ -39,6 +38,7 @@ import com.swmansion.rnscreens.core.containers.tabs.item.TabsItemInvalidationFla
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsScreenFragment
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsScreenFragmentDelegate
 import com.swmansion.rnscreens.core.utils.RNSLog
+import com.swmansion.rnscreens.core.utils.ReplaceableThemeContextWrapper
 import com.swmansion.rnscreens.core.utils.ViewIdProviding
 import com.swmansion.rnscreens.core.utils.createTransactionWithReordering
 import java.lang.ref.WeakReference
@@ -129,7 +129,7 @@ class TabsContainer internal constructor(
         get() = checkNotNull(fragmentManager) { "[RNScreens] Attempt to use nullish FragmentManager" }
 
     private val themedContext =
-        ContextThemeWrapper(
+        ReplaceableThemeContextWrapper(
             context,
             R.style.Theme_Material3_DayNight_NoActionBar,
         )
@@ -815,20 +815,13 @@ class TabsContainer internal constructor(
     }
 
     private fun applyDayNightUiMode(uiMode: Int) {
-        // update the appearance when user toggles between dark/light mode
-        when (uiMode) {
-            Configuration.UI_MODE_NIGHT_YES -> {
-                themedContext.setTheme(R.style.Theme_Material3_Dark_NoActionBar)
-            }
-
-            Configuration.UI_MODE_NIGHT_NO -> {
-                themedContext.setTheme(R.style.Theme_Material3_Light_NoActionBar)
-            }
-
-            else -> {
-                themedContext.setTheme(R.style.Theme_Material3_DayNight_NoActionBar)
-            }
-        }
+        themedContext.replaceTheme(
+            when (uiMode) {
+                Configuration.UI_MODE_NIGHT_YES -> R.style.Theme_Material3_Dark_NoActionBar
+                Configuration.UI_MODE_NIGHT_NO -> R.style.Theme_Material3_Light_NoActionBar
+                else -> R.style.Theme_Material3_DayNight_NoActionBar
+            },
+        )
 
         updateTabBarAppearance()
     }
