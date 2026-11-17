@@ -1,7 +1,6 @@
 package com.swmansion.rnscreens.core.containers.tabs.appearance
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
@@ -10,7 +9,6 @@ import android.util.TypedValue
 import android.view.MenuItem
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.core.content.res.use
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.google.android.material.R
@@ -22,23 +20,17 @@ import com.swmansion.rnscreens.core.containers.tabs.container.TabsMenuItemState
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItem
 import com.swmansion.rnscreens.core.utils.dpToPx
 import com.swmansion.rnscreens.core.utils.pxToDp
-import com.swmansion.rnscreens.core.utils.resolveColorAttr
-import com.swmansion.rnscreens.core.utils.resolveStyleResAttr
 
-@SuppressLint("PrivateResource") // We want to use variables from material design for default values
 internal class TabsAppearanceApplicator(
     private val bottomNavigationView: BottomNavigationView,
     private val titleFontResolver: FontResolver,
 ) {
-    // Resolved on each access: tracks the display density of the current configuration.
-    internal val defaultIconSizeDp: Float
-        get() =
-            bottomNavigationView.pxToDp(
-                bottomNavigationView.resources.getDimension(R.dimen.mtrl_navigation_bar_item_default_icon_size),
-            )
+    internal fun defaultIconSizeDp(defaults: TabsAppearanceDefaults): Float = bottomNavigationView.pxToDp(defaults.iconSizePx)
 
-    internal fun effectiveIconSizeDp(item: TabsContainerItem): Float =
-        item.appearance?.tabBarItemIconSize?.takeIf { it > 0f } ?: defaultIconSizeDp
+    internal fun effectiveIconSizeDp(
+        item: TabsContainerItem,
+        defaults: TabsAppearanceDefaults,
+    ): Float = item.appearance?.tabBarItemIconSize?.takeIf { it > 0f } ?: defaultIconSizeDp(defaults)
 
     // Material allows only one icon size for all items; iconBoxDp is the largest effective per-tab size.
     internal fun applyIconBox(iconBoxDp: Float) {
@@ -48,27 +40,26 @@ internal class TabsAppearanceApplicator(
         }
     }
 
-    // Resolved on each access: tracks the material library version and the display density.
-    private val defaultIndicatorWidthPx: Int
-        get() = bottomNavigationView.resources.getDimensionPixelSize(R.dimen.m3_bottom_nav_item_active_indicator_width)
-
-    private val defaultIndicatorHeightPx: Int
-        get() = bottomNavigationView.resources.getDimensionPixelSize(R.dimen.m3_bottom_nav_item_active_indicator_height)
-
     // Auto-scale preserves the themed default padding around the icon: default indicator minus default icon size.
-    private val autoIndicatorHorizontalPaddingDp: Float
-        get() = bottomNavigationView.pxToDp(defaultIndicatorWidthPx.toFloat()) - defaultIconSizeDp
+    private fun autoIndicatorHorizontalPaddingDp(defaults: TabsAppearanceDefaults): Float =
+        bottomNavigationView.pxToDp(defaults.activeIndicatorWidthPx.toFloat()) - defaultIconSizeDp(defaults)
 
-    private val autoIndicatorVerticalPaddingDp: Float
-        get() = bottomNavigationView.pxToDp(defaultIndicatorHeightPx.toFloat()) - defaultIconSizeDp
+    private fun autoIndicatorVerticalPaddingDp(defaults: TabsAppearanceDefaults): Float =
+        bottomNavigationView.pxToDp(defaults.activeIndicatorHeightPx.toFloat()) - defaultIconSizeDp(defaults)
 
-    internal fun effectiveIndicatorWidthDp(item: TabsContainerItem): Float =
+    internal fun effectiveIndicatorWidthDp(
+        item: TabsContainerItem,
+        defaults: TabsAppearanceDefaults,
+    ): Float =
         item.appearance?.tabBarItemActiveIndicatorWidth?.takeIf { it > 0f }
-            ?: (effectiveIconSizeDp(item) + autoIndicatorHorizontalPaddingDp)
+            ?: (effectiveIconSizeDp(item, defaults) + autoIndicatorHorizontalPaddingDp(defaults))
 
-    internal fun effectiveIndicatorHeightDp(item: TabsContainerItem): Float =
+    internal fun effectiveIndicatorHeightDp(
+        item: TabsContainerItem,
+        defaults: TabsAppearanceDefaults,
+    ): Float =
         item.appearance?.tabBarItemActiveIndicatorHeight?.takeIf { it > 0f }
-            ?: (effectiveIconSizeDp(item) + autoIndicatorVerticalPaddingDp)
+            ?: (effectiveIconSizeDp(item, defaults) + autoIndicatorVerticalPaddingDp(defaults))
 
     /**
      * @return `false` when the menu item's view doesn't exist yet, so nothing could be applied.
@@ -78,12 +69,15 @@ internal class TabsAppearanceApplicator(
         menuItem: MenuItem,
         item: TabsContainerItem,
         state: TabsMenuItemState,
+        defaults: TabsAppearanceDefaults,
     ): Boolean {
-        val widthPx = bottomNavigationView.dpToPx(effectiveIndicatorWidthDp(item)).toInt()
-        val heightPx = bottomNavigationView.dpToPx(effectiveIndicatorHeightDp(item)).toInt()
+        val widthPx = bottomNavigationView.dpToPx(effectiveIndicatorWidthDp(item, defaults)).toInt()
+        val heightPx = bottomNavigationView.dpToPx(effectiveIndicatorHeightDp(item, defaults)).toInt()
+        // A fresh item view holds the style's size: NavigationBarView reads it from
+        // itemActiveIndicatorStyle and the menu view pushes it to every new item view.
         val isAlreadyApplied =
-            widthPx == (state.appliedActiveIndicatorWidthPx ?: defaultIndicatorWidthPx) &&
-                heightPx == (state.appliedActiveIndicatorHeightPx ?: defaultIndicatorHeightPx)
+            widthPx == (state.appliedActiveIndicatorWidthPx ?: defaults.activeIndicatorWidthPx) &&
+                heightPx == (state.appliedActiveIndicatorHeightPx ?: defaults.activeIndicatorHeightPx)
         if (isAlreadyApplied) {
             return true
         }
@@ -125,55 +119,31 @@ internal class TabsAppearanceApplicator(
         )
 
     internal fun updateSharedAppearance(
-        context: Context,
         tabBarAppearance: TabsAppearance?,
+        defaults: TabsAppearanceDefaults,
         isTabBarHidden: Boolean,
     ) {
         bottomNavigationView.isVisible = !isTabBarHidden
-        bottomNavigationView.setBackgroundColor(
-            tabBarAppearance?.tabBarBackgroundColor
-                ?: resolveColorAttr(context, R.attr.colorSurfaceContainer),
-        )
+        // A plain color in place of Material's MaterialShapeDrawable draws a prop color as is, without the
+        // elevation overlay Material adds to colorSurface; the M3 container shape has no corners to lose.
+        bottomNavigationView.setBackgroundColor(tabBarAppearance?.tabBarBackgroundColor ?: defaults.backgroundColor)
 
-        // Font color
-        // Defaults from spec: https://m3.material.io/components/navigation-bar/specs
-        val fontDisabledColor =
-            tabBarAppearance?.disabled?.tabBarItemTitleFontColor
-                ?: resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
-
-        val fontFocusedColor =
-            tabBarAppearance?.focused?.tabBarItemTitleFontColor
-                ?: resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
-
-        val fontSelectedColor =
-            tabBarAppearance?.selected?.tabBarItemTitleFontColor
-                ?: resolveColorAttr(context, R.attr.colorOnSurface)
-
-        val fontNormalColor =
-            tabBarAppearance?.normal?.tabBarItemTitleFontColor
-                ?: resolveColorAttr(context, R.attr.colorSecondary)
-
-        val fontColors = intArrayOf(fontDisabledColor, fontSelectedColor, fontFocusedColor, fontNormalColor)
+        val fontColors =
+            intArrayOf(
+                tabBarAppearance?.disabled?.tabBarItemTitleFontColor ?: defaults.disabled.titleFontColor,
+                tabBarAppearance?.selected?.tabBarItemTitleFontColor ?: defaults.selected.titleFontColor,
+                tabBarAppearance?.focused?.tabBarItemTitleFontColor ?: defaults.focused.titleFontColor,
+                tabBarAppearance?.normal?.tabBarItemTitleFontColor ?: defaults.normal.titleFontColor,
+            )
         bottomNavigationView.itemTextColor = ColorStateList(states, fontColors)
 
-        // Icon color
-        val iconDisabledColor =
-            tabBarAppearance?.disabled?.tabBarItemIconColor
-                ?: resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
-
-        val iconFocusedColor =
-            tabBarAppearance?.focused?.tabBarItemIconColor
-                ?: resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
-
-        val iconSelectedColor =
-            tabBarAppearance?.selected?.tabBarItemIconColor
-                ?: resolveColorAttr(context, R.attr.colorOnSecondaryContainer)
-
-        val iconNormalColor =
-            tabBarAppearance?.normal?.tabBarItemIconColor
-                ?: resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
-
-        val iconColors = intArrayOf(iconDisabledColor, iconSelectedColor, iconFocusedColor, iconNormalColor)
+        val iconColors =
+            intArrayOf(
+                tabBarAppearance?.disabled?.tabBarItemIconColor ?: defaults.disabled.iconColor,
+                tabBarAppearance?.selected?.tabBarItemIconColor ?: defaults.selected.iconColor,
+                tabBarAppearance?.focused?.tabBarItemIconColor ?: defaults.focused.iconColor,
+                tabBarAppearance?.normal?.tabBarItemIconColor ?: defaults.normal.iconColor,
+            )
         bottomNavigationView.itemIconTintList = ColorStateList(states, iconColors)
 
         // LabelVisibilityMode
@@ -192,31 +162,20 @@ internal class TabsAppearanceApplicator(
         // Ripple color
         bottomNavigationView.itemRippleColor =
             tabBarAppearance?.tabBarItemRippleColor?.let(ColorStateList::valueOf)
-                ?: resolveDefaultRippleColor(context)
+                ?: defaults.rippleColor
 
         // Active Indicator
-        val activeIndicatorColor =
-            tabBarAppearance?.tabBarItemActiveIndicatorColor
-                ?: resolveColorAttr(context, R.attr.colorSecondaryContainer)
-
         bottomNavigationView.isItemActiveIndicatorEnabled =
             tabBarAppearance?.tabBarItemActiveIndicatorEnabled ?: true
-        bottomNavigationView.itemActiveIndicatorColor = ColorStateList.valueOf(activeIndicatorColor)
+        bottomNavigationView.itemActiveIndicatorColor =
+            tabBarAppearance?.tabBarItemActiveIndicatorColor?.let(ColorStateList::valueOf)
+                ?: defaults.activeIndicatorColor
     }
 
-    // itemRippleColor is an attribute of the bar's style, not of the theme, so a theme lookup fails.
-    // The style is read through the themed context because the bar's own context holds a one-time
-    // copy of the theme (MaterialThemeOverlay) that misses color scheme changes.
-    private fun resolveDefaultRippleColor(context: Context): ColorStateList? =
-        context
-            .obtainStyledAttributes(
-                resolveStyleResAttr(context, R.attr.bottomNavigationStyle),
-                intArrayOf(R.attr.itemRippleColor),
-            ).use { it.getColorStateList(0) }
-
+    @SuppressLint("PrivateResource") // The label views have no public ids.
     internal fun updateFontStyles(
-        context: Context,
         tabBarAppearance: TabsAppearance?,
+        defaults: TabsAppearanceDefaults,
     ) {
         val bottomNavigationMenuView = bottomNavigationView.getChildAt(0) as ViewGroup
 
@@ -233,21 +192,13 @@ internal class TabsAppearanceApplicator(
                     tabBarAppearance?.tabBarItemTitleFontItalic,
                 )
 
-            /*
-                Short explanation about computations we're doing below.
-                R.dimen, has defined value in SP, getDimension converts it to pixels, and by default
-                TextView.setTextSize accepts SP, so the size is multiplied by density twice. Thus we need
-                to convert both values to pixels and make sure that setTextSizes is about that.
-                The Text tag in RN uses SP or DP based on `allowFontScaling` prop. For now we're going
-                with SP, if there will be a need for skipping scale, the we should introduce similar
-                `allowFontScaling` prop.
-             */
+            // Both sizes are px; TextView.setTextSize defaults to sp, so the unit is passed explicitly.
             val smallFontSize =
                 tabBarAppearance?.tabBarItemTitleSmallLabelFontSize?.takeIf { it > 0 }?.let(titleFontResolver::resolveTextSizePx)
-                    ?: context.resources.getDimension(R.dimen.design_bottom_navigation_text_size)
+                    ?: defaults.inactiveLabelTextSizePx
             val largeFontSize =
                 tabBarAppearance?.tabBarItemTitleLargeLabelFontSize?.takeIf { it > 0 }?.let(titleFontResolver::resolveTextSizePx)
-                    ?: context.resources.getDimension(R.dimen.design_bottom_navigation_text_size)
+                    ?: defaults.activeLabelTextSizePx
 
             // Inactive
             smallLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, smallFontSize)
@@ -269,11 +220,12 @@ internal class TabsAppearanceApplicator(
     internal fun applyIcon(
         menuItem: MenuItem,
         item: TabsContainerItem,
+        defaults: TabsAppearanceDefaults,
         iconBoxDp: Float,
     ) {
         // Sized per slot: a StateListDrawable's intrinsic size follows its current state, so a
         // single inset computed from one child would mis-size the other when their resolutions differ.
-        val effectiveDp = effectiveIconSizeDp(item)
+        val effectiveDp = effectiveIconSizeDp(item, defaults)
         val iconDrawable = sizeIcon(item.iconDrawable, effectiveDp, iconBoxDp)
         val selectedIconDrawable = sizeIcon(item.selectedIconDrawable, effectiveDp, iconBoxDp)
         menuItem.icon =
@@ -288,10 +240,10 @@ internal class TabsAppearanceApplicator(
     }
 
     internal fun updateBadgeAppearance(
-        context: Context,
         menuItem: MenuItem,
         item: TabsContainerItem,
         appearance: TabsAppearance?,
+        defaults: TabsAppearanceDefaults,
     ) {
         val menuItemId = menuItem.itemId
         val badgeValue = item.badgeValue
@@ -318,14 +270,8 @@ internal class TabsAppearanceApplicator(
         }
 
         // Styling
-        badge.badgeTextColor =
-            appearance?.tabBarItemBadgeTextColor
-                ?: resolveColorAttr(context, R.attr.colorOnError)
-
-        // https://github.com/material-components/material-components-android/blob/master/docs/getting-started.md#non-transitive-r-classes-referencing-library-resources-programmatically
-        badge.backgroundColor =
-            appearance?.tabBarItemBadgeBackgroundColor
-                ?: resolveColorAttr(context, androidx.appcompat.R.attr.colorError)
+        badge.badgeTextColor = appearance?.tabBarItemBadgeTextColor ?: defaults.badgeTextColor
+        badge.backgroundColor = appearance?.tabBarItemBadgeBackgroundColor ?: defaults.badgeBackgroundColor
     }
 
     companion object {
