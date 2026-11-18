@@ -8,7 +8,6 @@ import android.util.SparseArray
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
 import androidx.coordinatorlayout.widget.CoordinatorLayout
-import com.google.android.material.R
 import com.google.android.material.appbar.AppBarLayout
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeCoordinator
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeListener
@@ -23,6 +22,7 @@ import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderIn
 import com.swmansion.rnscreens.core.containers.stack.host.StackUpdateBatchStateProviding
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import com.swmansion.rnscreens.core.utils.ReplaceableThemeContextWrapper
+import com.swmansion.rnscreens.core.utils.materialExpressiveTheme
 import java.lang.ref.WeakReference
 
 /**
@@ -159,11 +159,7 @@ internal class StackHeaderCoordinatorLayout(
 
     // region Header updates
 
-    private val wrappedContext =
-        ReplaceableThemeContextWrapper(
-            context,
-            R.style.Theme_Material3Expressive_DayNight_NoActionBar,
-        )
+    private val wrappedContext = ReplaceableThemeContextWrapper(context, materialExpressiveTheme(Configuration.UI_MODE_NIGHT_UNDEFINED))
 
     private val applicator = StackHeaderApplicator(wrappedContext)
 
@@ -320,13 +316,7 @@ internal class StackHeaderCoordinatorLayout(
     }
 
     private fun applyUiNightMode(uiNightMode: Int) {
-        wrappedContext.setTheme(
-            when (uiNightMode) {
-                Configuration.UI_MODE_NIGHT_YES -> R.style.Theme_Material3Expressive_Dark_NoActionBar
-                Configuration.UI_MODE_NIGHT_NO -> R.style.Theme_Material3Expressive_Light_NoActionBar
-                else -> R.style.Theme_Material3Expressive_DayNight_NoActionBar
-            },
-        )
+        wrappedContext.setTheme(materialExpressiveTheme(uiNightMode))
 
         if (uiNightMode == appliedUiNightMode) {
             return
