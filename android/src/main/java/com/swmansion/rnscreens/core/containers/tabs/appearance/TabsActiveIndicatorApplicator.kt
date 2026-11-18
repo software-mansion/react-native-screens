@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.view.View
 import com.google.android.material.R
 import com.google.android.material.navigation.NavigationBarItemView
+import com.google.android.material.navigation.NavigationBarView
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsBottomNavigationView
 
 /** Applies to the views of the tab bar's active indicators what Material's bar-wide API cannot. */
@@ -20,6 +21,7 @@ internal class TabsActiveIndicatorApplicator(
         menuItemId: Int,
         geometry: TabsActiveIndicatorGeometry,
         applied: TabsActiveIndicatorGeometry,
+        layout: TabsItemLayout,
     ): Boolean {
         // NavigationBarItemView is restricted Material API. Without it, Material only offers one active
         // indicator size for the whole tab bar (BottomNavigationView.itemActiveIndicator*).
@@ -33,6 +35,22 @@ internal class TabsActiveIndicatorApplicator(
         }
         if (geometry.heightPx != applied.heightPx) {
             itemView.setActiveIndicatorHeight(geometry.heightPx)
+        }
+        if (geometry.expandedWidthPx != applied.expandedWidthPx) {
+            itemView.setActiveIndicatorExpandedWidth(geometry.expandedWidthPx)
+            if (geometry.expandedWidthPx == NavigationBarView.ACTIVE_INDICATOR_WIDTH_WRAP_CONTENT &&
+                layout.iconGravity == TabsItemIconGravity.START
+            ) {
+                // Material shrinks a wrap-content pill only from the inner content container's layout listener, so a
+                // wider pill keeps its width until that container, which holds the label group, is laid out again.
+                itemView.expandedLabelGroup.requestLayout()
+            }
+        }
+        if (geometry.expandedHeightPx != applied.expandedHeightPx) {
+            itemView.setActiveIndicatorExpandedHeight(geometry.expandedHeightPx)
+        }
+        if (geometry.expandedMarginHorizontalPx != applied.expandedMarginHorizontalPx) {
+            itemView.setActiveIndicatorExpandedMarginHorizontal(geometry.expandedMarginHorizontalPx)
         }
         return true
     }

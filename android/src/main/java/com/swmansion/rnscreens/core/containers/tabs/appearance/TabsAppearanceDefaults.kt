@@ -106,6 +106,22 @@ internal class TabsAppearanceDefaults(
     val activeIndicatorHeightPx: Int
         get() = readStyleAttr(indicatorStyle, android.R.attr.height) { it.getDimensionPixelSize(0, 0) }
 
+    // The pill of the start icon gravity, with defaults as in NavigationBarView's constructor, which falls
+    // back to the pill's width for the height (mirrored as is). The width is in Material's encoding: px, or
+    // NavigationBarView.ACTIVE_INDICATOR_WIDTH_WRAP_CONTENT / ACTIVE_INDICATOR_WIDTH_MATCH_PARENT.
+    val activeIndicatorExpandedWidthPx: Int
+        get() = readStyleAttr(indicatorStyle, R.attr.expandedWidth) { it.readExpandedWidth() }
+    val activeIndicatorExpandedHeightPx: Int
+        get() {
+            val fallbackPx = activeIndicatorWidthPx
+            return readStyleAttr(indicatorStyle, R.attr.expandedHeight) { it.getDimensionPixelSize(0, fallbackPx) }
+        }
+    val activeIndicatorExpandedMarginHorizontalPx: Int
+        get() {
+            val fallbackPx = readStyleAttr(indicatorStyle, R.attr.marginHorizontal) { it.getDimensionPixelOffset(0, 0) }
+            return readStyleAttr(indicatorStyle, R.attr.expandedMarginHorizontal) { it.getDimensionPixelOffset(0, fallbackPx) }
+        }
+
     val activeIndicatorExpandedPadding: TabsExpandedPaddingPx
         get() = readExpandedPadding()
 
@@ -226,6 +242,15 @@ internal class TabsAppearanceDefaults(
         read: (TypedArray) -> T,
     ): T = context.obtainStyledAttributes(styleRes, intArrayOf(attr)).use(read)
 }
+
+// The attribute is a dimension with two enum values; NavigationBarView reads it as a string first.
+private fun TypedArray.readExpandedWidth(): Int =
+    when (getString(0)) {
+        null -> NavigationBarView.ACTIVE_INDICATOR_WIDTH_WRAP_CONTENT
+        NavigationBarView.ACTIVE_INDICATOR_WIDTH_MATCH_PARENT.toString() -> NavigationBarView.ACTIVE_INDICATOR_WIDTH_MATCH_PARENT
+        NavigationBarView.ACTIVE_INDICATOR_WIDTH_WRAP_CONTENT.toString() -> NavigationBarView.ACTIVE_INDICATOR_WIDTH_WRAP_CONTENT
+        else -> getDimensionPixelSize(0, NavigationBarView.ACTIVE_INDICATOR_WIDTH_WRAP_CONTENT)
+    }
 
 /** The Material colors of one item state; mirrors [ItemStateAppearance]. */
 internal class ItemStateAppearanceDefaults(

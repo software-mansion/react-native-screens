@@ -13,6 +13,7 @@ import TabsScreenAndroidNativeComponent, {
   type NativeProps as TabsScreenAndroidNativeComponentProps,
 } from '../../../fabric/tabs/TabsScreenAndroidNativeComponent';
 import type {
+  TabsScreenTabBarItemActiveIndicatorExpandedWidthAndroid,
   TabsScreenAppearanceAndroid,
   TabsScreenItemStateAppearanceAndroid,
 } from './TabsScreen.android.types';
@@ -85,6 +86,7 @@ function mapAppearanceToNativeProps(
     focused,
     disabled,
     tabBarItemActiveIndicatorColor,
+    tabBarItemActiveIndicatorExpandedWidth,
     tabBarItemTitleFontWeight,
     tabBarItemBadgeBackgroundColor,
     tabBarItemBadgeTextColor,
@@ -102,6 +104,10 @@ function mapAppearanceToNativeProps(
     tabBarItemActiveIndicatorColor: processColor(
       tabBarItemActiveIndicatorColor,
     ),
+    tabBarItemActiveIndicatorExpandedWidth:
+      parseActiveIndicatorExpandedWidthToNativeProp(
+        tabBarItemActiveIndicatorExpandedWidth,
+      ),
     tabBarItemTitleFontWeight:
       tabBarItemTitleFontWeight !== undefined
         ? String(tabBarItemTitleFontWeight)
@@ -111,6 +117,22 @@ function mapAppearanceToNativeProps(
     ),
     tabBarItemBadgeTextColor: processColor(tabBarItemBadgeTextColor),
   };
+}
+
+// The encoding is described in the codegen spec.
+function parseActiveIndicatorExpandedWidthToNativeProp(
+  width: TabsScreenTabBarItemActiveIndicatorExpandedWidthAndroid | undefined,
+): number | undefined {
+  switch (width) {
+    case 'matchParent':
+      return -1;
+    case 'wrapContent':
+      return -2;
+    default:
+      // A non-positive number means Material's value, like for the other
+      // sizes, so it never collides with the -1 / -2 of the two modes.
+      return width !== undefined && width > 0 ? width : undefined;
+  }
 }
 
 function mapItemStateAppearanceToNativeProp(
