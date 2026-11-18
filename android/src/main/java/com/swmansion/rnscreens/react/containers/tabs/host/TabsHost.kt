@@ -197,6 +197,16 @@ class TabsHost(
     }
 
     private fun forceSubtreeMeasureAndLayoutPass() {
+        measureAndLayoutSubtree()
+        // A pass that lays out the bar loses the requests its items make meanwhile; see
+        // TabsBottomNavigationView.reraiseLayoutRequestsLostDuringLayout. The second pass leaves the layout-ran flag
+        // set for the next frame's pass, which the re-raise schedules: its walk catches a request the second pass lost.
+        if (container.bottomNavigationView.reraiseLayoutRequestsLostDuringLayout()) {
+            measureAndLayoutSubtree()
+        }
+    }
+
+    private fun measureAndLayoutSubtree() {
         measure(
             MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
