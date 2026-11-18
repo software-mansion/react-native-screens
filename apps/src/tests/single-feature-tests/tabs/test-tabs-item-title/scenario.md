@@ -14,14 +14,15 @@
 | iPhone        | iOS 18.6, iOS 26.5 | Portrait orientation; it is the primary verification surface (stacked layout). |
 | Android phone | API Level 36       | -                                                                              |
 
-**E2E coverage details:** Not automated. All observable outcomes are purely visual (color, typography, pixel position of a label). Detox does not expose color or font attributes of native tab bar items, so automated assertion is not feasible.
+**E2E coverage details:** `tabBarItemTitleFontColor` in different states step 2 and Font and Position steps 3-8 are not automated. For manual testing perform `title` prop and long titles step 1, `tabBarItemTitleFontColor` in different states steps 1-2 and Font and Position steps 1 and 3-8. An Argent flow covers the other steps by comparing screenshots of the tab bar.
 
 <!-- scenario-metadata:end -->
 
 ## Description
 
 Validates the tab bar item title configuration across both platforms, verifying
-the core options.title rendering alongside long-string truncation. It checks
+the core options.title rendering alongside a long title that does not overflow
+into adjacent items (on iOS 18 and lower it may, see iOS Known Issues). It checks
 `tabBarItemTitleFontColor` behavior across multiple states, including its override
 of the host-level `tabBarTintColor` on iOS, the standard selected and normal states
 on both platforms, and the keyboard-focused state specific to Android. Typography
@@ -40,22 +41,25 @@ iOS Known Issues:
 - **Normal (unselected) state ([iOS26 KI](https://github.com/software-mansion/react-native-screens-labs/discussions/395)):**
   On iOS 18 and lower, the normal tab title color is applied to unselected tab
   titles. On iOS 26, the normal-state title color is not applied.
-- **Long-title truncation ([iOS 18 KI](https://github.com/software-mansion/react-native-screens-labs/issues/1485)):** On iOS 18 and lower, a
+- **Long title on iOS 18 ([iOS 18 KI](https://github.com/software-mansion/react-native-screens-labs/issues/1485)):** On iOS 18 and lower, a
   native bug prevents truncation; the long title may overflow into
   adjacent items instead of showing an ellipsis.
 
 ## Steps
 
-### `title` prop and long-string truncation
+### `title` prop and long titles
 
 1. Launch the app and navigate to the **Tab Bar Item Title** screen.
 
    - [ ] Three tabs are visible in the tab bar.
-   - [ ] The first tab is selected by default. Its title is truncated with an
-         ellipsis (e.g. "A Very Long Tab Title T...") and does not overflow
-         into adjacent items or wrap to a second line. **On iOS 18 and lower**,
-         due to the known native bug noted above, the long title may overflow
-         into adjacent items instead of showing an ellipsis.
+   - [ ] The first tab is selected by default.
+   - [ ] iOS: The first tab's title is truncated with an ellipsis (e.g. "A Very
+         Long Tab Title T...") and does not overflow into adjacent items or wrap
+         to a second line. On iOS 18 and lower the long title may overflow into
+         adjacent items instead of showing an ellipsis (see Note).
+   - [ ] Android, in a window narrower than 600dp (a phone in portrait): The
+         first tab's title wraps onto several lines below the icon and the tab
+         bar grows; it does not overflow into adjacent items.
    - [ ] The second tab is titled **Color** and the third **Font**. All labels use
          the system default font, weight, and position.
    - [ ] On iOS the active tab title color is the host default tint (green).

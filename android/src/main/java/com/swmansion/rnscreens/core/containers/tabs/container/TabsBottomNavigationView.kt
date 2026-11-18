@@ -56,6 +56,9 @@ open class TabsBottomNavigationView(
     internal val itemViews: Sequence<NavigationBarItemView>
         get() = menuViewGroup.children.filterIsInstance<NavigationBarItemView>()
 
+    @SuppressLint("RestrictedApi")
+    internal fun findItemView(menuItemId: Int): NavigationBarItemView? = itemViews.firstOrNull { it.id == menuItemId }
+
     // endregion
 
     // region Layout requests
