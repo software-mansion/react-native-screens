@@ -13,6 +13,9 @@ data class TabsAppearance(
     val tabBarItemActiveIndicatorEnabled: Boolean? = null,
     val tabBarItemActiveIndicatorWidth: Float? = null,
     val tabBarItemActiveIndicatorHeight: Float? = null,
+    val tabBarItemActiveIndicatorExpandedWidth: TabsActiveIndicatorExpandedWidth? = null,
+    val tabBarItemActiveIndicatorExpandedHeight: Float? = null,
+    val tabBarItemActiveIndicatorExpandedMarginHorizontal: Float? = null,
     val tabBarItemTitleFontFamily: String? = null,
     val tabBarItemTitleSmallLabelFontSize: Float? = null,
     val tabBarItemTitleLargeLabelFontSize: Float? = null,
@@ -26,3 +29,14 @@ data class ItemStateAppearance(
     val tabBarItemIconColor: Int? = null,
     val tabBarItemTitleFontColor: Int? = null,
 )
+
+/** Width of the active indicator in the start icon gravity; mirrors Material's `expandedWidth`. */
+sealed interface TabsActiveIndicatorExpandedWidth {
+    data object WrapContent : TabsActiveIndicatorExpandedWidth
+
+    data object MatchParent : TabsActiveIndicatorExpandedWidth
+
+    data class Fixed(
+        val dp: Float,
+    ) : TabsActiveIndicatorExpandedWidth
+}

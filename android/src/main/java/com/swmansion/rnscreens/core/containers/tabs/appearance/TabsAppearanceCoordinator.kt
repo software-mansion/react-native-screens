@@ -109,7 +109,7 @@ internal class TabsAppearanceCoordinator(
             val state = bottomNavigationView.menuItemState(menuItem.itemId)
             val geometry = TabsActiveIndicatorGeometry.resolve(item.appearance, defaults, layout, iconBoxDp, density)
             val applied = state.appliedActiveIndicator ?: TabsActiveIndicatorGeometry.fromStyle(defaults)
-            if (activeIndicatorApplicator.applyGeometry(menuItem.itemId, geometry, applied)) {
+            if (activeIndicatorApplicator.applyGeometry(menuItem.itemId, geometry, applied, layout)) {
                 // Also when nothing was pushed: the state then holds what the view holds, the style's values included.
                 state.appliedActiveIndicator = geometry
             } else {

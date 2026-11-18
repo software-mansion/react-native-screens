@@ -72,7 +72,12 @@ export interface TabsHostPropsAndroid {
    * a tablet, an unfolded foldable, a wide multi-window pane) and back above
    * it when it becomes narrower.
    *
-   * With `'start'`, the active indicator hugs the icon and the label and
+   * With `'start'`, the active indicator hugs the icon and the label;
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedWidth | tabBarItemActiveIndicatorExpandedWidth},
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedHeight | tabBarItemActiveIndicatorExpandedHeight}
+   * and
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedMarginHorizontal | tabBarItemActiveIndicatorExpandedMarginHorizontal}
+   * size it otherwise.
    * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorWidth | tabBarItemActiveIndicatorWidth}
    * and
    * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorHeight | tabBarItemActiveIndicatorHeight}
