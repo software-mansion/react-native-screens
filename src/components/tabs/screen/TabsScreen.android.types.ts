@@ -24,6 +24,29 @@ export type TabBarItemLabelVisibilityMode =
   | 'unlabeled';
 
 /**
+ * Width of the active indicator while the icon is next to the label.
+ *
+ * @remarks
+ * The following values are supported:
+ * - `'wrapContent'` — the indicator hugs the icon and the label.
+ * - `'matchParent'` — the indicator fills the item up to
+ *   {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedMarginHorizontal | tabBarItemActiveIndicatorExpandedMarginHorizontal}
+ *   from each edge.
+ * - a number — a fixed width in dp, capped at the width `'matchParent'` would
+ *   give. It must be positive. The icon and the label can extend past a small
+ *   value.
+ *
+ * The supported values correspond to `expandedWidth` of the Material
+ * Components `BottomNavigationView` active indicator.
+ *
+ * @see {@link https://github.com/material-components/material-components-android/blob/master/docs/components/BottomNavigation.md | Material Components documentation}
+ */
+export type TabsScreenTabBarItemActiveIndicatorExpandedWidthAndroid =
+  | number
+  | 'wrapContent'
+  | 'matchParent';
+
+/**
  * Colors of tab bar items in one state.
  */
 export interface TabsScreenItemStateAppearanceAndroid {
@@ -111,7 +134,7 @@ export interface TabsScreenAppearanceAndroid {
    * Specifies the icon size of this tab's item in dp.
    *
    * @remarks
-   * Applies to this tab only.
+   * Applies to this tab only. The value must be positive.
    *
    * @defaultValue Material's default icon size is used.
    * @platform android
@@ -135,7 +158,10 @@ export interface TabsScreenAppearanceAndroid {
    * Specifies the width of this tab's active indicator in dp.
    *
    * @remarks
-   * Applies to this tab only.
+   * Applies to this tab only. The value must be positive.
+   *
+   * Has no effect while the icon is next to the label; see
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedWidth | tabBarItemActiveIndicatorExpandedWidth}.
    *
    * @defaultValue It is this tab's icon size plus the default Material padding.
    * @platform android
@@ -145,12 +171,65 @@ export interface TabsScreenAppearanceAndroid {
    * Specifies the height of this tab's active indicator in dp.
    *
    * @remarks
-   * Applies to this tab only.
+   * Applies to this tab only. The value must be positive.
+   *
+   * Has no effect while the icon is next to the label; see
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedHeight | tabBarItemActiveIndicatorExpandedHeight}.
    *
    * @defaultValue It is this tab's icon size plus the default Material padding.
    * @platform android
    */
   tabBarItemActiveIndicatorHeight?: number | undefined;
+  /**
+   * Specifies the width of this tab's active indicator while the icon is next
+   * to the label.
+   *
+   * @remarks
+   * Applies to this tab only, and only while
+   * {@link TabsHostPropsAndroid.tabBarItemIconGravity | tabBarItemIconGravity}
+   * places the icon next to the label. With the icon above the label, the
+   * indicator is sized by `tabBarItemActiveIndicatorWidth` and
+   * `tabBarItemActiveIndicatorHeight`.
+   *
+   * With `'matchParent'` or a fixed width, a tab can keep the width it had while
+   * selected, a limitation of the native tab bar.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemActiveIndicatorExpandedWidth?:
+    | TabsScreenTabBarItemActiveIndicatorExpandedWidthAndroid
+    | undefined;
+  /**
+   * Specifies the minimum height of this tab's active indicator in dp while
+   * the icon is next to the label.
+   *
+   * @remarks
+   * Applies to this tab only, and only while the icon is next to the label. The
+   * value must be positive. A tall indicator can make the tab bar taller, even
+   * while this tab is not selected.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemActiveIndicatorExpandedHeight?: number | undefined;
+  /**
+   * Specifies the distance in dp between this tab's active indicator and the
+   * start and end edges of the item while the icon is next to the label.
+   *
+   * @remarks
+   * Applies to this tab only, and only while the icon is next to the label.
+   * The distance pads the item on both sides: it bounds the icon and the label,
+   * so it moves where the label wraps, and it limits a `'matchParent'` or fixed
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedWidth | tabBarItemActiveIndicatorExpandedWidth}.
+   * With `'matchParent'`, `0` lets the indicator reach the item's edges. The
+   * margin also applies while the indicator is disabled. The value must not be
+   * negative.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemActiveIndicatorExpandedMarginHorizontal?: number | undefined;
   /**
    * Specifies the font family used for the title of each tab bar item.
    *
