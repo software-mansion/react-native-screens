@@ -10,6 +10,33 @@ import com.swmansion.rnscreens.core.containers.tabs.container.TabsBottomNavigati
 internal class TabsActiveIndicatorApplicator(
     private val bottomNavigationView: TabsBottomNavigationView,
 ) {
+    /**
+     * Pushes the parts of [geometry] that differ from [applied], the geometry the menu item's view holds.
+     *
+     * @return `false` when the menu item's view doesn't exist yet, so nothing could be applied.
+     */
+    @SuppressLint("RestrictedApi")
+    internal fun applyGeometry(
+        menuItemId: Int,
+        geometry: TabsActiveIndicatorGeometry,
+        applied: TabsActiveIndicatorGeometry,
+    ): Boolean {
+        // NavigationBarItemView is restricted Material API. Without it, Material only offers one active
+        // indicator size for the whole tab bar (BottomNavigationView.itemActiveIndicator*).
+        val itemView = bottomNavigationView.findItemView(menuItemId) ?: return false
+        if (geometry == applied) {
+            return true
+        }
+        // Each setter re-lays the item out, so only the changed ones run.
+        if (geometry.widthPx != applied.widthPx) {
+            itemView.setActiveIndicatorWidth(geometry.widthPx)
+        }
+        if (geometry.heightPx != applied.heightPx) {
+            itemView.setActiveIndicatorHeight(geometry.heightPx)
+        }
+        return true
+    }
+
     // Material gives each pill's drawable two owners: the pill view draws it as its background and the item's
     // ripple uses it as its mask. The drawable has one size, set by both: the pill view to the pill, the ripple
     // to the icon box. After a ripple, a redraw without a new layout (rotation, screen off and on) draws the

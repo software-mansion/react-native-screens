@@ -17,21 +17,31 @@ internal class TabsAppearanceCoordinator(
 
     private var appliedIconBoxDp: Float? = null
 
+    private val density: Float
+        get() = bottomNavigationView.resources.displayMetrics.density
+
     // Icon box is bar-wide: the largest effective size across tabs.
-    internal fun resolveIconBoxDp(defaults: TabsAppearanceDefaults): Float {
+    internal fun resolveIconBoxDp(
+        defaults: TabsAppearanceDefaults,
+        layout: TabsItemLayout,
+    ): Float {
         if (tabsScreenFragments.isEmpty()) {
-            return appearanceApplicator.defaultIconSizeDp(defaults)
+            return defaultIconSizeDp(defaults, density)
         }
         var largestIconDp = 0f
         var tallestIndicatorDp = 0f
         var shortestIndicatorDp = Float.MAX_VALUE
         tabsScreenFragments.forEach {
-            largestIconDp = maxOf(largestIconDp, appearanceApplicator.effectiveIconSizeDp(it.item, defaults))
-            val indicatorHeightDp = appearanceApplicator.effectiveIndicatorHeightDp(it.item, defaults)
+            largestIconDp = maxOf(largestIconDp, effectiveIconSizeDp(it.item.appearance, defaults, density))
+            val indicatorHeightDp = effectiveIndicatorHeightDp(it.item.appearance, defaults, density)
             tallestIndicatorDp = maxOf(tallestIndicatorDp, indicatorHeightDp)
             shortestIndicatorDp = minOf(shortestIndicatorDp, indicatorHeightDp)
         }
-        val unevenIndicatorsOutgrowIcons = tallestIndicatorDp > largestIconDp && tallestIndicatorDp != shortestIndicatorDp
+        // Only the top icon gravity takes the pill heights, see TabsActiveIndicatorGeometry.
+        val unevenIndicatorsOutgrowIcons =
+            layout.iconGravity == TabsItemIconGravity.TOP &&
+                tallestIndicatorDp > largestIconDp &&
+                tallestIndicatorDp != shortestIndicatorDp
         return if (unevenIndicatorsOutgrowIcons) tallestIndicatorDp else largestIconDp
     }
 
@@ -42,12 +52,15 @@ internal class TabsAppearanceCoordinator(
     internal fun updateBarAppearance(
         appearance: TabsAppearance?,
         defaults: TabsAppearanceDefaults,
+        layout: TabsItemLayout,
         isTabBarHidden: Boolean,
     ): Float {
-        val iconBoxDp = resolveIconBoxDp(defaults)
+        val iconBoxDp = resolveIconBoxDp(defaults, layout)
         if (iconBoxDp != appliedIconBoxDp) {
             appliedIconBoxDp = iconBoxDp
-            bottomNavigationView.invalidateAllMenuItems(TabsItemInvalidationFlags.ICON)
+            bottomNavigationView.invalidateAllMenuItems(
+                TabsItemInvalidationFlags.ICON or TabsItemInvalidationFlags.ACTIVE_INDICATOR_SIZE,
+            )
         }
         appearanceApplicator.applyIconBox(iconBoxDp)
         appearanceApplicator.updateSharedAppearance(appearance, defaults, isTabBarHidden)
@@ -73,6 +86,7 @@ internal class TabsAppearanceCoordinator(
         item: TabsContainerItem,
         appearance: TabsAppearance?,
         defaults: TabsAppearanceDefaults,
+        layout: TabsItemLayout,
         iconBoxDp: Float,
         flags: TabsItemInvalidationFlags,
     ) {
@@ -86,7 +100,12 @@ internal class TabsAppearanceCoordinator(
 
         if (flags.containsAny(TabsItemInvalidationFlags.ICON_SIZE or TabsItemInvalidationFlags.ACTIVE_INDICATOR_SIZE)) {
             val state = bottomNavigationView.menuItemState(menuItem.itemId)
-            if (!appearanceApplicator.applyActiveIndicatorSize(menuItem, item, state, defaults)) {
+            val geometry = TabsActiveIndicatorGeometry.resolve(item.appearance, defaults, layout, iconBoxDp, density)
+            val applied = state.appliedActiveIndicator ?: TabsActiveIndicatorGeometry.fromStyle(defaults)
+            if (activeIndicatorApplicator.applyGeometry(menuItem.itemId, geometry, applied)) {
+                // Also when nothing was pushed: the state then holds what the view holds, the style's values included.
+                state.appliedActiveIndicator = geometry
+            } else {
                 // The menu item's view doesn't exist yet; keep it pending for the menu item's next update.
                 bottomNavigationView.invalidateMenuItem(menuItem.itemId, TabsItemInvalidationFlags.ACTIVE_INDICATOR_SIZE)
             }

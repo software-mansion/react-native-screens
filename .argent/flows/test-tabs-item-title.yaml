@@ -1,4 +1,4 @@
-# QA e2e flow — Tabs · tab bar item title (title / truncation, tabBarItemTitleFontColor,
+# QA e2e flow — Tabs · tab bar item title (title / long titles, tabBarItemTitleFontColor,
 # font family/size/style/weight, iOS tabBarItemTitlePositionAdjustment)
 #
 # Source of truth: apps/src/tests/single-feature-tests/tabs/test-tabs-item-title/index.tsx
@@ -15,7 +15,7 @@
 # which structural tooling cannot read):
 #   - Which tab is selected: `await: { visible: { text: … } }` on a text unique to that tab's CONTENT
 #     ("Long Title" / "RedLight100" / "tabBarItemTitleFontFamily" — identical copy on both platforms).
-#   - The tab bar itself (three items, truncated long title, title color/font/offset, icon tint):
+#   - The tab bar itself (three items, long title truncated on iOS and wrapped on Android, title color/font/offset, icon tint):
 #     one `snapshot` per tab state, cropped to the tab bar so the tab content text stays out of
 #     frame. iOS crops on the native UITabBar (accessibility label "Tab Bar"); Android has no
 #     selectable tab bar container, so it crops on that tab's band — an invisible view covering the
@@ -71,7 +71,7 @@ steps:
   - await: { visible: { text: Long Title }, timeout: 10000 }
   - await: { idle: true }
 
-  # --- Scenario step 1: title prop + long-string truncation ---
+  # --- Scenario step 1: title prop + long titles ---
   - echo: "BASELINE (scenario step 1) — Tab Bar Item Title opened: long-title tab selected by default, tab bar shows the long title + Color + Font"
   - await: { visible: { text: A Very Long Tab Title That Should Truncate }, timeout: 10000 }
   - await: { visible: { text: Color }, timeout: 10000 }

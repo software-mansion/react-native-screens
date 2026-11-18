@@ -210,9 +210,12 @@ function LongTitleTab() {
       <Text style={styles.hint}>
         Tab title: &quot;A Very Long Tab Title That Should Truncate&quot;{'\n'}
         {'\n'}
-        Demonstrates that `options.title` with an overly wide string is
-        truncated by the system tab bar with an ellipsis rather than wrapping or
-        overflowing.
+        {Platform.select({
+          android:
+            'Demonstrates that, in a window narrower than 600dp (a phone in portrait), `options.title` with an overly wide string wraps onto several lines below the icon and grows the tab bar rather than overflowing.',
+          default:
+            'Demonstrates that `options.title` with an overly wide string is truncated by the system tab bar with an ellipsis rather than wrapping or overflowing.',
+        })}
       </Text>
       <TabBarBand testID={LONG_TITLE_TAB_BAR_BAND_TEST_ID} />
     </View>
