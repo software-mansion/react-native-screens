@@ -9,6 +9,7 @@ import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.core.content.res.use
 import com.google.android.material.R
+import com.google.android.material.navigation.NavigationBarView
 import com.swmansion.rnscreens.core.common.text.FontDefaults
 import com.swmansion.rnscreens.core.utils.resolveColorAttr
 import com.swmansion.rnscreens.core.utils.resolveStyleResAttr
@@ -131,6 +132,20 @@ internal class TabsAppearanceDefaults(
             val appearanceRes = readHorizontalLabelAppearanceRes(R.attr.horizontalItemTextAppearanceActive, activeLabelRes)
             return FontDefaults.resolveFromStyle(context, appearanceRes)
         }
+
+    // NavigationBarView reads these once, in its constructor, but the style's values can differ per
+    // configuration: the Expressive style switches them at a window width of 600dp. Defaults as in
+    // that constructor.
+    val itemIconGravity: TabsItemIconGravity
+        get() =
+            TabsItemIconGravity.fromMaterial(
+                readStyleAttr(barStyle, R.attr.itemIconGravity) { it.getInteger(0, NavigationBarView.ITEM_ICON_GRAVITY_TOP) },
+            )
+    val itemGravity: TabsItemGravity
+        get() =
+            TabsItemGravity.fromMaterial(
+                readStyleAttr(barStyle, R.attr.itemGravity) { it.getInteger(0, NavigationBarView.ITEM_GRAVITY_TOP_CENTER) },
+            )
 
     // Read the way NavigationBarView's constructor reads the expanded pill's padding.
     private fun readExpandedPadding(): TabsExpandedPaddingPx {

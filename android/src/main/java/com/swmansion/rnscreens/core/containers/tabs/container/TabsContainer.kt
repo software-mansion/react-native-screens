@@ -32,6 +32,8 @@ import com.swmansion.rnscreens.core.containers.common.ParentContainerItemRegistr
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearance
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearanceCoordinator
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearanceDefaults
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemGravity
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemIconGravity
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemLayout
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItem
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItemDelegate
@@ -172,6 +174,20 @@ class TabsContainer internal constructor(
             updateInterfaceInsets()
             invalidationFlags.isNavigationMenuAppearanceInvalidated = true
             updateScheduler.requestUpdate()
+        }
+    }
+
+    // For both item layout overrides, null keeps the value the bar style resolves to in the current
+    // configuration.
+    internal var tabBarItemIconGravity: TabsItemIconGravity? by Delegates.observable(null) { _, oldValue, newValue ->
+        if (newValue != oldValue) {
+            invalidateTabBarAppearance()
+        }
+    }
+
+    internal var tabBarItemGravity: TabsItemGravity? by Delegates.observable(null) { _, oldValue, newValue ->
+        if (newValue != oldValue) {
+            invalidateTabBarAppearance()
         }
     }
 
@@ -328,6 +344,10 @@ class TabsContainer internal constructor(
     override fun onConfigurationChanged(newConfig: Configuration?) {
         super.onConfigurationChanged(newConfig)
         colorSchemeCoordinator.onConfigurationChanged(newConfig)
+        // The bar style resolves per configuration and NavigationBarView reads it only once.
+        // Applied synchronously, so that the first frame laid out at the new size has the new layout.
+        invalidationFlags.isNavigationMenuAppearanceInvalidated = true
+        applyPendingTabBarUpdateIfPossible()
     }
 
     override fun dispatchApplyWindowInsets(insets: WindowInsets?): WindowInsets? {
@@ -496,11 +516,19 @@ class TabsContainer internal constructor(
 
     // region TabsScreenFragmentDelegate impl
 
-    override fun onFragmentConfigurationChanged(config: Configuration) = onConfigurationChanged(config)
+    // AppCompatDelegate.setDefaultNightMode changes the night mode through Activity.onConfigurationChanged,
+    // which reaches the container only through its fragments, not through the view dispatch. The item
+    // layout depends on window configuration changes only, and those take the view dispatch.
+    override fun onFragmentConfigurationChanged(config: Configuration) = colorSchemeCoordinator.onConfigurationChanged(config)
 
     // endregion
 
     // region Private helpers
+
+    private fun invalidateTabBarAppearance() {
+        invalidationFlags.isNavigationMenuAppearanceInvalidated = true
+        updateScheduler.requestUpdate()
+    }
 
     /**
      * The update the [updateScheduler] runs. Skipped while detached: [onAttachedToWindow] flushes.
@@ -757,7 +785,10 @@ class TabsContainer internal constructor(
             // changes apply them in [performContainerUpdate], right after this listener returns.
             invalidationFlags.invalidateOnSelectedTabChanged()
             if (actionOrigin == TabsActionOrigin.USER) {
-                applySelectedTabChangeOnUserSelection()
+                // A user selection (a tap, or a direct `selectedItemId` assignment) has no container update of
+                // its own; the frame showing it must show the new tab's appearance too. This runs inside Material's
+                // performItemAction, after which Material checks the selected item, so no menu rebuild may run here.
+                applyPendingTabBarUpdateIfPossible()
             }
         }
 
@@ -775,18 +806,11 @@ class TabsContainer internal constructor(
     }
 
     /**
-     * A user selection (a tap, or a direct `selectedItemId` assignment) has no container update of its
-     * own. Apply the new tab's appearance right away, so that the frame showing the new selection shows
-     * its appearance too.
-     *
-     * We're inside Material's `performItemAction`, before it checks the selected item, so only the
-     * post-selection actions may run here: a menu rebuild would leave Material checking an item that's
-     * no longer in the menu. No rebuild is pending at tap time today, since structure changes are
-     * applied at the end of the React transaction that raised them and taps never happen inside one.
-     * Should one be pending, the whole update is left to the scheduler.
+     * Runs the post-selection actions right away, for callers that can't wait for the scheduled
+     * update. A pending menu rebuild or a missing selection leaves the whole update to the scheduler.
      */
-    private fun applySelectedTabChangeOnUserSelection() {
-        if (invalidationFlags.isNavigationMenuStructureInvalidated) {
+    private fun applyPendingTabBarUpdateIfPossible() {
+        if (invalidationFlags.isNavigationMenuStructureInvalidated || navState.isEmpty()) {
             updateScheduler.requestUpdate()
             return
         }
@@ -826,8 +850,10 @@ class TabsContainer internal constructor(
 
     private fun applyDayNightUiMode(uiMode: Int) {
         themedContext.setTheme(materialExpressiveTheme(uiMode))
-
-        updateTabBarAppearance()
+        // Same path as onConfigurationChanged: synchronous when a tab is selected, folded into the
+        // scheduled update before the first selection or during a menu rebuild.
+        invalidationFlags.isNavigationMenuAppearanceInvalidated = true
+        applyPendingTabBarUpdateIfPossible()
     }
 
     /**
@@ -836,7 +862,7 @@ class TabsContainer internal constructor(
     private fun updateTabBarAppearance() {
         val appearance = selectedTab.item.appearance
         val defaults = TabsAppearanceDefaults(themedContext)
-        val layout = TabsItemLayout.current(bottomNavigationView)
+        val layout = TabsItemLayout.resolve(tabBarItemIconGravity, tabBarItemGravity, defaults)
         val iconBoxDp = appearanceCoordinator.updateBarAppearance(appearance, defaults, layout, tabBarHidden)
         // Badge colours come from the selected tab's appearance.
         bottomNavigationView.invalidateAllMenuItems(TabsItemInvalidationFlags.BADGE)
