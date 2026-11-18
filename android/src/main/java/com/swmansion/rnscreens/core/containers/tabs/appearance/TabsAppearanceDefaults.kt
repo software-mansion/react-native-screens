@@ -9,6 +9,7 @@ import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.core.content.res.use
 import com.google.android.material.R
+import com.google.android.material.navigation.NavigationBarView
 import com.swmansion.rnscreens.core.common.text.TextAppearanceDefaults
 import com.swmansion.rnscreens.core.utils.resolveColorAttr
 import com.swmansion.rnscreens.core.utils.resolveStyleResAttr
@@ -19,11 +20,11 @@ import com.swmansion.rnscreens.core.utils.resolveStyleResAttr
  * The bar's own context holds a one-time copy of the theme (MaterialThemeOverlay), so the style is
  * read through a themed context, never from the widget.
  *
- * Sizes, label fonts, the ripple and the background, indicator and badge colors come from the style
- * behind `?attr/bottomNavigationStyle`, its `itemActiveIndicatorStyle` and the badge style, the way
- * Material reads them. Icon and label colors are the tokens the Expressive style's label and icon
- * selectors name (`m3expressive_bottom_nav_item_*_tint`), read as tokens rather than as the selectors
- * because the props override single states.
+ * Sizes, label fonts, the item layout, the ripple and the background, indicator and badge colors come
+ * from the style behind `?attr/bottomNavigationStyle`, its `itemActiveIndicatorStyle` and the badge
+ * style, the way Material reads them. Icon and label colors are the tokens the Expressive style's
+ * label and icon selectors name (`m3expressive_bottom_nav_item_*_tint`), read as tokens rather than as
+ * the selectors because the props override single states.
  */
 internal class TabsAppearanceDefaults(
     val backgroundColor: Int,
@@ -48,6 +49,10 @@ internal class TabsAppearanceDefaults(
     val activeLabel: TextAppearanceDefaults,
     val horizontalInactiveLabel: TextAppearanceDefaults,
     val horizontalActiveLabel: TextAppearanceDefaults,
+    // NavigationBarView reads these once, in its constructor, but the style's values can differ per
+    // configuration: the Expressive style switches them at a window width of 600dp.
+    val itemIconGravity: TabsItemIconGravity,
+    val itemGravity: TabsItemGravity,
 ) {
     companion object {
         @SuppressLint("PrivateResource")
@@ -113,6 +118,19 @@ internal class TabsAppearanceDefaults(
                     TextAppearanceDefaults.resolveFromStyle(context, horizontalInactiveLabelRes, normal.titleFontColor),
                 horizontalActiveLabel =
                     TextAppearanceDefaults.resolveFromStyle(context, horizontalActiveLabelRes, selected.titleFontColor),
+                // Defaults as in NavigationBarView's constructor.
+                itemIconGravity =
+                    TabsItemIconGravity.fromMaterial(
+                        context.readStyleAttr(barStyle, R.attr.itemIconGravity) {
+                            it.getInteger(0, NavigationBarView.ITEM_ICON_GRAVITY_TOP)
+                        },
+                    ),
+                itemGravity =
+                    TabsItemGravity.fromMaterial(
+                        context.readStyleAttr(barStyle, R.attr.itemGravity) {
+                            it.getInteger(0, NavigationBarView.ITEM_GRAVITY_TOP_CENTER)
+                        },
+                    ),
             )
         }
 
