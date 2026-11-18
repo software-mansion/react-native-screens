@@ -75,9 +75,13 @@ export interface TabsHostPropsAndroid {
    *
    * With `'start'`, the active indicator hugs the icon and the label;
    * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedWidth | tabBarItemActiveIndicatorExpandedWidth},
-   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedHeight | tabBarItemActiveIndicatorExpandedHeight}
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedHeight | tabBarItemActiveIndicatorExpandedHeight},
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedMarginHorizontal | tabBarItemActiveIndicatorExpandedMarginHorizontal},
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedPaddingStart | tabBarItemActiveIndicatorExpandedPaddingStart},
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedPaddingEnd | tabBarItemActiveIndicatorExpandedPaddingEnd},
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedPaddingTop | tabBarItemActiveIndicatorExpandedPaddingTop}
    * and
-   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedMarginHorizontal | tabBarItemActiveIndicatorExpandedMarginHorizontal}
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedPaddingBottom | tabBarItemActiveIndicatorExpandedPaddingBottom}
    * size it otherwise.
    * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorWidth | tabBarItemActiveIndicatorWidth}
    * and

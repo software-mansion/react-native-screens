@@ -27,7 +27,10 @@ open class TabsBottomNavigationView(
 
     private val menuItemStates = HashMap<Int, TabsMenuItemState>()
 
-    internal fun menuItemState(menuItemId: Int): TabsMenuItemState = menuItemStates.getOrPut(menuItemId) { TabsMenuItemState() }
+    internal fun menuItemStateOrNull(menuItemId: Int): TabsMenuItemState? = menuItemStates[menuItemId]
+
+    internal fun menuItemState(menuItemId: Int): TabsMenuItemState =
+        menuItemStateOrNull(menuItemId) ?: TabsMenuItemState().also { menuItemStates[menuItemId] = it }
 
     internal fun invalidateMenuItem(
         menuItemId: Int,
@@ -59,6 +62,44 @@ open class TabsBottomNavigationView(
 
     @SuppressLint("RestrictedApi")
     internal fun findItemView(menuItemId: Int): NavigationBarItemView? = itemViews.firstOrNull { it.id == menuItemId }
+
+    // endregion
+
+    // region Measure
+
+    /**
+     * Asked in every `onMeasure` of the tab bar, after its items are measured, for the heights that
+     * descendants must take. The tab bar sets them and measures its items again. After an item resize Material
+     * posts its own active indicator height, so one more layout pass follows, which sets these heights again.
+     */
+    internal var afterItemsMeasured: (() -> Map<View, Int>)? = null
+
+    override fun onMeasure(
+        widthMeasureSpec: Int,
+        heightMeasureSpec: Int,
+    ) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val heights = afterItemsMeasured?.invoke()
+        if (heights.isNullOrEmpty()) {
+            return
+        }
+        for ((view, heightPx) in heights) {
+            view.layoutParams = view.layoutParams.apply { height = heightPx }
+            markAncestorsForLayout(view)
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    // requestLayout stops at the first ancestor that already requested layout, and View.measure can reuse
+    // that ancestor's cached size even for a forced layout (enableUseMeasureCacheDuringForceLayout), so
+    // the tab bar would keep its old height.
+    private fun markAncestorsForLayout(view: View) {
+        var ancestor = view.parent as? View
+        while (ancestor != null && ancestor !== this) {
+            ancestor.forceLayout()
+            ancestor = ancestor.parent as? View
+        }
+    }
 
     // endregion
 
