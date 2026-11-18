@@ -163,6 +163,27 @@ internal class TabsAppearanceDefaults(
                 readStyleAttr(barStyle, R.attr.itemGravity) { it.getInteger(0, NavigationBarView.ITEM_GRAVITY_TOP_CENTER) },
             )
 
+    val itemSpacing: TabsItemSpacing
+        get() = readItemSpacing()
+
+    // Read the way NavigationBarView's constructor reads them. It skips an attribute the style omits, so
+    // the fallback is the value BottomNavigationItemView holds from its construction (getItemDefaultMarginResId
+    // and the labels group's paddingBottom in layout/design_bottom_navigation_item.xml).
+    private fun readItemSpacing(): TabsItemSpacing =
+        TabsItemSpacing(
+            itemPaddingTopPx =
+                readStyleAttr(barStyle, R.attr.itemPaddingTop) {
+                    it.getDimensionPixelSize(0, context.resources.getDimensionPixelSize(R.dimen.design_bottom_navigation_margin))
+                },
+            itemPaddingBottomPx =
+                readStyleAttr(barStyle, R.attr.itemPaddingBottom) {
+                    it.getDimensionPixelSize(0, context.resources.getDimensionPixelSize(R.dimen.m3_bottom_nav_item_padding_bottom))
+                },
+            activeIndicatorLabelPaddingPx = readStyleAttr(barStyle, R.attr.activeIndicatorLabelPadding) { it.getDimensionPixelSize(0, 0) },
+            iconLabelHorizontalSpacingPx = readStyleAttr(barStyle, R.attr.iconLabelHorizontalSpacing) { it.getDimensionPixelSize(0, 0) },
+            labelMaxLines = readStyleAttr(barStyle, R.attr.labelMaxLines) { it.getInteger(0, 1) },
+        )
+
     // Read the way NavigationBarView's constructor reads the expanded pill's padding.
     private fun readExpandedPadding(): TabsExpandedPaddingPx {
         val defaultStartEndPx = context.resources.getDimensionPixelSize(R.dimen.m3_navigation_item_leading_trailing_space)

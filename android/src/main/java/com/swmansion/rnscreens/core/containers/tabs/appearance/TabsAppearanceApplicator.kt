@@ -35,6 +35,43 @@ internal class TabsAppearanceApplicator(
     }
 
     /**
+     * The setters forward to every item view and re-lay it out. Only the changed ones run: Material's
+     * setLabelMaxLines has no equality check and discards the text layout of every label, and the
+     * padding setters re-run setChecked on every item.
+     */
+    @SuppressLint("RestrictedApi")
+    internal fun applyItemSpacing(
+        overrides: TabsItemSpacingOverrides,
+        defaults: TabsAppearanceDefaults,
+    ) {
+        val spacing = TabsItemSpacing.resolve(overrides, defaults, density)
+        val applied = TabsItemSpacing.current(bottomNavigationView)
+        if (spacing == applied) {
+            return
+        }
+        if (spacing.itemPaddingTopPx != applied.itemPaddingTopPx) {
+            bottomNavigationView.itemPaddingTop = spacing.itemPaddingTopPx
+        }
+        if (spacing.itemPaddingBottomPx != applied.itemPaddingBottomPx) {
+            bottomNavigationView.itemPaddingBottom = spacing.itemPaddingBottomPx
+        }
+        if (spacing.iconLabelHorizontalSpacingPx != applied.iconLabelHorizontalSpacingPx) {
+            bottomNavigationView.iconLabelHorizontalSpacing = spacing.iconLabelHorizontalSpacingPx
+        }
+        if (spacing.activeIndicatorLabelPaddingPx != applied.activeIndicatorLabelPaddingPx) {
+            bottomNavigationView.activeIndicatorLabelPadding = spacing.activeIndicatorLabelPaddingPx
+            // NavigationBarItemView's setter writes the margin of the label below the icon and requests at
+            // most a layout of the item view, which does not re-measure the label's container.
+            for (itemView in bottomNavigationView.itemViews) {
+                itemView.labelGroup.requestLayout()
+            }
+        }
+        if (spacing.labelMaxLines != applied.labelMaxLines) {
+            bottomNavigationView.setLabelMaxLines(spacing.labelMaxLines)
+        }
+    }
+
+    /**
      * @return whether the bar's layout changed. The setters update every item view in place:
      * NavigationBarMenuView.updateMenuView rebuilds item views only when the menu structure differs
      * and starts a transition only when the selected item changed.
