@@ -29,6 +29,8 @@ open class TabsBottomNavigationView(
 
     internal fun menuItemState(menuItemId: Int): TabsMenuItemState = menuItemStates.getOrPut(menuItemId) { TabsMenuItemState() }
 
+    internal fun findMenuItemState(menuItemId: Int): TabsMenuItemState? = menuItemStates[menuItemId]
+
     internal fun invalidateMenuItem(
         menuItemId: Int,
         flags: TabsItemInvalidationFlags,
@@ -59,6 +61,43 @@ open class TabsBottomNavigationView(
 
     @SuppressLint("RestrictedApi")
     internal fun findItemView(menuItemId: Int): NavigationBarItemView? = itemViews.firstOrNull { it.id == menuItemId }
+
+    // endregion
+
+    // region Measure
+
+    /**
+     * Asked in every `onMeasure` of the tab bar, after its items are measured, for the heights that
+     * descendants must take. The tab bar sets them and measures its items again.
+     */
+    internal var afterItemsMeasured: (() -> Map<View, Int>)? = null
+
+    override fun onMeasure(
+        widthMeasureSpec: Int,
+        heightMeasureSpec: Int,
+    ) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val heights = afterItemsMeasured?.invoke()
+        if (heights.isNullOrEmpty()) {
+            return
+        }
+        for ((view, heightPx) in heights) {
+            view.layoutParams = view.layoutParams.apply { height = heightPx }
+            forceLayoutUpToSelf(view)
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    // requestLayout stops at the first ancestor that already requested layout, and View.measure can reuse
+    // that ancestor's cached size even for a forced layout (enableUseMeasureCacheDuringForceLayout), so
+    // the tab bar would keep its old height.
+    private fun forceLayoutUpToSelf(view: View) {
+        var ancestor = view.parent as? View
+        while (ancestor != null && ancestor !== this) {
+            ancestor.forceLayout()
+            ancestor = ancestor.parent as? View
+        }
+    }
 
     // endregion
 
