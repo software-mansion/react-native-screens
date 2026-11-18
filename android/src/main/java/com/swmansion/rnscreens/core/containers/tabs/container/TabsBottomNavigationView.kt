@@ -2,6 +2,8 @@ package com.swmansion.rnscreens.core.containers.tabs.container
 
 import android.content.Context
 import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsItemInvalidationFlags
 
@@ -41,6 +43,60 @@ open class TabsBottomNavigationView(
      */
     internal fun resetMenuItemStates() {
         menuItemStates.clear()
+    }
+
+    // endregion
+
+    // region Layout requests
+
+    private var layoutRanSinceLastCheck = false
+
+    override fun onLayout(
+        changed: Boolean,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+    ) {
+        super.onLayout(changed, left, top, right, bottom)
+        layoutRanSinceLastCheck = true
+    }
+
+    /**
+     * Re-raises the layout requests the bar's subtree lost during a `measure` + `layout` pass run outside
+     * ViewRootImpl's traversal, when the bar was laid out since the previous call. Material resizes the
+     * active indicator from an OnLayoutChangeListener (NavigationBarItemView's constructor), and a request
+     * made while an ancestor is being laid out stops there: `View.layout` clears the ancestor's flag only
+     * after the listeners ran (AOSP View.java), so the next pass never reaches the requester.
+     * ViewRootImpl runs a second pass for such requests (`performLayout`, `getValidLayoutRequesters`).
+     *
+     * @return whether a request was re-raised; the caller must run its pass again.
+     */
+    internal fun reraiseLayoutRequestsLostDuringLayout(): Boolean {
+        if (!layoutRanSinceLastCheck) {
+            return false
+        }
+        layoutRanSinceLastCheck = false
+        return reraiseLostLayoutRequests(this)
+    }
+
+    // Layout never visits GONE views, so their requests stay pending by design; re-raising them would
+    // schedule a pass every frame. getValidLayoutRequesters skips them too.
+    private fun reraiseLostLayoutRequests(view: View): Boolean {
+        if (view.visibility == GONE) {
+            return false
+        }
+        var isReraised = false
+        if (view.isLayoutRequested && (view.parent as? View)?.isLayoutRequested == false) {
+            view.requestLayout()
+            isReraised = true
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                isReraised = reraiseLostLayoutRequests(view.getChildAt(i)) || isReraised
+            }
+        }
+        return isReraised
     }
 
     // endregion
