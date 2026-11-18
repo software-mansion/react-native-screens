@@ -173,6 +173,43 @@ class TabsHostViewManager :
             }
     }
 
+    // A negative padding or a line limit below 1 is the codegen default for an unset prop. 0 is a valid
+    // padding.
+    override fun setTabBarItemPaddingTop(
+        view: TabsHost,
+        value: Float,
+    ) {
+        view.tabBarItemSpacing = view.tabBarItemSpacing.copy(itemPaddingTopDp = value.takeIf { it >= 0f })
+    }
+
+    override fun setTabBarItemPaddingBottom(
+        view: TabsHost,
+        value: Float,
+    ) {
+        view.tabBarItemSpacing = view.tabBarItemSpacing.copy(itemPaddingBottomDp = value.takeIf { it >= 0f })
+    }
+
+    override fun setTabBarItemActiveIndicatorLabelPadding(
+        view: TabsHost,
+        value: Float,
+    ) {
+        view.tabBarItemSpacing = view.tabBarItemSpacing.copy(activeIndicatorLabelPaddingDp = value.takeIf { it >= 0f })
+    }
+
+    override fun setTabBarItemIconLabelHorizontalSpacing(
+        view: TabsHost,
+        value: Float,
+    ) {
+        view.tabBarItemSpacing = view.tabBarItemSpacing.copy(iconLabelHorizontalSpacingDp = value.takeIf { it >= 0f })
+    }
+
+    override fun setTabBarItemLabelMaxLines(
+        view: TabsHost,
+        value: Int,
+    ) {
+        view.tabBarItemSpacing = view.tabBarItemSpacing.copy(labelMaxLines = value.takeIf { it >= 1 })
+    }
+
     companion object {
         const val REACT_CLASS = "RNSTabsHostAndroid"
     }
