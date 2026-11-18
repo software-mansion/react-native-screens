@@ -58,6 +58,11 @@ export type Appearance = {
   tabBarItemActiveIndicatorEnabled?: CT.WithDefault<boolean, true>;
   tabBarItemActiveIndicatorWidth?: CT.Float | undefined;
   tabBarItemActiveIndicatorHeight?: CT.Float | undefined;
+  // dp, or ViewGroup.LayoutParams' -1 (MATCH_PARENT) / -2 (WRAP_CONTENT), as Material's
+  // ACTIVE_INDICATOR_WIDTH_* constants encode the two modes.
+  tabBarItemActiveIndicatorExpandedWidth?: CT.Float | undefined;
+  tabBarItemActiveIndicatorExpandedHeight?: CT.Float | undefined;
+  tabBarItemActiveIndicatorExpandedMarginHorizontal?: CT.Float | undefined;
 
   // TabBarItem - Label
   tabBarItemTitleFontFamily?: string | undefined;
