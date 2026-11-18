@@ -42,7 +42,15 @@ type TabsHostColorScheme = 'inherit' | 'light' | 'dark';
 // #endregion General helpers
 
 // #region Android-specific helpers
-// No helpers specified so far, but marking the place where these should land.
+
+type TabsHostTabBarItemIconGravityAndroid = 'auto' | 'top' | 'start';
+
+type TabsHostTabBarItemGravityAndroid =
+  | 'auto'
+  | 'topCenter'
+  | 'center'
+  | 'startCenter';
+
 // #endregion Android-specific helpers
 
 export interface NativeProps extends ViewProps {
@@ -66,6 +74,11 @@ export interface NativeProps extends ViewProps {
 
   // Android-specific props
   tabBarRespectsIMEInsets?: CT.WithDefault<boolean, false>;
+  tabBarItemIconGravity?: CT.WithDefault<
+    TabsHostTabBarItemIconGravityAndroid,
+    'auto'
+  >;
+  tabBarItemGravity?: CT.WithDefault<TabsHostTabBarItemGravityAndroid, 'auto'>;
 }
 
 export default codegenNativeComponent<NativeProps>('RNSTabsHostAndroid', {
