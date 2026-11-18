@@ -20,6 +20,14 @@ internal class TabsAppearanceCoordinator(
     private val density: Float
         get() = bottomNavigationView.resources.displayMetrics.density
 
+    init {
+        bottomNavigationView.afterItemsMeasured = {
+            activeIndicatorApplicator.resolveExpandedHeights { menuItemId ->
+                bottomNavigationView.findMenuItemState(menuItemId)?.appliedActiveIndicator
+            }
+        }
+    }
+
     // Icon box is bar-wide: the largest effective size across tabs.
     internal fun resolveIconBoxDp(
         defaults: TabsAppearanceDefaults,
