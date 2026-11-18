@@ -1,6 +1,7 @@
 package com.swmansion.rnscreens.react.containers.tabs.host
 
 import android.view.View
+import com.facebook.react.bridge.JSApplicationIllegalArgumentException
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.uimanager.ThemedReactContext
@@ -8,6 +9,8 @@ import com.facebook.react.uimanager.ViewGroupManager
 import com.facebook.react.uimanager.ViewManagerDelegate
 import com.facebook.react.viewmanagers.RNSTabsHostAndroidManagerDelegate
 import com.facebook.react.viewmanagers.RNSTabsHostAndroidManagerInterface
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemGravity
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemIconGravity
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsActionOrigin
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsNavigationStateUpdateRequest
 import com.swmansion.rnscreens.react.common.colorscheme.parseColorScheme
@@ -136,6 +139,33 @@ class TabsHostViewManager :
         value: String?,
     ) {
         view.colorScheme = parseColorScheme(value)
+    }
+
+    override fun setTabBarItemIconGravity(
+        view: TabsHost,
+        value: String?,
+    ) {
+        view.tabBarItemIconGravity =
+            when (value) {
+                null, "auto" -> null
+                "top" -> TabsItemIconGravity.TOP
+                "start" -> TabsItemIconGravity.START
+                else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid tab bar item icon gravity: $value.")
+            }
+    }
+
+    override fun setTabBarItemGravity(
+        view: TabsHost,
+        value: String?,
+    ) {
+        view.tabBarItemGravity =
+            when (value) {
+                null, "auto" -> null
+                "topCenter" -> TabsItemGravity.TOP_CENTER
+                "center" -> TabsItemGravity.CENTER
+                "startCenter" -> TabsItemGravity.START_CENTER
+                else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid tab bar item gravity: $value.")
+            }
     }
 
     companion object {

@@ -34,8 +34,9 @@ internal enum class TabsItemGravity(
 }
 
 /**
- * The item layout the bar applies: the pair NavigationBarView reads from its style in the
- * constructor (start icon gravity at a window width of 600dp and more under the Expressive style).
+ * The item layout of the bar: the pair NavigationBarView reads from its style in the constructor
+ * (start icon gravity at a window width of 600dp and more under the Expressive style). The bar
+ * applies it again on every whole-bar appearance pass, re-resolved for the current configuration.
  */
 internal data class TabsItemLayout(
     val iconGravity: TabsItemIconGravity,
@@ -46,6 +47,17 @@ internal data class TabsItemLayout(
             TabsItemLayout(
                 TabsItemIconGravity.fromMaterial(bar.itemIconGravity),
                 TabsItemGravity.fromMaterial(bar.itemGravity),
+            )
+
+        /** Each override replaces exactly one of the style's two values; null keeps the style's. */
+        fun resolve(
+            iconGravity: TabsItemIconGravity?,
+            itemGravity: TabsItemGravity?,
+            defaults: TabsAppearanceDefaults,
+        ): TabsItemLayout =
+            TabsItemLayout(
+                iconGravity ?: defaults.itemIconGravity,
+                itemGravity ?: defaults.itemGravity,
             )
     }
 }
