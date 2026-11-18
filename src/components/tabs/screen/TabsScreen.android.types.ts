@@ -238,6 +238,65 @@ export interface TabsScreenAppearanceAndroid {
    */
   tabBarItemActiveIndicatorExpandedMarginHorizontal?: number | undefined;
   /**
+   * Specifies the distance in dp between the start edge of this tab's active
+   * indicator and its content while the icon is next to the label.
+   *
+   * @remarks
+   * Applies to this tab only, and only while the icon is next to the label.
+   * Unequal start and end values can shift the content and clip it, a
+   * limitation of the native tab bar; use equal values for tabs that can show
+   * the icon alone.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemActiveIndicatorExpandedPaddingStart?: number | undefined;
+  /**
+   * Specifies the distance in dp between the end edge of this tab's active
+   * indicator and its content while the icon is next to the label.
+   *
+   * @remarks
+   * Applies to this tab only, and only while the icon is next to the label.
+   * See `tabBarItemActiveIndicatorExpandedPaddingStart` for unequal values.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemActiveIndicatorExpandedPaddingEnd?: number | undefined;
+  /**
+   * Specifies the distance in dp between the top edge of this tab's active
+   * indicator and its content while the icon is next to the label.
+   *
+   * @remarks
+   * Applies to this tab only, only while the icon is next to the label, and
+   * only while the item shows its label. With a `'wrapContent'`
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedWidth | tabBarItemActiveIndicatorExpandedWidth},
+   * content taller than
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedHeight | tabBarItemActiveIndicatorExpandedHeight}
+   * together with this padding grows the indicator.
+   *
+   * Unequal top and bottom values can shift the content and clip it, a
+   * limitation of the native tab bar.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemActiveIndicatorExpandedPaddingTop?: number | undefined;
+  /**
+   * Specifies the distance in dp between the bottom edge of this tab's active
+   * indicator and its content while the icon is next to the label.
+   *
+   * @remarks
+   * Applies to this tab only, only while the icon is next to the label, and
+   * only while the item shows its label. See
+   * `tabBarItemActiveIndicatorExpandedPaddingTop` for how the padding
+   * interacts with the indicator's height and with unequal values.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemActiveIndicatorExpandedPaddingBottom?: number | undefined;
+  /**
    * Specifies the font family used for the title of each tab bar item.
    *
    * @defaultValue Material's default label font is used.

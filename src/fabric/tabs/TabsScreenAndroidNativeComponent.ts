@@ -63,6 +63,10 @@ export type Appearance = {
   tabBarItemActiveIndicatorExpandedWidth?: CT.Float | undefined;
   tabBarItemActiveIndicatorExpandedHeight?: CT.Float | undefined;
   tabBarItemActiveIndicatorExpandedMarginHorizontal?: CT.Float | undefined;
+  tabBarItemActiveIndicatorExpandedPaddingStart?: CT.Float | undefined;
+  tabBarItemActiveIndicatorExpandedPaddingEnd?: CT.Float | undefined;
+  tabBarItemActiveIndicatorExpandedPaddingTop?: CT.Float | undefined;
+  tabBarItemActiveIndicatorExpandedPaddingBottom?: CT.Float | undefined;
 
   // TabBarItem - Label
   tabBarItemTitleFontFamily?: string | undefined;
