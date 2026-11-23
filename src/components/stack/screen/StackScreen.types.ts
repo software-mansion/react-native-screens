@@ -161,8 +161,7 @@ export type StackScreenProps = {
    * {@link StackScreenProps.replaceAnimation | replaceAnimation}. Changing the
    * value on the top screen takes effect for the next pop.
    *
-   * On iOS, a replace always plays the incoming screen's push transition, and a
-   * pop by the back swipe plays UIKit's transition.
+   * On iOS, a pop by the back swipe always plays UIKit's transition.
    *
    * @note
    * A value the native side cannot use logs a warning and falls back to
@@ -177,7 +176,7 @@ export type StackScreenProps = {
    * top of the stack.
    *
    * @defaultValue `'pop'`
-   * @platform android
+   * @platform android, ios
    */
   replaceAnimation?: StackScreenReplaceAnimation | undefined;
 };
