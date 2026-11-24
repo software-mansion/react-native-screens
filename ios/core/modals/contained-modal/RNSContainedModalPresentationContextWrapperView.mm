@@ -1,8 +1,8 @@
-#import "RNSContainedModalProviderView.h"
+#import "RNSContainedModalPresentationContextWrapperView.h"
 #import "RNSContainedModalPresentationContextController.h"
 #import "RNSLog.h"
 
-@implementation RNSContainedModalProviderView
+@implementation RNSContainedModalPresentationContextWrapperView
 
 - (instancetype)initWithFrame:(CGRect)frame
 {
