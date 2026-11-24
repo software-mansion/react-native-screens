@@ -1,7 +1,4 @@
-import type {
-  SheetBackgroundEffect,
-  SheetPreferredContentSize,
-} from '../sheet';
+import type { SheetBackgroundEffect } from '../sheet';
 
 /**
  * Material the system renders behind the form sheet's content.
@@ -12,12 +9,22 @@ import type {
 export type FormSheetBackgroundEffect = SheetBackgroundEffect;
 
 /**
- * Preferred size of a form sheet.
- *
- * @remarks
- * See {@link SheetPreferredContentSize} for its fields.
+ * Preferred size of a form sheet, in density-independent pixels.
  */
-export type FormSheetPreferredContentSizeIOS = SheetPreferredContentSize;
+export interface FormSheetPreferredContentSizeIOS {
+  /**
+   * Preferred width of the sheet.
+   *
+   * @platform ios
+   */
+  width: number;
+  /**
+   * Preferred height of the sheet.
+   *
+   * @platform ios
+   */
+  height: number;
+}
 
 /**
  * iOS-specific props for {@link FormSheet}.

@@ -125,20 +125,6 @@ export type SheetBackgroundEffect =
   | SheetBackgroundEffectBlur;
 
 /**
- * Preferred size of a sheet, in density-independent pixels.
- */
-export interface SheetPreferredContentSize {
-  /**
-   * Preferred width of the sheet.
-   */
-  width: number;
-  /**
-   * Preferred height of the sheet.
-   */
-  height: number;
-}
-
-/**
  * Style of the native container hosting a sheet's content.
  */
 export type SheetNativeContainerStyleProps = {
@@ -154,7 +140,7 @@ export type SheetNativeContainerStyleProps = {
 // iOS-specific props of `SheetBase`. Internal, like `SheetProps`.
 export interface SheetPropsIOS {
   backgroundEffect?: SheetBackgroundEffect | undefined;
-  preferredContentSize?: SheetPreferredContentSize | undefined;
+  preferredContentSize?: { width: number; height: number } | undefined;
   widthFollowsPreferredContentSizeWhenEdgeAttached?: boolean | undefined;
 }
 
