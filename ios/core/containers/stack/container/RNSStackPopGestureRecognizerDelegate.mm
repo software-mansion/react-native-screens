@@ -1,5 +1,7 @@
 #import "RNSStackPopGestureRecognizerDelegate.h"
+#import "RNSDefines.h"
 #import "RNSStackNavigationController.h"
+#import "RNSStackScreenController.h"
 
 #if !TARGET_OS_TV
 
@@ -19,19 +21,51 @@ static BOOL RNSPanWaitsForEdgeSwipe(UIGestureRecognizer *otherGestureRecognizer,
 
 - (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer
 {
+  RNSStackNavigationController *navigationController = _navigationController;
   // Read from UIKit, not from the stack model: a push queued behind a running transition makes the
   // model longer than the stack the recognizer pops. Unlike UIKit's delegate, allows a swipe with the
   // bar hidden.
-  RNSStackNavigationController *navigationController = _navigationController;
-  BOOL shouldBegin = navigationController.viewControllers.count > 1;
+  if (navigationController.viewControllers.count <= 1) {
+    return NO;
+  }
+  // Read for every swipe, so a prop change applies to the next one. The top screen comes from UIKit for the reason
+  // above.
+  id<RNSStackContainerItemConfigProviding> topConfig = [self topScreenConfigProvider];
+  if (topConfig != nil) {
+    if (!topConfig.backGestureEnabled) {
+      return NO;
+    }
+    if (!topConfig.fullScreenBackGestureEnabled && [self isContentPopGestureRecognizer:gestureRecognizer]) {
+      return NO;
+    }
+  }
   // Below iOS 26 UIKit decides when the recognizer begins whether the swipe's pop follows the finger, so the finish
   // in `popViewControllerAnimated:` would come too late (undocumented). From 26 a finish here could end our
   // transition for a swipe that never pops.
   if (@available(iOS 26.0, *)) {
-  } else if (shouldBegin) {
+  } else {
     [navigationController finishRunningCustomTransition];
   }
-  return shouldBegin;
+  return YES;
+}
+
+// Nil when the top is not a stack screen or its view is gone; the gate then allows the swipe.
+- (nullable id<RNSStackContainerItemConfigProviding>)topScreenConfigProvider
+{
+  UIViewController *top = _navigationController.topViewController;
+  return [top isKindOfClass:RNSStackScreenController.class]
+      ? static_cast<RNSStackScreenController *>(top).configProvider
+      : nil;
+}
+
+- (BOOL)isContentPopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
+{
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  if (@available(iOS 26.0, *)) {
+    return gestureRecognizer == _navigationController.interactiveContentPopGestureRecognizer;
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  return NO;
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
