@@ -169,7 +169,9 @@ export interface FormSheetPropsBase {
    * @remarks
    * When `false`, the sheet fills the screen in a compact-height environment.
    * When `true`, it stays attached to the bottom edge and is as wide as the
-   * safe area. It has no effect in a regular-height environment.
+   * safe area, unless
+   * {@link FormSheetPropsIOS.widthFollowsPreferredContentSizeWhenEdgeAttached | ios.widthFollowsPreferredContentSizeWhenEdgeAttached}
+   * is set. It has no effect in a regular-height environment.
    *
    * @defaultValue `false`
    * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersedgeattachedincompactheight | UISheetPresentationController.prefersEdgeAttachedInCompactHeight}

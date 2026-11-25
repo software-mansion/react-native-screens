@@ -34,13 +34,15 @@ export interface FormSheetPropsIOS {
    * Preferred size of the sheet, in density-independent pixels.
    *
    * @remarks
-   * On iPad, it sets the size of the centered panel the sheet presents as.
-   * While the sheet is attached to the bottom edge (in compact width, or in
-   * compact height with `prefersEdgeAttachedInCompactHeight`), its height
-   * comes from `detents`, and its width follows this size only when
-   * `widthFollowsPreferredContentSizeWhenEdgeAttached` is `true`. If not set,
-   * the system's default size is used.
+   * In a regular-width and regular-height environment, such as iPad in full
+   * screen, it sets the size of the centered panel the sheet presents as. On
+   * iOS 26 and later, the system may make the panel slightly taller than
+   * requested. While the sheet is attached to the bottom edge, its height
+   * comes from `detents`, and its width follows this size only in a
+   * compact-height environment with `prefersEdgeAttachedInCompactHeight`,
+   * when `widthFollowsPreferredContentSizeWhenEdgeAttached` is `true`.
    *
+   * @defaultValue The system's default size is used.
    * @see {@link https://developer.apple.com/documentation/uikit/uiviewcontroller/preferredcontentsize | UIViewController.preferredContentSize}
    * @platform ios
    */
@@ -48,11 +50,16 @@ export interface FormSheetPropsIOS {
 
   /**
    * Determines whether the width of the sheet follows the width of
-   * `preferredContentSize` while the sheet is attached to the bottom edge.
+   * `preferredContentSize` while the sheet is attached to the bottom edge in
+   * a compact-height environment, such as iPhone in landscape.
    *
    * @remarks
-   * When `false`, a sheet attached to the bottom edge is as wide as the safe
-   * area. It has no effect without `preferredContentSize`.
+   * It requires `prefersEdgeAttachedInCompactHeight`. In a compact-width and
+   * regular-height environment, such as iPhone in portrait, it has no effect:
+   * the sheet is as wide as the safe area. When `false`, a sheet attached to
+   * the bottom edge is as wide as the safe area. When `true` without
+   * `preferredContentSize`, the sheet takes the system's default form sheet
+   * width, which can differ from its width when `false`.
    *
    * @defaultValue `false`
    * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/widthfollowspreferredcontentsizewhenedgeattached | UISheetPresentationController.widthFollowsPreferredContentSizeWhenEdgeAttached}
