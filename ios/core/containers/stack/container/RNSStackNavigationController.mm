@@ -258,12 +258,18 @@
 #if !TARGET_OS_TV
 - (nonnull NSArray<UIGestureRecognizer *> *)systemPopGestureRecognizers
 {
+  NSMutableArray<UIGestureRecognizer *> *recognizers = [NSMutableArray new];
+  if (self.interactivePopGestureRecognizer != nil) {
+    [recognizers addObject:self.interactivePopGestureRecognizer];
+  }
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
   if (@available(iOS 26.0, *)) {
-    return @[ self.interactivePopGestureRecognizer, self.interactiveContentPopGestureRecognizer ];
+    if (self.interactiveContentPopGestureRecognizer != nil) {
+      [recognizers addObject:self.interactiveContentPopGestureRecognizer];
+    }
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
-  return @[ self.interactivePopGestureRecognizer ];
+  return recognizers;
 }
 #endif // !TARGET_OS_TV
 
