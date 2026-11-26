@@ -8,6 +8,7 @@ import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
 import android.view.MenuItem
+import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.view.children
@@ -34,6 +35,10 @@ internal class TabsAppearanceApplicator(
         item: TabsContainerItem,
         defaults: TabsAppearanceDefaults,
     ): Float = item.appearance?.tabBarItemIconSize?.takeIf { it > 0f } ?: defaultIconSizeDp(defaults)
+
+    @get:SuppressLint("RestrictedApi")
+    private val itemViews: Sequence<NavigationBarItemView>
+        get() = bottomNavigationView.menuViewGroup.children.filterIsInstance<NavigationBarItemView>()
 
     // Material allows only one icon size for all items; iconBoxDp is the largest effective per-tab size.
     internal fun applyIconBox(iconBoxDp: Float) {
@@ -173,6 +178,26 @@ internal class TabsAppearanceApplicator(
         bottomNavigationView.itemActiveIndicatorColor =
             tabBarAppearance?.tabBarItemActiveIndicatorColor?.let(ColorStateList::valueOf)
                 ?: defaults.activeIndicatorColor
+    }
+
+    // Material gives each pill's drawable two owners: the pill view draws it as its background and the item's
+    // ripple uses it as its mask. The drawable has one size, set by both: the pill view to the pill, the ripple
+    // to the icon box. After a ripple, a redraw without a new layout (rotation, screen off and on) draws the
+    // pill at the icon box's size, so the pill view gets its own copy (undocumented, Material 1.14.0).
+    @SuppressLint("RestrictedApi", "PrivateResource") // NavigationBarItemView; the pill view has no public id.
+    internal fun separateActiveIndicatorsFromRipples() {
+        for (itemView in itemViews) {
+            val drawable = itemView.activeIndicatorDrawable ?: continue
+            val indicatorView =
+                itemView
+                    .findViewById<View>(R.id.navigation_bar_item_active_indicator_view)
+                    ?.takeIf { it.background === drawable } ?: continue
+            // A drawable notifies one callback, and a ripple built around it takes that role from the pill view.
+            // A pill view that already holds its own copy stays the callback and is skipped.
+            if (drawable.callback !== indicatorView) {
+                indicatorView.background = drawable.constantState?.newDrawable()?.mutate() ?: continue
+            }
+        }
     }
 
     @SuppressLint("PrivateResource") // The label views have no public ids.

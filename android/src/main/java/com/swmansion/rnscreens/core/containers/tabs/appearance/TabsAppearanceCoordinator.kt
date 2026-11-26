@@ -35,9 +35,9 @@ internal class TabsAppearanceCoordinator(
     }
 
     /**
-     * Applies the bar-wide appearance (icon box, shared colours and visibility) and returns the icon
-     * box the menu items are sized in. Menu items whose icons depend on a changed icon box are
-     * invalidated.
+     * Applies the bar-wide appearance (icon box, shared colours and visibility), gives every pill its own
+     * drawable, and returns the icon box the menu items are sized in. Menu items whose icons depend on a
+     * changed icon box are invalidated.
      */
     internal fun updateBarAppearance(
         appearance: TabsAppearance?,
@@ -51,6 +51,9 @@ internal class TabsAppearanceCoordinator(
         }
         appearanceApplicator.applyIconBox(iconBoxDp)
         appearanceApplicator.updateSharedAppearance(appearance, defaults, isTabBarHidden)
+        // After the shared colors, whose setters build new item ripples (NavigationBarItemView
+        // .refreshItemBackground). A new ripple shares the pill's drawable again, even a copy from an earlier pass.
+        appearanceApplicator.separateActiveIndicatorsFromRipples()
         return iconBoxDp
     }
 
