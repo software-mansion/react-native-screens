@@ -212,6 +212,22 @@ Android specific notes:
 
 ---
 
+### Active indicator size after a redraw
+
+1. Switch to the **Sized** tab, then back to the **Controls** tab.
+
+   - [ ] The **Controls** pill is shorter than the **Sized** pill: 32dp tall.
+
+2. Rotate the device to landscape, then back to portrait.
+
+   - [ ] The **Controls** pill is still 32dp tall.
+
+3. Go to the device home screen, then reopen the app from the recent apps.
+
+   - [ ] The **Controls** tab is selected and its pill is still 32dp tall.
+
+---
+
 ### Runtime `tabBarItemIconSize` change
 
 1. Select `32` in the **tabBarItemIconSize** picker.
