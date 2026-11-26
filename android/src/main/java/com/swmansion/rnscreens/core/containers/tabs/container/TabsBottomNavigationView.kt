@@ -1,10 +1,13 @@
 package com.swmansion.rnscreens.core.containers.tabs.container
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.children
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarItemView
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsItemInvalidationFlags
 
 /**
@@ -44,6 +47,14 @@ open class TabsBottomNavigationView(
     internal fun resetMenuItemStates() {
         menuItemStates.clear()
     }
+
+    // endregion
+
+    // region Item views
+
+    @get:SuppressLint("RestrictedApi")
+    internal val itemViews: Sequence<NavigationBarItemView>
+        get() = menuViewGroup.children.filterIsInstance<NavigationBarItemView>()
 
     // endregion
 
