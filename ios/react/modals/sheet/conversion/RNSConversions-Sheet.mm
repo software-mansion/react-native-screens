@@ -10,6 +10,8 @@ RNSSheetPresentationStyle RNSSheetPresentationStyleFromHostProp(react::RNSSheetH
 {
   switch (presentationStyle) {
     using enum react::RNSSheetHostPresentationStyle;
+    case Automatic:
+      return RNSSheetPresentationStyleAutomatic;
     case PageSheet:
       return RNSSheetPresentationStylePageSheet;
     case FormSheet:

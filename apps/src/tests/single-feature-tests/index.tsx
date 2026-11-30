@@ -13,6 +13,7 @@ import StackV4ScenarioGroup from './stack-v4';
 import ScrollViewMarkerScenarioGroup from './scroll-view-marker';
 import FormSheetScenarioGroup from './form-sheet';
 import PageSheetScenarioGroup from './page-sheet';
+import ModalScenarioGroup from './modal';
 import ContainedModalScenarioGroup from './contained-modal';
 import FullScreenModalScenarioGroup from './full-screen-modal';
 import ScrollToTopGuardScenarioGroup from './scroll-to-top-guard';
@@ -26,6 +27,7 @@ export * from './stack-v4';
 export * from './scroll-view-marker';
 export * from './form-sheet';
 export * from './page-sheet';
+export * from './modal';
 export * from './contained-modal';
 export * from './full-screen-modal';
 export * from './scroll-to-top-guard';
@@ -38,6 +40,7 @@ export const COMPONENT_SCENARIOS = {
   ScrollViewMarker: ScrollViewMarkerScenarioGroup,
   FormSheet: FormSheetScenarioGroup,
   PageSheet: PageSheetScenarioGroup,
+  Modal: ModalScenarioGroup,
   ContainedModal: ContainedModalScenarioGroup,
   FullScreenModal: FullScreenModalScenarioGroup,
   ScrollToTopGuard: ScrollToTopGuardScenarioGroup,
