@@ -21,6 +21,14 @@ const ANIMATION_OPTIONS = [
     animation: { type: 'preset', name: 'slideFromRight', duration: 100 },
   },
   {
+    label: 'slideFromRight decelerateQuint',
+    animation: {
+      type: 'preset',
+      name: 'slideFromRight',
+      easing: 'decelerateQuint',
+    },
+  },
+  {
     label: 'slide + dim 50%',
     animation: {
       type: 'custom',

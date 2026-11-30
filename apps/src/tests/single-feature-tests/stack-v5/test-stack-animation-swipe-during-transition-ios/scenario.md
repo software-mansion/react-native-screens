@@ -29,9 +29,6 @@ across the screen pops exactly one screen.
 - Every push and pop lasts 2 seconds. Start each swipe described with "while"
   before that transition ends; wait for every other transition to finish
   before the next action.
-- **Known issue:** "Blue" and "Red" lag behind the finger in the first half
-  of a swipe and run ahead of it in the second: with the finger at a quarter of
-  the width, the left edge of the screen is at about a seventh.
 
 ## Steps
 
