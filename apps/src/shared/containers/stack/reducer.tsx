@@ -1,5 +1,4 @@
 import { Provenance } from 'react-native-screens';
-import { RNSLog } from 'react-native-screens/private';
 import type {
   BatchedNavigationAction,
   NavigationAction,
@@ -74,13 +73,13 @@ export function navigationStateReducerWithLogging(
   state: StackNavigationState,
   action: NavigationAction,
 ): StackNavigationState {
-  RNSLog.log(`[Stack] Handling action: ${safeStringify(action)}`);
-  RNSLog.log(`[Stack] BEFORE state: ${safeStringify(state, 2)}`);
+  console.debug(`[Stack] Handling action: ${safeStringify(action)}`);
+  console.debug(`[Stack] BEFORE state: ${safeStringify(state, 2)}`);
   const newState = navigationStateReducer(state, action);
   if (state === newState) {
-    RNSLog.log('[Stack] AFTER state: unchanged');
+    console.debug('[Stack] AFTER state: unchanged');
   } else {
-    RNSLog.log(`[Stack] AFTER state: ${safeStringify(newState, 2)}`);
+    console.debug(`[Stack] AFTER state: ${safeStringify(newState, 2)}`);
   }
   return newState;
 }
@@ -134,7 +133,7 @@ function applyJsAction(
       return navigationActionSetOptionsHandler(state, action);
     default: {
       const unknownAction: never = action;
-      RNSLog.error(
+      console.error(
         `[Stack] Unhandled navigation action: ${safeStringify(unknownAction)}`,
       );
       return state;
@@ -161,7 +160,7 @@ function navigationActionPushHandler(
 
   if (preloadedRouteIndex !== NOT_FOUND_INDEX) {
     const route = state.routes[preloadedRouteIndex];
-    RNSLog.info(`[Stack] Route ${route.name} already rendered, pushing it`);
+    console.info(`[Stack] Route ${route.name} already rendered, pushing it`);
     return {
       ...state,
       routes: state.routes.toSpliced(preloadedRouteIndex, 1, {
@@ -198,7 +197,7 @@ function navigationActionPopHandler(
   const desiredStack = getDesiredStack(state);
 
   if (!desiredStack.includes(action.routeKey)) {
-    RNSLog.warn(
+    console.warn(
       `[Stack] Can not perform pop action on route: ${action.routeKey} - it is not in the stack!`,
     );
     return state;
@@ -207,7 +206,7 @@ function navigationActionPopHandler(
   // An empty stack can not be requested, so popping the last route is
   // delegated to the parent container.
   if (desiredStack.length <= 1) {
-    RNSLog.warn(
+    console.warn(
       `[Stack] Can not perform pop action on route: ${action.routeKey} - at least one route must be present`,
     );
     if (
@@ -241,7 +240,7 @@ function navigationActionPreloadHandler(
   );
 
   if (!routeConfig) {
-    RNSLog.error(
+    console.error(
       `[Stack] Can not perform 'preload' action - route config with name: ${action.routeName} not found!`,
     );
     return state;
@@ -304,7 +303,7 @@ function navStateChangedHandler(
     state.confirmedState.provenance === provenance &&
     areStacksEqual(state.confirmedState.stack, stack)
   ) {
-    RNSLog.warn(
+    console.warn(
       `[Stack] Duplicated state confirmation event! ${safeStringify(
         action.event,
       )}`,
@@ -360,7 +359,7 @@ function navStateRequestRejectedHandler(
 
   if (!isCurrentRequest) {
     // A newer request is already on its way, and it carries the whole intent.
-    RNSLog.info(
+    console.info(
       `[Stack] An older request was rejected (${rejectionReason}), waiting for the current one`,
     );
     return newState;
@@ -372,7 +371,7 @@ function navStateRequestRejectedHandler(
       // applied. Apply the intent again on top of the reported state.
       const desiredStack = getDesiredStack(newState);
       if (areStacksEqual(desiredStack, newState.confirmedState.stack)) {
-        RNSLog.info(
+        console.info(
           '[Stack] Stale request: nothing left to apply on top of the current state',
         );
         return stateWithSettledRequest(newState);
@@ -381,14 +380,14 @@ function navStateRequestRejectedHandler(
         newState.staleRequestApplicationAttempts >=
         MAX_STALE_REQUEST_APPLICATION_ATTEMPTS
       ) {
-        RNSLog.error(
+        console.error(
           `[Stack] Stale request: giving up after ${MAX_STALE_REQUEST_APPLICATION_ATTEMPTS} attempts, dropping the intent ${safeStringify(
             newState.intent,
           )}`,
         );
         return stateWithSettledRequest(newState);
       }
-      RNSLog.info(
+      console.info(
         `[Stack] Stale request: applying the intent again on top of ${safeStringify(
           newState.confirmedState,
         )}`,
@@ -406,7 +405,7 @@ function navStateRequestRejectedHandler(
       return stateWithSettledRequest(newState);
     }
     case 'invalid': {
-      RNSLog.error(
+      console.error(
         `[Stack] The host rejected request ${safeStringify(
           newState.request,
         )} as invalid. This is a bug in the navigator.`,
@@ -417,7 +416,7 @@ function navStateRequestRejectedHandler(
       // Not retried: a reason this navigator does not know is treated like
       // `'invalid'`.
       const unknownReason: never = rejectionReason;
-      RNSLog.error(
+      console.error(
         `[Stack] The host rejected request ${safeStringify(
           newState.request,
         )} for an unknown reason: ${safeStringify(unknownReason)}`,
@@ -444,7 +443,7 @@ function screensReleasedHandler(
       state.confirmedState.stack.includes(key) ||
       desiredStack.includes(key)
     ) {
-      RNSLog.warn(
+      console.warn(
         `[Stack] Screen ${key} was released, but it is still in the stack. Keeping it rendered.`,
       );
       keysToKeep.add(key);
@@ -503,7 +502,7 @@ function applyIntent(
       }
       default: {
         const unknownStep: never = step;
-        RNSLog.error(
+        console.error(
           `[Stack] Unhandled intent step: ${safeStringify(unknownStep)}`,
         );
         return currentStack;

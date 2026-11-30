@@ -23,7 +23,6 @@ import {
 } from './contexts/StackNavigationContext';
 import {
   type NativeComponentGenericRef,
-  RNSLog,
   useRenderDebugInfo,
 } from 'react-native-screens/private';
 import { useParentNavigationEffect } from './hooks/useParentNavigationEffect';
@@ -65,7 +64,7 @@ export function StackContainer<
   const onNavStateChangedCallback = React.useCallback(
     (event: NativeSyntheticEvent<StackNavStateChangedEvent>) => {
       onNavStateChanged?.(event);
-      RNSLog.log(
+      console.log(
         `[Stack] onNavStateChanged: ${JSON.stringify(event.nativeEvent)}`,
       );
       navActionDispatch({
@@ -79,7 +78,7 @@ export function StackContainer<
   const onNavStateRequestRejectedCallback = React.useCallback(
     (event: NativeSyntheticEvent<StackNavStateRequestRejectedEvent>) => {
       onNavStateRequestRejected?.(event);
-      RNSLog.log(
+      console.log(
         `[Stack] onNavStateRequestRejected: ${JSON.stringify(
           event.nativeEvent,
         )}`,
@@ -95,7 +94,7 @@ export function StackContainer<
   const onScreensReleasedCallback = React.useCallback(
     (event: NativeSyntheticEvent<StackScreensReleasedEvent>) => {
       onScreensReleased?.(event);
-      RNSLog.log(
+      console.log(
         `[Stack] onScreensReleased: ${JSON.stringify(event.nativeEvent)}`,
       );
       navActionDispatch({
