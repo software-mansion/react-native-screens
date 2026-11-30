@@ -41,9 +41,17 @@ export type StackRouteConfig = {
 export type StackRoute = Omit<StackRouteConfig, 'element'> & {
   routeKey: StackScreenProps['screenKey'];
   /**
-   * Whether the route was preloaded and has not been pushed since. Such a
-   * route is rendered, but it is not in the stack, and `push` of a route with
-   * the same name reuses it instead of creating a new one.
+   * Whether the route was preloaded and has not entered the stack since,
+   * whether through a JS push or because the host pushed it on its own. Such
+   * a route is rendered, but it is not in the stack, and `push` of a route
+   * with the same name reuses it instead of creating a new one.
+   *
+   * @remarks
+   * The flag tells an idle preloaded route, which stays rendered, apart from
+   * a route rendered for a push that never reached the stack (e.g. a push
+   * followed by a pop before the host applied either), which is unmounted
+   * once the request is answered. Neither is in the stack or retiring, so
+   * the keys alone can't tell them apart.
    */
   isPreloaded: boolean;
 };

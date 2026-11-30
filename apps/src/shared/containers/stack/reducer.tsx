@@ -551,7 +551,8 @@ function stateWithSettledRequest(
 
 /**
  * Adopts a state reported by the host. Keys that left the stack are
- * retiring until the host releases them.
+ * retiring until the host releases them, and preloaded routes whose keys
+ * entered it are no longer preloaded.
  */
 function stateWithConfirmedState(
   state: StackNavigationState,
@@ -572,8 +573,22 @@ function stateWithConfirmedState(
     ...removedKeys.filter(key => !state.retiringKeys.includes(key)),
   ];
 
+  // A preloaded route can enter the stack without a JS push, e.g. when the
+  // host pushes it on its own. From then on it is an ordinary route: `push`
+  // must not reuse it, and it is unmounted once released.
+  const routes = state.routes.some(
+    route => route.isPreloaded && confirmedState.stack.includes(route.routeKey),
+  )
+    ? state.routes.map(route =>
+        route.isPreloaded && confirmedState.stack.includes(route.routeKey)
+          ? { ...route, isPreloaded: false }
+          : route,
+      )
+    : state.routes;
+
   return {
     ...state,
+    routes,
     confirmedState: {
       stack: [...confirmedState.stack],
       provenance: confirmedState.provenance,
