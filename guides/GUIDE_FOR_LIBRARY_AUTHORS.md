@@ -525,6 +525,7 @@ The children will render in the center of the native navigation bar.
 The children will render on the right-hand or left-hand side of the navigation bar (or on the opposite side in case LTR locales are set on the user's device). Supports these properties:
 
 - `hidesSharedBackground?: boolean` - Hide shared background (iOS 26+). Read more: https://developer.apple.com/documentation/uikit/uibarbuttonitem/hidessharedbackground
+- `axisBehavior?: 'automatic' | 'horizontalOnly' | 'verticalPreferred'` - Controls whether the item can move into the vertical bar on iPhone Duo (iOS 27.1+). With the default `automatic`, an item with a custom view stays in the horizontal bar. Read more: https://developer.apple.com/documentation/uikit/uibarbuttonitem/axisbehavior-swift.property
 
 #### `ScreenStackHeaderSearchBarView`
 
