@@ -35,9 +35,8 @@ button pops with the preset.
 - While both screens are translucent the background behind them shows through
   faintly: on Android the window background, on iOS the app's background behind
   the stack (in this example app: white in light mode, black in dark mode).
-- **Known issue:** iOS: during a back swipe "Blue" changes only slightly
-  while the finger crosses the first third of the width, then catches up with
-  the finger.
+- With the finger (iOS): the pop advances evenly as the finger moves, without
+  the preset's easing.
 - **Known issue:** on iOS 26 and later a back swipe that starts away from the
   screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 

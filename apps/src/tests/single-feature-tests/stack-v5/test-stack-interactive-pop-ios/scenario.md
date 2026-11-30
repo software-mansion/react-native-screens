@@ -22,18 +22,15 @@
 Verify the back swipe of a screen pushed with a custom `animation`. Pass: the
 screen's own pop animation follows the finger, a release past the middle or a
 flick pops it, a short release keeps it, both settle within about half a
-second whatever the animation's duration, and in an `rtl` stack the swipe starts
-at the right screen edge.
+second whatever the animation's duration, a pop by button keeps the animation's
+curve, and in an `rtl` stack the swipe starts at the right screen edge.
 
 ## Note
 
 - Wait for every transition to finish before the next action.
 - Follows the finger: the screen moves or fades while the finger moves and
-  stops when the finger stops.
-- **Known issue:** with `fade` "Blue" changes only slightly while the finger
-  crosses the first third of the width; with the `slideFromRight` options the
-  left edge of "Blue" lags behind the finger in the first half of the swipe and
-  runs ahead of it in the second.
+  stops when the finger stops. A sliding screen keeps its left edge under the
+  finger.
 - **Known issue:** on iOS 26 and later a back swipe that starts away from the
   screen edge plays the `default` slide, whatever the animation (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 - **Known issue:** the back swipe of a `none` screen slides like a `default`
@@ -83,7 +80,7 @@ at the right screen edge.
 
 ---
 
-### Long and short animations
+### Long, short and eased animations
 
 1. Tap "Pop", set "next push" to `slideFromRight 2000 ms`, tap "Push Blue",
    then swipe in from the left screen edge to a quarter of the width and
@@ -99,13 +96,21 @@ at the right screen edge.
    - [ ] Only "Home" is shown.
 
 3. Set "next push" to `slideFromRight 100 ms`, tap "Push Blue", then swipe in
-   from the left screen edge to the middle and hold.
+   from the left screen edge to the right screen edge and release.
 
-   - [ ] The left edge of "Blue" is near the middle of the screen.
    - [ ] "Blue" follows the finger (see Note).
+   - [ ] Only "Home" is shown.
 
-4. Move the finger to the right screen edge and release.
+4. Set "next push" to `slideFromRight decelerateQuint`, tap "Push Blue", then
+   swipe in from the left screen edge to a third of the width and hold.
 
+   - [ ] The left edge of "Blue" stays under the finger.
+   - [ ] "Home" is visible to the left of "Blue".
+
+5. Release the finger, then tap "Pop".
+
+   - [ ] "Blue" slides out to the right, fast at first and slowing down near
+         the right edge.
    - [ ] Only "Home" is shown.
 
 ---
