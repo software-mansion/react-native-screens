@@ -37,10 +37,8 @@ the back button menu pop with the preset.
   the end.
 - "As one band" means the two screens travel together with their edges
   touching, so no window background shows between them.
-- **Known issue:** iOS: during a back swipe with `slideFromRight` the screens
-  lag behind the finger in the first half and run ahead of it in the second:
-  with the finger at a quarter of the width, the left edge of "Blue" is at
-  about a seventh.
+- With the finger (iOS): the pop advances evenly as the finger moves, without
+  the preset's easing.
 - **Known issue:** on iOS 26 and later a back swipe that starts away from the
   screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 

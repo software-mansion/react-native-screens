@@ -35,9 +35,8 @@ and `iosFromLeft` do not.
   is white, not grey.
 - As one band: the two screens travel together with their edges touching, so no
   window background shows between them.
-- **Known issue:** iOS: during a back swipe "Blue" runs ahead of the finger:
-  with the finger at the middle of the screen, the left edge of "Blue" is
-  about four fifths across.
+- With the finger (iOS): the pop advances evenly as the finger moves, without
+  the preset's easing.
 - **Known issue:** on iOS 26 and later a back swipe that starts away from the
   screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
