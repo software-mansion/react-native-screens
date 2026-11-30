@@ -131,6 +131,14 @@ function navigationActionPushHandler(
   state: StackNavigationState,
   action: NavigationActionPush,
 ): StackNavigationState {
+  // A push does not edit a stack. It appends a step to `state.intent`, the
+  // changes JS made that the host has not confirmed yet. The desired stack
+  // (and so the next request) is `confirmedState.stack` with those steps
+  // applied, see `getDesiredStack`. Keeping the steps, not only the
+  // resulting stack, lets the navigator apply them again on top of a newer
+  // state after a `'stale'` rejection. The step names the route by key, so
+  // applying it again never creates another route.
+
   // 1 - Reuse a preloaded route, if there is one.
   const preloadedRouteIndex = state.routes.findIndex(
     route => route.name === action.routeName && route.isPreloaded,
