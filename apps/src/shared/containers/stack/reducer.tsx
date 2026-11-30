@@ -117,6 +117,13 @@ function applyJsAction(
       return navigationActionPreloadHandler(state, action);
     case 'set-options':
       return navigationActionSetOptionsHandler(state, action);
+    default: {
+      const unknownAction: never = action;
+      RNSLog.error(
+        `[Stack] Unhandled navigation action: ${safeStringify(unknownAction)}`,
+      );
+      return state;
+    }
   }
 }
 
@@ -366,6 +373,17 @@ function navStateRequestRejectedHandler(
       );
       return stateWithSettledRequest(newState);
     }
+    default: {
+      // Not retried: a reason this navigator does not know is treated like
+      // `'invalid'`.
+      const unknownReason: never = rejectionReason;
+      RNSLog.error(
+        `[Stack] The host rejected request ${safeStringify(
+          newState.request,
+        )} for an unknown reason: ${safeStringify(unknownReason)}`,
+      );
+      return stateWithSettledRequest(newState);
+    }
   }
 }
 
@@ -442,6 +460,13 @@ function applyIntent(
           return currentStack;
         }
         return currentStack.filter(key => key !== step.routeKey);
+      }
+      default: {
+        const unknownStep: never = step;
+        RNSLog.error(
+          `[Stack] Unhandled intent step: ${safeStringify(unknownStep)}`,
+        );
+        return currentStack;
       }
     }
   }, stack);
