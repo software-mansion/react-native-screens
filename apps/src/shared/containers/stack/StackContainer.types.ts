@@ -161,8 +161,25 @@ export type StackNavigationState = {
    */
   request: StackNavStateRequest;
   /**
-   * Whether the host has not yet answered `request`, with either a matching
-   * `onNavStateChanged` or a rejection.
+   * Whether the host has not yet answered `request`, the latest request.
+   *
+   * @remarks
+   * Host events carry no `requestId`, so an answer is matched to `request`
+   * by its payload:
+   * - a `'programmaticJs'` `onNavStateChanged` answers it when its `stack`
+   *   equals `request.stack`;
+   * - a rejection answers it when its `rejectedStack` and
+   *   `rejectedBaseProvenance` equal `request.stack` and
+   *   `request.baseProvenance`.
+   *
+   * An answer to an older request leaves the flag set. A confirmation of an
+   * older request only updates `confirmedState`; the intent is kept, so the
+   * desired stack still equals `request.stack`. A rejection of an older
+   * request is not acted on either: the latest request carries the whole
+   * intent and gets its own answer. Two consecutive requests always differ in
+   * `stack`, as a new request is made only when the desired stack changes, or
+   * in `baseProvenance`, as a request re-made after a `'stale'` rejection is
+   * based on the newer state.
    */
   isRequestInFlight: boolean;
   /**
