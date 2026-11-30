@@ -14,14 +14,14 @@ internal class SheetBehaviorController(
     private var currentDetentsCount: Int = 1
     private var lastEmittedDetentIndex: Int = SHEET_UNKNOWN_DETENT_INDEX
     private var lastStableState: Int = BottomSheetBehavior.STATE_COLLAPSED
-    private var lastSlideOffset: Float = 0f
+    private var lastState: Int = behavior.state
 
-    // `onSlide` reads a downward frame of a settle as Material hiding the sheet. That no longer holds
-    // once we cancel a hide or the detents change mid-settle, so detection stays off until the settle ends.
-    private var isSettleOwnedByController: Boolean = false
+    // Top of the sheet at the moment the user released it, kept until the first frame of the settle.
+    // Material doesn't expose the state it settles to, but that frame shows which way the sheet goes.
+    private var sheetTopOnRelease: Int? = null
 
     /**
-     * Invoked once Material starts sliding the sheet below its lowest detent to hide it, e.g. after a swipe down.
+     * Invoked once Material starts sliding a released sheet below its lowest detent to hide it, e.g. after a swipe down.
      * Return `true` to cancel hiding - the sheet settles back at its last stable detent.
      */
     internal var onHideAttempt: (() -> Boolean)? = null
@@ -32,9 +32,10 @@ internal class SheetBehaviorController(
                 bottomSheet: View,
                 newState: Int,
             ) {
-                if (newState != BottomSheetBehavior.STATE_SETTLING) {
-                    isSettleOwnedByController = false
-                }
+                val isRelease =
+                    lastState == BottomSheetBehavior.STATE_DRAGGING && newState == BottomSheetBehavior.STATE_SETTLING
+                sheetTopOnRelease = if (isRelease) bottomSheet.top else null
+                lastState = newState
                 rememberStateIfStable(newState)
 
                 val index = mapStateToDetentIndex(newState)
@@ -48,17 +49,14 @@ internal class SheetBehaviorController(
                 bottomSheet: View,
                 slideOffset: Float,
             ) {
-                // Only hiding settles the sheet downwards below its lowest detent. Material doesn't expose
-                // the state it settles to, and it reports STATE_HIDDEN only after the sheet left the screen.
-                val isHiding =
-                    behavior.state == BottomSheetBehavior.STATE_SETTLING &&
-                        !isSettleOwnedByController &&
-                        slideOffset < lastSlideOffset &&
-                        (behavior.skipCollapsed || slideOffset < 0f)
-                lastSlideOffset = slideOffset
+                val topOnRelease = sheetTopOnRelease ?: return
+                sheetTopOnRelease = null
+
+                // Only hiding settles the sheet downwards below its lowest detent. Material reports
+                // STATE_HIDDEN only after the sheet left the screen.
+                val isHiding = bottomSheet.top > topOnRelease && (behavior.skipCollapsed || slideOffset < 0f)
 
                 if (isHiding && onHideAttempt?.invoke() == true) {
-                    isSettleOwnedByController = true
                     behavior.state = lastStableState
                 }
             }
@@ -130,10 +128,6 @@ internal class SheetBehaviorController(
 
         if (sheetAvailableSpace <= 0) {
             return
-        }
-
-        if (behavior.state == BottomSheetBehavior.STATE_SETTLING) {
-            isSettleOwnedByController = true
         }
 
         if (detents.isFitToContents) {
