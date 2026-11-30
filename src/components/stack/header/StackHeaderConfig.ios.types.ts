@@ -168,6 +168,47 @@ export interface StackHeaderSupportsVisibilityPriorityIOS {
 }
 
 /**
+ * Bar axes a header item supports.
+ *
+ * @remarks
+ * The system can show a vertical bar next to the horizontal navigation bar,
+ * for example on iPhone Duo.
+ *
+ * The following values are supported:
+ * - `'automatic'` — the system decides from the item's content.
+ * - `'horizontalOnly'` — the item stays in the horizontal bar and is hidden
+ *   when no horizontal bar is present.
+ * - `'verticalPreferred'` — the item prefers the vertical bar when both bars
+ *   are present.
+ *
+ * @see {@link https://developer.apple.com/documentation/uikit/uibarbuttonitem/axisbehavior-swift.property | UIBarButtonItem.axisBehavior}
+ */
+export type StackHeaderItemAxisBehaviorIOS =
+  | 'automatic'
+  | 'horizontalOnly'
+  | 'verticalPreferred';
+
+/**
+ * Field of a header item that sets the bar axes it supports.
+ */
+export interface StackHeaderSupportsAxisBehaviorIOS {
+  /**
+   * Decides whether the item can move into the vertical bar.
+   *
+   * @remarks
+   * When both a horizontal and a vertical bar are present, the system places
+   * each item in one of them. With `'automatic'`, a button item with an icon
+   * goes to the vertical bar, while a custom item
+   * ({@link StackHeaderCustomItemIOS.render | render}) stays in the horizontal
+   * bar.
+   *
+   * @defaultValue `'automatic'`
+   * @platform ios >= 27.1
+   */
+  axisBehavior?: StackHeaderItemAxisBehaviorIOS | undefined;
+}
+
+/**
  * Field of a header item that identifies it across screens for transition
  * animations.
  */
@@ -208,7 +249,8 @@ export interface StackHeaderButtonItemIOS
     StackHeaderSupportsMenuIOS,
     StackHeaderSupportsIdentifierIOS,
     StackHeaderSupportsInlineVisualModificationsIOS,
-    StackHeaderSupportsVisibilityPriorityIOS {
+    StackHeaderSupportsVisibilityPriorityIOS,
+    StackHeaderSupportsAxisBehaviorIOS {
   /**
    * Marks this object as a button item definition.
    *
@@ -282,7 +324,8 @@ export interface StackHeaderCustomItemIOS
     StackHeaderSupportsMenuIOS,
     StackHeaderSupportsIdentifierIOS,
     StackHeaderSupportsInlineVisualModificationsIOS,
-    StackHeaderSupportsVisibilityPriorityIOS {
+    StackHeaderSupportsVisibilityPriorityIOS,
+    StackHeaderSupportsAxisBehaviorIOS {
   /**
    * Marks this object as a custom item definition.
    *
