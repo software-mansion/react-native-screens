@@ -60,6 +60,23 @@
       return NO;
     }
   }
+  // While UIKit plays its own transition the swipe stays UIKit's, as on a `default` screen: UIKit finishes that
+  // transition inside the swipe's pop call (undocumented), and a change waiting for it would otherwise start with the
+  // stack's interactive transition. Below 26 nobody takes it, on purpose: UIKit 18 begins the swipe, but the pop it
+  // issues then is queued and never follows the finger, and with the finger lifted early the app stops responding.
+  if ([navigationController isUIKitTransitionRunning]) {
+    if (@available(iOS 26.0, *)) {
+      return gestureRecognizer != navigationController.customTransitionPopGestureRecognizer;
+    }
+    return NO;
+  }
+  // The edge swipe of a screen whose pop the stack plays itself drives that transition, and UIKit's edge recognizer
+  // plays UIKit's own pop. The content swipe stays UIKit's on every screen.
+  if ([self isEdgePopGestureRecognizer:gestureRecognizer] &&
+      (gestureRecognizer == navigationController.customTransitionPopGestureRecognizer) !=
+          [navigationController isSwipePopCustom]) {
+    return NO;
+  }
   return YES;
 }
 
@@ -70,6 +87,12 @@
   return [top isKindOfClass:RNSStackScreenController.class]
       ? static_cast<RNSStackScreenController *>(top).configProvider
       : nil;
+}
+
+- (BOOL)isEdgePopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
+{
+  return gestureRecognizer == _navigationController.interactivePopGestureRecognizer ||
+      gestureRecognizer == _navigationController.customTransitionPopGestureRecognizer;
 }
 
 - (BOOL)isContentPopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
@@ -87,8 +110,7 @@
 {
   // UIKit's own delegate makes every recognizer wait for the edge swipe; that priority is private and lost with any
   // other delegate (undocumented). The content pop recognizer needs no rule: UIKit's makes nothing wait.
-  return gestureRecognizer == _navigationController.interactivePopGestureRecognizer &&
-      [self shouldWaitForEdgeSwipe:otherGestureRecognizer];
+  return [self isEdgePopGestureRecognizer:gestureRecognizer] && [self shouldWaitForEdgeSwipe:otherGestureRecognizer];
 }
 
 - (BOOL)shouldWaitForEdgeSwipe:(UIGestureRecognizer *)recognizer

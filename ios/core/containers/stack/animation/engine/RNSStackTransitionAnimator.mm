@@ -82,7 +82,8 @@
   // `finishAnimationAtPosition:` needs a stopped animator, and its completion clears `_animator` within this call.
   UIViewPropertyAnimator *animator = _animator;
   [animator stopAnimation:NO];
-  [animator finishAnimationAtPosition:UIViewAnimatingPositionEnd];
+  // A cancelled swipe runs the animator in reverse, towards its start.
+  [animator finishAnimationAtPosition:animator.isReversed ? UIViewAnimatingPositionStart : UIViewAnimatingPositionEnd];
 }
 
 - (void)animationEnded:(BOOL)transitionCompleted
