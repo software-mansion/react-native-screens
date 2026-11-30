@@ -150,17 +150,17 @@ function navigationActionPushHandler(
   }
 
   // 2 - Render a new route in the same commit as the request.
-  const routeConfig = findRouteConfig(
+  const newRouteConfig = findRouteConfig(
     action.ctx.routeConfigs,
     action.routeName,
   );
-  if (routeConfig == null) {
+  if (newRouteConfig == null) {
     throw new Error(
       `[Stack] Unable to find route with name: ${action.routeName}`,
     );
   }
 
-  const newRoute = createRouteFromConfig(routeConfig, false);
+  const newRoute = createRouteFromConfig(newRouteConfig, false);
   return {
     ...state,
     routes: [...state.routes, newRoute],
