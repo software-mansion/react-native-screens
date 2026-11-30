@@ -1,34 +1,69 @@
 import type { StyleProp, ViewProps } from 'react-native';
 import type { EmptyEventPayload, NativeEventHandler } from '../../shared/types';
 import type {
-  SheetBackgroundEffect as FormSheetBackgroundEffect,
-  SheetDetentChangedEvent as FormSheetDetentChangedEvent,
-  SheetDetents as FormSheetDetents,
-  SheetInitialDetentIndex as FormSheetInitialDetentIndex,
-  SheetLargestUndimmedDetentIndex as FormSheetLargestUndimmedDetentIndex,
-  SheetNativeContainerStyleProps as FormSheetNativeContainerStyleProps,
-  SheetPreferredCornerRadius as FormSheetPreferredCornerRadius,
+  SheetDetentChangedEvent,
+  SheetDetents,
+  SheetInitialDetentIndex,
+  SheetLargestUndimmedDetentIndex,
+  SheetNativeContainerStyleProps,
+  SheetPreferredCornerRadius,
 } from '../sheet';
-
-// Renamed re-exports keep the shared declarations' typedocs visible on the
-// consumer side.
-export type {
-  SheetDetentChangedEvent as FormSheetDetentChangedEvent,
-  SheetDetents as FormSheetDetents,
-  SheetPreferredCornerRadius as FormSheetPreferredCornerRadius,
-  SheetLargestUndimmedDetentIndex as FormSheetLargestUndimmedDetentIndex,
-  SheetInitialDetentIndex as FormSheetInitialDetentIndex,
-  SheetBackgroundEffectBlurStyle as FormSheetBackgroundEffectBlurStyle,
-  SheetBackgroundEffectColor as FormSheetBackgroundEffectColor,
-  SheetBackgroundEffectBlur as FormSheetBackgroundEffectBlur,
-  SheetBackgroundEffect as FormSheetBackgroundEffect,
-  SheetNativeContainerStyleProps as FormSheetNativeContainerStyleProps,
-} from '../sheet';
+import type { FormSheetPropsIOS } from './FormSheet.ios.types';
 
 /**
- * Props for {@link FormSheet}.
+ * Payload of the form sheet's `onDetentChanged` event.
+ *
+ * @remarks
+ * See {@link SheetDetentChangedEvent} for its fields.
  */
-export interface FormSheetProps {
+export type FormSheetDetentChangedEvent = SheetDetentChangedEvent;
+
+/**
+ * Resting positions of a form sheet.
+ *
+ * @remarks
+ * Accepts any {@link SheetDetents} value.
+ */
+export type FormSheetDetents = SheetDetents;
+
+/**
+ * Corner radius of a form sheet.
+ *
+ * @remarks
+ * Accepts any {@link SheetPreferredCornerRadius} value.
+ */
+export type FormSheetPreferredCornerRadius = SheetPreferredCornerRadius;
+
+/**
+ * Largest detent of a form sheet at which the content underneath is not
+ * dimmed.
+ *
+ * @remarks
+ * Accepts any {@link SheetLargestUndimmedDetentIndex} value.
+ */
+export type FormSheetLargestUndimmedDetentIndex =
+  SheetLargestUndimmedDetentIndex;
+
+/**
+ * Detent a form sheet opens at.
+ *
+ * @remarks
+ * Accepts any {@link SheetInitialDetentIndex} value.
+ */
+export type FormSheetInitialDetentIndex = SheetInitialDetentIndex;
+
+/**
+ * Style of the native container hosting a form sheet's content.
+ *
+ * @remarks
+ * See {@link SheetNativeContainerStyleProps} for its fields.
+ */
+export type FormSheetNativeContainerStyleProps = SheetNativeContainerStyleProps;
+
+/**
+ * Cross-platform props for {@link FormSheet}.
+ */
+export interface FormSheetPropsBase {
   /**
    * Content of the sheet.
    *
@@ -52,15 +87,16 @@ export interface FormSheetProps {
    * Defines the resting positions of the sheet.
    *
    * @remarks
-   * If the prop is not set or the array is empty, the sheet has a single
-   * large detent. On Android, at most three detents are supported.
-   * `'fitToContents'` is supported on iOS 16+.
+   * An empty array also gives the sheet a single large detent. On Android, at
+   * most three detents are supported. `'fitToContents'` is supported on
+   * iOS 16+.
    *
    * @note
    * This is an implementation detail and may change. On iOS 15,
    * `'fitToContents'` falls back to a large detent, and only the system's
    * medium and large detents are used.
    *
+   * @defaultValue The sheet has a single large detent.
    * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detents | UISheetPresentationController.detents}
    * @platform android, ios
    */
@@ -127,6 +163,21 @@ export interface FormSheetProps {
   prefersScrollingExpandsWhenScrolledToEdge?: boolean | undefined;
 
   /**
+   * Determines whether the sheet stays attached to the bottom edge of the
+   * screen in a compact-height environment, such as iPhone in landscape.
+   *
+   * @remarks
+   * When `false`, the sheet fills the screen in a compact-height environment.
+   * When `true`, it stays attached to the bottom edge and is as wide as the
+   * safe area. It has no effect in a regular-height environment.
+   *
+   * @defaultValue `false`
+   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersedgeattachedincompactheight | UISheetPresentationController.prefersEdgeAttachedInCompactHeight}
+   * @platform ios
+   */
+  prefersEdgeAttachedInCompactHeight?: boolean | undefined;
+
+  /**
    * Prevents the user from dismissing the sheet natively by swiping down or
    * tapping the backdrop.
    *
@@ -148,20 +199,6 @@ export interface FormSheetProps {
   nativeContainerStyle?:
     | StyleProp<FormSheetNativeContainerStyleProps>
     | undefined;
-
-  /**
-   * Material the system renders behind the sheet's content.
-   *
-   * @remarks
-   * The material is drawn behind the native container, so an opaque
-   * `nativeContainerStyle.backgroundColor` covers it.
-   *
-   * @defaultValue `'automatic'`
-   * @see {@link FormSheetBackgroundEffect}
-   * @see {@link https://developer.apple.com/documentation/uikit/uipresentationcontroller/backgroundeffect | UIPresentationController.backgroundEffect}
-   * @platform ios >= 26.1
-   */
-  backgroundEffect?: FormSheetBackgroundEffect | undefined;
 
   // Events
 
@@ -249,4 +286,16 @@ export interface FormSheetProps {
    * @platform android, ios
    */
   onNativeDismissPrevented?: NativeEventHandler<EmptyEventPayload> | undefined;
+}
+
+/**
+ * Props for {@link FormSheet}.
+ */
+export interface FormSheetProps extends FormSheetPropsBase {
+  /**
+   * iOS-specific props.
+   *
+   * @platform ios
+   */
+  ios?: FormSheetPropsIOS | undefined;
 }

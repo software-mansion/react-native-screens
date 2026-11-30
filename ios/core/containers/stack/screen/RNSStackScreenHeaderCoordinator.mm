@@ -56,7 +56,7 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
     return;
   }
 
-  BOOL hidden = _configDataProvider == nil || _configDataProvider.hidden;
+  BOOL hidden = _configDataProvider == nil ? !_showsNavigationBarWithoutHeaderConfig : _configDataProvider.hidden;
   [navController.navigationBarCoordinator setHidden:hidden forNavigationController:navController animated:animated];
 }
 
@@ -616,6 +616,12 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
         RNSBarButtonItemVisibilityPriorityFromVisibilityPriority(item.visibilityPriority);
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
+
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+  if (@available(iOS 27.0, *)) {
+    barButtonItem.paddingRemoved = item.paddingRemoved;
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
 
   if (item.menu != nil && item.itemId != nil) {
     RNSStackHeaderMenuToggleStateTracker *tracker = [_trackerRegistry trackerForItemId:item.itemId];

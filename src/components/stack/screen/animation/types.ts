@@ -50,10 +50,57 @@ export type StackScreenAnimationLength = number | `${number}%`;
  * Name of a transition preset.
  *
  * @remarks
+ * Accepts any {@link StackScreenAnimationUntimedPresetName},
+ * {@link StackScreenAnimationTimedPresetName} or
+ * {@link StackScreenAnimationFadeFromEdgePresetName} value.
+ */
+export type StackScreenAnimationPresetName =
+  | StackScreenAnimationUntimedPresetName
+  | StackScreenAnimationTimedPresetName
+  | StackScreenAnimationFadeFromEdgePresetName;
+
+/**
+ * Options that change the timing of a preset.
+ */
+export interface StackScreenAnimationTimingOptions {
+  /**
+   * Replaces the preset's reference duration (the longer of its push and pop)
+   * in milliseconds; both are rescaled by the same factor.
+   *
+   * @platform android
+   */
+  duration?: number | undefined;
+  /**
+   * Replaces the curve of every animated property of the preset. A predictive
+   * back gesture always scrubs linearly with the finger.
+   *
+   * @platform android
+   */
+  easing?: StackScreenAnimationEasing | undefined;
+}
+
+/**
+ * Names of the {@link StackScreenAnimationPresetName | presets} that accept
+ * {@link StackScreenAnimationFadeFromEdgePresetRef.distance | distance} and the
+ * timing options.
+ *
+ * @remarks
  * The following values are supported:
- * - `'default'` — a cross-zoom below API 33 and, from API 33 on, the
- *   horizontal slide of Android 13, which follows the layout direction.
- * - `'none'` — no visible animation.
+ * - `'fadeFromBottom'` — the new screen fades in while rising from slightly
+ *   below; a pop fades it out while it falls.
+ * - `'fadeFromTop'` — the new screen fades in while falling from slightly
+ *   above; a pop fades it out while it rises.
+ */
+export type StackScreenAnimationFadeFromEdgePresetName =
+  | 'fadeFromBottom'
+  | 'fadeFromTop';
+
+/**
+ * Names of the {@link StackScreenAnimationPresetName | presets} that accept
+ * the timing options.
+ *
+ * @remarks
+ * The following values are supported:
  * - `'fade'` — the screens cross-fade.
  * - `'slideFromRight'` — the new screen slides in from the right and pushes
  *   the previous one out to the left; a pop reverses it.
@@ -63,10 +110,6 @@ export type StackScreenAnimationLength = number | `${number}%`;
  *   previous one; a pop slides it back down.
  * - `'slideFromTop'` — the new screen slides down from the top over the
  *   previous one; a pop slides it back up.
- * - `'fadeFromBottom'` — the new screen fades in while rising from slightly
- *   below; a pop fades it out while it falls.
- * - `'fadeFromTop'` — the new screen fades in while falling from slightly
- *   above; a pop fades it out while it rises.
  * - `'iosFromRight'` — the new screen slides in from the right while the
  *   previous one moves partly to the left and dims; a pop reverses it.
  * - `'iosFromLeft'` — the new screen slides in from the left while the
@@ -74,48 +117,6 @@ export type StackScreenAnimationLength = number | `${number}%`;
  *
  * The edges in the names are physical: they are not mirrored in right-to-left
  * layouts.
- */
-export type StackScreenAnimationPresetName =
-  | 'default'
-  | 'none'
-  | 'fade'
-  | 'slideFromRight'
-  | 'slideFromLeft'
-  | 'slideFromBottom'
-  | 'slideFromTop'
-  | 'fadeFromBottom'
-  | 'fadeFromTop'
-  | 'iosFromRight'
-  | 'iosFromLeft';
-
-/**
- * Options that change the timing of a preset.
- */
-export interface StackScreenAnimationTimingOptions {
-  /**
-   * Replaces the preset's reference duration (the longer of its push and pop)
-   * in milliseconds; both are rescaled by the same factor.
-   */
-  duration?: number | undefined;
-  /**
-   * Replaces the curve of every animated property of the preset. A predictive
-   * back gesture always scrubs linearly with the finger.
-   */
-  easing?: StackScreenAnimationEasing | undefined;
-}
-
-/**
- * Names of the {@link StackScreenAnimationPresetName | presets} that accept
- * {@link StackScreenAnimationFadeFromEdgePresetRef.distance | distance} and the
- * timing options.
- */
-export type StackScreenAnimationFadeFromEdgePresetName =
-  | 'fadeFromBottom'
-  | 'fadeFromTop';
-
-/**
- * Names of the {@link StackScreenAnimationPresetName | presets} that accept
- * the timing options.
  */
 export type StackScreenAnimationTimedPresetName =
   | 'slideFromRight'
@@ -129,6 +130,12 @@ export type StackScreenAnimationTimedPresetName =
 /**
  * Names of the {@link StackScreenAnimationPresetName | presets} that accept no
  * options.
+ *
+ * @remarks
+ * The following values are supported:
+ * - `'default'` — a cross-zoom below API 33 and, from API 33 on, the
+ *   horizontal slide of Android 13, which follows the layout direction.
+ * - `'none'` — no visible animation.
  */
 export type StackScreenAnimationUntimedPresetName = 'default' | 'none';
 
@@ -139,16 +146,21 @@ export interface StackScreenAnimationFadeFromEdgePresetRef
   extends StackScreenAnimationTimingOptions {
   /**
    * Discriminator of the object.
+   *
+   * @platform android
    */
   type: 'preset';
   /**
    * Name of the preset.
+   *
+   * @platform android
    */
   name: StackScreenAnimationFadeFromEdgePresetName;
   /**
    * How far the moving screen rises or falls.
    *
    * @defaultValue `'8%'`
+   * @platform android
    */
   distance?: StackScreenAnimationLength | undefined;
 }
@@ -160,10 +172,14 @@ export interface StackScreenAnimationTimedPresetRef
   extends StackScreenAnimationTimingOptions {
   /**
    * Discriminator of the object.
+   *
+   * @platform android
    */
   type: 'preset';
   /**
    * Name of the preset.
+   *
+   * @platform android
    */
   name: StackScreenAnimationTimedPresetName;
 }
@@ -174,10 +190,14 @@ export interface StackScreenAnimationTimedPresetRef
 export interface StackScreenAnimationUntimedPresetRef {
   /**
    * Discriminator of the object.
+   *
+   * @platform android
    */
   type: 'preset';
   /**
    * Name of the preset.
+   *
+   * @platform android
    */
   name: StackScreenAnimationUntimedPresetName;
 }

@@ -1,34 +1,69 @@
 import type { StyleProp, ViewProps } from 'react-native';
 import type { EmptyEventPayload, NativeEventHandler } from '../../shared/types';
 import type {
-  SheetBackgroundEffect as PageSheetBackgroundEffect,
-  SheetDetentChangedEvent as PageSheetDetentChangedEvent,
-  SheetDetents as PageSheetDetents,
-  SheetInitialDetentIndex as PageSheetInitialDetentIndex,
-  SheetLargestUndimmedDetentIndex as PageSheetLargestUndimmedDetentIndex,
-  SheetNativeContainerStyleProps as PageSheetNativeContainerStyleProps,
-  SheetPreferredCornerRadius as PageSheetPreferredCornerRadius,
+  SheetDetentChangedEvent,
+  SheetDetents,
+  SheetInitialDetentIndex,
+  SheetLargestUndimmedDetentIndex,
+  SheetNativeContainerStyleProps,
+  SheetPreferredCornerRadius,
 } from '../sheet';
-
-// Renamed re-exports keep the shared declarations' typedocs visible on the
-// consumer side.
-export type {
-  SheetDetentChangedEvent as PageSheetDetentChangedEvent,
-  SheetDetents as PageSheetDetents,
-  SheetPreferredCornerRadius as PageSheetPreferredCornerRadius,
-  SheetLargestUndimmedDetentIndex as PageSheetLargestUndimmedDetentIndex,
-  SheetInitialDetentIndex as PageSheetInitialDetentIndex,
-  SheetBackgroundEffectBlurStyle as PageSheetBackgroundEffectBlurStyle,
-  SheetBackgroundEffectColor as PageSheetBackgroundEffectColor,
-  SheetBackgroundEffectBlur as PageSheetBackgroundEffectBlur,
-  SheetBackgroundEffect as PageSheetBackgroundEffect,
-  SheetNativeContainerStyleProps as PageSheetNativeContainerStyleProps,
-} from '../sheet';
+import type { PageSheetPropsIOS } from './PageSheet.ios.types';
 
 /**
- * Props for {@link PageSheet}.
+ * Payload of the page sheet's `onDetentChanged` event.
+ *
+ * @remarks
+ * See {@link SheetDetentChangedEvent} for its fields.
  */
-export interface PageSheetProps {
+export type PageSheetDetentChangedEvent = SheetDetentChangedEvent;
+
+/**
+ * Resting positions of a page sheet.
+ *
+ * @remarks
+ * Accepts any {@link SheetDetents} value.
+ */
+export type PageSheetDetents = SheetDetents;
+
+/**
+ * Corner radius of a page sheet.
+ *
+ * @remarks
+ * Accepts any {@link SheetPreferredCornerRadius} value.
+ */
+export type PageSheetPreferredCornerRadius = SheetPreferredCornerRadius;
+
+/**
+ * Largest detent of a page sheet at which the content underneath is not
+ * dimmed.
+ *
+ * @remarks
+ * Accepts any {@link SheetLargestUndimmedDetentIndex} value.
+ */
+export type PageSheetLargestUndimmedDetentIndex =
+  SheetLargestUndimmedDetentIndex;
+
+/**
+ * Detent a page sheet opens at.
+ *
+ * @remarks
+ * Accepts any {@link SheetInitialDetentIndex} value.
+ */
+export type PageSheetInitialDetentIndex = SheetInitialDetentIndex;
+
+/**
+ * Style of the native container hosting a page sheet's content.
+ *
+ * @remarks
+ * See {@link SheetNativeContainerStyleProps} for its fields.
+ */
+export type PageSheetNativeContainerStyleProps = SheetNativeContainerStyleProps;
+
+/**
+ * Cross-platform props for {@link PageSheet}.
+ */
+export interface PageSheetPropsBase {
   /**
    * Content of the sheet.
    *
@@ -52,15 +87,16 @@ export interface PageSheetProps {
    * Defines the resting positions of the sheet.
    *
    * @remarks
-   * If the prop is not set or the array is empty, the sheet has a single
-   * large detent. On Android, at most three detents are supported.
-   * `'fitToContents'` is supported on iOS 16+.
+   * An empty array also gives the sheet a single large detent. On Android, at
+   * most three detents are supported. `'fitToContents'` is supported on
+   * iOS 16+.
    *
    * @note
    * This is an implementation detail and may change. On iOS 15,
    * `'fitToContents'` falls back to a large detent, and only the system's
    * medium and large detents are used.
    *
+   * @defaultValue The sheet has a single large detent.
    * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detents | UISheetPresentationController.detents}
    * @platform android, ios
    */
@@ -127,6 +163,21 @@ export interface PageSheetProps {
   prefersScrollingExpandsWhenScrolledToEdge?: boolean | undefined;
 
   /**
+   * Determines whether the sheet stays attached to the bottom edge of the
+   * screen in a compact-height environment, such as iPhone in landscape.
+   *
+   * @remarks
+   * When `false`, the sheet fills the screen in a compact-height environment.
+   * When `true`, it stays attached to the bottom edge and is as wide as the
+   * safe area. It has no effect in a regular-height environment.
+   *
+   * @defaultValue `false`
+   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersedgeattachedincompactheight | UISheetPresentationController.prefersEdgeAttachedInCompactHeight}
+   * @platform ios
+   */
+  prefersEdgeAttachedInCompactHeight?: boolean | undefined;
+
+  /**
    * Prevents the user from dismissing the sheet natively by swiping down or
    * tapping the backdrop.
    *
@@ -148,20 +199,6 @@ export interface PageSheetProps {
   nativeContainerStyle?:
     | StyleProp<PageSheetNativeContainerStyleProps>
     | undefined;
-
-  /**
-   * Material the system renders behind the sheet's content.
-   *
-   * @remarks
-   * The material is drawn behind the native container, so an opaque
-   * `nativeContainerStyle.backgroundColor` covers it.
-   *
-   * @defaultValue `'automatic'`
-   * @see {@link PageSheetBackgroundEffect}
-   * @see {@link https://developer.apple.com/documentation/uikit/uipresentationcontroller/backgroundeffect | UIPresentationController.backgroundEffect}
-   * @platform ios >= 26.1
-   */
-  backgroundEffect?: PageSheetBackgroundEffect | undefined;
 
   // Events
 
@@ -249,4 +286,16 @@ export interface PageSheetProps {
    * @platform android, ios
    */
   onNativeDismissPrevented?: NativeEventHandler<EmptyEventPayload> | undefined;
+}
+
+/**
+ * Props for {@link PageSheet}.
+ */
+export interface PageSheetProps extends PageSheetPropsBase {
+  /**
+   * iOS-specific props.
+   *
+   * @platform ios
+   */
+  ios?: PageSheetPropsIOS | undefined;
 }

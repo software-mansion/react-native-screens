@@ -214,6 +214,7 @@ export { default as Test4423 } from './Test4423';
 export { default as Test4504 } from './Test4504';
 export { default as Test4519 } from './Test4519';
 export { default as Test4551 } from './Test4551';
+export { default as Test4570 } from './Test4570';
 export { default as Test4571 } from './Test4571';
 export { default as Test4605 } from './Test4605';
 export { default as Test4618 } from './Test4618'; // [E2E skipped]: tvOS Menu key requires Apple TV remote
@@ -235,6 +236,7 @@ export { default as Test5092 } from './Test5092';
 export { default as Test5112 } from './Test5112';
 export { default as Test5127 } from './Test5127';
 export { default as Test5143 } from './Test5143';
+export { default as Test5158 } from './Test5158';
 export { default as TestScreenAnimation } from './TestScreenAnimation';
 // The following test was meant to demo the "go back" gesture using Reanimated
 // but the associated PR in react-navigation is currently put on hold

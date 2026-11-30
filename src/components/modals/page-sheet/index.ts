@@ -1,15 +1,18 @@
 export type {
-  PageSheetProps,
   PageSheetDetentChangedEvent,
   PageSheetDetents,
   PageSheetPreferredCornerRadius,
   PageSheetLargestUndimmedDetentIndex,
   PageSheetInitialDetentIndex,
   PageSheetNativeContainerStyleProps,
-  PageSheetBackgroundEffect,
-  PageSheetBackgroundEffectBlur,
-  PageSheetBackgroundEffectBlurStyle,
-  PageSheetBackgroundEffectColor,
+  PageSheetPropsBase,
+  PageSheetProps,
 } from './PageSheet.types';
+
+export type {
+  // iOS
+  PageSheetBackgroundEffect,
+  PageSheetPropsIOS,
+} from './PageSheet.ios.types';
 
 export { PageSheet } from './PageSheet';

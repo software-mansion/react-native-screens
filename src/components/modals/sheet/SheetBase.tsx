@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import SheetHostNativeComponent from '../../../fabric/modals/sheet/SheetHostNativeComponent';
 import SheetContentWrapperNativeComponent from '../../../fabric/modals/sheet/SheetContentWrapperNativeComponent';
+import SplitColumnMarkerContext from '../../split/SplitColumnMarkerContext';
 import type { SheetProps } from './Sheet.types';
 import {
   resolveInitialDetentIndex,
@@ -28,6 +29,8 @@ export interface SheetBaseProps extends SheetProps {
  * shared native host.
  */
 export function SheetBase(props: SheetBaseProps) {
+  const { ios, ...baseProps } = props;
+
   const {
     children,
     detents,
@@ -35,10 +38,9 @@ export function SheetBase(props: SheetBaseProps) {
     largestUndimmedDetentIndex,
     preferredCornerRadius,
     nativeContainerStyle,
-    backgroundEffect,
     presentationStyle,
-    ...rest
-  } = props;
+    ...filteredBaseProps
+  } = baseProps;
 
   const nativeCornerRadius = resolveNativeCornerRadius(preferredCornerRadius);
   const nativeDetents = resolveNativeDetents(detents);
@@ -68,15 +70,18 @@ export function SheetBase(props: SheetBaseProps) {
       nativeContainerBackgroundColor={
         StyleSheet.flatten(nativeContainerStyle)?.backgroundColor
       }
-      {...resolveNativeBackgroundEffect(backgroundEffect)}
-      {...rest}>
-      {isFitToContents ? (
-        <SheetContentWrapperNativeComponent style={styles.absoluteWithNoBottom}>
-          {children}
-        </SheetContentWrapperNativeComponent>
-      ) : (
-        children
-      )}
+      {...resolveNativeBackgroundEffect(ios?.backgroundEffect)}
+      {...filteredBaseProps}>
+      <SplitColumnMarkerContext.Provider value={false}>
+        {isFitToContents ? (
+          <SheetContentWrapperNativeComponent
+            style={styles.absoluteWithNoBottom}>
+            {children}
+          </SheetContentWrapperNativeComponent>
+        ) : (
+          children
+        )}
+      </SplitColumnMarkerContext.Provider>
     </SheetHostNativeComponent>
   );
 }

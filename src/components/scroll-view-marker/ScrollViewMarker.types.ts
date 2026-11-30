@@ -1,40 +1,10 @@
 import type { ViewProps } from 'react-native';
-import type { ScrollEdgeEffect } from '../shared/types';
+import type { ScrollViewMarkerPropsIOS } from './ScrollViewMarker.ios.types';
 
 /**
- * Scroll edge effects of a scroll view, set for each edge separately.
+ * Cross-platform props for {@link ScrollViewMarker}.
  */
-export interface ScrollViewMarkerScrollEdgeEffectsIOS {
-  /**
-   * Scroll edge effect at the bottom edge of the scroll view.
-   *
-   * @defaultValue `'automatic'`
-   */
-  bottom?: ScrollEdgeEffect | undefined;
-  /**
-   * Scroll edge effect at the left edge of the scroll view.
-   *
-   * @defaultValue `'automatic'`
-   */
-  left?: ScrollEdgeEffect | undefined;
-  /**
-   * Scroll edge effect at the right edge of the scroll view.
-   *
-   * @defaultValue `'automatic'`
-   */
-  right?: ScrollEdgeEffect | undefined;
-  /**
-   * Scroll edge effect at the top edge of the scroll view.
-   *
-   * @defaultValue `'automatic'`
-   */
-  top?: ScrollEdgeEffect | undefined;
-}
-
-/**
- * Props for {@link ScrollViewMarker}.
- */
-export interface ScrollViewMarkerProps {
+export interface ScrollViewMarkerPropsBase {
   /**
    * Content of the marker, with the scroll view to mark as its child.
    *
@@ -54,14 +24,16 @@ export interface ScrollViewMarkerProps {
    * @platform android, ios
    */
   style?: ViewProps['style'] | undefined;
+}
 
+/**
+ * Props for {@link ScrollViewMarker}.
+ */
+export interface ScrollViewMarkerProps extends ScrollViewMarkerPropsBase {
   /**
-   * Configures the scroll edge effect for the _content ScrollView_ (the
-   * ScrollView resolved in direct subtree of the ScrollViewMarker).
+   * iOS-specific props.
    *
-   * @defaultValue `'automatic'` for each edge.
-   * @see {@link https://developer.apple.com/documentation/uikit/uiscrolledgeeffect | UIScrollEdgeEffect}
-   * @platform ios >= 26
+   * @platform ios
    */
-  scrollEdgeEffects?: ScrollViewMarkerScrollEdgeEffectsIOS | undefined;
+  ios?: ScrollViewMarkerPropsIOS | undefined;
 }
