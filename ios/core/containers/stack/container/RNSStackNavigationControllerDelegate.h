@@ -22,13 +22,14 @@ NS_ASSUME_NONNULL_BEGIN
 
 #if !TARGET_OS_TV
 /**
- * The transition the next pop call drives; set only around that call.
+ * The transition the next pop call drives; set only around that call. That pop plays every track linearly.
  */
 @property (nonatomic, strong, nullable) id<UIViewControllerInteractiveTransitioning> interactivePopTransition;
 #endif // !TARGET_OS_TV
 
 /**
- * The timeline the stack plays for this push or pop; nil when UIKit plays its own transition.
+ * The timeline these screens configure for this push or pop; nil when UIKit plays its own transition. A pop driven
+ * by `interactivePopTransition` plays a linear copy of it.
  */
 - (nullable RNSStackAnimationTransitionTimeline *)transitionTimelineForOperation:
                                                       (UINavigationControllerOperation)operation

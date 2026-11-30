@@ -1,4 +1,5 @@
 #import "RNSStackNavigationControllerDelegate.h"
+#import "RNSStackAnimationEasing.h"
 #import "RNSStackAnimationResolver.h"
 #import "RNSStackAnimationTransitionTimeline.h"
 #import "RNSStackNoneAnimator.h"
@@ -39,6 +40,14 @@ static RNSStackScreenController *_Nullable RNSStackScreenControllerOrNil(UIViewC
     _transitionAnimator = nil;
     return nil;
   }
+#if !TARGET_OS_TV
+  if (_interactivePopTransition != nil) {
+    // UIKit drives an interactive transition with linear timing (see `completionCurve`), but the tracks' curves sit
+    // in the keyframes, out of its reach: an eased screen would run ahead of or behind the finger, and the settle after
+    // the release would ease it a second time. UIKit's own back swipe keeps the screen under the finger (measured).
+    timeline = [timeline withEasing:[RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear]];
+  }
+#endif // !TARGET_OS_TV
   // A static timeline gets here with pops UIKit starts itself (back button, back menu, tvOS Menu). The container
   // applies its own static changes without animation, see `applyStackModel:`.
   _transitionAnimator =
