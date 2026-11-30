@@ -1,0 +1,25 @@
+#pragma once
+
+#import <UIKit/UIKit.h>
+
+#if !TARGET_OS_TV
+
+NS_ASSUME_NONNULL_BEGIN
+
+@class RNSStackNavigationController;
+
+/**
+ * Target of the stack's own edge pop recognizer. Pops the top screen when the swipe begins, drives that pop's
+ * transition with the finger and settles it on release, one transition per swipe.
+ */
+@interface RNSStackInteractivePopDriver : NSObject
+
+- (instancetype)initWithNavigationController:(RNSStackNavigationController *)navigationController;
+
+- (void)handlePopGesture:(UIScreenEdgePanGestureRecognizer *)recognizer;
+
+@end
+
+NS_ASSUME_NONNULL_END
+
+#endif // !TARGET_OS_TV

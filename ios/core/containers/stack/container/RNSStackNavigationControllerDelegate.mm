@@ -13,19 +13,28 @@ static RNSStackScreenController *_Nullable RNSStackScreenControllerOrNil(UIViewC
 
 @implementation RNSStackNavigationControllerDelegate
 
+- (nullable RNSStackAnimationTransitionTimeline *)transitionTimelineForOperation:
+                                                      (UINavigationControllerOperation)operation
+                                                              fromViewController:(UIViewController *)fromVC
+                                                                toViewController:(UIViewController *)toVC
+{
+  RNSStackAnimationTransitionKind kind = operation == UINavigationControllerOperationPop
+      ? RNSStackAnimationTransitionKindPop
+      : RNSStackAnimationTransitionKindPush;
+  return [RNSStackAnimationResolver transitionTimelineForKind:kind
+                                                     outgoing:RNSStackScreenControllerOrNil(fromVC)
+                                                     incoming:RNSStackScreenControllerOrNil(toVC)];
+}
+
 - (nullable id<UIViewControllerAnimatedTransitioning>)navigationController:
                                                           (UINavigationController *)navigationController
                                            animationControllerForOperation:(UINavigationControllerOperation)operation
                                                         fromViewController:(UIViewController *)fromVC
                                                           toViewController:(UIViewController *)toVC
 {
-  RNSStackAnimationTransitionKind kind = operation == UINavigationControllerOperationPop
-      ? RNSStackAnimationTransitionKindPop
-      : RNSStackAnimationTransitionKindPush;
-  RNSStackAnimationTransitionTimeline *timeline =
-      [RNSStackAnimationResolver transitionTimelineForKind:kind
-                                                  outgoing:RNSStackScreenControllerOrNil(fromVC)
-                                                  incoming:RNSStackScreenControllerOrNil(toVC)];
+  RNSStackAnimationTransitionTimeline *timeline = [self transitionTimelineForOperation:operation
+                                                                    fromViewController:fromVC
+                                                                      toViewController:toVC];
   if (timeline == nil) {
     _transitionAnimator = nil;
     return nil;
@@ -37,6 +46,15 @@ static RNSStackScreenController *_Nullable RNSStackScreenControllerOrNil(UIViewC
   _transitionAnimator.delegate = self;
   return _transitionAnimator;
 }
+
+#if !TARGET_OS_TV
+- (nullable id<UIViewControllerInteractiveTransitioning>)
+                           navigationController:(UINavigationController *)navigationController
+    interactionControllerForAnimationController:(id<UIViewControllerAnimatedTransitioning>)animationController
+{
+  return _interactivePopTransition;
+}
+#endif // !TARGET_OS_TV
 
 - (void)transitionAnimatorDidEnd:(RNSStackTransitionAnimator *)animator
 {
