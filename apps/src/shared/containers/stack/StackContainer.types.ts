@@ -183,6 +183,12 @@ export type StackNavigationState = {
    */
   isRequestInFlight: boolean;
   /**
+   * How many times in a row `request` was re-made after a `'stale'`
+   * rejection. Reset when the request is answered otherwise, or when JS makes
+   * a new change.
+   */
+  staleRequestApplicationAttempts: number;
+  /**
    * Keys that left the confirmed stack and have not been released by the
    * host yet. Their routes stay rendered so their content is visible during
    * the exit transition, and they cannot be pushed again (RFC-1941 valid

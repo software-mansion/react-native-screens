@@ -25,6 +25,17 @@ const NOT_FOUND_INDEX = -1;
 
 const INITIAL_REQUEST_ID = 0;
 
+/**
+ * How many times in a row the navigator re-makes a request after a `'stale'`
+ * rejection before it gives up on its intent.
+ *
+ * Each `'stale'` rejection needs a change of the stack from outside JS (e.g.
+ * the user going back) between the request and its evaluation, so a long
+ * series of them is either a user racing the navigator or a bug in the host.
+ * The cap stops an endless request / rejection cycle in the second case.
+ */
+const MAX_STALE_REQUEST_APPLICATION_ATTEMPTS = 5;
+
 export function navigationStateReducer(
   state: StackNavigationState,
   action: NavigationAction,
@@ -101,7 +112,11 @@ function navigationActionsHandler(
       : stateWithSettledRequest(newState);
   }
 
-  return stateWithNewRequest(newState, desiredStackAfter);
+  // A new intent from JS starts a new series of attempts.
+  return stateWithNewRequest(
+    { ...newState, staleRequestApplicationAttempts: 0 },
+    desiredStackAfter,
+  );
 }
 
 function applyJsAction(
@@ -362,13 +377,30 @@ function navStateRequestRejectedHandler(
         );
         return stateWithSettledRequest(newState);
       }
+      if (
+        newState.staleRequestApplicationAttempts >=
+        MAX_STALE_REQUEST_APPLICATION_ATTEMPTS
+      ) {
+        RNSLog.error(
+          `[Stack] Stale request: giving up after ${MAX_STALE_REQUEST_APPLICATION_ATTEMPTS} attempts, dropping the intent ${safeStringify(
+            newState.intent,
+          )}`,
+        );
+        return stateWithSettledRequest(newState);
+      }
       RNSLog.info(
         `[Stack] Stale request: applying the intent again on top of ${safeStringify(
           newState.confirmedState,
         )}`,
       );
-      newState = stateWithNewRequest(newState, desiredStack);
-      return newState;
+      return stateWithNewRequest(
+        {
+          ...newState,
+          staleRequestApplicationAttempts:
+            newState.staleRequestApplicationAttempts + 1,
+        },
+        desiredStack,
+      );
     }
     case 'repeated': {
       return stateWithSettledRequest(newState);
@@ -507,6 +539,7 @@ function stateWithSettledRequest(
     ...state,
     intent: [],
     isRequestInFlight: false,
+    staleRequestApplicationAttempts: 0,
     routes: state.routes.filter(
       route =>
         route.isPreloaded ||
@@ -631,6 +664,7 @@ export function determineInitialNavigationState(
       baseProvenance: Provenance.INITIAL,
     },
     isRequestInFlight: true,
+    staleRequestApplicationAttempts: 0,
     retiringKeys: [],
     lastRejection: null,
     effects: [],
