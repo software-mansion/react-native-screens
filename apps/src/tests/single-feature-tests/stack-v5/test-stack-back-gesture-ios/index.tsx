@@ -24,7 +24,7 @@ function TestStackBackGestureIOS() {
             <NamedScreen
               name="Home"
               color={Colors.YellowLight100}
-              routeNames={['Blue', 'Hidden', 'Nested']}
+              routeNames={['Blue', 'Fade', 'Hidden', 'Nested']}
             />
           ),
           options: { headerConfig: { title: 'Home' } },
@@ -39,6 +39,18 @@ function TestStackBackGestureIOS() {
             />
           ),
           options: { headerConfig: { title: 'Blue' } },
+        },
+        {
+          name: 'Fade',
+          element: (
+            <NamedScreen
+              name="Fade"
+              color={Colors.GreenLight100}
+              switches={['backGestureEnabled']}
+            />
+          ),
+          // A screen with its own pop animation has its own edge swipe.
+          options: { animation: 'fade', headerConfig: { title: 'Fade' } },
         },
         {
           name: 'Hidden',

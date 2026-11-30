@@ -35,8 +35,10 @@ and `iosFromLeft` do not.
   is white, not grey.
 - As one band: the two screens travel together with their edges touching, so no
   window background shows between them.
-- **Known issue:** iOS: the back swipe plays UIKit's own pop, whatever the
-  preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
+- iOS: the back swipe follows the preset's curve, so the screen can be ahead
+  of or behind the finger.
+- **Known issue:** on iOS 26 and later a back swipe that starts away from the
+  screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 
@@ -278,6 +280,7 @@ and `iosFromLeft` do not.
 1. Tap "Push Blue", then swipe in from the left screen edge and release past
    the middle.
 
-   - [ ] "Blue" follows the finger.
-   - [ ] "Blue" pops when released (see Note).
+   - [ ] "Blue" moves to the right with the finger, drawn above "Home", and
+         "Home" returns from the left (see Note).
+   - [ ] "Blue" pops when released.
    - [ ] "Home" is untinted once the pop ends.

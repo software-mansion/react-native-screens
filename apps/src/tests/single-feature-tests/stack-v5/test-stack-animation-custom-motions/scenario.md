@@ -36,8 +36,8 @@ as a screen's motion are covered by `test-stack-animation-preset-composition`.
   changes how the current screen is popped.
 - iOS: the header is not part of the screen and does not shrink, turn or dim
   with it.
-- **Known issue:** iOS: the back swipe plays UIKit's own pop, whatever the
-  animation (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
+- **Known issue:** on iOS 26 and later a back swipe that starts away from the
+  screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 

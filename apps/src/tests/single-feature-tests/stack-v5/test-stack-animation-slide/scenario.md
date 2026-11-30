@@ -37,8 +37,10 @@ the back button menu pop with the preset.
   the end.
 - "As one band" means the two screens travel together with their edges
   touching, so no window background shows between them.
-- **Known issue:** on iOS the back swipe of a slide screen plays the `default`
-  slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
+- iOS: the back swipe follows the preset's curve, so the screen can be ahead
+  of or behind the finger.
+- **Known issue:** on iOS 26 and later a back swipe that starts away from the
+  screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 
@@ -241,8 +243,8 @@ the back button menu pop with the preset.
 1. Tap "Push Blue", then swipe in from the left screen edge and release past
    the middle.
 
-   - [ ] "Blue" follows the finger to the right while "Home" comes in from the
-         left behind it (see Note).
+   - [ ] "Blue" and "Home" move to the right with the finger as one band (see
+         Note).
    - [ ] After the release "Blue" slides out and only "Home" is shown.
 
 ---
