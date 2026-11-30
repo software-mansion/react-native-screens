@@ -24,7 +24,7 @@
 #     instead.
 #   - "Reproduced exactly on re-selection" (steps 4, 6) and "no artifact after cycling" (step 7)
 #     are proven by re-using the SAME snapshot name: the second capture must match the first
-#     baseline within maxMismatch 1.0.
+#     baseline within maxMismatch 0.01 (the tolerance every snapshot step sets).
 #
 # Selectors: tab bar items are tapped by their exact title text — exact text outranks the
 # substring matches in the tab content ("Title Color", "Font and Position", the hint quoting the

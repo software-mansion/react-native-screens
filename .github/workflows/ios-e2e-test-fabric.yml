@@ -11,6 +11,7 @@ on:
       - '.github/workflows/ios-e2e-test-fabric.yml'
       - 'FabricExample/.detoxrc.js'
       - 'FabricExample/e2e/**'
+      - 'FabricExample/.argent/**'
       - 'scripts/e2e/**'
       - '.github/actions/argent-server/**'
       - '.github/actions/install-node-deps/**'
@@ -22,7 +23,6 @@ on:
       - '.github/workflows/ios-e2e-test-fabric.yml'
       - '.github/actions/argent-server/**'
       - '.github/actions/install-node-deps/**'
-      - 'FabricExample/e2e/argent/**'
       - 'react-native-screens-testing'
       - 'RNScreens.podspec'
       - 'package.json'
@@ -83,6 +83,7 @@ jobs:
               - '.github/actions/install-node-deps/**'
               - '.github/actions/argent-server/**'
               - 'FabricExample/e2e/argent/**'
+              - 'FabricExample/.argent/**'
               - 'react-native-screens-testing'
               - 'scripts/e2e/*argent*'
 
