@@ -1,6 +1,6 @@
 #include "RNSSplitScreenShadowNode.h"
 
-#include <cstring>
+#include "RNSStackHostShadowNode.h"
 
 namespace facebook::react {
 
@@ -16,11 +16,9 @@ void RNSSplitScreenShadowNode::appendChild(
  * True when the node is a `Stack.Host` in headless mode.
  */
 static bool isStackHostOfColumn(const ShadowNode &node) {
-  if (std::strcmp(node.getComponentName(), "RNSStackHost") != 0) {
-    return false;
-  }
-  const auto &props = static_cast<const RNSStackHostProps &>(*node.getProps());
-  return props.headlessModeEnabled;
+  const auto *stackHost = dynamic_cast<const RNSStackHostShadowNode *>(&node);
+  return stackHost != nullptr &&
+      stackHost->getConcreteProps().headlessModeEnabled;
 }
 
 /**
