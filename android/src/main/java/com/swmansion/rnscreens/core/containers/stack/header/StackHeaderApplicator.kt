@@ -87,11 +87,15 @@ internal class StackHeaderApplicator(
     ) {
         val toolbar = appBar.toolbar
 
-        // Toolbar measures children in insertion order. Leading and trailing go first so the
-        // title/center gets the remaining space.
+        // Toolbar measures custom views in insertion order. Leading and trailing go first so the
+        // center subview gets the remaining space. The small toolbar measures its leading view itself.
         config.leadingSubview?.let {
             it.view.detachFromCurrentParent()
-            toolbar.addView(it.view, Toolbar.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.START))
+            when (appBar) {
+                is StackHeaderAppBarLayout.Small -> appBar.toolbar.addLeadingView(it.view)
+                is StackHeaderAppBarLayout.Collapsing ->
+                    toolbar.addView(it.view, Toolbar.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.START))
+            }
         }
 
         config.trailingSubview?.let {
