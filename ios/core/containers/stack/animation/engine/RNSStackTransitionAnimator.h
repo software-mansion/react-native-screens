@@ -25,13 +25,13 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, weak, nullable) id<RNSStackTransitionAnimatorDelegate> delegate;
 
 /**
- * Whether `animateTransition:` has started the animator and UIKit has not ended the transition yet.
+ * Whether the animator is running, forward or reversed. NO while a swipe holds the transition.
  */
 @property (nonatomic, readonly) BOOL isRunning;
 
 /**
- * Jumps a running transition to its end: the completion restores the screens and calls `completeTransition:` before
- * this returns. Does nothing unless `isRunning`.
+ * Jumps a running transition to the end it is heading to: the completion restores the screens and calls
+ * `completeTransition:` before this returns. Does nothing unless `isRunning`.
  */
 - (void)finish;
 
