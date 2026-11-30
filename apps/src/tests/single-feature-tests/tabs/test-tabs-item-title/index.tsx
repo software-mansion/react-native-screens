@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import {
@@ -8,49 +8,15 @@ import {
   DEFAULT_TAB_ROUTE_OPTIONS,
 } from '@apps/shared/containers/tabs';
 import { Colors } from '@apps/shared/styling';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { TabBarBand } from '@apps/tests/shared/components/tabs/TabBarBand';
 
-// Android only: the Argent test
-// (FabricExample/.argent/e2e/test-tabs-item-title.yaml) crops
-// its snapshots on an invisible band covering the bottom third of the screen,
-// which holds the tab bar but not the tab content text. The band ends above
-// the system navigation bar, so emulator system UI changes (navigation mode,
-// rounded display corners) stay out of the crop. On iOS the flow crops on the
-// native UITabBar instead.
-//
-// The navigation bar height is the screen's live bottom inset. A value read
-// once at app start (initialWindowMetrics) can be 0 on a freshly booted
-// emulator, which stretched the band over the navigation bar and failed the
-// snapshots on their size.
+// Android crop targets of the Argent test
+// (FabricExample/.argent/e2e/test-tabs-item-title.yaml), see TabBarBand.
 const LONG_TITLE_TAB_BAR_BAND_TEST_ID =
   'test-tabs-item-title-long-title-tab-bar-band';
 const COLOR_TAB_BAR_BAND_TEST_ID = 'test-tabs-item-title-color-tab-bar-band';
 const FONT_TAB_BAR_BAND_TEST_ID = 'test-tabs-item-title-font-tab-bar-band';
-
-function TabBarBand({ testID }: { testID: string }) {
-  const { bottom: systemNavigationBarHeight } = useSafeAreaInsets();
-  if (Platform.OS !== 'android') {
-    return null;
-  }
-  return (
-    <View
-      testID={testID}
-      pointerEvents="none"
-      collapsable={false}
-      style={[
-        styles.tabBarBand,
-        {
-          bottom: systemNavigationBarHeight,
-          height:
-            Dimensions.get('screen').height / 3 - systemNavigationBarHeight,
-        },
-      ]}
-    />
-  );
-}
 
 function ColorTab() {
   return (
@@ -280,11 +246,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 24,
     gap: 12,
-  },
-  tabBarBand: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
   },
   label: {
     fontSize: 17,
