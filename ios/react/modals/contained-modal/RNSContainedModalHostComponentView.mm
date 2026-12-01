@@ -5,7 +5,6 @@
 #import "RNSContainedModalHostEventEmitter.h"
 #import "RNSContainedModalHostShadowStateProxy.h"
 #import "RNSContainedModalPresentationContextProviding.h"
-#import "RNSContainedModalPresentationContextWrapperView.h"
 #import "RNSContainedModalProviders.h"
 #import "RNSConversions-ContainedModal.h"
 
@@ -146,7 +145,7 @@ namespace react = facebook::react;
   if (_controller == nil || _controller.presentingViewController == nil) {
     return;
   }
-  [_cachedProviderView.contextWrapperView validateContainmentOfPresentedView:_controller.viewIfLoaded];
+  [_cachedProviderView validateContainmentOfPresentedView:_controller.viewIfLoaded];
 }
 #endif
 
@@ -194,7 +193,7 @@ namespace react = facebook::react;
 
 - (nullable UIViewController *)presentationSourceViewController
 {
-  return [self resolveProviderView].contextWrapperView.contextViewController;
+  return [self resolveProviderView].contextViewController;
 }
 
 #pragma mark - RCTComponentViewProtocol

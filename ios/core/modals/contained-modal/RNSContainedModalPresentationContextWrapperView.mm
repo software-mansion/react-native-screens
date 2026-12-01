@@ -12,9 +12,10 @@
     self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
 
     _contextViewController = [[RNSContainedModalPresentationContextController alloc] init];
-    UIView *contextView = _contextViewController.view;
-    contextView.frame = self.bounds;
-    [self insertSubview:contextView atIndex:0];
+    self.contextView.frame = self.bounds;
+    // Added once and never removed or re-added here: UIKit takes the view out
+    // for the time of a replacing presentation and puts it back itself.
+    [self insertSubview:self.contextView atIndex:0];
   }
   return self;
 }
@@ -30,7 +31,12 @@
 - (void)layoutSubviews
 {
   [super layoutSubviews];
-  _contextViewController.view.frame = self.bounds;
+  self.contextView.frame = self.bounds;
+}
+
+- (UIView *)contextView
+{
+  return _contextViewController.view;
 }
 
 #pragma mark - Context controller containment
