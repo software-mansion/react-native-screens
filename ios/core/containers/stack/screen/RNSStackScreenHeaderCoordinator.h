@@ -4,6 +4,7 @@
 #import "RNSImageLoading.h"
 #import "RNSStackHeaderConfigDataProviding.h"
 #import "RNSStackHeaderEventsDelegate.h"
+#import "RNSStackHeaderItemDataProviding.h"
 #import "RNSStackHeaderMenuData.h"
 #import "RNSViewFrameChangeDelegate.h"
 
@@ -26,22 +27,41 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic) BOOL showsNavigationBarWithoutHeaderConfig;
 
-- (void)rebuild;
+/**
+ * Applies the whole header configuration: the config properties, the title menu and the items (see `updateItems`).
+ */
+- (void)applyHeaderConfiguration;
 
 - (void)applyConfigProperties;
 
-- (void)rebuildItemWithId:(nullable NSString *)itemId;
-
-- (void)reapplyMenuForItemWithId:(nullable NSString *)itemId;
-
-- (void)resetTrackerForItemWithId:(nullable NSString *)itemId;
+/**
+ * Marks a child of the header config whose properties changed, so that the next `updateItems` applies them to its bar
+ * button item. `child` is a header item or a header item spacer. Children that were added, removed or moved do not
+ * have to be marked.
+ */
+- (void)setNeedsUpdateForChild:(id)child;
 
 /**
- * Drops the toggle state of the items that are no longer in the header. To be called once the whole
- * mounting transaction is applied: React moves an item by removing its view and inserting it again,
- * and the state of such item must be kept.
+ * Marks a header item whose `menu` or `menuRepresentation` changed, so that the next `updateItems` applies both to
+ * its bar button item.
  */
-- (void)removeTrackersOfRemovedItems;
+- (void)setNeedsMenuUpdateForItem:(id<RNSStackHeaderItemDataProviding>)item;
+
+/**
+ * Brings the navigation item in line with the children of the header config. A child keeps its bar button item (and
+ * the view wrapping its custom view) for as long as it stays a child, also when it is moved. Bar button items are
+ * created for new children, and for a marked child when a property changed that UIKit does not apply to an item that
+ * is already in the navigation bar. Other properties of the marked children are changed in place. Drops the toggle
+ * state of the items that are no longer in the header. Does nothing when the navigation item is already up to date.
+ */
+- (void)updateItems;
+
+/**
+ * Applies the menu and the menu representation of `item` to its bar button item right away.
+ */
+- (void)reapplyMenuForItem:(nullable id<RNSStackHeaderItemDataProviding>)item;
+
+- (void)resetTrackerForItemWithId:(nullable NSString *)itemId;
 
 - (void)reapplyTitleMenu;
 
