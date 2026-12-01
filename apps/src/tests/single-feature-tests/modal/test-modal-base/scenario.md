@@ -27,6 +27,7 @@ Verify the core present / resize / dismiss flow of `Modal` with two detents (`[0
   - **iOS:** the content box is laid out to the _current_ detent, so the centered content re-centers every time the sheet settles at a different detent.
   - **Android:** the content box is laid out once to the _largest_ detent (minus system bars). At lower detents the sheet reveals only the top part of that box, which is why the content is anchored to the top – it stays visible at every detent and moves together with the sheet.
 - **iPad:** the system picks the sheet layout. On iOS 26 it is a floating panel, centered horizontally (the layout of `FormSheet`), and the host screen is dimmed behind it, keeping its size and position. On iPhone the sheet is identical to `FormSheet` and `PageSheet`.
+- **tvOS:** not covered by this scenario. `Modal` is available there, but the sheet always covers the whole screen and has no detents, so the detent steps do not apply.
 
 ## Steps
 
