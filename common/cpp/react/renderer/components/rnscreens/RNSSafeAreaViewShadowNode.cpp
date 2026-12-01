@@ -15,23 +15,32 @@ using namespace yoga;
 
 extern const char RNSSafeAreaViewComponentName[] = "RNSSafeAreaView";
 
-inline Style::Length valueFromEdges(
-    Style::Length edge,
-    Style::Length axis,
-    Style::Length defaultValue) {
-  if (edge.isDefined()) {
-    return edge;
-  }
-  if (axis.isDefined()) {
-    return axis;
-  }
-  return defaultValue;
-}
-
 // A style value that is not in points (percent, auto) counts as 0 next to an
 // inset. Yoga resolves it only during layout, and an edge holds one value.
 inline float pointsOrZero(Style::Length styleValue) {
   return styleValue.isPoints() ? styleValue.value().unwrap() : 0;
+}
+
+inline Style::Length
+applyInset(Style::Length styleValue, bool isEdgeEnabled, float inset) {
+  if (!isEdgeEnabled || inset <= 0) {
+    return styleValue;
+  }
+  return Style::Length::points(pointsOrZero(styleValue) + inset);
+}
+
+inline Style::Length applyInset(
+    Style::Length styleValue,
+    Style::Length physicalEdgeValue,
+    bool isEdgeEnabled,
+    float inset) {
+  if (!isEdgeEnabled || inset <= 0) {
+    return styleValue;
+  }
+  return applyInset(
+      styleValue.isDefined() ? styleValue : physicalEdgeValue,
+      isEdgeEnabled,
+      inset);
 }
 
 void RNSSafeAreaViewShadowNode::adjustLayoutWithState() {
@@ -41,52 +50,59 @@ void RNSSafeAreaViewShadowNode::adjustLayoutWithState() {
   auto state =
       std::static_pointer_cast<const RNSSafeAreaViewShadowNode::ConcreteState>(
           getState());
-  auto stateData = state->getData();
+  auto insets = state->getData().insets;
   auto edges = props.edges;
-  const bool isPadding = props.mode == RNSSafeAreaViewMode::Padding;
+  auto &style = props.yogaStyle;
 
-  yoga::Style adjustedStyle = props.yogaStyle;
+  const bool isRTL = state->getData().isRTL;
+  const Edge startSide = isRTL ? Edge::Right : Edge::Left;
+  const Edge endSide = isRTL ? Edge::Left : Edge::Right;
 
-  auto applyInset = [&adjustedStyle, &props, isPadding](
-                        Edge edge, Edge axis, bool isEdgeEnabled, float inset) {
-    if (!isEdgeEnabled || inset <= 0) {
-      return;
-    }
+  yoga::Style adjustedStyle = yogaNode_.style();
 
-    if (isPadding) {
-      auto styleValue = valueFromEdges(
-          props.yogaStyle.padding(edge),
-          props.yogaStyle.padding(axis),
-          props.yogaStyle.padding(Edge::All));
-      adjustedStyle.setPadding(
-          edge, Style::Length::points(pointsOrZero(styleValue) + inset));
-    } else {
-      auto styleValue = valueFromEdges(
-          props.yogaStyle.margin(edge),
-          props.yogaStyle.margin(axis),
-          props.yogaStyle.margin(Edge::All));
-      adjustedStyle.setMargin(
-          edge, Style::Length::points(pointsOrZero(styleValue) + inset));
-    }
-  };
+  if (props.mode == RNSSafeAreaViewMode::Padding) {
+    adjustedStyle.setPadding(
+        Edge::Top, applyInset(style.padding(Edge::Top), edges.top, insets.top));
+    adjustedStyle.setPadding(
+        Edge::Bottom,
+        applyInset(style.padding(Edge::Bottom), edges.bottom, insets.bottom));
+    adjustedStyle.setPadding(
+        Edge::Start,
+        applyInset(
+            style.padding(Edge::Start),
+            style.padding(startSide),
+            edges.start,
+            insets.start));
+    adjustedStyle.setPadding(
+        Edge::End,
+        applyInset(
+            style.padding(Edge::End),
+            style.padding(endSide),
+            edges.end,
+            insets.end));
+  } else {
+    adjustedStyle.setMargin(
+        Edge::Top, applyInset(style.margin(Edge::Top), edges.top, insets.top));
+    adjustedStyle.setMargin(
+        Edge::Bottom,
+        applyInset(style.margin(Edge::Bottom), edges.bottom, insets.bottom));
+    adjustedStyle.setMargin(
+        Edge::Start,
+        applyInset(
+            style.margin(Edge::Start),
+            style.margin(startSide),
+            edges.start,
+            insets.start));
+    adjustedStyle.setMargin(
+        Edge::End,
+        applyInset(
+            style.margin(Edge::End),
+            style.margin(endSide),
+            edges.end,
+            insets.end));
+  }
 
-  applyInset(Edge::Top, Edge::Vertical, edges.top, stateData.insets.top);
-  applyInset(Edge::Left, Edge::Horizontal, edges.left, stateData.insets.left);
-  applyInset(
-      Edge::Right, Edge::Horizontal, edges.right, stateData.insets.right);
-  applyInset(
-      Edge::Bottom, Edge::Vertical, edges.bottom, stateData.insets.bottom);
-
-  auto currentStyle = yogaNode_.style();
-  if (adjustedStyle.padding(Edge::Top) != currentStyle.padding(Edge::Top) ||
-      adjustedStyle.padding(Edge::Left) != currentStyle.padding(Edge::Left) ||
-      adjustedStyle.padding(Edge::Right) != currentStyle.padding(Edge::Right) ||
-      adjustedStyle.padding(Edge::Bottom) !=
-          currentStyle.padding(Edge::Bottom) ||
-      adjustedStyle.margin(Edge::Top) != currentStyle.margin(Edge::Top) ||
-      adjustedStyle.margin(Edge::Left) != currentStyle.margin(Edge::Left) ||
-      adjustedStyle.margin(Edge::Right) != currentStyle.margin(Edge::Right) ||
-      adjustedStyle.margin(Edge::Bottom) != currentStyle.margin(Edge::Bottom)) {
+  if (adjustedStyle != yogaNode_.style()) {
     yogaNode_.setStyle(adjustedStyle);
     yogaNode_.setDirty(true);
   }

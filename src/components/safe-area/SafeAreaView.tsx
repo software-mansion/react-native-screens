@@ -8,6 +8,7 @@ import SafeAreaViewNativeComponent, {
   NativeProps as SafeAreaViewNativeComponentProps,
 } from '../../fabric/safe-area/SafeAreaViewNativeComponent';
 import { StyleSheet } from 'react-native';
+import { resolveSpacingPerEdge } from './SafeAreaViewUtils';
 
 /**
  * Component that handles the safe area.
@@ -22,11 +23,16 @@ import { StyleSheet } from 'react-native';
  * @experimental
  */
 export function SafeAreaView(props: SafeAreaViewProps) {
+  const { style, edges, mode = 'padding', ...rest } = props;
+
+  const nativeStyle = resolveSpacingPerEdge(style, mode);
+
   return (
     <SafeAreaViewNativeComponent
-      {...props}
-      style={[styles.flex, props.style]}
-      edges={getNativeEdgesProp(props.edges)}
+      {...rest}
+      mode={mode}
+      style={[styles.flex, nativeStyle]}
+      edges={getNativeEdgesProp(edges)}
     />
   );
 }
@@ -37,8 +43,8 @@ function getNativeEdgesProp(
   return {
     top: false,
     bottom: false,
-    left: false,
-    right: false,
+    start: false,
+    end: false,
     ...edges,
   };
 }

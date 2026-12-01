@@ -11,8 +11,8 @@ export interface TabsSAVExampleConfig {
 
   safeAreaTopEdge: boolean;
   safeAreaBottomEdge: boolean;
-  safeAreaLeftEdge: boolean;
-  safeAreaRightEdge: boolean;
+  safeAreaStartEdge: boolean;
+  safeAreaEndEdge: boolean;
 
   content: Exclude<ContentType, 'scrollViewNever'>;
 }

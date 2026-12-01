@@ -3,9 +3,9 @@
 import { ViewProps } from 'react-native';
 
 /**
- * Edge of a view.
+ * Edge of a view. `start` and `end` follow the layout direction of the view.
  */
-export type Edge = 'top' | 'right' | 'bottom' | 'left';
+export type Edge = 'top' | 'bottom' | 'start' | 'end';
 
 /**
  * Kind of insets a {@link SafeAreaView} takes into account on Android.
@@ -43,7 +43,8 @@ export interface SafeAreaViewProps extends ViewProps {
    * @remarks
    * For each edge set to `true`, the inset of that edge is added to the
    * view's own padding or margin, see {@link SafeAreaViewProps.mode | mode}.
-   * The other edges are not inset.
+   * The other edges are not inset. `start` and `end` follow the layout
+   * direction of the view.
    *
    * On an edge that has an inset, an own value that is not a number (a
    * percentage, `'auto'`) counts as 0, because it is resolved only during

@@ -23,7 +23,7 @@ TBD.
 
 ## Note
 
-- The `SafeAreaView` insets the bottom, left and right edges on both
+- The `SafeAreaView` insets the bottom, start and end edges on both
   platforms. The top edge is inset on iOS always and on Android only with the
   header hidden: an inline Android header lays the content out below itself,
   and the Stack screen does not publish the header to `SafeAreaView` on

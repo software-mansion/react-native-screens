@@ -2,7 +2,6 @@
 // https://github.com/AppAndFlow/react-native-safe-area-context/tree/v5.6.1
 
 #import "RNSSafeAreaViewComponentView.h"
-#import <React/RCTConversions.h>
 #import "RNSSafeAreaProviding.h"
 #import "RNSSafeAreaViewNotifications.h"
 
@@ -100,7 +99,17 @@ namespace react = facebook::react;
     return;
   }
 
-  auto newData = facebook::react::RNSSafeAreaViewState{RCTEdgeInsetsFromUIEdgeInsets(_currentSafeAreaInsets)};
+  const BOOL isRTL = _layoutMetrics.layoutDirection == react::LayoutDirection::RightToLeft;
+  const CGFloat startInset = isRTL ? _currentSafeAreaInsets.right : _currentSafeAreaInsets.left;
+  const CGFloat endInset = isRTL ? _currentSafeAreaInsets.left : _currentSafeAreaInsets.right;
+
+  auto newData = react::RNSSafeAreaViewState{react::RNSSafeAreaViewInsets{
+                                                 .top = static_cast<float>(_currentSafeAreaInsets.top),
+                                                 .bottom = static_cast<float>(_currentSafeAreaInsets.bottom),
+                                                 .start = static_cast<float>(startInset),
+                                                 .end = static_cast<float>(endInset),
+                                             },
+                                             static_cast<bool>(isRTL)};
   _state->updateState(std::move(newData), facebook::react::EventQueue::UpdateMode::unstable_Immediate);
 }
 
@@ -116,6 +125,17 @@ namespace react = facebook::react;
 {
   using facebook::react::RNSSafeAreaViewShadowNode;
   _state = std::static_pointer_cast<RNSSafeAreaViewShadowNode::ConcreteState const>(state);
+}
+
+- (void)updateLayoutMetrics:(const react::LayoutMetrics &)layoutMetrics
+           oldLayoutMetrics:(const react::LayoutMetrics &)oldLayoutMetrics
+{
+  [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+
+  if (layoutMetrics.layoutDirection != oldLayoutMetrics.layoutDirection &&
+      (_currentSafeAreaInsets.left != 0 || _currentSafeAreaInsets.right != 0)) {
+    [self updateState];
+  }
 }
 
 - (void)finalizeUpdates:(RNComponentViewUpdateMask)updateMask
