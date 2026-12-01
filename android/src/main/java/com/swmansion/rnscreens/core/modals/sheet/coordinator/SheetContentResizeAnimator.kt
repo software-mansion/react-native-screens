@@ -18,6 +18,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
  */
 internal class SheetContentResizeAnimator(
     private val bottomSheetView: FrameLayout,
+    private val sheetTranslation: SheetTranslation,
 ) {
     internal var isAnimationEnabled: Boolean = true
 
@@ -26,10 +27,11 @@ internal class SheetContentResizeAnimator(
             field = value
             if (value) {
                 cancelAnimations()
+            } else {
+                // The enter animator has left the sheet at its resting position.
+                sheetTranslation.contentResizeOffset = 0f
             }
         }
-
-    private var isKeyboardAnimationInProgress = false
 
     private var growTranslationAnimator: ValueAnimator? = null
     private var shrinkTranslationAnimator: ValueAnimator? = null
@@ -46,7 +48,7 @@ internal class SheetContentResizeAnimator(
         sheetHeightChange: Int,
         applyNewSheetHeight: () -> Unit,
     ) {
-        if (!isAnimationEnabled || isAnimationSuppressed || isKeyboardAnimationInProgress || !isSheetExpanded) {
+        if (!isAnimationEnabled || isAnimationSuppressed || !isSheetExpanded) {
             resizeWithoutAnimation(applyNewSheetHeight)
             return
         }
@@ -56,26 +58,6 @@ internal class SheetContentResizeAnimator(
         } else {
             translateThenResize(-sheetHeightChange, applyNewSheetHeight)
         }
-    }
-
-    /**
-     * The keyboard animation continues from wherever the sheet is drawn, so a growing sheet is simply handed over.
-     */
-    internal fun onKeyboardAnimationPrepare() {
-        isKeyboardAnimationInProgress = true
-
-        // While a shrink animation is running, the sheet is still laid out with the previous height. It is
-        // resized now and stays drawn where that translation ends.
-        shrinkTranslationAnimator?.let {
-            it.end()
-            bottomSheetView.translationY = it.animatedValue as Float
-        }
-
-        cancelAnimations()
-    }
-
-    internal fun onKeyboardAnimationEnd() {
-        isKeyboardAnimationInProgress = false
     }
 
     internal fun destroy() {
@@ -95,9 +77,9 @@ internal class SheetContentResizeAnimator(
     ) {
         cancelAnimations()
         applyNewSheetHeight()
-        bottomSheetView.translationY += sheetHeightDifference
+        sheetTranslation.contentResizeOffset += sheetHeightDifference
         growTranslationAnimator =
-            animateTranslationTo(0f) {
+            animateOffsetTo(0f) {
                 growTranslationAnimator = null
             }
     }
@@ -109,26 +91,26 @@ internal class SheetContentResizeAnimator(
     ) {
         cancelAnimations()
         shrinkTranslationAnimator =
-            animateTranslationTo(sheetHeightDifference.toFloat()) {
+            animateOffsetTo(sheetHeightDifference.toFloat()) {
                 shrinkTranslationAnimator = null
                 applyNewSheetHeight()
-                bottomSheetView.translationY = 0f
+                sheetTranslation.contentResizeOffset = 0f
             }
     }
 
-    // Starts from wherever the sheet is drawn, so interrupting a running animation is a plain retarget.
-    private fun animateTranslationTo(
-        targetTranslationY: Float,
+    // Starts from the current offset, so interrupting a running animation is a plain retarget.
+    private fun animateOffsetTo(
+        targetOffset: Float,
         onEnd: () -> Unit,
     ): ValueAnimator? {
-        if (bottomSheetView.translationY == targetTranslationY) {
+        if (sheetTranslation.contentResizeOffset == targetOffset) {
             onEnd()
             return null
         }
 
-        return ValueAnimator.ofFloat(bottomSheetView.translationY, targetTranslationY).apply {
+        return ValueAnimator.ofFloat(sheetTranslation.contentResizeOffset, targetOffset).apply {
             duration = ANIMATION_DURATION
-            addUpdateListener { bottomSheetView.translationY = it.animatedValue as Float }
+            addUpdateListener { sheetTranslation.contentResizeOffset = it.animatedValue as Float }
             addListener(
                 object : AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: Animator) = onEnd()

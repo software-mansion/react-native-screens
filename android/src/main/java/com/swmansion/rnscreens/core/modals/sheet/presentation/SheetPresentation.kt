@@ -11,6 +11,7 @@ import com.swmansion.rnscreens.core.modals.sheet.coordinator.SheetContentResizeA
 import com.swmansion.rnscreens.core.modals.sheet.coordinator.SheetDimensionsCoordinator
 import com.swmansion.rnscreens.core.modals.sheet.coordinator.SheetKeyboardCoordinator
 import com.swmansion.rnscreens.core.modals.sheet.coordinator.SheetNativeDismissCoordinator
+import com.swmansion.rnscreens.core.modals.sheet.coordinator.SheetTranslation
 import com.swmansion.rnscreens.core.modals.sheet.dialog.SheetContainer
 import com.swmansion.rnscreens.core.modals.sheet.dialog.SheetDialog
 import com.swmansion.rnscreens.core.modals.sheet.model.SheetConfig
@@ -53,9 +54,19 @@ internal class SheetPresentation(
             bottomSheetView = bottomSheetView,
         )
 
-    private val contentResizeAnimator =
+    private val sheetTranslation =
         bottomSheetView?.let {
-            SheetContentResizeAnimator(bottomSheetView = it)
+            SheetTranslation(bottomSheetView = it)
+        }
+
+    private val contentResizeAnimator =
+        if (bottomSheetView != null && sheetTranslation != null) {
+            SheetContentResizeAnimator(
+                bottomSheetView = bottomSheetView,
+                sheetTranslation = sheetTranslation,
+            )
+        } else {
+            null
         }
 
     private val dimensionsCoordinator =
@@ -67,11 +78,13 @@ internal class SheetPresentation(
         )
 
     private val keyboardCoordinator =
-        bottomSheetView?.let {
+        if (bottomSheetView != null && sheetTranslation != null) {
             SheetKeyboardCoordinator(
-                bottomSheetView = it,
-                contentResizeAnimator = contentResizeAnimator,
+                bottomSheetView = bottomSheetView,
+                sheetTranslation = sheetTranslation,
             )
+        } else {
+            null
         }
 
     private val nativeDismissCoordinator =
