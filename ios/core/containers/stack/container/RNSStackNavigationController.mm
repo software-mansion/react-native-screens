@@ -251,9 +251,8 @@
   NSArray<RNSStackScreenController *> *target = [stack subarrayWithRange:NSMakeRange(0, stack.count - 1)];
 
   if ([self isSystemPopGestureBeginning]) {
-    // The system pop recognizers call this when they begin (observed UIKit behaviour, not documented by Apple). The
-    // swipe can still be cancelled, so the screen leaves the stack only when the swipe commits, through the coordinator
-    // `super` creates.
+    // A back swipe starts with UIKit calling `popViewControllerAnimated:` (observed UIKit behaviour, not documented by
+    // Apple). The swipe can still be cancelled, so the screen leaves the stack only when the swipe commits.
     UIViewController *popped = [super popViewControllerAnimated:animated];
     if (popped == nil) {
       return nil;
