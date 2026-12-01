@@ -3,6 +3,7 @@ package com.swmansion.rnscreens.core.modals.sheet.coordinator
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
+import android.view.View
 import android.widget.FrameLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 
@@ -36,6 +37,31 @@ internal class SheetContentResizeAnimator(
     private var growTranslationAnimator: ValueAnimator? = null
     private var shrinkTranslationAnimator: ValueAnimator? = null
 
+    private val bottomSheetCallback =
+        object : BottomSheetBehavior.BottomSheetCallback() {
+            override fun onStateChanged(
+                bottomSheet: View,
+                newState: Int,
+            ) {
+                if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                    growTranslationAnimator?.resume()
+                    shrinkTranslationAnimator?.resume()
+                } else {
+                    growTranslationAnimator?.pause()
+                    shrinkTranslationAnimator?.pause()
+                }
+            }
+
+            override fun onSlide(
+                bottomSheet: View,
+                slideOffset: Float,
+            ) = Unit
+        }
+
+    init {
+        BottomSheetBehavior.from(bottomSheetView).addBottomSheetCallback(bottomSheetCallback)
+    }
+
     // A `fitToContents` sheet rests only in the expanded state. In any other one it is dragged, settling or hidden,
     // and the translations below do not apply.
     private val isSheetExpanded: Boolean
@@ -61,6 +87,7 @@ internal class SheetContentResizeAnimator(
     }
 
     internal fun destroy() {
+        BottomSheetBehavior.from(bottomSheetView).removeBottomSheetCallback(bottomSheetCallback)
         cancelAnimations()
     }
 
