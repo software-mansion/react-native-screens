@@ -2,6 +2,7 @@
 #import "RNSConvert.h"
 #import "RNSDefines.h"
 #import "RNSScreenStackHeaderConfig.h"
+#import "RNSScreenStackHeaderTitleContainerView.h"
 
 #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
 #import <react/renderer/components/rnscreens/EventEmitters.h>
@@ -22,6 +23,9 @@ namespace react = facebook::react;
   UIBarButtonItem *_barButtonItem;
   BOOL _hidesSharedBackground;
   react::RNSScreenStackHeaderSubviewVisibilityPriority _visibilityPriority;
+  // Our superview while we are the title (`navigationItem.titleView` is the container). The retain cycle with our
+  // superview is broken in `invalidate`.
+  RNSScreenStackHeaderTitleContainerView *_titleContainerView;
 }
 
 #pragma mark - Common
@@ -89,15 +93,42 @@ namespace react = facebook::react;
   }
 
   if (!CGRectEqualToRect(frame, _lastScheduledFrame)) {
-    auto newState =
-        react::RNSScreenStackHeaderSubviewState(RCTSizeFromCGSize(frame.size), RCTPointFromCGPoint(frame.origin));
-    _state->updateState(std::move(newState),
-                        _synchronousShadowStateUpdatesEnabled
-                            ? facebook::react::EventQueue::UpdateMode::unstable_Immediate
-                            : facebook::react::EventQueue::UpdateMode::Asynchronous);
-
     _lastScheduledFrame = frame;
+    [self sendShadowStateUpdate];
   }
+}
+
+- (void)updateShadowStateWithAvailableWidth:(CGFloat)availableWidth
+{
+  if (_state == nullptr || availableWidth <= 0 || availableWidth == _availableWidth) {
+    return;
+  }
+
+  _availableWidth = availableWidth;
+  [_titleContainerView titleSubviewLayoutDidChange];
+  [self sendShadowStateUpdate];
+}
+
+- (void)invalidateAvailableWidth
+{
+  if (_state == nullptr || _availableWidth <= 0) {
+    return;
+  }
+
+  _availableWidth = -1;
+  [_titleContainerView titleSubviewLayoutDidChange];
+  [self sendShadowStateUpdate];
+}
+
+// Both the frame and the available width live in one state object, so each update must carry both of them.
+- (void)sendShadowStateUpdate
+{
+  auto newState = react::RNSScreenStackHeaderSubviewState(
+      RCTSizeFromCGSize(_lastScheduledFrame.size), RCTPointFromCGPoint(_lastScheduledFrame.origin), _availableWidth);
+  _state->updateState(std::move(newState),
+                      _synchronousShadowStateUpdatesEnabled
+                          ? facebook::react::EventQueue::UpdateMode::unstable_Immediate
+                          : facebook::react::EventQueue::UpdateMode::Asynchronous);
 }
 
 - (void)layoutSubviews
@@ -112,6 +143,7 @@ namespace react = facebook::react;
     static const auto defaultProps = std::make_shared<const react::RNSScreenStackHeaderSubviewProps>();
     _props = defaultProps;
     _lastScheduledFrame = CGRectZero;
+    _availableWidth = -1;
     _synchronousShadowStateUpdatesEnabled = YES;
     _visibilityPriority = react::RNSScreenStackHeaderSubviewVisibilityPriority::Standard;
   }
@@ -165,6 +197,7 @@ RNS_IGNORE_SUPER_CALL_BEGIN
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
     {
       self.bounds = CGRect{CGPointZero, frame.size};
+      [_titleContainerView titleSubviewLayoutDidChange];
     }
     [self layoutNavigationBar];
   }
@@ -185,6 +218,7 @@ RNS_IGNORE_SUPER_CALL_END
 - (void)invalidate
 {
   [self invalidateUIBarButtonItem];
+  _titleContainerView = nil;
 }
 
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
@@ -202,6 +236,24 @@ RNS_IGNORE_SUPER_CALL_END
 }
 
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+
+#pragma mark - Title view specific
+
+- (UIView *)titleViewForNavigationItem
+{
+  RCTAssert(_type == RNSScreenStackHeaderSubviewTypeCenter || _type == RNSScreenStackHeaderSubviewTypeTitle,
+            @"[RNScreens] Unexpected subview type.");
+
+  if (_titleContainerView == nil) {
+    _titleContainerView = [[RNSScreenStackHeaderTitleContainerView alloc] initWithTitleSubview:self];
+  }
+  RNSScreenStackHeaderTitleContainerView *titleContainerView = _titleContainerView;
+  if (self.superview != titleContainerView) {
+    [titleContainerView addSubview:self];
+  }
+  [titleContainerView titleSubviewLayoutDidChange];
+  return titleContainerView;
+}
 
 #pragma mark - UIBarButtonItem specific
 
