@@ -36,7 +36,8 @@ internal class StackNavigationStateManager {
      * Commits a transition: [stack] becomes the stack and the provenance grows by one. The provenance of the first
      * state is an implementation detail.
      *
-     * [stack] must not be empty and must not contain duplicates. The manager keeps a copy of it.
+     * [stack] must not be empty, must not contain duplicates, and must not be mutated by the caller afterwards: the
+     * manager keeps the reference.
      *
      * @return the new navigation state, for the container to report.
      */
@@ -48,7 +49,7 @@ internal class StackNavigationStateManager {
 
         val provenance = if (navigationState.isEmpty()) FIRST_PROVENANCE else navigationState.provenance + 1
 
-        this.stack = stack.toList()
+        this.stack = stack
         navigationState =
             StackNavigationState(
                 this.stack.map { checkNotNull(it.item.itemKey) { "[RNScreens] Screen in the stack must have a screen key" } },
