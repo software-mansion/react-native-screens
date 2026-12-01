@@ -150,6 +150,9 @@ internal class SheetDimensionsCoordinator(
 
     private fun sheetHeightChangeForFitToContents(contentHeight: Int): Int {
         val detents = currentDetents?.takeIf { it.isFitToContents } ?: return 0
+        if (currentContentHeight == 0) {
+            return 0
+        }
         return sheetHeightForFitToContents(detents, contentHeight) - sheetHeightForFitToContents(detents, currentContentHeight)
     }
 
