@@ -22,7 +22,7 @@ Verify the `ios.preferredContentSize` and
 `ios.widthFollowsPreferredContentSizeWhenEdgeAttached` props of `FormSheet`.
 On iPad, a custom size of `400 x 300` resizes the centered panel, also while it
 is open. On iPhone in landscape, where the sheet stays attached to the bottom
-edge (`prefersEdgeAttachedInCompactHeight` is on), the sheet takes the
+edge (`ios.prefersEdgeAttachedInCompactHeight` is on), the sheet takes the
 preferred width only when "Width follows (iPhone landscape)" is on.
 
 ## Note

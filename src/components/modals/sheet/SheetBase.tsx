@@ -67,6 +67,9 @@ export function SheetBase(props: SheetBaseProps) {
       initialDetentIndex={resolvedInitialDetentIndex}
       largestUndimmedDetentIndex={resolvedUndimmedDetentIndex}
       preferredCornerRadius={nativeCornerRadius}
+      prefersEdgeAttachedInCompactHeight={
+        ios?.prefersEdgeAttachedInCompactHeight
+      }
       preferredContentWidth={ios?.preferredContentSize?.width}
       preferredContentHeight={ios?.preferredContentSize?.height}
       widthFollowsPreferredContentSizeWhenEdgeAttached={

@@ -1,12 +1,18 @@
 export type {
-  ModalProps,
   ModalDetentChangedEvent,
   ModalDetents,
   ModalPreferredCornerRadius,
   ModalLargestUndimmedDetentIndex,
   ModalInitialDetentIndex,
   ModalNativeContainerStyleProps,
-  ModalBackgroundEffect,
+  ModalPropsBase,
+  ModalProps,
 } from './Modal.types';
+
+export type {
+  // iOS
+  ModalBackgroundEffect,
+  ModalPropsIOS,
+} from './Modal.ios.types';
 
 export { Modal } from './Modal';

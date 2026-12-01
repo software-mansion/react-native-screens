@@ -7,11 +7,11 @@ import type { ModalProps } from './Modal.types';
  * system.
  *
  * @remarks
- * The sheet is presented when {@link ModalProps.isOpen | isOpen} becomes `true`
- * and dismissed when it becomes `false`. It rests at the heights given by
- * {@link ModalProps.detents | detents}; the user can drag it between them, and
- * dismiss it natively unless
- * {@link ModalProps.preventNativeDismiss | preventNativeDismiss} is set.
+ * The sheet is presented when {@link ModalPropsBase.isOpen | isOpen} becomes
+ * `true` and dismissed when it becomes `false`. It rests at the heights given
+ * by {@link ModalPropsBase.detents | detents}; the user can drag it between
+ * them, and dismiss it natively unless
+ * {@link ModalPropsBase.preventNativeDismiss | preventNativeDismiss} is set.
  *
  * On iPhone, the sheet looks the same as {@link FormSheet} and
  * {@link PageSheet}: in portrait, it spans the full width of the screen and is

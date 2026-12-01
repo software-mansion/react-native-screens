@@ -139,6 +139,7 @@ export type SheetNativeContainerStyleProps = {
 
 // iOS-specific props of `SheetBase`. Internal, like `SheetProps`.
 export interface SheetPropsIOS {
+  prefersEdgeAttachedInCompactHeight?: boolean | undefined;
   backgroundEffect?: SheetBackgroundEffect | undefined;
   preferredContentSize?: { width: number; height: number } | undefined;
   widthFollowsPreferredContentSizeWhenEdgeAttached?: boolean | undefined;
@@ -155,7 +156,6 @@ export interface SheetProps {
   largestUndimmedDetentIndex?: SheetLargestUndimmedDetentIndex | undefined;
   initialDetentIndex?: SheetInitialDetentIndex | undefined;
   prefersScrollingExpandsWhenScrolledToEdge?: boolean | undefined;
-  prefersEdgeAttachedInCompactHeight?: boolean | undefined;
   preventNativeDismiss?: boolean | undefined;
   nativeContainerStyle?: StyleProp<SheetNativeContainerStyleProps> | undefined;
   ios?: SheetPropsIOS | undefined;

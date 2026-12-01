@@ -108,8 +108,8 @@ function TestFormSheetPreferredContentSize() {
       <FormSheet
         isOpen={isOpen}
         onNativeDismiss={() => setIsOpen(false)}
-        prefersEdgeAttachedInCompactHeight
         ios={{
+          prefersEdgeAttachedInCompactHeight: true,
           preferredContentSize: customSize ? CUSTOM_SIZE : undefined,
           widthFollowsPreferredContentSizeWhenEdgeAttached: widthFollows,
         }}>
