@@ -52,12 +52,13 @@ internal class SheetDimensionsCoordinator(
     }
 
     override fun onContentHeightChanged(newHeight: Int) {
-        if (contentResizeAnimator == null) {
+        val fitToContentsDetents = currentDetents?.takeIf { it.isFitToContents }
+        if (contentResizeAnimator == null || fitToContentsDetents == null) {
             applyContentHeight(newHeight)
             return
         }
 
-        contentResizeAnimator.resizeSheet(sheetHeightChangeForFitToContents(newHeight)) {
+        contentResizeAnimator.resizeSheet(sheetHeightChangeForFitToContents(fitToContentsDetents, newHeight)) {
             applyContentHeight(newHeight)
         }
     }
@@ -148,8 +149,10 @@ internal class SheetDimensionsCoordinator(
         }
     }
 
-    private fun sheetHeightChangeForFitToContents(contentHeight: Int): Int {
-        val detents = currentDetents?.takeIf { it.isFitToContents } ?: return 0
+    private fun sheetHeightChangeForFitToContents(
+        detents: SheetDetents,
+        contentHeight: Int,
+    ): Int {
         if (currentContentHeight == 0) {
             return 0
         }
