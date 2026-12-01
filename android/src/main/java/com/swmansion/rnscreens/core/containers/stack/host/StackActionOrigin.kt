@@ -1,15 +1,15 @@
 package com.swmansion.rnscreens.core.containers.stack.host
 
 /**
- * Origin (actor) of a stack transition. Mirrors the public `actionOrigin` event field.
+ * Origin (actor) of a stack transition.
  *
  * - [USER] — a native UI action: the header back button, system back or a committed predictive back gesture.
- * - [PROGRAMMATIC_JS] — a JS-side change: a request delivered via the `navStateRequest` prop, or unmounting a
- *   child that is in the stack.
+ * - [PROGRAMMATIC_JS] — a change requested from JS, including removing a screen that is in the stack from the
+ *   container.
  * - [PROGRAMMATIC_NATIVE] — a change requested by native code, e.g. by a downstream library integrating directly
  *   against [StackContainer].
  *
- * The `implicit` origin defined on the public TS API is not produced on Android.
+ * There is no implicit origin: the container does not change the stack on its own.
  */
 enum class StackActionOrigin {
     USER,
