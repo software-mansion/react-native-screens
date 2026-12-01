@@ -355,6 +355,10 @@ export interface TabsHostPropsBase {
   /**
    * Specifies the color scheme used by the container and any child containers.
    *
+   * @remarks
+   * Demo of broken links: {@link SheetProps} and
+   * {@link TabsHostPropsBase.colourScheme}.
+   *
    * @defaultValue `'inherit'`
    * @platform android, ios
    */
