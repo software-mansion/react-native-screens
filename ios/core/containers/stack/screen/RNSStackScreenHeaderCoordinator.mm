@@ -18,6 +18,11 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
     RNSHeaderItemVisibilityPriority visibilityPriority);
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
 
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+API_AVAILABLE(ios(27.1))
+static UIBarButtonItemAxisBehavior RNSBarButtonItemAxisBehaviorFromAxisBehavior(RNSHeaderItemAxisBehavior axisBehavior);
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+
 /**
  What the coordinator built for a child of the header config.
  */
@@ -700,6 +705,18 @@ static const NSTimeInterval RNSItemFramesSettleDelay = 0.75;
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
 
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+  if (@available(iOS 27.1, *)) {
+    // On iOS 27.3 (iPhone Duo) a new axis behavior set on an item that is already in a bar does not move the item
+    // to the other bar: an item in the horizontal bar stays there, and an item in the vertical bar is taken out of
+    // it and left detached at the bottom of the screen. Only a new bar button item is placed according to its axis
+    // behavior.
+    if (barButtonItem.axisBehavior != RNSBarButtonItemAxisBehaviorFromAxisBehavior(item.axisBehavior)) {
+      return YES;
+    }
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
   if (@available(iOS 27.0, *)) {
     // It was not checked whether UIKit follows a change of the padding removal made on an item that is already in
@@ -733,6 +750,14 @@ static const NSTimeInterval RNSItemFramesSettleDelay = 0.75;
         RNSBarButtonItemVisibilityPriorityFromVisibilityPriority(item.visibilityPriority);
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
+
+// tvOS and visionOS are excluded on purpose: `axisBehavior` exists there, but the only
+// supported value is `automatic`, which is already the default.
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+  if (@available(iOS 27.1, *)) {
+    barButtonItem.axisBehavior = RNSBarButtonItemAxisBehaviorFromAxisBehavior(item.axisBehavior);
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
 
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
   if (@available(iOS 27.0, *)) {
@@ -887,3 +912,21 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   }
 }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
+
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+API_AVAILABLE(ios(27.1))
+static UIBarButtonItemAxisBehavior RNSBarButtonItemAxisBehaviorFromAxisBehavior(RNSHeaderItemAxisBehavior axisBehavior)
+{
+  switch (axisBehavior) {
+    case RNSHeaderItemAxisBehaviorAutomatic:
+      return UIBarButtonItemAxisBehaviorAutomatic;
+    case RNSHeaderItemAxisBehaviorHorizontalOnly:
+      return UIBarButtonItemAxisBehaviorHorizontalOnly;
+    case RNSHeaderItemAxisBehaviorVerticalPreferred:
+      return UIBarButtonItemAxisBehaviorVerticalPreferred;
+    default:
+      RNSLogE(@"[RNScreens] Unsupported axis behavior");
+      return UIBarButtonItemAxisBehaviorAutomatic;
+  }
+}
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION

@@ -38,6 +38,7 @@ import TestStackHeaderSubviewOnPress from './test-stack-header-subview-onpress-i
 import TestStackHeaderSelectiveUpdates from './test-stack-header-selective-updates-ios';
 import TestStackHeaderMenuOptionsIOS from './test-stack-header-menu-options-ios';
 import TestStackHeaderItemIdentifierIOS from './test-stack-header-item-identifier-ios';
+import TestStackHeaderItemAxisBehaviorIOS from './test-stack-header-item-axis-behavior-ios';
 import TestStackHeaderItemVisibilityPriorityIOS from './test-stack-header-item-visibility-priority-ios';
 import TestStackHeaderItemAppearanceIOS from './test-stack-header-item-appearance-ios';
 import TestStackHeaderTitleAppearanceAndroid from './test-stack-header-title-appearance-android';
@@ -69,6 +70,7 @@ export { default as TestStackLiftOnScrollAndroid } from './test-stack-lift-on-sc
 export { default as TestStackSubviewsIOS } from './test-stack-subviews-ios';
 export { default as TestStackHeaderIconIOS } from './test-stack-header-icon-ios';
 export { default as TestStackHeaderItemIdentifierIOS } from './test-stack-header-item-identifier-ios';
+export { default as TestStackHeaderItemAxisBehaviorIOS } from './test-stack-header-item-axis-behavior-ios';
 export { default as TestStackHeaderItemVisibilityPriorityIOS } from './test-stack-header-item-visibility-priority-ios';
 export { default as TestStackHeaderItemAppearanceIOS } from './test-stack-header-item-appearance-ios';
 export { default as TestStackHeaderMenuIOS } from './test-stack-header-menu-ios';
@@ -118,6 +120,7 @@ const scenarios = {
   TestStackHeaderMenuIOS,
   TestStackHeaderIconIOS,
   TestStackHeaderItemIdentifierIOS,
+  TestStackHeaderItemAxisBehaviorIOS,
   TestStackHeaderItemVisibilityPriorityIOS,
   TestStackHeaderItemAppearanceIOS,
   TestStackHeaderSubviewOnPress,
