@@ -10,7 +10,7 @@ import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateRe
  * @property stack Screen keys of the screens in the stack, from the bottom (the root) to the top.
  * @property provenance Monotonically increasing number describing the history (generation) of the state.
  *   The state with provenance `N + 1` is derived from the state with provenance `N`. This allows detecting
- *   stale requests. The value is opaque to JS.
+ *   stale requests. The value is opaque: users of the state must not compute with it.
  */
 data class StackNavigationState(
     val stack: List<String>,
@@ -30,8 +30,6 @@ data class StackNavigationState(
 
 /**
  * A request to change the navigation state of a stack container.
- *
- * Mirrors the public `StackNavStateRequest` TS type plus an [actionOrigin] carried internally.
  *
  * @property requestId Identifies the request. Only a request with a new id is handled; it plays no role in the
  *   state model.
