@@ -8,7 +8,6 @@
 #import "RNSStackNavigationStateObserverRegistry.h"
 #import "RNSStackPopGestureRecognizerDelegate.h"
 #import "RNSStackScreenController.h"
-#import "RNSStackTransition.h"
 #import "RNSViewControllerViewLifecycleEventsObserver.h"
 #import "RNSViewFrameChangeDelegate.h"
 
@@ -255,12 +254,8 @@
     // The system pop recognizers call this when they begin (observed UIKit behaviour, not documented by Apple). The
     // swipe can still be cancelled, so the screen leaves the stack only when the swipe commits, through the coordinator
     // `super` creates.
-    _navigationControllerDelegate.currentTransition = [[RNSStackTransition alloc] initFromStack:stack
-                                                                                        toStack:target
-                                                                                    interactive:YES];
     UIViewController *popped = [super popViewControllerAnimated:animated];
     if (popped == nil) {
-      _navigationControllerDelegate.currentTransition = nil;
       return nil;
     }
     [self commitWhenSwipeCommits:top];
@@ -277,9 +272,6 @@
  */
 - (void)commitNativePopTo:(nonnull NSArray<RNSStackScreenController *> *)target
 {
-  _navigationControllerDelegate.currentTransition = [[RNSStackTransition alloc] initFromStack:_stateManager.stack
-                                                                                      toStack:target
-                                                                                  interactive:NO];
   [self commitStack:target withOrigin:RNSStackActionOriginUser];
 }
 
@@ -300,7 +292,6 @@
     }
     if (context.isCancelled) {
       // No transition: the swiped screen stays on top.
-      strongSelf->_navigationControllerDelegate.currentTransition = nil;
       return;
     }
     [strongSelf commitRemovalOfSwipedScreen:swipedScreenController];

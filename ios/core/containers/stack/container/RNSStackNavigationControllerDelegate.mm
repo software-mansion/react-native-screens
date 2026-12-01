@@ -1,5 +1,4 @@
 #import "RNSStackNavigationControllerDelegate.h"
-#import "RNSStackTransition.h"
 
 @implementation RNSStackNavigationControllerDelegate
 
@@ -9,15 +8,8 @@
                                                         fromViewController:(UIViewController *)fromVC
                                                           toViewController:(UIViewController *)toVC
 {
-  // UIKit's default animation. Custom transitions read `currentTransition` here.
+  // UIKit's default animation.
   return nil;
-}
-
-- (void)navigationController:(UINavigationController *)navigationController
-       didShowViewController:(UIViewController *)viewController
-                    animated:(BOOL)animated
-{
-  _currentTransition = nil;
 }
 
 @end
