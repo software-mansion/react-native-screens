@@ -36,7 +36,8 @@ shrinks instead.
 
 ## Steps - iOS
 
-1. Navigate to **CIT → SAV → SafeAreaView mode: padding or margin**.
+1. Navigate to **Single Feature Tests → SafeAreaView → SafeAreaView mode:
+   padding or margin**.
 
    - [ ] A configuration screen with the **Mode** and **Header** pickers and a
          **Launch** button is visible below the "SafeAreaView mode" header.
@@ -75,7 +76,8 @@ shrinks instead.
 
 ## Steps - Android
 
-1. Navigate to **CIT → SAV → SafeAreaView mode: padding or margin**.
+1. Navigate to **Single Feature Tests → SafeAreaView → SafeAreaView mode:
+   padding or margin**.
 
    - [ ] A configuration screen with the **Mode** and **Header** pickers and a
          **Launch** button is visible below the "SafeAreaView mode" header.

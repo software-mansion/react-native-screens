@@ -16,6 +16,7 @@ import PageSheetScenarioGroup from './page-sheet';
 import ContainedModalScenarioGroup from './contained-modal';
 import FullScreenModalScenarioGroup from './full-screen-modal';
 import ScrollToTopGuardScenarioGroup from './scroll-to-top-guard';
+import SafeAreaViewScenarioGroup from './safe-area-view';
 import { ScenarioButton } from '@apps/tests/shared/ScenarioButton';
 import ScenarioSelectionScreen from '@apps/tests/shared/ScenarioScreen';
 
@@ -29,6 +30,7 @@ export * from './page-sheet';
 export * from './contained-modal';
 export * from './full-screen-modal';
 export * from './scroll-to-top-guard';
+export * from './safe-area-view';
 
 export const COMPONENT_SCENARIOS = {
   Tabs: TabsScenarioGroup,
@@ -41,6 +43,7 @@ export const COMPONENT_SCENARIOS = {
   ContainedModal: ContainedModalScenarioGroup,
   FullScreenModal: FullScreenModalScenarioGroup,
   ScrollToTopGuard: ScrollToTopGuardScenarioGroup,
+  SafeAreaView: SafeAreaViewScenarioGroup,
 } as const;
 
 type ParamsList = { [k: keyof typeof COMPONENT_SCENARIOS]: undefined } & {
