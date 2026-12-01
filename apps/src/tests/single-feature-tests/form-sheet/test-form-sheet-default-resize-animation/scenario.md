@@ -24,7 +24,7 @@ Verify the `defaultResizeAnimationEnabled` property of the `FormSheet` component
 
 ## Note
 
-- "Expand Animated Box" and "Collapse Animated Box" change the height of the box over one second with `Animated` from `react-native`, so the sheet gets a new content height on every frame.
+- "Expand Animated Box" and "Collapse Animated Box" change the height of the box over one second with `Animated` from `react-native`, so the sheet gets a new content height on every frame. Use them only with the default animation disabled – with it enabled the two animations overlap and the sheet falls behind the box.
 - The buttons that name two actions ("Open FormSheet And Expand Content", "Expand And Collapse Content", "Expand Content And Hide Keyboard" and their counterparts) perform the second action 100 ms after the first one, so that it lands while the animation started by the first one is still running.
 - **iOS:** the sheet has extra empty space at the bottom – the native bottom inset (home indicator area) is added below the content.
 
