@@ -12,8 +12,6 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * `UINavigationController` subclass that backs `Stack.Host` on iOS.
- *
  * The controller holds the navigation state of the stack (RFC-1941): the list of screens in the stack and the
  * provenance of that state. The list is kept by the controller itself and is the only model of the stack;
  * `viewControllers` is never read back as the model (undocumented): it ignores a `setViewControllers:` UIKit queues
