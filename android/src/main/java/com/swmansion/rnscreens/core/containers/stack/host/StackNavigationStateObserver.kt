@@ -5,9 +5,8 @@ package com.swmansion.rnscreens.core.containers.stack.host
  *
  * Multiple observers may register against a single container via
  * [StackContainer.addNavigationStateObserver] / [StackContainer.removeNavigationStateObserver].
- * The host (`StackHost` on Android) registers itself as an observer to relay events to JS;
- * downstream native libraries integrating directly against [StackContainer] may register
- * additional observers.
+ * The container's owner registers itself as an observer to relay the changes; downstream native
+ * libraries integrating directly against [StackContainer] may register additional observers.
  */
 interface StackNavigationStateObserver {
     /**
@@ -45,8 +44,8 @@ interface StackNavigationStateObserver {
     fun onScreensReleased(screenKeys: List<String>)
 
     /**
-     * Called when a native dismissal (a user action) was prevented because screens it would remove have
-     * `preventNativeDismiss` enabled. The navigation state remains unchanged.
+     * Called when a native dismissal (a user action) was prevented by screens it would remove. The navigation
+     * state remains unchanged.
      *
      * @param currentNavState The current navigation state, which was kept.
      * @param preventedScreenKeys Keys of the screens that prevented the dismissal.

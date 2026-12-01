@@ -34,7 +34,7 @@ internal class StackNavigationStateManager {
 
     /**
      * Commits a transition: [stack] becomes the stack and the provenance grows by one. The provenance of the first
-     * state is an implementation detail; JS must not assume it.
+     * state is an implementation detail.
      *
      * [stack] must not be empty and must not contain duplicates. The manager keeps a copy of it.
      *
