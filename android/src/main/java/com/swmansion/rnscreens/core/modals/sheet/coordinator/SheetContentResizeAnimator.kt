@@ -21,10 +21,10 @@ internal class SheetContentResizeAnimator(
 ) {
     internal var isAnimationEnabled: Boolean = true
 
-    internal var isSheetPresented: Boolean = false
+    internal var isAnimationSuppressed: Boolean = true
         set(value) {
             field = value
-            if (!value) {
+            if (value) {
                 cancelAnimations()
             }
         }
@@ -46,7 +46,7 @@ internal class SheetContentResizeAnimator(
         sheetHeightChange: Int,
         applyNewSheetHeight: () -> Unit,
     ) {
-        if (!isAnimationEnabled || !isSheetPresented || isKeyboardAnimationInProgress || !isSheetExpanded) {
+        if (!isAnimationEnabled || isAnimationSuppressed || isKeyboardAnimationInProgress || !isSheetExpanded) {
             resizeWithoutAnimation(applyNewSheetHeight)
             return
         }

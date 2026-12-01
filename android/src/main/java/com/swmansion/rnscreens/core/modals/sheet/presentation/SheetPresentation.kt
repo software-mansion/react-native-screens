@@ -100,11 +100,11 @@ internal class SheetPresentation(
     }
 
     /**
-     * Enables animating the height changes that follow the content. Expected to be on only while the sheet rests
+     * Suppresses animating the height changes that follow the content. Expected to be off only while the sheet rests
      * in the PRESENTED state. Otherwise, the enter/exit animator takes an ownership over `translationY`.
      */
-    internal fun setContentResizeAnimationEnabled(enabled: Boolean) {
-        contentResizeAnimator?.isSheetPresented = enabled
+    internal fun setContentResizeAnimationSuppressed(suppressed: Boolean) {
+        contentResizeAnimator?.isAnimationSuppressed = suppressed
     }
 
     internal fun onContentHeightChanged(height: Int) {
