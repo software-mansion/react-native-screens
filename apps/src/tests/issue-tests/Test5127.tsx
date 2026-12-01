@@ -19,7 +19,7 @@ function Probe({ label, color }: { label: string; color: string }) {
 
   return (
     <View style={styles.probeBox}>
-      <SafeAreaView edges={{ bottom: true }} style={styles.probeSafeArea}>
+      <SafeAreaView edges={{ bottom: 'additive' }} style={styles.probeSafeArea}>
         <View
           style={[styles.probeFill, { backgroundColor: color }]}
           onLayout={onLayout}>

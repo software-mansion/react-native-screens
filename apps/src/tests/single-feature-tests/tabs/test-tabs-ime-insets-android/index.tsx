@@ -23,7 +23,7 @@ function ConfigScreen() {
     setRouteOptions(routeKey, {
       safeAreaConfiguration: {
         edges: {
-          bottom: safeAreaViewBottomEdgeEnabled,
+          bottom: safeAreaViewBottomEdgeEnabled ? 'additive' : undefined,
         },
       },
     });
@@ -75,7 +75,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       tabBarItemTestID: 'ime-insets-config-tab-item',
       safeAreaConfiguration: {
         edges: {
-          bottom: true,
+          bottom: 'additive',
         },
       },
     },

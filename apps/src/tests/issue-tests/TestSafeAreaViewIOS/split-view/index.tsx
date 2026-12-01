@@ -35,10 +35,10 @@ export default function SplitViewSAVExample({
   const renderColumnContent = (columnConfig: ColumnConfig) => (
     <SafeAreaView
       edges={{
-        top: columnConfig.safeAreaTopEdge,
-        bottom: columnConfig.safeAreaBottomEdge,
-        start: columnConfig.safeAreaStartEdge,
-        end: columnConfig.safeAreaEndEdge,
+        top: columnConfig.safeAreaTopEdge ? 'additive' : undefined,
+        bottom: columnConfig.safeAreaBottomEdge ? 'additive' : undefined,
+        start: columnConfig.safeAreaStartEdge ? 'additive' : undefined,
+        end: columnConfig.safeAreaEndEdge ? 'additive' : undefined,
       }}>
       {mapContentStringToComponent(columnConfig.content)}
     </SafeAreaView>

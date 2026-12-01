@@ -75,7 +75,7 @@ function getSafeAreaViewEdges(
 
   switch (Platform.OS) {
     case 'android':
-      defaultEdges = { bottom: true };
+      defaultEdges = { bottom: 'additive' };
       break;
     default:
       defaultEdges = {};

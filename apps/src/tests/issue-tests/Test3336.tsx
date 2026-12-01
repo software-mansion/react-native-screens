@@ -256,7 +256,13 @@ const withOptionalSafeArea =
   () => {
     if (Platform.OS === 'android' && useSafeArea) {
       return (
-        <SafeAreaView mode="margin" edges={safeAreaEdges} style={safeAreaStyle}>
+        <SafeAreaView
+          mode="margin"
+          edges={{
+            top: safeAreaEdges?.top ? 'additive' : undefined,
+            bottom: safeAreaEdges?.bottom ? 'additive' : undefined,
+          }}
+          style={safeAreaStyle}>
           <Component />
         </SafeAreaView>
       );

@@ -344,11 +344,15 @@ function getSafeAreaEdges(
   const startEdge = I18nManager.isRTL ? 'right' : 'left';
   const endEdge = I18nManager.isRTL ? 'left' : 'right';
   return {
-    top: edges.top ?? false,
-    bottom: edges.bottom ?? false,
-    start: edges[startEdge] ?? false,
-    end: edges[endEdge] ?? false,
+    top: toEdgeMode(edges.top),
+    bottom: toEdgeMode(edges.bottom),
+    start: toEdgeMode(edges[startEdge]),
+    end: toEdgeMode(edges[endEdge]),
   };
+}
+
+function toEdgeMode(isInset: boolean | undefined) {
+  return isInset ? 'additive' : undefined;
 }
 
 type PhysicalEdge = 'top' | 'right' | 'bottom' | 'left';

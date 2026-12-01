@@ -82,7 +82,13 @@ function ConfigScreen() {
   const { push } = useStackNavigationContext();
 
   return (
-    <SafeAreaView edges={{ top: true, bottom: true, start: true, end: true }}>
+    <SafeAreaView
+      edges={{
+        top: 'additive',
+        bottom: 'additive',
+        start: 'additive',
+        end: 'additive',
+      }}>
       <ScrollView contentContainerStyle={styles.config}>
         <SettingsPicker<SafeAreaViewMode>
           label="Mode"
@@ -148,10 +154,13 @@ function ModeScreen() {
       <SafeAreaView
         mode={mode}
         edges={{
-          top: Platform.OS === 'ios' || config.header === 'hidden',
-          bottom: true,
-          start: true,
-          end: true,
+          top:
+            Platform.OS === 'ios' || config.header === 'hidden'
+              ? 'additive'
+              : undefined,
+          bottom: 'additive',
+          start: 'additive',
+          end: 'additive',
         }}
         style={styles.safeArea}
         onLayout={onSavLayout}>

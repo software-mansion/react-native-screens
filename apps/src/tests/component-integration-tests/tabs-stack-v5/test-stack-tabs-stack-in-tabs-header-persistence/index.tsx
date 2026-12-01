@@ -136,7 +136,7 @@ function HomeScreen() {
   return (
     // Without a header there is nothing keeping the content below the status
     // bar, so the top inset has to take over while `hidden` is set.
-    <SafeAreaView edges={{ top: headerHidden }}>
+    <SafeAreaView edges={{ top: headerHidden ? 'additive' : undefined }}>
       <ScrollView
         testID="header-persistence-home-scrollview"
         style={styles.container}
@@ -180,7 +180,7 @@ function OtherTabScreen() {
   const { bumpTitleVersion, titleVersion } = useContext(PersistenceContext);
 
   return (
-    <SafeAreaView edges={{ top: true }}>
+    <SafeAreaView edges={{ top: 'additive' }}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.content}>

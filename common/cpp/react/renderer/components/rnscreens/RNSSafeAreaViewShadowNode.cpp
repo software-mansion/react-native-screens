@@ -59,16 +59,22 @@ inline float pointsOrZero(Style::Length styleValue) {
   return styleValue.isPoints() ? styleValue.value().unwrap() : 0;
 }
 
+template <typename EdgeMode>
 inline Style::Length applyInset(
     Style::Length styleValue,
     Style::Length fallbackValue,
-    bool isEdgeEnabled,
+    EdgeMode edgeMode,
     float inset) {
-  if (!isEdgeEnabled || inset <= 0) {
+  if (edgeMode == EdgeMode::Off || inset <= 0) {
     return styleValue;
   }
-  auto ownValue = firstDefined(styleValue, fallbackValue);
-  return Style::Length::points(pointsOrZero(ownValue) + inset);
+
+  const float stylePoints =
+      pointsOrZero(firstDefined(styleValue, fallbackValue));
+  const float edgePoints = edgeMode == EdgeMode::Maximum
+      ? std::max(stylePoints, inset)
+      : stylePoints + inset;
+  return Style::Length::points(edgePoints);
 }
 
 void RNSSafeAreaViewShadowNode::adjustLayoutWithState() {

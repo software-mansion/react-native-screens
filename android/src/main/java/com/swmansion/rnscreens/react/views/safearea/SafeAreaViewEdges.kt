@@ -11,6 +11,10 @@ data class SafeAreaViewEdges(
     val end: Boolean,
 ) {
     companion object {
+        private const val EDGE_MODE_OFF = "off"
+
+        private fun ReadableMap.isEdgeInset(edge: String): Boolean = hasKey(edge) && getString(edge) != EDGE_MODE_OFF
+
         val ZERO: SafeAreaViewEdges =
             SafeAreaViewEdges(
                 top = false,
@@ -22,10 +26,10 @@ data class SafeAreaViewEdges(
         fun fromProp(map: ReadableMap?): SafeAreaViewEdges? =
             map?.let {
                 SafeAreaViewEdges(
-                    top = map.getBoolean("top"),
-                    bottom = map.getBoolean("bottom"),
-                    start = map.getBoolean("start"),
-                    end = map.getBoolean("end"),
+                    top = map.isEdgeInset("top"),
+                    bottom = map.isEdgeInset("bottom"),
+                    start = map.isEdgeInset("start"),
+                    end = map.isEdgeInset("end"),
                 )
             }
     }

@@ -28,7 +28,9 @@ function ConfigColumn({
 }) {
   return (
     <View style={styles.wrappingView}>
-      <SafeAreaView style={styles.container} edges={{ start: true, end: true }}>
+      <SafeAreaView
+        style={styles.container}
+        edges={{ start: 'additive', end: 'additive' }}>
         <ScrollView
           style={styles.container}
           contentContainerStyle={styles.content}

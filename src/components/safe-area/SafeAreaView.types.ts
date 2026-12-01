@@ -8,6 +8,17 @@ import { ViewProps } from 'react-native';
 export type SafeAreaViewEdge = 'top' | 'bottom' | 'start' | 'end';
 
 /**
+ * How a {@link SafeAreaView} combines the inset of an edge with the view's own
+ * padding or margin on that edge.
+ *
+ * @remarks
+ * The following values are supported:
+ * - `'additive'` — the inset is added to the own value.
+ * - `'maximum'` — the larger of the inset and the own value is used.
+ */
+export type SafeAreaViewEdgeMode = 'additive' | 'maximum';
+
+/**
  * Kind of insets a {@link SafeAreaView} takes into account on Android.
  *
  * @remarks
@@ -38,22 +49,26 @@ export type SafeAreaViewMode = 'padding' | 'margin';
  */
 export interface SafeAreaViewProps extends ViewProps {
   /**
-   * Edges of the view that are inset by the safe area.
+   * Edges of the view that are inset by the safe area, and how the inset of
+   * each is combined with the view's own padding or margin, see
+   * {@link SafeAreaViewProps.mode | mode}.
    *
    * @remarks
-   * For each edge set to `true`, the inset of that edge is added to the
-   * view's own padding or margin, see {@link SafeAreaViewProps.mode | mode}.
-   * The other edges are not inset. `start` and `end` follow the layout
-   * direction of the view.
+   * An edge that is not listed is not inset. `start` and `end` follow the
+   * layout direction of the view.
    *
    * On an edge that has an inset, an own value that is not a number (a
    * percentage, `'auto'`) counts as 0, because it is resolved only during
-   * layout and cannot be added to the inset before that.
+   * layout and cannot be combined with the inset before that.
    *
    * @defaultValue No edge is inset.
    * @platform android, ios
    */
-  edges?: Readonly<Partial<Record<SafeAreaViewEdge, boolean>>> | undefined;
+  edges?:
+    | Readonly<
+        Partial<Record<SafeAreaViewEdge, SafeAreaViewEdgeMode | undefined>>
+      >
+    | undefined;
   /**
    * How the insets are applied, as padding or as margin.
    *

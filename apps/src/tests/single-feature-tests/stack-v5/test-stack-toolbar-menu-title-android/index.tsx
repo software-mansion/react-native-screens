@@ -246,7 +246,8 @@ function MainScreen() {
     // The app draws edge to edge, so without the bottom inset the list's
     // viewport runs under the navigation bar and its lowest row cannot be
     // tapped — neither by hand nor by Detox.
-    <SafeAreaView edges={{ bottom: Platform.OS === 'android' }}>
+    <SafeAreaView
+      edges={{ bottom: Platform.OS === 'android' ? 'additive' : undefined }}>
       <ScrollViewMarker style={styles.scrollViewMarker}>
         <ScrollView
           testID="toolbar-menu-title-scrollview"

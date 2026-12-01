@@ -43,10 +43,10 @@ export default function TabsComponent() {
         },
         safeAreaConfiguration: {
           edges: {
-            top: config.safeAreaTopEdge,
-            bottom: config.safeAreaBottomEdge,
-            start: config.safeAreaStartEdge,
-            end: config.safeAreaEndEdge,
+            top: config.safeAreaTopEdge ? 'additive' : undefined,
+            bottom: config.safeAreaBottomEdge ? 'additive' : undefined,
+            start: config.safeAreaStartEdge ? 'additive' : undefined,
+            end: config.safeAreaEndEdge ? 'additive' : undefined,
           },
         },
       },
