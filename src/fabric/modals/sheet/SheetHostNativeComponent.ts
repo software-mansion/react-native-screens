@@ -18,8 +18,9 @@ type DetentChangedEvent = Readonly<{
 type BackgroundEffect = 'automatic' | 'none' | 'color' | 'blur';
 
 // Internal. Selects the UIKit `modalPresentationStyle` the host presents with.
-// `FormSheet` and `PageSheet` pin it; it is not part of their public props.
-type PresentationStyle = 'formSheet' | 'pageSheet';
+// `FormSheet`, `PageSheet` and `Modal` pin it; it is not part of their
+// public props.
+type PresentationStyle = 'formSheet' | 'pageSheet' | 'automatic';
 
 type BackgroundEffectBlurStyle =
   | 'extraLight'

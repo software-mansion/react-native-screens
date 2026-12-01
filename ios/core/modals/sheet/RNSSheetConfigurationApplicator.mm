@@ -40,7 +40,7 @@
   UISheetPresentationController *sheet = controller.sheetPresentationController;
   RNSAssert(
       sheet != nil,
-      @"[RNScreens] sheetPresentationController is nil. Ensure modalPresentationStyle is a sheet style (UIModalPresentationFormSheet or UIModalPresentationPageSheet).");
+      @"[RNScreens] sheetPresentationController is nil. Ensure modalPresentationStyle is a sheet style (UIModalPresentationFormSheet, UIModalPresentationPageSheet or UIModalPresentationAutomatic).");
 
   // Behavior data
 

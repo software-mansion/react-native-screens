@@ -70,7 +70,7 @@ class SheetHostViewManager :
         view: SheetHost,
         value: String?,
     ) {
-        // Both `formSheet` and `pageSheet` present the same bottom sheet dialog on Android.
+        // Every presentation (FormSheet, PageSheet, Modal) presents the same bottom sheet dialog on Android.
     }
 
     override fun setIsOpen(
