@@ -24,6 +24,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * The current navigation state. Nil until the first commit, never nil afterwards.
+ *
+ * `stack` is the source of truth; the screen keys in this state are derived from it once per commit and kept in sync,
+ * because they are read on every commit (to report it) and on every request evaluation.
  */
 @property (nonatomic, strong, readonly, nullable) RNSStackNavigationState *navigationState;
 
