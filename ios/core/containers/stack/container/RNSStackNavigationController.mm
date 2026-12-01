@@ -16,8 +16,8 @@
   /// The only owner of the navigation state. See the class documentation for why the stack is not `viewControllers`.
   RNSStackNavigationStateManager *_Nonnull _stateManager;
 
-  /// YES while one of the pop overrides runs. UIKit may implement one pop method with another (undocumented); only the
-  /// outermost call is a transition.
+  /// YES while one of the pop overrides runs. UIKit may implement one pop method with another (observed UIKit
+  /// behaviour, not documented by Apple); only the outermost call is a transition.
   BOOL _isHandlingNativePop;
 
   RNSStackNavigationStateObserverRegistry *_Nonnull _observerRegistry;
@@ -252,8 +252,9 @@
   NSArray<RNSStackScreenController *> *target = [stack subarrayWithRange:NSMakeRange(0, stack.count - 1)];
 
   if ([self isSystemPopGestureBeginning]) {
-    // The system pop recognizers call this when they begin (undocumented). The swipe can still be cancelled, so the
-    // screen leaves the stack only when the swipe commits, through the coordinator `super` creates.
+    // The system pop recognizers call this when they begin (observed UIKit behaviour, not documented by Apple). The
+    // swipe can still be cancelled, so the screen leaves the stack only when the swipe commits, through the coordinator
+    // `super` creates.
     _navigationControllerDelegate.currentTransition = [[RNSStackTransition alloc] initFromStack:stack
                                                                                         toStack:target
                                                                                     interactive:YES];

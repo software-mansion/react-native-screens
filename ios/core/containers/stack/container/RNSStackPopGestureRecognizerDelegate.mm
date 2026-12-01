@@ -29,7 +29,7 @@ static BOOL RNSPanWaitsForEdgeSwipe(UIGestureRecognizer *otherGestureRecognizer,
     shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer
 {
   // UIKit's own delegate gives the edge swipe priority over pans in the content; the priority is private and lost
-  // with any other delegate (undocumented, matched on 18.6, 26.5 and 27.2).
+  // with any other delegate (observed UIKit behaviour, not documented by Apple; matched on 18.6, 26.5 and 27.2).
   // The content pop recognizer needs no rule: it already loses to horizontal scroll views.
   UINavigationController *navigationController = _navigationController;
   return gestureRecognizer == navigationController.interactivePopGestureRecognizer &&
@@ -41,7 +41,8 @@ static BOOL RNSPanWaitsForEdgeSwipe(UIGestureRecognizer *otherGestureRecognizer,
 static BOOL RNSPanWaitsForEdgeSwipe(UIGestureRecognizer *otherGestureRecognizer, UIView *containerView)
 {
   // Screen-edge recognizers keep their own arbitration. A nested stack's pop recognizers, content recognizer
-  // included, subclass `UIScreenEdgePanGestureRecognizer` (undocumented, 18.6 and 27.2).
+  // included, subclass `UIScreenEdgePanGestureRecognizer` (observed UIKit behaviour, not documented by Apple; matched
+  // on 18.6 and 27.2).
   if (![otherGestureRecognizer isKindOfClass:UIPanGestureRecognizer.class] ||
       [otherGestureRecognizer isKindOfClass:UIScreenEdgePanGestureRecognizer.class]) {
     return NO;

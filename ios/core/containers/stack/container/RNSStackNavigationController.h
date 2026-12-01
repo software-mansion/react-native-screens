@@ -14,9 +14,9 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * The controller holds the navigation state of the stack: the list of screens in the stack and the
  * provenance of that state. The state is owned by an `RNSStackNavigationStateManager`, and its list is the only model
- * of the stack; `viewControllers` is never read back as the model (undocumented): it ignores a `setViewControllers:`
- * UIKit queues behind its running transition, and it drops the swiped screen when a swipe begins, before it commits or
- * cancels.
+ * of the stack; `viewControllers` is never read back as the model (observed UIKit behaviour, not documented by Apple):
+ * it ignores a `setViewControllers:` UIKit queues behind its running transition, and it drops the swiped screen when a
+ * swipe begins, before it commits or cancels.
  *
  * The controller owns its `delegate` and the delegate of its system pop gesture recognizers. Do not replace them.
  *
