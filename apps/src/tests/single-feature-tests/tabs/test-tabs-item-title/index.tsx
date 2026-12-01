@@ -13,7 +13,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
-// Android only: the Argent flow
+// Android only: the Argent test
 // (FabricExample/.argent/e2e/test-tabs-item-title.yaml) crops
 // its snapshots on an invisible band covering the bottom third of the screen,
 // which holds the tab bar but not the tab content text. The band ends above

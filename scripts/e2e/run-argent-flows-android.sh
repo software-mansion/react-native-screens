@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the Argent flows from FabricExample/.argent/e2e against the booted Android emulator.
+# Runs the Argent tests from FabricExample/.argent/e2e against the booted Android emulator.
 # Meant to be the `script:` of reactivecircus/android-emulator-runner in CI, run
 # from the repository root, after the APK from the build job was downloaded to
 # FabricExample/android/app/build/outputs/apk and after the Argent tool-server
@@ -20,7 +20,7 @@ if [ -z "$SERIAL" ]; then
   adb devices >&2
   exit 1
 fi
-echo "Running Argent flows on $SERIAL"
+echo "Running Argent tests on $SERIAL"
 
 adb -s "$SERIAL" install -r FabricExample/android/app/build/outputs/apk/release/app-release.apk
 

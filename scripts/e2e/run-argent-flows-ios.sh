@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the app on the booted iOS simulator and runs the Argent flows from
+# Installs the app on the booted iOS simulator and runs the Argent tests from
 # FabricExample/.argent/e2e against it. Run from the repository root in CI, after
 # scripts/e2e/boot-argent-ios-simulator.sh and after the Argent tool-server was
 # started (.github/actions/argent-server).

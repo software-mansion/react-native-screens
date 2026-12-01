@@ -55,7 +55,7 @@ such as stack, tabs, split.
 - `yarn submodules:testing` — initializes the `react-native-screens-testing`
   git submodule, which holds the Argent screenshot baselines
   (`FabricExample/.argent/e2e/__baselines__` is a symlink into it). Only needed to run
-  Argent flows.
+  Argent tests.
 
 ### Build the library
 

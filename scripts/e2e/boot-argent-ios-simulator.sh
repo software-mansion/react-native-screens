@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates and boots a fresh iPhone 17 simulator for the Argent flows, never one
+# Creates and boots a fresh iPhone 17 simulator for the Argent tests, never one
 # another job has used, and exports its UDID as SIMULATOR_UDID.
 #
 #   scripts/e2e/boot-argent-ios-simulator.sh <runtime identifier>

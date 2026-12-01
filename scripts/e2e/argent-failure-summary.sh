@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Writes the failing Argent flow steps to the GitHub job summary, so the reason
+# Writes the failing Argent test steps to the GitHub job summary, so the reason
 # a flow failed is visible on the run page without opening the logs.
 #
 #   scripts/e2e/argent-failure-summary.sh <platform> <argent-out dir>
@@ -14,7 +14,7 @@ LOG="$OUT/argent-flows.log"
 SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 
 {
-  echo "### Argent flows failed ($PLATFORM)"
+  echo "### Argent tests failed ($PLATFORM)"
   echo
   if [ -f "$LOG" ]; then
     echo '```'
@@ -22,7 +22,7 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
     grep -E '✗|^\s*(PASS|FAIL)|^(PASS|FAIL) ' "$LOG" || echo "(no failing step in the log — see argent-flows.log)"
     echo '```'
   else
-    echo "No flow output — the flows did not start (see argent-server.log)."
+    echo "No test output — the tests did not start (see argent-server.log)."
   fi
   echo
   echo "Download the **argent-$PLATFORM-failure** artifact:"

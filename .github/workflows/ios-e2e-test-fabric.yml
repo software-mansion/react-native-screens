@@ -30,8 +30,8 @@ on:
       - 'common/**'
       - 'cpp/**'
       - 'src/**'
-      # Listed on its own: the push filter is not relied on to match paths
-      # inside a dot-directory through FabricExample/**.
+      # Listed explicitly as a precaution, in case FabricExample/** does not
+      # match paths inside the .argent dot-directory.
       - 'FabricExample/.argent/**'
       - 'FabricExample/**'
       - 'apps/**'
@@ -39,7 +39,7 @@ on:
   workflow_dispatch:
     inputs:
       argent-only:
-        description: Skip the Detox tests; only build the app and run the Argent flows.
+        description: Skip the Detox tests; only build the app and run the Argent tests.
         type: boolean
         default: false
 concurrency:
@@ -50,7 +50,7 @@ concurrency:
 jobs:
   changes:
     # Path filters only the PR leg of the workflow uses: a PR that touches
-    # only Argent flows or baselines skips the Detox suites, and one that
+    # only Argent tests or baselines skips the Detox suites, and one that
     # touches only Detox skips Argent (#5067: a PR runs a suite only when that
     # suite changes). Pushes to main and manual runs ignore these outputs.
     runs-on: ubuntu-latest
@@ -178,7 +178,7 @@ jobs:
           path: ${{ env.WORKING_DIRECTORY }}/artifacts
 
   argent:
-    # Argent flows on the same release build, in parallel with the Detox
+    # Argent tests on the same release build, in parallel with the Detox
     # suites: own time budget and a freshly created simulator.
     needs: [changes, build]
     if: github.event_name != 'pull_request' || needs.changes.outputs.argent == 'true'
@@ -218,8 +218,8 @@ jobs:
         run: scripts/e2e/boot-argent-ios-simulator.sh com.apple.CoreSimulator.SimRuntime.iOS-27-0
       - name: Install Argent and start the tool-server
         uses: ./.github/actions/argent-server
-      # Installs the app, runs the flows and takes screen-at-failure.png.
-      - name: Run Argent flows
+      # Installs the app, runs the tests and takes screen-at-failure.png.
+      - name: Run Argent tests
         run: scripts/e2e/run-argent-flows-ios.sh "$SIMULATOR_UDID" "$APP_PATH"
       - name: Summarize Argent failure
         if: ${{ failure() }}

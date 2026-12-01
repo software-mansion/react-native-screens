@@ -31,8 +31,8 @@ on:
       - 'common/**'
       - 'cpp/**'
       - 'src/**'
-      # Listed on its own: the push filter is not relied on to match paths
-      # inside a dot-directory through FabricExample/**.
+      # Listed explicitly as a precaution, in case FabricExample/** does not
+      # match paths inside the .argent dot-directory.
       - 'FabricExample/.argent/**'
       - 'FabricExample/**'
       - 'apps/**'
@@ -40,7 +40,7 @@ on:
   workflow_dispatch:
     inputs:
       argent-only:
-        description: Skip the Detox tests; only build the app and run the Argent flows.
+        description: Skip the Detox tests; only build the app and run the Argent tests.
         type: boolean
         default: false
 concurrency:
@@ -51,7 +51,7 @@ concurrency:
 jobs:
   changes:
     # Path filters only the PR leg of the workflow uses: a PR that touches
-    # only Argent flows or baselines skips the Detox suites, and one that
+    # only Argent tests or baselines skips the Detox suites, and one that
     # touches only Detox skips Argent (#5067: a PR runs a suite only when that
     # suite changes). Pushes to main and manual runs ignore these outputs.
     runs-on: ubuntu-latest
@@ -198,7 +198,7 @@ jobs:
           path: ${{ env.WORKING_DIRECTORY }}/artifacts
 
   argent:
-    # Argent flows on the same release build, in parallel with Detox: own time
+    # Argent tests on the same release build, in parallel with Detox: own time
     # budget and a fresh emulator.
     needs: [changes, build]
     if: github.event_name != 'pull_request' || needs.changes.outputs.argent == 'true'
@@ -259,7 +259,7 @@ jobs:
       # $XDG_RUNTIME_DIR. `-gpu swiftshader`, not swiftshader_indirect: with the
       # latter Argent's gRPC screenshot comes back as a square 2400x2400 frame
       # and every snapshot step errors.
-      - name: Run Argent flows
+      - name: Run Argent tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ env.API_LEVEL }}
