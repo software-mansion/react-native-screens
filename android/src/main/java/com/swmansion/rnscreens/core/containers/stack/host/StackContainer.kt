@@ -58,28 +58,20 @@ internal class StackContainer(
 
     private val parentContainerRegistry = ParentContainerItemRegistry()
 
+    // region Navigation state
+
+    private val navigationStateManager = StackNavigationStateManager()
+
     /**
      * The stack K of the navigation state (RFC-1941): the fragments of the screens in the stack, from the bottom
      * (the root) to the top. It is the most up-to-date view of the stack and might be different from the state
-     * kept by FragmentManager, as it is updated immediately, while operations on FragmentManager are scheduled.
+     * kept by FragmentManager, as it is committed immediately, while operations on FragmentManager are scheduled.
      *
-     * Every change of it is a transition, committed with [commitTransition].
+     * Every change of it is a transition, committed through [navigationStateManager] and then reported with
+     * [notifyTransition].
      */
-    private val stackModel: MutableList<StackScreenFragment> = arrayListOf()
-
-    // region Navigation state
-
-    /**
-     * The last committed navigation state: the keys of [stackModel] and the provenance of the last transition.
-     * [StackNavigationState.EMPTY] until the first transition.
-     */
-    private var navState: StackNavigationState = StackNavigationState.EMPTY
-
-    /**
-     * Provenance of the last transition whose origin is not [StackActionOrigin.PROGRAMMATIC_JS], or `null` if
-     * there was none. A JS request based on an older state is stale.
-     */
-    private var lastNonJsTransitionProvenance: Int? = null
+    private val stackModel: List<StackScreenFragment>
+        get() = navigationStateManager.stack
 
     /**
      * Whether requests based on an invalidated state are rejected as stale.
@@ -99,7 +91,7 @@ internal class StackContainer(
      * Returns [StackNavigationState.EMPTY] before the first transition.
      */
     val navigationState: StackNavigationState
-        get() = navState
+        get() = navigationStateManager.navigationState
 
     fun addNavigationStateObserver(observer: StackNavigationStateObserver): Boolean = observerRegistry.add(observer)
 
@@ -113,19 +105,13 @@ internal class StackContainer(
     }
 
     /**
-     * Commits the current [stackModel] as a new navigation state, labelled with [actionOrigin], and notifies the
-     * observers. Must be called exactly once per transition, after [stackModel] was updated.
+     * Reports a transition committed through [navigationStateManager] to the observers. Must be called exactly once
+     * per commit.
      */
-    private fun commitTransition(actionOrigin: StackActionOrigin) {
-        val provenance = if (navState.isEmpty()) FIRST_PROVENANCE else navState.provenance + 1
-        navState =
-            StackNavigationState(
-                stackModel.map { checkNotNull(it.item.itemKey) { "[RNScreens] Screen key is required" } },
-                provenance,
-            )
-        if (actionOrigin != StackActionOrigin.PROGRAMMATIC_JS) {
-            lastNonJsTransitionProvenance = provenance
-        }
+    private fun notifyTransition(
+        navState: StackNavigationState,
+        actionOrigin: StackActionOrigin,
+    ) {
         RNSLog.d(TAG, "StackContainer [$id] transition ($actionOrigin): $navState")
         observerRegistry.emitOnNavigationStateUpdate(navState, actionOrigin)
     }
@@ -296,45 +282,47 @@ internal class StackContainer(
             )
         }
 
-        val modelBeforeBatch = stackModel.toList()
+        val modelBeforeBatch = stackModel
+        val nextStack = stackModel.toMutableList()
 
         pendingPopOperations.forEach { operation ->
             val fragment =
-                checkNotNull(stackModel.find { it.item === operation.item }) {
+                checkNotNull(nextStack.find { it.item === operation.item }) {
                     "[RNScreens] Unable to find a fragment to pop"
                 }
 
-            check(stackModel.size > 1) {
+            check(nextStack.size > 1) {
                 "[RNScreens] Attempt to pop last screen from the stack"
             }
 
             fragmentOps.add(PopBackStackOp(fragment))
 
-            check(stackModel.removeAt(stackModel.lastIndex) === fragment) {
+            check(nextStack.removeAt(nextStack.lastIndex) === fragment) {
                 "[RNScreens] Attempt to pop non-top screen"
             }
         }
 
         pendingPushOperations.forEach { operation ->
             val newFragment =
-                createFragmentForItem(operation.item, canNavigateBack = stackModel.isNotEmpty())
+                createFragmentForItem(operation.item, canNavigateBack = nextStack.isNotEmpty())
 
             fragmentOps.add(
                 AddAndSetAsPrimaryOp(
                     newFragment,
                     containerViewId = this.id,
-                    addToBackStack = stackModel.isNotEmpty(),
-                    coveredFragment = stackModel.lastOrNull(),
+                    addToBackStack = nextStack.isNotEmpty(),
+                    coveredFragment = nextStack.lastOrNull(),
                 ),
             )
-            stackModel.add(newFragment)
+            nextStack.add(newFragment)
         }
 
-        check(stackModel.isNotEmpty()) { "[RNScreens] Stack should never be empty after updates" }
+        check(nextStack.isNotEmpty()) { "[RNScreens] Stack should never be empty after updates" }
 
         if (hasPendingOperations) {
+            val navState = navigationStateManager.commitStack(nextStack, StackActionOrigin.PROGRAMMATIC_JS)
             writeTransitionContext(modelBeforeBatch)
-            commitTransition(StackActionOrigin.PROGRAMMATIC_JS)
+            notifyTransition(navState, StackActionOrigin.PROGRAMMATIC_JS)
         }
 
         pendingPopOperations.clear()
@@ -386,8 +374,11 @@ internal class StackContainer(
     // endregion
 
     private fun onNativeFragmentPop(fragment: StackScreenFragment) {
-        require(stackModel.remove(fragment)) { "[RNScreens] onNativeFragmentPop must be called with the fragment present in stack model" }
-        check(stackModel.isNotEmpty()) { "[RNScreens] Stack model should not be empty after a native pop" }
+        require(stackModel.contains(fragment)) { "[RNScreens] onNativeFragmentPop must be called with the fragment present in stack model" }
+        check(stackModel.size > 1) { "[RNScreens] Stack model should not be empty after a native pop" }
+
+        // Header back, system back and a committed predictive back gesture are all user actions.
+        val navState = navigationStateManager.commitStack(stackModel - fragment, StackActionOrigin.USER)
 
         // The primary navigation fragment should be updated when popping backstack by FragmentManager
         // reversing the back stack record. At this point we need to just update the top fragment.
@@ -396,8 +387,7 @@ internal class StackContainer(
         }
         updateTopFragment()
 
-        // Header back, system back and a committed predictive back gesture are all user actions.
-        commitTransition(StackActionOrigin.USER)
+        notifyTransition(navState, StackActionOrigin.USER)
     }
 
     private fun dumpStackModel() {
@@ -602,10 +592,5 @@ internal class StackContainer(
 
     companion object {
         const val TAG = "StackContainer"
-
-        /**
-         * Provenance of the first state of a container. An implementation detail: JS must not assume it.
-         */
-        private const val FIRST_PROVENANCE = 0
     }
 }
