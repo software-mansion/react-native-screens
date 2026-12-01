@@ -27,15 +27,14 @@ internal class SheetContentResizeAnimator(
         set(value) {
             field = value
             if (value) {
-                cancelAnimations()
+                cancelAnimation()
             } else {
                 // The enter animator has left the sheet at its resting position.
                 sheetTranslation.contentResizeOffset = 0f
             }
         }
 
-    private var growTranslationAnimator: ValueAnimator? = null
-    private var shrinkTranslationAnimator: ValueAnimator? = null
+    private var offsetAnimator: ValueAnimator? = null
 
     private val bottomSheetCallback =
         object : BottomSheetBehavior.BottomSheetCallback() {
@@ -44,11 +43,9 @@ internal class SheetContentResizeAnimator(
                 newState: Int,
             ) {
                 if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-                    growTranslationAnimator?.resume()
-                    shrinkTranslationAnimator?.resume()
+                    offsetAnimator?.resume()
                 } else {
-                    growTranslationAnimator?.pause()
-                    shrinkTranslationAnimator?.pause()
+                    offsetAnimator?.pause()
                 }
             }
 
@@ -88,12 +85,11 @@ internal class SheetContentResizeAnimator(
 
     internal fun destroy() {
         BottomSheetBehavior.from(bottomSheetView).removeBottomSheetCallback(bottomSheetCallback)
-        cancelAnimations()
+        cancelAnimation()
     }
 
     private fun resizeWithoutAnimation(applyNewSheetHeight: () -> Unit) {
-        growTranslationAnimator?.end()
-        shrinkTranslationAnimator?.end()
+        offsetAnimator?.end()
         applyNewSheetHeight()
     }
 
@@ -102,13 +98,10 @@ internal class SheetContentResizeAnimator(
         sheetHeightDifference: Int,
         applyNewSheetHeight: () -> Unit,
     ) {
-        cancelAnimations()
+        cancelAnimation()
         applyNewSheetHeight()
         sheetTranslation.contentResizeOffset += sheetHeightDifference
-        growTranslationAnimator =
-            animateOffsetTo(0f) {
-                growTranslationAnimator = null
-            }
+        animateOffsetTo(0f)
     }
 
     // Shrinking: the sheet slides down first and gets the new height once the part it loses has left the window.
@@ -116,42 +109,42 @@ internal class SheetContentResizeAnimator(
         sheetHeightDifference: Int,
         applyNewSheetHeight: () -> Unit,
     ) {
-        cancelAnimations()
-        shrinkTranslationAnimator =
-            animateOffsetTo(sheetHeightDifference.toFloat()) {
-                shrinkTranslationAnimator = null
-                applyNewSheetHeight()
-                sheetTranslation.contentResizeOffset = 0f
-            }
+        cancelAnimation()
+        animateOffsetTo(sheetHeightDifference.toFloat()) {
+            applyNewSheetHeight()
+            sheetTranslation.contentResizeOffset = 0f
+        }
     }
 
     // Starts from the current offset, so interrupting a running animation is a plain retarget.
     private fun animateOffsetTo(
         targetOffset: Float,
-        onEnd: () -> Unit,
-    ): ValueAnimator? {
+        onEnd: () -> Unit = {},
+    ) {
         if (sheetTranslation.contentResizeOffset == targetOffset) {
             onEnd()
-            return null
+            return
         }
 
-        return ValueAnimator.ofFloat(sheetTranslation.contentResizeOffset, targetOffset).apply {
-            duration = ANIMATION_DURATION
-            addUpdateListener { sheetTranslation.contentResizeOffset = it.animatedValue as Float }
-            addListener(
-                object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) = onEnd()
-                },
-            )
-            start()
-        }
+        offsetAnimator =
+            ValueAnimator.ofFloat(sheetTranslation.contentResizeOffset, targetOffset).apply {
+                duration = ANIMATION_DURATION
+                addUpdateListener { sheetTranslation.contentResizeOffset = it.animatedValue as Float }
+                addListener(
+                    object : AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: Animator) {
+                            offsetAnimator = null
+                            onEnd()
+                        }
+                    },
+                )
+                start()
+            }
     }
 
-    private fun cancelAnimations() {
-        growTranslationAnimator?.cancelWithoutEnd()
-        growTranslationAnimator = null
-        shrinkTranslationAnimator?.cancelWithoutEnd()
-        shrinkTranslationAnimator = null
+    private fun cancelAnimation() {
+        offsetAnimator?.cancelWithoutEnd()
+        offsetAnimator = null
     }
 
     private fun ValueAnimator.cancelWithoutEnd() {
