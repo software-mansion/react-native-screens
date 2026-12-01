@@ -86,13 +86,10 @@ class SafeAreaView(
     }
 
     override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
-        if (newInterfaceInsets != currentInterfaceInsets) {
-            currentInterfaceInsets = newInterfaceInsets
-
-            if (insetType.containsInterface()) {
-                needsInsetsUpdate = true
-            }
+        if (insetType.containsInterface() && haveSelectedEdgesChanged(currentInterfaceInsets, newInterfaceInsets)) {
+            needsInsetsUpdate = true
         }
+        currentInterfaceInsets = newInterfaceInsets
     }
 
     override fun onApplyWindowInsets(
@@ -100,15 +97,14 @@ class SafeAreaView(
         insets: WindowInsetsCompat,
     ): WindowInsetsCompat {
         val newSystemInsets =
-            insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            EdgeInsets.fromInsets(
+                insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()),
+            )
 
-        if (newSystemInsets != currentSystemInsets) {
-            currentSystemInsets = EdgeInsets.fromInsets(newSystemInsets)
-
-            if (insetType.containsSystem()) {
-                needsInsetsUpdate = true
-            }
+        if (insetType.containsSystem() && haveSelectedEdgesChanged(currentSystemInsets, newSystemInsets)) {
+            needsInsetsUpdate = true
         }
+        currentSystemInsets = newSystemInsets
 
         var shouldConsumeDisplayCutout = false
         var consumedInsets =
@@ -180,6 +176,21 @@ class SafeAreaView(
 
             stateWrapper.updateState(newState)
         }
+    }
+
+    // The shadow node applies an inset only on the selected edges, so a change on any other edge
+    // can't affect the layout. Each flagged update cancels a draw in `onPreDraw`, and some
+    // parents (e.g. Compose's `AndroidViewHolder`) re-dispatch insets on every frame while they
+    // move. With no edges set, every edge counts.
+    private fun haveSelectedEdgesChanged(
+        oldInsets: EdgeInsets,
+        newInsets: EdgeInsets,
+    ): Boolean {
+        val edges = edges ?: return oldInsets != newInsets
+        return (edges.left && oldInsets.left != newInsets.left) ||
+            (edges.top && oldInsets.top != newInsets.top) ||
+            (edges.right && oldInsets.right != newInsets.right) ||
+            (edges.bottom && oldInsets.bottom != newInsets.bottom)
     }
 
     private fun getConsumedInsetsFromSelectedEdges(insets: Insets): Insets =
