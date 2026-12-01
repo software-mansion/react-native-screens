@@ -7,8 +7,8 @@ NS_ASSUME_NONNULL_BEGIN
 @class RNSStackScreenController;
 
 /**
- * Kind of the visible transition between two stacks, decided by the top of the stack only (RFC-1941, "Visible
- * transition"). Changes below the top are applied without animation as part of the same transition.
+ * Kind of the visible transition between two stacks, decided by the top of the stack only. Changes below the top are
+ * applied without animation as part of the same transition.
  */
 typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   /**

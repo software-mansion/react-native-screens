@@ -12,7 +12,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * The controller holds the navigation state of the stack (RFC-1941): the list of screens in the stack and the
+ * The controller holds the navigation state of the stack: the list of screens in the stack and the
  * provenance of that state. The list is kept by the controller itself and is the only model of the stack;
  * `viewControllers` is never read back as the model (undocumented): it ignores a `setViewControllers:` UIKit queues
  * behind its running transition, and it drops the swiped screen when a swipe begins, before it commits or cancels.
@@ -76,9 +76,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * Whether a JS request based on `baseProvenance` is stale, i.e. a transition of an origin other than JS has happened
- * since the state with that provenance (RFC-1941, "Staleness and invalidation"). A request based on
- * `RNSStackNavigationStateInitialProvenance` is stale iff any such transition has happened since the controller was
- * created.
+ * since the state with that provenance. A request based on `RNSStackNavigationStateInitialProvenance` is stale iff any
+ * such transition has happened since the controller was created.
  *
  * Does not check whether `baseProvenance` is known to the controller.
  */
