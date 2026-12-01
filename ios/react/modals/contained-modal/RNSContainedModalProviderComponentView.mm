@@ -10,13 +10,11 @@
 namespace react = facebook::react;
 
 @implementation RNSContainedModalProviderComponentView {
-  // The context wrapper view owns the presentation context (the context
-  // controller and its view, see RNSContainedModalPresentationContextWrapperView.h). It is this
-  // component view's only direct subview, added once and never removed, so the
-  // context view's superview is always the core view no matter how
-  // RCTViewComponentView arranges its own subviews (it may move them into a
-  // private container for `overflow: hidden` with `boxShadow` or `outline`).
-  // React children mount into the context view.
+  // Holds the view the React children are mounted into and the modals are
+  // presented in (see RNSContainedModalPresentationContextWrapperView.h). It is added once
+  // and never removed. RCTViewComponentView may move its subviews into a
+  // private container (`overflow: hidden` with `boxShadow` or `outline`); the
+  // wrapper then moves as a whole, with the children and the modal inside.
   RNSContainedModalPresentationContextWrapperView *_Nonnull _contextWrapperView;
   NSString *_Nullable _containerId;
 }
@@ -70,10 +68,17 @@ namespace react = facebook::react;
   return _containerId;
 }
 
-- (nonnull RNSContainedModalPresentationContextWrapperView *)contextWrapperView
+- (nonnull UIViewController *)contextViewController
 {
-  return _contextWrapperView;
+  return _contextWrapperView.contextViewController;
 }
+
+#if DEBUG
+- (void)validateContainmentOfPresentedView:(nullable UIView *)presentedView
+{
+  [_contextWrapperView validateContainmentOfPresentedView:presentedView];
+}
+#endif
 
 #pragma mark - RCTComponentViewProtocol
 
@@ -89,7 +94,7 @@ namespace react = facebook::react;
 
 - (void)mountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
 {
-  [_contextWrapperView.contextViewController.view insertSubview:childComponentView atIndex:index];
+  [_contextWrapperView.contextView insertSubview:childComponentView atIndex:index];
 }
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
@@ -113,9 +118,9 @@ namespace react = facebook::react;
            oldLayoutMetrics:(const react::LayoutMetrics &)oldLayoutMetrics
 {
   [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
-  // The superview is this view or RCTViewComponentView's private container;
-  // both are sized to this view's bounds.
-  _contextWrapperView.frame = _contextWrapperView.superview.bounds;
+  // Also right inside RCTViewComponentView's private container, which fills
+  // this view.
+  _contextWrapperView.frame = self.bounds;
 }
 
 #pragma mark - Dynamic frameworks support
