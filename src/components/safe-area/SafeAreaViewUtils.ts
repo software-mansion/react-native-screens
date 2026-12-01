@@ -1,9 +1,4 @@
-import {
-  I18nManager,
-  StyleSheet,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 const KEY_SUFFIXES = [
   '',
@@ -30,16 +25,10 @@ const SPACING_KEYS = {
   margin: new Set<string>(KEY_SUFFIXES.map(suffix => 'margin' + suffix)),
 };
 
-// In RTL React Native moves `left` / `right` of a style to `start` / `end`
-// before layout, unless the app turned that off.
-function isLeftRightSwapped(): boolean {
-  return I18nManager.isRTL && I18nManager.doLeftAndRightSwapInRTL;
-}
-
 /**
  * Flattens a style and rewrites its padding (or margin) to the keys the native
- * side reads: `Top`, `Bottom`, `Start`, `End`, `Left` and `Right`, with the
- * precedence React Native gives to the keys.
+ * side reads: `Top`, `Bottom`, `Start`, `End`, `Left`, `Right` and
+ * `Horizontal`, with the precedence React Native gives to the keys.
  */
 export function resolveSpacingPerEdge(
   style: StyleProp<ViewStyle>,
@@ -51,10 +40,6 @@ export function resolveSpacingPerEdge(
   const all = value('');
   const vertical = value('Block') ?? value('Vertical') ?? all;
   const horizontal = value('Inline') ?? value('Horizontal') ?? all;
-  const start = value('InlineStart') ?? value('Start');
-  const end = value('InlineEnd') ?? value('End');
-  const left = value('Left');
-  const right = value('Right');
 
   const result: Record<string, unknown> = {};
   for (const [key, keyValue] of Object.entries(source)) {
@@ -66,16 +51,11 @@ export function resolveSpacingPerEdge(
   result[property + 'Top'] = value('Top') ?? value('BlockStart') ?? vertical;
   result[property + 'Bottom'] =
     value('Bottom') ?? value('BlockEnd') ?? vertical;
-
-  if (isLeftRightSwapped()) {
-    result[property + 'Start'] = left ?? start ?? horizontal;
-    result[property + 'End'] = right ?? end ?? horizontal;
-  } else {
-    result[property + 'Start'] = start;
-    result[property + 'End'] = end;
-    result[property + 'Left'] = left ?? horizontal;
-    result[property + 'Right'] = right ?? horizontal;
-  }
+  result[property + 'Start'] = value('InlineStart') ?? value('Start');
+  result[property + 'End'] = value('InlineEnd') ?? value('End');
+  result[property + 'Left'] = value('Left');
+  result[property + 'Right'] = value('Right');
+  result[property + 'Horizontal'] = horizontal;
 
   return result as ViewStyle;
 }
