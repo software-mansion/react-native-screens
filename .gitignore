@@ -69,10 +69,14 @@ android/.settings
 
 # e2e
 *Example/artifacts
-# Argent tests live in FabricExample/e2e/argent/ (reached through
-# FabricExample/.argent/e2e). A root .argent/ comes from a session with
-# project_root left at the repo root, and CI never runs what lands there.
+# Argent tests live in FabricExample/.argent/e2e/. A root .argent/ comes from a
+# session with project_root left at the repo root, and CI never runs what lands
+# there.
 /.argent/
+# Argent also keeps local files in the project .argent/ (secrets.env,
+# flags.json); only the tests are tracked.
+/FabricExample/.argent/*
+!/FabricExample/.argent/e2e/
 
 # AI assistant configuration
 # Everything is local by default. Shared skills and agents are opted in one by
