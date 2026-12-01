@@ -3,6 +3,7 @@ module.exports = {
     '@react-native',
     'standard',
     'prettier',
+    'plugin:doc-comments/recommended',
   ],
 
   env: {
