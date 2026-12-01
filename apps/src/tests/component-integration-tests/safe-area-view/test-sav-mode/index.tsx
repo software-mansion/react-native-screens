@@ -8,6 +8,7 @@ import React, {
 import {
   Button,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -81,34 +82,36 @@ function ConfigScreen() {
   const { push } = useStackNavigationContext();
 
   return (
-    <SafeAreaView edges={{ top: true, bottom: true }} style={styles.config}>
-      <SettingsPicker<SafeAreaViewMode>
-        label="Mode"
-        value={config.mode}
-        onValueChange={next => setConfig({ ...config, mode: next })}
-        items={MODES}
-      />
-      <SettingsPicker<Header>
-        label="Header"
-        value={config.header}
-        onValueChange={header => setConfig({ ...config, header })}
-        items={HEADERS}
-      />
-      <View style={styles.card}>
-        {expectationLines(config).map(line => (
-          <Text key={line} style={styles.line}>
-            {'•'} {line}
-          </Text>
-        ))}
-      </View>
-      <Button
-        title="Launch"
-        color={Colors.primary}
-        onPress={() => {
-          launch();
-          push('Mode');
-        }}
-      />
+    <SafeAreaView edges={{ top: true, bottom: true, left: true, right: true }}>
+      <ScrollView contentContainerStyle={styles.config}>
+        <SettingsPicker<SafeAreaViewMode>
+          label="Mode"
+          value={config.mode}
+          onValueChange={next => setConfig({ ...config, mode: next })}
+          items={MODES}
+        />
+        <SettingsPicker<Header>
+          label="Header"
+          value={config.header}
+          onValueChange={header => setConfig({ ...config, header })}
+          items={HEADERS}
+        />
+        <View style={styles.card}>
+          {expectationLines(config).map(line => (
+            <Text key={line} style={styles.line}>
+              {'•'} {line}
+            </Text>
+          ))}
+        </View>
+        <Button
+          title="Launch"
+          color={Colors.primary}
+          onPress={() => {
+            launch();
+            push('Mode');
+          }}
+        />
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -208,7 +211,7 @@ function Scenario() {
 export default createScenario(Scenario, scenarioDescription);
 
 const styles = StyleSheet.create({
-  config: { flex: 1, padding: 16, gap: 12 },
+  config: { padding: 16, gap: 12 },
   card: {
     padding: 12,
     gap: 6,
