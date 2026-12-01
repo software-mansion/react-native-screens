@@ -45,6 +45,10 @@ export interface SafeAreaViewProps extends ViewProps {
    * view's own padding or margin, see {@link SafeAreaViewProps.mode | mode}.
    * The other edges are not inset.
    *
+   * On an edge that has an inset, an own value that is not a number (a
+   * percentage, `'auto'`) counts as 0, because it is resolved only during
+   * layout and cannot be added to the inset before that.
+   *
    * @defaultValue No edge is inset.
    * @platform android, ios
    */
