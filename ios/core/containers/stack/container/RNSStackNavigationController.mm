@@ -1,11 +1,10 @@
 #import "RNSStackNavigationController.h"
-#import "RNSAssert.h"
 #import "RNSContainer.h"
 #import "RNSDefines.h"
-#import "RNSLog.h"
 #import "RNSParentContainerItemRegistry.h"
 #import "RNSStackNavigationBar.h"
 #import "RNSStackNavigationControllerDelegate.h"
+#import "RNSStackNavigationStateManager.h"
 #import "RNSStackNavigationStateObserverRegistry.h"
 #import "RNSStackPopGestureRecognizerDelegate.h"
 #import "RNSStackScreenController.h"
@@ -14,13 +13,8 @@
 #import "RNSViewFrameChangeDelegate.h"
 
 @implementation RNSStackNavigationController {
-  /// The screens in the stack, bottom to top: K of the navigation state. See the class documentation for why it is
-  /// not `viewControllers`.
-  NSMutableArray<RNSStackScreenController *> *_Nonnull _stackModel;
-
-  /// Provenance of the state created by the last transition of an origin other than JS, or
-  /// `RNSStackNavigationStateInitialProvenance` if there has been none. Used for staleness.
-  int _lastNonJsTransitionProvenance;
+  /// The only owner of the navigation state. See the class documentation for why the stack is not `viewControllers`.
+  RNSStackNavigationStateManager *_Nonnull _stateManager;
 
   /// YES while one of the pop overrides runs. UIKit may implement one pop method with another (undocumented); only the
   /// outermost call is a transition.
@@ -53,9 +47,7 @@
 
 - (void)initState
 {
-  _stackModel = [NSMutableArray array];
-  _navigationState = nil;
-  _lastNonJsTransitionProvenance = RNSStackNavigationStateInitialProvenance;
+  _stateManager = [RNSStackNavigationStateManager new];
   _isHandlingNativePop = NO;
   _observerRegistry = [RNSStackNavigationStateObserverRegistry new];
   _parentContainerRegistry = [RNSParentContainerItemRegistry new];
@@ -79,6 +71,11 @@
 
 #pragma mark - Public API
 
+- (nullable RNSStackNavigationState *)navigationState
+{
+  return _stateManager.navigationState;
+}
+
 - (BOOL)addNavigationStateObserver:(id<RNSStackNavigationStateObserver>)observer
 {
   return [_observerRegistry addObserver:observer];
@@ -93,7 +90,7 @@
 
 - (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance
 {
-  return baseProvenance < _lastNonJsTransitionProvenance;
+  return [_stateManager isJsRequestBaseProvenanceStale:baseProvenance];
 }
 
 - (void)tearDown
@@ -186,36 +183,13 @@
 #pragma mark - Navigation state
 
 /**
- * Commits a transition: `stack` becomes the model of the stack and the navigation state progresses. Notifies the
- * observers. Does not touch UIKit; the caller makes the matching UIKit call.
+ * Commits a transition through the state manager and notifies the observers. Does not touch UIKit; the caller makes the
+ * matching UIKit call.
  */
 - (void)commitStack:(nonnull NSArray<RNSStackScreenController *> *)stack withOrigin:(RNSStackActionOrigin)origin
 {
-  RNSAssert(stack.count > 0, @"[RNScreens] Attempt to commit an empty stack");
-
-  [_stackModel setArray:stack];
-
-  int provenance = _navigationState != nil ? _navigationState.provenance + 1 : 0;
-  _navigationState = [RNSStackNavigationState stateWithStack:[self screenKeysOfStack:stack] provenance:provenance];
-  if (origin != RNSStackActionOriginProgrammaticJs) {
-    _lastNonJsTransitionProvenance = provenance;
-  }
-
-  [self dumpStackModel];
-
-  auto *context = [[RNSStackNavigationStateUpdateContext alloc] initWithNavState:_navigationState actionOrigin:origin];
-  [_observerRegistry emitDidUpdateStateTo:_navigationState withContext:context sender:self];
-}
-
-- (nonnull NSArray<NSString *> *)screenKeysOfStack:(nonnull NSArray<RNSStackScreenController *> *)stack
-{
-  NSMutableArray<NSString *> *screenKeys = [NSMutableArray arrayWithCapacity:stack.count];
-  for (RNSStackScreenController *screenController in stack) {
-    NSString *screenKey = screenController.configProvider.screenKey;
-    RNSAssert(screenKey != nil, @"[RNScreens] Screen in the stack MUST have a screenKey");
-    [screenKeys addObject:screenKey != nil ? screenKey : @""];
-  }
-  return screenKeys;
+  RNSStackNavigationStateUpdateContext *context = [_stateManager commitStack:stack withOrigin:origin];
+  [_observerRegistry emitDidUpdateStateTo:context.navState withContext:context sender:self];
 }
 
 #pragma mark - Native pops
@@ -239,9 +213,10 @@
     return [super popToViewController:viewController animated:animated];
   }
   _isHandlingNativePop = YES;
-  NSUInteger index = [_stackModel indexOfObject:static_cast<RNSStackScreenController *>(viewController)];
-  if (index != NSNotFound && index + 1 < _stackModel.count) {
-    [self commitNativePopTo:[_stackModel subarrayWithRange:NSMakeRange(0, index + 1)]];
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  NSUInteger index = [stack indexOfObject:static_cast<RNSStackScreenController *>(viewController)];
+  if (index != NSNotFound && index + 1 < stack.count) {
+    [self commitNativePopTo:[stack subarrayWithRange:NSMakeRange(0, index + 1)]];
   }
   NSArray<UIViewController *> *popped = [super popToViewController:viewController animated:animated];
   _isHandlingNativePop = NO;
@@ -256,8 +231,9 @@
   _isHandlingNativePop = YES;
   // Nothing in UIKit pops a nested navigation controller to its root on its own; whoever calls this directly is
   // treated as the user, like the back button menu.
-  if (_stackModel.count > 1) {
-    [self commitNativePopTo:@[ _stackModel.firstObject ]];
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  if (stack.count > 1) {
+    [self commitNativePopTo:@[ stack.firstObject ]];
   }
   NSArray<UIViewController *> *popped = [super popToRootViewControllerAnimated:animated];
   _isHandlingNativePop = NO;
@@ -266,18 +242,19 @@
 
 - (nullable UIViewController *)handleNativePopViewControllerAnimated:(BOOL)animated
 {
-  if (_stackModel.count < 2) {
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  if (stack.count < 2) {
     // UIKit refuses to pop the root.
     return [super popViewControllerAnimated:animated];
   }
 
-  RNSStackScreenController *top = _stackModel.lastObject;
-  NSArray<RNSStackScreenController *> *target = [_stackModel subarrayWithRange:NSMakeRange(0, _stackModel.count - 1)];
+  RNSStackScreenController *top = stack.lastObject;
+  NSArray<RNSStackScreenController *> *target = [stack subarrayWithRange:NSMakeRange(0, stack.count - 1)];
 
   if ([self isSystemPopGestureBeginning]) {
     // The system pop recognizers call this when they begin (undocumented). The swipe can still be cancelled, so the
     // screen leaves the stack only when the swipe commits, through the coordinator `super` creates.
-    _navigationControllerDelegate.currentTransition = [[RNSStackTransition alloc] initFromStack:_stackModel
+    _navigationControllerDelegate.currentTransition = [[RNSStackTransition alloc] initFromStack:stack
                                                                                         toStack:target
                                                                                     interactive:YES];
     UIViewController *popped = [super popViewControllerAnimated:animated];
@@ -299,7 +276,7 @@
  */
 - (void)commitNativePopTo:(nonnull NSArray<RNSStackScreenController *> *)target
 {
-  _navigationControllerDelegate.currentTransition = [[RNSStackTransition alloc] initFromStack:_stackModel
+  _navigationControllerDelegate.currentTransition = [[RNSStackTransition alloc] initFromStack:_stateManager.stack
                                                                                       toStack:target
                                                                                   interactive:NO];
   [self commitStack:target withOrigin:RNSStackActionOriginUser];
@@ -331,10 +308,11 @@
 
 - (void)commitRemovalOfSwipedScreen:(nonnull RNSStackScreenController *)swipedScreenController
 {
-  if (![_stackModel containsObject:swipedScreenController]) {
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  if (![stack containsObject:swipedScreenController]) {
     return;
   }
-  NSMutableArray<RNSStackScreenController *> *target = [_stackModel mutableCopy];
+  NSMutableArray<RNSStackScreenController *> *target = [stack mutableCopy];
   [target removeObject:swipedScreenController];
   [self commitStack:target withOrigin:RNSStackActionOriginUser];
 }
@@ -362,18 +340,5 @@
   return @[ self.interactivePopGestureRecognizer ];
 }
 #endif // !TARGET_OS_TV
-
-#pragma mark - Debug
-
-- (void)dumpStackModel
-{
-#ifdef RNS_DEBUG_LOGGING
-  RNSLogD(@"[RNScreens] StackContainer [%ld] MODEL BEGIN", self.view.tag);
-  RNSLogD(@"[RNScreens] provenance: %d", _navigationState != nil ? _navigationState.provenance : -1);
-  for (RNSStackScreenController *screenController in _stackModel) {
-    RNSLogD(@"[RNScreens] %@", screenController.configProvider.screenKey);
-  }
-#endif // RNS_DEBUG_LOGGING
-}
 
 @end
