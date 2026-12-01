@@ -168,6 +168,7 @@ function ScreenStackItem(
           stackPresentation={stackPresentationWithDefault}>
           {shouldUseSafeAreaView ? (
             <SafeAreaView
+              mode="margin"
               edges={getSafeAreaEdges(headerConfig, unstable_safeAreaEdges)}>
               {children}
             </SafeAreaView>
