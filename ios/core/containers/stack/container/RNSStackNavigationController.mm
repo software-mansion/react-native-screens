@@ -243,7 +243,7 @@
 {
   NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
   if (stack.count < 2) {
-    // UIKit refuses to pop the root.
+    // Only the root is in the stack: nothing to commit. UIKit does not pop its root either.
     return [super popViewControllerAnimated:animated];
   }
 
