@@ -1,7 +1,7 @@
 #import "RNSConversions-Stack.h"
 #import <React/RCTConversions.h>
-#import <React/RCTLog.h>
 #import "RNSDefines.h"
+#import "RNSLog.h"
 
 namespace rnscreens::conversion {
 
@@ -31,7 +31,7 @@ react::RNSStackHostEventEmitter::OnNavStateChangedActionOrigin RNSOnNavStateChan
     case RNSStackActionOriginImplicit:
       return Implicit;
     default:
-      RCTLogError(@"[RNScreens] Unexpected actionOrigin: %ld", static_cast<long>(actionOrigin));
+      RNSLogE(@"[RNScreens] Unexpected actionOrigin: %ld", static_cast<long>(actionOrigin));
       return User;
   }
 }
@@ -49,7 +49,7 @@ RNSOnNavStateRequestRejectedRejectionReasonFromRNSStackNavigationStateRejectionR
     case RNSStackNavigationStateRejectionReasonInvalid:
       return Invalid;
     default:
-      RCTLogError(@"[RNScreens] Unexpected rejectionReason: %ld", static_cast<long>(reason));
+      RNSLogE(@"[RNScreens] Unexpected rejectionReason: %ld", static_cast<long>(reason));
       return Invalid;
   }
 }

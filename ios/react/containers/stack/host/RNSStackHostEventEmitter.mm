@@ -1,8 +1,8 @@
 #import "RNSStackHostEventEmitter.h"
 
-#import <React/RCTLog.h>
 #import <react/renderer/components/rnscreens/EventEmitters.h>
 #import "RNSConversions-Stack.h"
+#import "RNSLog.h"
 
 namespace react = facebook::react;
 
@@ -33,7 +33,7 @@ namespace react = facebook::react;
              rnscreens::conversion::RNSOnNavStateChangedActionOriginFromRNSStackActionOrigin(payload.actionOrigin)});
     return YES;
   } else {
-    RCTLogWarn(@"[RNScreens] Skipped OnNavStateChanged event emission due to nullish emitter");
+    RNSLogW(@"[RNScreens] Skipped OnNavStateChanged event emission due to nullish emitter");
     return NO;
   }
 }
@@ -51,7 +51,7 @@ namespace react = facebook::react;
                  payload.rejectionReason)});
     return YES;
   } else {
-    RCTLogWarn(@"[RNScreens] Skipped OnNavStateRequestRejected event emission due to nullish emitter");
+    RNSLogW(@"[RNScreens] Skipped OnNavStateRequestRejected event emission due to nullish emitter");
     return NO;
   }
 }
@@ -63,7 +63,7 @@ namespace react = facebook::react;
         {.screenKeys = rnscreens::conversion::RNSStdStringVectorFromNSStringArray(payload.screenKeys)});
     return YES;
   } else {
-    RCTLogWarn(@"[RNScreens] Skipped OnScreensReleased event emission due to nullish emitter");
+    RNSLogW(@"[RNScreens] Skipped OnScreensReleased event emission due to nullish emitter");
     return NO;
   }
 }
