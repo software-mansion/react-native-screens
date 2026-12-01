@@ -191,17 +191,27 @@ internal class TabsAppearanceApplicator(
         val rippleColor =
             tabBarAppearance?.tabBarItemRippleColor
                 ?: resolveColorAttr(context, R.attr.itemRippleColor)
-        bottomNavigationView.itemRippleColor = ColorStateList.valueOf(rippleColor)
+        if (!bottomNavigationView.itemRippleColor.isSingleColor(rippleColor)) {
+            bottomNavigationView.itemRippleColor = ColorStateList.valueOf(rippleColor)
+        }
 
         // Active Indicator
         val activeIndicatorColor =
             tabBarAppearance?.tabBarItemActiveIndicatorColor
                 ?: resolveColorAttr(context, R.attr.colorSecondaryContainer)
 
-        bottomNavigationView.isItemActiveIndicatorEnabled =
-            tabBarAppearance?.tabBarItemActiveIndicatorEnabled ?: true
-        bottomNavigationView.itemActiveIndicatorColor = ColorStateList.valueOf(activeIndicatorColor)
+        val isActiveIndicatorEnabled = tabBarAppearance?.tabBarItemActiveIndicatorEnabled ?: true
+        if (bottomNavigationView.isItemActiveIndicatorEnabled != isActiveIndicatorEnabled) {
+            bottomNavigationView.isItemActiveIndicatorEnabled = isActiveIndicatorEnabled
+        }
+        if (!bottomNavigationView.itemActiveIndicatorColor.isSingleColor(activeIndicatorColor)) {
+            bottomNavigationView.itemActiveIndicatorColor = ColorStateList.valueOf(activeIndicatorColor)
+        }
     }
+
+    // Guards the Material setters that rebuild every item's RippleDrawable even for an unchanged
+    // value: this runs synchronously on tab press, and a rebuilt ripple restarts mid-press.
+    private fun ColorStateList?.isSingleColor(color: Int): Boolean = this != null && !isStateful && defaultColor == color
 
     internal fun updateFontStyles(
         context: Context,
