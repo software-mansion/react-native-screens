@@ -72,18 +72,19 @@ static void *RNSTabsBottomAccessoryContentViewHiddenContext = &RNSTabsBottomAcce
 
 - (void)handleContentViewVisibilityForEnvironmentIfNeeded
 {
+  // Unspecified and None carry no placement: UIKit reports None while it animates a hidden accessory out of the tab
+  // bar, still laid out inline. Keep showing the content view of the last real placement instead of the regular one.
+  // Record it even before both content views are registered, so a view that mounts during that animation uses it.
+  UITabAccessoryEnvironment environment = self->_bottomAccessoryView.traitCollection.tabAccessoryEnvironment;
+  if (environment == UITabAccessoryEnvironmentRegular || environment == UITabAccessoryEnvironmentInline) {
+    _placementEnvironment = environment;
+  }
+
   if (!self.isContentViewSwitchingWorkaroundActive) {
     return;
   }
 
   _isAdjustingContentViewVisibility = YES;
-
-  // Unspecified and None carry no placement: UIKit reports None while it animates a hidden accessory out of the tab
-  // bar, still laid out inline. Keep showing the content view of the last real placement instead of the regular one.
-  UITabAccessoryEnvironment environment = self->_bottomAccessoryView.traitCollection.tabAccessoryEnvironment;
-  if (environment == UITabAccessoryEnvironmentRegular || environment == UITabAccessoryEnvironmentInline) {
-    _placementEnvironment = environment;
-  }
 
   BOOL isInline = _placementEnvironment == UITabAccessoryEnvironmentInline;
   _regularContentView.hidden = isInline;
