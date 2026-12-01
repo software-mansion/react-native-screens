@@ -14,6 +14,17 @@ internal class SheetBehaviorController(
     private var currentDetentsCount: Int = 1
     private var lastEmittedDetentIndex: Int = SHEET_UNKNOWN_DETENT_INDEX
     private var lastStableState: Int = BottomSheetBehavior.STATE_COLLAPSED
+    private var lastState: Int = behavior.state
+
+    // Top of the sheet at the moment the user released it, kept until the first frame of the settle.
+    // Material doesn't expose the state it settles to, but that frame shows which way the sheet goes.
+    private var sheetTopOnRelease: Int? = null
+
+    /**
+     * Invoked once Material starts sliding a released sheet below its lowest detent to hide it, e.g. after a swipe down.
+     * Return `true` to cancel hiding - the sheet settles back at its last stable detent.
+     */
+    internal var onHideAttempt: (() -> Boolean)? = null
 
     private val bottomSheetCallback =
         object : BottomSheetBehavior.BottomSheetCallback() {
@@ -21,6 +32,10 @@ internal class SheetBehaviorController(
                 bottomSheet: View,
                 newState: Int,
             ) {
+                val isRelease =
+                    lastState == BottomSheetBehavior.STATE_DRAGGING && newState == BottomSheetBehavior.STATE_SETTLING
+                sheetTopOnRelease = if (isRelease) bottomSheet.top else null
+                lastState = newState
                 rememberStateIfStable(newState)
 
                 val index = mapStateToDetentIndex(newState)
@@ -33,7 +48,18 @@ internal class SheetBehaviorController(
             override fun onSlide(
                 bottomSheet: View,
                 slideOffset: Float,
-            ) = Unit
+            ) {
+                val topOnRelease = sheetTopOnRelease ?: return
+                sheetTopOnRelease = null
+
+                // Only hiding settles the sheet downwards below its lowest detent. Material reports
+                // STATE_HIDDEN only after the sheet left the screen.
+                val isHiding = bottomSheet.top > topOnRelease && (behavior.skipCollapsed || slideOffset < 0f)
+
+                if (isHiding && onHideAttempt?.invoke() == true) {
+                    behavior.state = lastStableState
+                }
+            }
         }
 
     init {
@@ -138,6 +164,9 @@ internal class SheetBehaviorController(
                 )
             }
         }
+
+        // Material doesn't notify callbacks about a state set before the sheet is laid out.
+        rememberStateIfStable(behavior.state)
     }
 
     private fun configureFitToContents(
