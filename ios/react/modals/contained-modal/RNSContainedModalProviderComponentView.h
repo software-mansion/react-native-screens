@@ -1,12 +1,12 @@
 #pragma once
 
 #import <UIKit/UIKit.h>
-#import "RNSContainedModalContextProviding.h"
+#import "RNSContainedModalPresentationContextProviding.h"
 #import "RNSReactBaseView.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface RNSContainedModalProviderComponentView : RNSReactBaseView <RNSContainedModalContextProviding>
+@interface RNSContainedModalProviderComponentView : RNSReactBaseView <RNSContainedModalPresentationContextProviding>
 
 @end
 

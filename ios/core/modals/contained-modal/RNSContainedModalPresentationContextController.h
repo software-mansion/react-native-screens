@@ -6,7 +6,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * The presentation context for contained modals: the controller contained
- * modals are presented from. Its view, an `RNSContainedModalContextView`,
+ * modals are presented from. Its view, an `RNSContainedModalPresentationContextView`,
  * fills the provider component view's bounds and holds the provider's React
  * children; `definesPresentationContext == YES` makes UIKit
  * anchor contained presentations here instead of walking further up.
@@ -24,7 +24,7 @@ NS_ASSUME_NONNULL_BEGIN
  *    dependence.
  * A view injected between the two breaks all three.
  */
-@interface RNSContainedModalContextController : UIViewController
+@interface RNSContainedModalPresentationContextController : UIViewController
 
 @end
 

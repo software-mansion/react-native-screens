@@ -1,6 +1,6 @@
-#import "RNSContainedModalContextView.h"
+#import "RNSContainedModalPresentationContextView.h"
 
-@implementation RNSContainedModalContextView
+@implementation RNSContainedModalPresentationContextView
 
 - (instancetype)initWithFrame:(CGRect)frame
 {

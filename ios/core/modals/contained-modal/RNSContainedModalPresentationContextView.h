@@ -11,7 +11,7 @@ NS_ASSUME_NONNULL_BEGIN
  * wrapper) owns its geometry, and the mask keeps it filling the wrapper between
  * explicit layout passes.
  */
-@interface RNSContainedModalContextView : UIView
+@interface RNSContainedModalPresentationContextView : UIView
 
 @end
 

@@ -1,5 +1,5 @@
 #import "RNSContainedModalProviderComponentView.h"
-#import "RNSContainedModalContextController.h"
+#import "RNSContainedModalPresentationContextController.h"
 
 #import <React/RCTConversions.h>
 #import <React/UIView+React.h>
@@ -12,8 +12,8 @@ namespace react = facebook::react;
   // The provider is double-wrapped: this component view (outer) tightly wraps
   // the context controller's view (inner), which carries the presentation
   // context and the provider's React children (see
-  // RNSContainedModalContextController.h).
-  RNSContainedModalContextController *_Nonnull _contextController;
+  // RNSContainedModalPresentationContextController.h).
+  RNSContainedModalPresentationContextController *_Nonnull _contextController;
   NSString *_Nullable _containerId;
 }
 
@@ -23,7 +23,7 @@ namespace react = facebook::react;
     static const auto defaultProps = std::make_shared<const react::RNSContainedModalProviderProps>();
     _props = defaultProps;
 
-    _contextController = [[RNSContainedModalContextController alloc] init];
+    _contextController = [[RNSContainedModalPresentationContextController alloc] init];
   }
   return self;
 }
@@ -55,7 +55,7 @@ namespace react = facebook::react;
   while (parentView != nil) {
     if (parentView.reactViewController != nil) {
       [parentView.reactViewController addChildViewController:controller];
-      // Wrapper invariant (RNSContainedModalContextController.h): the context
+      // Wrapper invariant (RNSContainedModalPresentationContextController.h): the context
       // view must be a direct, exactly-filling subview. Insert at the BOTTOM -
       // during a suspension UIKit's container stays behind as a wrapper
       // subview, and re-attaching this transparent full-bounds view above it
@@ -95,7 +95,7 @@ namespace react = facebook::react;
   [controller removeFromParentViewController];
 }
 
-#pragma mark - RNSContainedModalContextProviding
+#pragma mark - RNSContainedModalPresentationContextProviding
 
 - (nullable NSString *)containerId
 {
