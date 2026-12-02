@@ -1,0 +1,220 @@
+# QA e2e test — Stack v5 · Android toolbar overflow button icon and tint
+# (overflowIcon, overflowIconTintColorNormal; showMenuItems)
+#
+# Source of truth: apps/src/tests/single-feature-tests/stack-v5/test-stack-overflow-icon-android/index.tsx
+# Scenario:        apps/src/tests/single-feature-tests/stack-v5/test-stack-overflow-icon-android/scenario.md
+#
+# Covers every step's normal-state outcome. MANUAL: the pressed tint ("turns red when held down",
+# Icon `default` steps 3, 4 and 6) needs a mid-press capture, and the focused tint (step 5) needs
+# hardware-keyboard focus; neither can be driven deterministically here.
+#
+# Evidence model: the overflow button is a native image labelled "More options"; every icon and
+# tint state is a `snapshot` cropped on it. Snapshot names are reused where the scenario expects a
+# state to come back, so the second capture must match the first:
+#   - overflow-default: tint back to default (Icon `default` step 2) and icon back to default
+#     (Restore to default; the Material three dots, not an empty button);
+#   - default-purple: setting tintColorPressed / tintColorFocused does not change the normal
+#     purple tint (Icon `default` steps 4 and 6);
+#   - image-untinted / drawable-native: clearing the tint restores the original image;
+#   - image-purple: the custom icon and its tint survive showMenuItems off and on.
+# The button's absence is proven structurally (hidden after being visible).
+#
+# Runner:  argent e2e run FabricExample/.argent/e2e/test-stack-overflow-icon-android.yaml --platform android
+#          (from the repository root; run `yarn submodules:testing` first to fetch the baselines)
+#
+# Baselines must come from the CI device class: pixel_7 AVD, API 34, 3-button navigation, booted
+# with `-gpu swiftshader` (1080x2400). Reseed on it with `--update-baselines`, open every PNG,
+# commit them in the react-native-screens-testing submodule (__baselines__ is a symlink into it),
+# then bump the submodule pin here.
+requires: { platform: android }
+steps:
+  - echo: Restart FabricExample (in-memory header config resets); expect the root examples list
+  - launch: { android: com.fabricexample }
+  - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
+  - await: { idle: true }
+
+  - echo: On the root examples list; scroll down to Single Feature Tests and open it
+  - scroll-to: { target: { id: root-screen-single-feature-tests }, direction: down }
+  - tap: { id: root-screen-single-feature-tests }
+  - await: { visible: { id: single-feature-tests-StackV5 }, timeout: 10000 }
+  - await: { idle: true }
+
+  - echo: On the Single Feature Tests list; open the Stack v5 group
+  - tap: { id: single-feature-tests-StackV5 }
+  - await: { visible: { text: { matches: '^Stack v5$' } }, timeout: 10000 }
+  - await: { idle: true }
+
+  - echo: On the Stack v5 scenarios list; scroll down to Stack Overflow Icon and open it
+  - scroll-to: { target: { id: test-stack-overflow-icon-android }, direction: down }
+  - tap: { id: test-stack-overflow-icon-android }
+  - await: { visible: { text: { matches: '^Overflow Icon Test$' } }, timeout: 10000 }
+  - await: { idle: true }
+
+  # --- Baseline ---
+  - echo: "BASELINE (step 1) — default icon, all tints default, menu items shown: the Material three-dots button"
+  - assert: { visible: { text: { matches: '^icon: default$' } } }
+  - assert: { visible: { text: { matches: '^tintColorNormal: default$' } } }
+  - assert: { visible: { text: { matches: '^showMenuItems: true$' } } }
+  - assert: { visible: { text: { matches: '^More options$' } } }
+  - snapshot: { name: overflow-default, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: Baseline step 2 — tap the overflow button; the popup lists First, Second, Third
+  - tap: { text: { matches: '^More options$' } }
+  - await: { visible: { text: { matches: '^First$' } }, timeout: 5000 }
+  - assert: { visible: { text: { matches: '^Second$' } } }
+  - assert: { visible: { text: { matches: '^Third$' } } }
+  - echo: Close the popup with the system back button
+  - { tool: button, args: { button: back } }
+  - await: { hidden: { text: { matches: '^First$' } }, timeout: 5000 }
+  - await: { idle: true }
+
+  # --- Icon: default ---
+  - echo: Icon default step 1 — tintColorNormal purple; the three dots turn purple
+  - tap: { text: { matches: '^tintColorNormal: ' } }
+  - tap: { id: tintcolornormal-purple }
+  - await: { visible: { text: { matches: '^tintColorNormal: purple$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorNormal: purple$' } } # close the picker
+  - await: { hidden: { id: tintcolornormal-purple }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: default-purple, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: Icon default step 2 — tintColorNormal default; the default tint returns
+  - tap: { text: { matches: '^tintColorNormal: ' } }
+  - tap: { id: tintcolornormal-default }
+  - await: { visible: { text: { matches: '^tintColorNormal: default$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorNormal: default$' } } # close the picker
+  - await: { hidden: { id: tintcolornormal-default }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: overflow-default, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: Icon default step 3 — tintColorPressed red; the icon is transparent in the normal state (native limitation; the red press is MANUAL)
+  - tap: { text: { matches: '^tintColorPressed: ' } }
+  - tap: { id: tintcolorpressed-red }
+  - await: { visible: { text: { matches: '^tintColorPressed: red$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorPressed: red$' } } # close the picker
+  - await: { hidden: { id: tintcolorpressed-red }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: default-pressed-red-normal-unset, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: Icon default step 4 — tintColorNormal purple; purple again (the red press is MANUAL)
+  - tap: { text: { matches: '^tintColorNormal: ' } }
+  - tap: { id: tintcolornormal-purple }
+  - await: { visible: { text: { matches: '^tintColorNormal: purple$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorNormal: purple$' } } # close the picker
+  - await: { hidden: { id: tintcolornormal-purple }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: default-purple, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: Icon default step 5 — tintColorFocused green; MANUAL (hardware-keyboard focus); the normal state stays purple
+  - tap: { text: { matches: '^tintColorFocused: ' } }
+  - tap: { id: tintcolorfocused-green }
+  - await: { visible: { text: { matches: '^tintColorFocused: green$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorFocused: green$' } } # close the picker
+  - await: { hidden: { id: tintcolorfocused-green }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: default-purple, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: Icon default step 6 — tintColorPressed and tintColorFocused default; the normal state stays purple
+  - tap: { text: { matches: '^tintColorPressed: ' } }
+  - tap: { id: tintcolorpressed-default }
+  - await: { visible: { text: { matches: '^tintColorPressed: default$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorPressed: default$' } } # close the picker
+  - await: { hidden: { id: tintcolorpressed-default }, timeout: 5000 }
+  - await: { idle: true }
+  - tap: { text: { matches: '^tintColorFocused: ' } }
+  - tap: { id: tintcolorfocused-default }
+  - await: { visible: { text: { matches: '^tintColorFocused: default$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorFocused: default$' } } # close the picker
+  - await: { hidden: { id: tintcolorfocused-default }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: default-purple, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+
+  # --- Icon: imageSource ---
+  - echo: imageSource step 1 — tintColorNormal default, icon imageSource; the black search glyph, untinted, about 24 dp
+  - tap: { text: { matches: '^tintColorNormal: ' } }
+  - tap: { id: tintcolornormal-default }
+  - await: { visible: { text: { matches: '^tintColorNormal: default$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorNormal: default$' } } # close the picker
+  - await: { hidden: { id: tintcolornormal-default }, timeout: 5000 }
+  - await: { idle: true }
+  - tap: { text: { matches: '^icon: ' } }
+  - tap: { id: icon-imagesource }
+  - await: { visible: { text: { matches: '^icon: imageSource$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^icon: imageSource$' } } # close the picker
+  - await: { hidden: { id: icon-imagesource }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: image-untinted, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: imageSource step 2 — tintColorNormal red; the whole image is red
+  - tap: { text: { matches: '^tintColorNormal: ' } }
+  - tap: { id: tintcolornormal-red }
+  - await: { visible: { text: { matches: '^tintColorNormal: red$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorNormal: red$' } } # close the picker
+  - await: { hidden: { id: tintcolornormal-red }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: image-red, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: imageSource step 3 — tintColorNormal default; the original image returns
+  - tap: { text: { matches: '^tintColorNormal: ' } }
+  - tap: { id: tintcolornormal-default }
+  - await: { visible: { text: { matches: '^tintColorNormal: default$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorNormal: default$' } } # close the picker
+  - await: { hidden: { id: tintcolornormal-default }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: image-untinted, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+
+  # --- Icon: drawableResource ---
+  - echo: drawableResource step 1 — icon drawableResource; sym_call_missed in its native colors, about 24 dp
+  - tap: { text: { matches: '^icon: ' } }
+  - tap: { id: icon-drawableresource }
+  - await: { visible: { text: { matches: '^icon: drawableResource$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^icon: drawableResource$' } } # close the picker
+  - await: { hidden: { id: icon-drawableresource }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: drawable-native, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: drawableResource step 2 — tintColorNormal purple; the drawable turns purple
+  - tap: { text: { matches: '^tintColorNormal: ' } }
+  - tap: { id: tintcolornormal-purple }
+  - await: { visible: { text: { matches: '^tintColorNormal: purple$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorNormal: purple$' } } # close the picker
+  - await: { hidden: { id: tintcolornormal-purple }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: drawable-purple, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: drawableResource step 3 — tintColorNormal default; the native colors return
+  - tap: { text: { matches: '^tintColorNormal: ' } }
+  - tap: { id: tintcolornormal-default }
+  - await: { visible: { text: { matches: '^tintColorNormal: default$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorNormal: default$' } } # close the picker
+  - await: { hidden: { id: tintcolornormal-default }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: drawable-native, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+
+  # --- Restore to default ---
+  - echo: Restore step 1 — icon default; the Material three dots again, not an empty button
+  - tap: { text: { matches: '^icon: ' } }
+  - tap: { id: icon-default }
+  - await: { visible: { text: { matches: '^icon: default$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^icon: default$' } } # close the picker
+  - await: { hidden: { id: icon-default }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: overflow-default, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+
+  # --- Custom icon survives menu changes ---
+  - echo: Survives step 1 — icon imageSource, tintColorNormal purple; the custom image in purple
+  - tap: { text: { matches: '^icon: ' } }
+  - tap: { id: icon-imagesource }
+  - await: { visible: { text: { matches: '^icon: imageSource$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^icon: imageSource$' } } # close the picker
+  - await: { hidden: { id: icon-imagesource }, timeout: 5000 }
+  - await: { idle: true }
+  - tap: { text: { matches: '^tintColorNormal: ' } }
+  - tap: { id: tintcolornormal-purple }
+  - await: { visible: { text: { matches: '^tintColorNormal: purple$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^tintColorNormal: purple$' } } # close the picker
+  - await: { hidden: { id: tintcolornormal-purple }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: image-purple, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: Survives step 2 — showMenuItems off; the overflow button disappears
+  - tap: { text: { matches: '^showMenuItems: true$' } }
+  - await: { visible: { text: { matches: '^showMenuItems: false$' } }, timeout: 5000 }
+  - await: { hidden: { text: { matches: '^More options$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - echo: Survives step 3 — showMenuItems on; the button is back with the purple custom image
+  - tap: { text: { matches: '^showMenuItems: false$' } }
+  - await: { visible: { text: { matches: '^showMenuItems: true$' } }, timeout: 5000 }
+  - await: { visible: { text: { matches: '^More options$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: image-purple, cropOn: { text: { matches: '^More options$' } }, maxMismatch: 0.5 }
+  - echo: End state — in-memory config; the next run starts clean via launch
