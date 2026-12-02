@@ -10,6 +10,7 @@ export type {
   SplitDisplayMode,
   SplitOrientation,
   SplitColorScheme,
+  SplitDirection,
   SplitColumnMetrics,
   SplitNavigableColumn,
   SplitSidebarColumn,
