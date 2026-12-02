@@ -96,6 +96,10 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       title: 'Nested',
       // The scenario brings its own SafeAreaViews.
       safeAreaConfiguration: { edges: { bottom: 'off' } },
+      android: {
+        ...DEFAULT_TAB_ROUTE_OPTIONS.android,
+        standardAppearance: { tabBarBackgroundColor: 'transparent' },
+      },
     },
   },
   {

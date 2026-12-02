@@ -25,10 +25,11 @@ inset that is applied twice, once by each view, and against an inset the inner
 view loses although the outer one did not apply it.
 
 The screen is a tab of a Tabs container, so the bottom inset comes from the tab
-bar. The outer `SafeAreaView` is yellow, the inner one is blue and the content
-is white. Two green readouts show what each view applied: **outer applied** is
-the distance from the edges of the outer view to the inner one, **inner
-applied** the distance from the edges of the inner view to the content.
+bar. On Android the tab bar has a transparent background, so the views under it
+stay visible. The outer `SafeAreaView` is yellow, the inner one is blue and the
+content is white. Two green readouts show what each view applied: **outer
+applied** is the distance from the edges of the outer view to the inner one,
+**inner applied** the distance from the edges of the inner view to the content.
 
 ## Note
 
