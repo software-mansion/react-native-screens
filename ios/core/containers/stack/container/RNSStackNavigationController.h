@@ -4,6 +4,7 @@
 #import "RNSContainerTransactionSupporting.h"
 #include "RNSStackNavigationBarCoordinator.h"
 
+@class RNSStackContentPopGestureRecognizer;
 @class RNSStackEdgePopGestureRecognizer;
 @class RNSStackScreenController;
 @protocol RNSStackPopGestureObserver;
@@ -29,7 +30,7 @@
 @property (nonatomic, readonly, nonnull) RNSStackNavigationBarCoordinator *navigationBarCoordinator;
 
 /**
- * Layout direction the stack lays out by: the navigation bar, the system transitions and the edge swipe follow it, and
+ * Layout direction the stack lays out by: the navigation bar, the system transitions and the back swipe follow it, and
  * it propagates to nested containers. `Unspecified` inherits the direction of the parent view controller.
  */
 @property (nonatomic) UITraitEnvironmentLayoutDirection layoutDirection;
@@ -51,6 +52,19 @@
  * the other screens.
  */
 @property (nonatomic, readonly, nonnull) RNSStackEdgePopGestureRecognizer *customTransitionEdgePopGestureRecognizer;
+
+/**
+ * Content pop recognizer of the screens whose pop the stack plays itself, from iOS 26; nil below, where the system has
+ * no content swipe. UIKit's `interactiveContentPopGestureRecognizer` keeps the other screens.
+ */
+@property (nonatomic, readonly, nullable)
+    RNSStackContentPopGestureRecognizer *customTransitionContentPopGestureRecognizer;
+
+/**
+ * Layout direction the back swipe follows, for the stack's own recognizers and UIKit's alike: right-to-left starts at
+ * the right edge and pops leftwards. See `updateViewSemanticContentAttribute`.
+ */
+- (UIUserInterfaceLayoutDirection)popGestureLayoutDirection;
 
 /**
  * Pops the top screen with `transition` driving it. Call only from the handler of a pop recognizer in `Began`: the
