@@ -8,8 +8,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * Maps appearance props to a UINavigationBarAppearance object.
- * `appearanceDict` should be an NSDictionary where flat entries correspond to UIKit text
- * attributes, e.g. `titleFontFamily`, `subtitleFontColor`, and the `button` / `prominentButton`
+ * `appearanceDict` should be an NSDictionary where flat entries correspond to the background
+ * color of the bar (`backgroundColor`) and to UIKit text attributes, e.g. `titleFontFamily`,
+ * `subtitleFontColor`, and the `button` / `prominentButton`
  * entries hold per-state sub-dictionaries (`normal`, `highlighted`, `disabled`, `focused`)
  * of bare attributes, e.g. `fontFamily`. An empty dictionary means UIKit defaults.
  */

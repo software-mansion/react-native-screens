@@ -552,9 +552,20 @@ export interface StackHeaderButtonAppearanceIOS {
 }
 
 /**
- * Fonts and colors of the header text and the header items.
+ * Background of the header, fonts and colors of the header text and the
+ * header items.
  */
 export interface StackHeaderAppearanceIOS {
+  /**
+   * Specifies the background color of the header.
+   *
+   * @remarks
+   * The color is drawn over the background effect of the header, so a color
+   * with alpha lower than 1 lets the effect show through.
+   *
+   * @platform ios
+   */
+  backgroundColor?: ColorValue | undefined;
   /**
    * Specifies the font family used for the title of the header.
    *
