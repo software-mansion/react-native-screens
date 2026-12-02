@@ -290,6 +290,8 @@ function mapAppearanceToNativeProp(
   return {
     ...appearance,
 
+    backgroundColor: processColor(appearance.backgroundColor),
+
     titleFontColor: processColor(appearance.titleFontColor),
     titleFontWeight: toNativeFontWeight(appearance.titleFontWeight),
 
