@@ -91,8 +91,4 @@ Use the buttons on the card, not the tab bar. The tabs keep the `animation` valu
 
 3. Tap `First` in the tab bar, then tap `More` again.
 
-   - [ ] `Fifth` is shown within the More tab using the system transition. No crash and no visual glitch.
-
-4. On `Fifth`, tap the `Sixth` button.
-
-   - [ ] `Sixth` is shown within the More tab. Its `animation: 'none'` is not applied there: tabs inside More are switched by the More navigation controller.
+   - [ ] `Fifth` is shown within the More tab with the system transition (cross-fade on iOS 18 and 26), even though `Fifth` uses `animation: 'none'`. No crash and no visual glitch.
