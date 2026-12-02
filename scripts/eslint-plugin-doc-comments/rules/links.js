@@ -50,7 +50,7 @@ module.exports = {
     const services = sourceCode.parserServices;
     if (!services?.program) {
       throw new Error(
-        'doc-comments/links needs parserOptions.project to be set',
+        '@swmansion/doc-comments/links needs parserOptions.project to be set',
       );
     }
     const program = services.program;

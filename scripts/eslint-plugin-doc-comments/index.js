@@ -17,14 +17,14 @@ module.exports = {
           parserOptions: {
             project: ['./tsconfig.json'],
           },
-          plugins: ['doc-comments', 'eslint-comments'],
+          plugins: ['@swmansion/doc-comments', 'eslint-comments'],
           rules: {
-            'doc-comments/links': 'error',
+            '@swmansion/doc-comments/links': 'error',
             // The generator has no such escape: a disabled rule only moves the
             // failure to the docs build after merge.
             'eslint-comments/no-restricted-disable': [
               'error',
-              'doc-comments/*',
+              '@swmansion/doc-comments/*',
             ],
           },
         },
