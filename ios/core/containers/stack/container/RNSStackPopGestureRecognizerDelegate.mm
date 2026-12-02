@@ -1,5 +1,6 @@
 #import "RNSStackPopGestureRecognizerDelegate.h"
 #import "RNSDefines.h"
+#import "RNSStackContentPopGestureRecognizer.h"
 #import "RNSStackEdgePopGestureRecognizer.h"
 #import "RNSStackNavigationController.h"
 #import "RNSStackScreenController.h"
@@ -29,6 +30,11 @@
 {
   // Checked again: the stack can change while the finger is down.
   if (![self isPopAllowedWithGestureRecognizer:gestureRecognizer]) {
+    return NO;
+  }
+  if (gestureRecognizer == _navigationController.customTransitionContentPopGestureRecognizer &&
+      gestureRecognizer.numberOfTouches == 0 &&
+      ![self isScrollTowardsPop:_navigationController.customTransitionContentPopGestureRecognizer]) {
     return NO;
   }
   // Below 26, UIKit decides when the recognizer begins whether the swipe's pop follows the finger, so the
@@ -63,27 +69,37 @@
       return NO;
     }
   }
-  // While UIKit plays its own transition the swipe stays UIKit's, as on a `default` screen. From 26 two cases need it.
-  // UIKit continues its own cancelled swipe under the finger, which only its recognizer can do, and `isSwipePopCustom`
-  // reads the pair below during that slide-back. And UIKit finishes the running transition inside the swipe's pop call
-  // (undocumented), so a change waiting for it would start with the stack's interactive transition. Nothing here tells
-  // these from a plain second swipe, which therefore plays UIKit's slide too.
-  // Below 26 nobody takes it, on purpose: UIKit 18 begins the swipe, but the pop it issues then is queued and never
-  // follows the finger, and with the finger lifted early the app stops responding.
+  // While UIKit plays its own transition the swipe stays UIKit's: from 26 only UIKit's recognizer continues a cancelled
+  // swipe, and UIKit finishes the transition inside the swipe's pop call, so a waiting change would start with ours
+  // (undocumented). A content swipe that lands then and begins after the transition ended does nothing on a screen
+  // whose pop the stack plays itself. See https://github.com/software-mansion/react-native-screens-labs/issues/2079.
   if ([navigationController isUIKitTransitionRunning]) {
     if (@available(iOS 26.0, *)) {
-      return gestureRecognizer != navigationController.customTransitionEdgePopGestureRecognizer;
+      return ![self isCustomTransitionPopGestureRecognizer:gestureRecognizer];
     }
+    // Below 26 nobody takes it, on purpose: UIKit 18 begins the swipe, but the pop it issues then is queued and never
+    // follows the finger, and with the finger lifted early the app stops responding.
     return NO;
   }
-  // The edge swipe of a screen whose pop the stack plays itself drives that transition, and UIKit's edge recognizer
-  // plays UIKit's own pop. The content swipe stays UIKit's on every screen.
-  if ([self isEdgePopGestureRecognizer:gestureRecognizer] &&
-      (gestureRecognizer == navigationController.customTransitionEdgePopGestureRecognizer) !=
-          [navigationController isSwipePopCustom]) {
-    return NO;
-  }
-  return YES;
+  // The stack's recognizers drive the pop of a screen whose transition the stack plays itself, and UIKit's play
+  // UIKit's own pop.
+  return [self isCustomTransitionPopGestureRecognizer:gestureRecognizer] == [navigationController isSwipePopCustom];
+}
+
+// A trackpad scroll begins the content swipe only when it moves mostly horizontally towards the pop (our own rule).
+- (BOOL)isScrollTowardsPop:(UIPanGestureRecognizer *)recognizer
+{
+  CGPoint translation = [recognizer translationInView:recognizer.view];
+  CGFloat popSign =
+      [_navigationController popGestureLayoutDirection] == UIUserInterfaceLayoutDirectionRightToLeft ? -1 : 1;
+  CGFloat travel = popSign * translation.x;
+  return travel > 0 && travel > ABS(translation.y);
+}
+
+- (BOOL)isCustomTransitionPopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
+{
+  return gestureRecognizer == _navigationController.customTransitionEdgePopGestureRecognizer ||
+      gestureRecognizer == _navigationController.customTransitionContentPopGestureRecognizer;
 }
 
 // Nil when the top is not a stack screen or its view is gone; the gate then allows the swipe.
@@ -105,7 +121,8 @@
 {
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
   if (@available(iOS 26.0, *)) {
-    return gestureRecognizer == _navigationController.interactiveContentPopGestureRecognizer;
+    return gestureRecognizer == _navigationController.interactiveContentPopGestureRecognizer ||
+        gestureRecognizer == _navigationController.customTransitionContentPopGestureRecognizer;
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
   return NO;
@@ -116,15 +133,17 @@
 {
   // UIKit's own delegate makes every recognizer wait for the edge swipe; the priority is private and lost with any
   // other delegate, and a switch under the finger then toggles instead (undocumented, 18.6, 26.5 and 27.2).
-  // The content pop recognizer needs no rule: UIKit's makes nothing wait.
+  // The content pop recognizers need no rule: UIKit's makes nothing wait.
   return [self isEdgePopGestureRecognizer:gestureRecognizer] && [self shouldWaitForEdgeSwipe:otherGestureRecognizer];
 }
 
 - (BOOL)shouldWaitForEdgeSwipe:(UIGestureRecognizer *)recognizer
 {
-  // Screen-edge recognizers keep their own arbitration. A nested stack's pop recognizers, content
-  // recognizer included, subclass `UIScreenEdgePanGestureRecognizer` (undocumented, 18.6 and 27.2).
-  if ([recognizer isKindOfClass:UIScreenEdgePanGestureRecognizer.class]) {
+  // Screen-edge recognizers keep their own arbitration. A nested stack's pop recognizers, UIKit's content
+  // recognizer included, subclass `UIScreenEdgePanGestureRecognizer` (undocumented, 18.6 and 27.2), and the stack's own
+  // content recognizer is a plain pan.
+  if ([recognizer isKindOfClass:UIScreenEdgePanGestureRecognizer.class] ||
+      [recognizer isKindOfClass:RNSStackContentPopGestureRecognizer.class]) {
     return NO;
   }
   // Recognizers in a navigation bar, a nested stack's included, do not wait: on iOS 18 holding the back button at the
