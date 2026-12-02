@@ -30,8 +30,6 @@ that screen's own pop.
 
 - Static: the screen does not move at all and stays fully visible for the whole
   transition.
-- **Known issue:** on iOS 26 and later a back swipe that starts away from the
-  screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 

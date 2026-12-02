@@ -23,20 +23,21 @@ Verify the back swipe of a screen pushed with a custom `animation`. Pass: the
 screen's own pop animation follows the finger, a release past the middle or a
 flick pops it, a short release keeps it, both settle within about half a
 second whatever the animation's duration, a pop by button keeps the animation's
-curve, and in an `rtl` stack the swipe starts at the right screen edge.
+curve, on iOS 26 and later a swipe that starts away from the edge does the same,
+and in an `rtl` stack the swipe starts at the right screen edge.
 
 ## Note
 
 - Wait for every transition to finish before the next action.
-- Follows the finger: the screen moves or fades while the finger moves and
-  stops when the finger stops. A sliding screen keeps the edge on the side the
-  swipe starts from under the finger.
-- **Known issue:** on iOS 26 and later a back swipe that starts away from the
-  screen edge plays the `default` slide, whatever the animation (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
+- Follows the finger: the screen moves or fades with the finger and stops when
+  it stops; a sliding screen keeps the edge the swipe starts from under it.
+- **Known issue:** a swipe that starts while a released swipe settles back
+  keeps the screen in place (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
+- **Known issue:** iOS 26 and later: a swipe away from the screen edge that
+  starts just as a `default` transition ends does nothing (https://github.com/software-mansion/react-native-screens-labs/issues/2079).
 - **Known issue:** the back swipe of a `none` screen slides like a `default`
   one (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
-- Below iOS 26 a back swipe that begins while a `default` transition is still
-  playing does nothing.
+- Below iOS 26 a back swipe during a `default` transition does nothing.
 
 ## Steps
 
@@ -75,6 +76,34 @@ curve, and in an `rtl` stack the swipe starts at the right screen edge.
 
 5. Tap "Push Blue", swipe in from the left screen edge to two thirds of the
    width, then flick back towards the left edge and release.
+
+   - [ ] "Blue" turns fully opaque within about half a second.
+
+---
+
+### Content swipe
+
+1. Press the background below the white card, a quarter of the width from the
+   left screen edge, drag right by a third of the width and hold.
+
+   - [ ] iOS 26 and later: "Blue" is partly transparent and "Home" shows
+         through it.
+   - [ ] iOS 18: "Blue" stays fully opaque.
+
+2. Move the finger to the right screen edge and release.
+
+   - [ ] iOS 26 and later: "Blue" fades out within about half a second and
+         only "Home" is shown.
+   - [ ] iOS 18: only "Blue" is shown.
+
+3. iOS 26 and later: tap "Push Blue", then flick right on the background below
+   the white card.
+
+   - [ ] "Blue" fades out and only "Home" is shown.
+
+4. iOS 26 and later: tap "Push Blue", press the background below the white
+   card, a quarter of the width from the left screen edge, drag right by a
+   third of the width and release.
 
    - [ ] "Blue" turns fully opaque within about half a second.
 
@@ -188,13 +217,19 @@ curve, and in an `rtl` stack the swipe starts at the right screen edge.
    - [ ] "Blue" fades out within about half a second.
    - [ ] Only "Home" is shown.
 
-3. Set "next push" to `slideFromTrailing`, tap "Push Blue", then swipe in from
+3. iOS 26 and later: tap "Push Blue", press the background below the white
+   card, a quarter of the width from the right screen edge, drag to the left
+   screen edge and release.
+
+   - [ ] "Blue" fades out and only "Home" is shown.
+
+4. Set "next push" to `slideFromTrailing`, tap "Push Blue", then swipe in from
    the right screen edge to a third of the width and hold.
 
    - [ ] The right edge of "Blue" stays under the finger.
    - [ ] "Home" is visible to the right of "Blue".
 
-4. Move the finger to the left screen edge and release, then set "direction"
+5. Move the finger to the left screen edge and release, then set "direction"
    to `ltr` and "next push" to `fade`.
 
    - [ ] Only "Home" is shown.

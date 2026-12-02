@@ -21,13 +21,13 @@
 
 Verify a press that turns into a back swipe: the press ends
 when the swipe begins, dragging back and releasing fires no press, and presses
-work again after the swipe.
+work again after the swipe, also on a screen with a custom animation.
 
 ## Note
 
 - Wait for every animation to finish before the next action.
 - Below iOS 26 the system has no back swipe from the middle of the screen;
-  skip the step marked "iOS 26 and later".
+  skip the steps marked "iOS 26 and later".
 
 ## Steps
 
@@ -76,3 +76,26 @@ work again after the swipe.
 1. Tap "Press me".
 
    - [ ] "Presses" reads `2`.
+
+---
+
+### Custom animation
+
+1. Tap the header back button, tap "Push Fade", then press "Press me" at the
+   left screen edge, drag to a quarter of the screen width and hold the finger
+   still.
+
+   - [ ] "Pressed" reads `no`.
+
+2. Drag back to the left screen edge and release.
+
+   - [ ] "Presses" reads `0`.
+
+3. iOS 26 and later: press the middle of "Press me", drag right by a quarter of
+   the screen width, drag back and release.
+
+   - [ ] "Presses" reads `0`.
+
+4. Tap "Press me".
+
+   - [ ] "Presses" reads `1`.
