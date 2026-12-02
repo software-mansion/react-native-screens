@@ -51,13 +51,21 @@ The destination screen's `animation` decides the transition. Initially, every ta
 
 ### Dynamic change
 
-1. On `Third`, tap `Set animation: none`, then select `First` and go back to `Third` using the tab bar.
+1. Tap `Third` in the tab bar, then tap `Set animation: none`.
+
+   - [ ] `Third`'s card shows `animation: none`.
+
+2. Tap `First` in the tab bar, then tap `Third`.
 
    - [ ] `Third` is now shown instantly.
 
-2. On `First`, tap `Set animation: default`, then select `Second` and go back to `First` using the tab bar.
+3. Tap `First` in the tab bar, then tap `Set animation: default`.
 
-   - [ ] The system transition is played when going to `First`.
+   - [ ] `First`'s card shows `animation: default`.
+
+4. Tap `Second` in the tab bar, then tap `First`.
+
+   - [ ] The system transition is played when going to `First` (cross-fade on iOS 18 and 26).
 
 ---
 
@@ -75,7 +83,7 @@ Use the buttons on the card, not the tab bar. The tabs keep the `animation` valu
 
 3. On `Third`, tap the `First` button.
 
-   - [ ] The system transition is played (cross-fade on iOS 18 and 26), since `First`'s `animation` was set to `'default'` in Dynamic change step 2.
+   - [ ] The system transition is played (cross-fade on iOS 18 and 26), since `First`'s `animation` was set to `'default'` in Dynamic change step 3.
 
 ---
 
