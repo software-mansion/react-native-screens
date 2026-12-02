@@ -58,7 +58,7 @@ function getContent(
   );
 
   const anySAVEdgeSet = Object.values(safeAreaConfigurationWithDefault).some(
-    edge => edge === true,
+    edge => edge !== undefined,
   );
 
   if (anySAVEdgeSet) {
