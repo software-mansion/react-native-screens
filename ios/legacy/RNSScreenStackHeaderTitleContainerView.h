@@ -26,7 +26,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, weak, readonly, nullable) RNSScreenStackHeaderSubview *titleSubview;
 
 /**
- * Should be called when the size of the title subview or the reported available width changes.
+ * Should be called when the size of the title subview changes or the subview is added to the container.
  */
 - (void)titleSubviewLayoutDidChange;
 

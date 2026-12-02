@@ -24,7 +24,9 @@ void RNSScreenStackHeaderSubviewShadowNode::applyMaxWidth(Float maxWidth) {
   ensureUnsealed();
 
   // The max width from props wins when it is smaller. A non-positive width
-  // (slot not known) restores the max width from props.
+  // (slot not known) restores the max width from props. A max width in percent
+  // can't be compared with the slot here (the size of the parent is not known
+  // yet), so the slot wins then: the title must not overlap the bar items.
   const auto propsMaxWidth =
       getConcreteProps().yogaStyle.maxDimension(yoga::Dimension::Width);
   const bool usePropsMaxWidth = maxWidth <= 0 ||

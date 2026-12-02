@@ -105,7 +105,6 @@ namespace react = facebook::react;
   }
 
   _availableWidth = availableWidth;
-  [_titleContainerView titleSubviewLayoutDidChange];
   [self sendShadowStateUpdate];
 }
 
@@ -116,7 +115,6 @@ namespace react = facebook::react;
   }
 
   _availableWidth = -1;
-  [_titleContainerView titleSubviewLayoutDidChange];
   [self sendShadowStateUpdate];
 }
 
@@ -247,12 +245,12 @@ RNS_IGNORE_SUPER_CALL_END
   if (_titleContainerView == nil) {
     _titleContainerView = [[RNSScreenStackHeaderTitleContainerView alloc] initWithTitleSubview:self];
   }
-  RNSScreenStackHeaderTitleContainerView *titleContainerView = _titleContainerView;
-  if (self.superview != titleContainerView) {
-    [titleContainerView addSubview:self];
+  if (self.superview != _titleContainerView) {
+    [_titleContainerView addSubview:self];
+    // While we were not inside, the container reported no size.
+    [_titleContainerView titleSubviewLayoutDidChange];
   }
-  [titleContainerView titleSubviewLayoutDidChange];
-  return titleContainerView;
+  return _titleContainerView;
 }
 
 #pragma mark - UIBarButtonItem specific

@@ -24,6 +24,7 @@ class JSI_EXPORT RNSScreenStackHeaderSubviewState final {
   RNSScreenStackHeaderSubviewState(Size frameSize_, Point contentOffset_)
       : frameSize(frameSize_), contentOffset(contentOffset_) {};
 
+#if !defined(ANDROID)
   RNSScreenStackHeaderSubviewState(
       Size frameSize_,
       Point contentOffset_,
@@ -31,6 +32,7 @@ class JSI_EXPORT RNSScreenStackHeaderSubviewState final {
       : frameSize(frameSize_),
         contentOffset(contentOffset_),
         availableWidth(availableWidth_) {};
+#endif // !ANDROID
 
 #ifdef ANDROID
   RNSScreenStackHeaderSubviewState(
@@ -56,9 +58,11 @@ class JSI_EXPORT RNSScreenStackHeaderSubviewState final {
 
   const Size frameSize{-1.f, -1.f};
   Point contentOffset{};
-  // iOS only. Width of the slot that UIKit gives to the title view (center &
-  // title subviews), or a non-positive value when it is not known.
+#if !defined(ANDROID)
+  // Width of the slot that UIKit gives to the title view (center & title
+  // subviews), or a non-positive value when it is not known.
   Float availableWidth{-1.f};
+#endif // !ANDROID
 
 #pragma mark - Getters
 };

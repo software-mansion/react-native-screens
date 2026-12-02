@@ -57,11 +57,15 @@ static const CGFloat RNSTitleWidthEpsilon = 1.0;
   // UIKit shrinks it if needed.
   UINavigationBar *navigationBar = [self findNavigationBar];
   if (navigationBar != nil) {
+    // The width is updated only when it changes by more than the tolerance, so that small changes (e.g. while the
+    // window is resized slowly) add up.
     const CGFloat navigationBarWidth = navigationBar.bounds.size.width;
-    if (_lastNavigationBarWidth > 0 && fabs(navigationBarWidth - _lastNavigationBarWidth) > RNSTitleWidthEpsilon) {
+    if (_lastNavigationBarWidth <= 0) {
+      _lastNavigationBarWidth = navigationBarWidth;
+    } else if (fabs(navigationBarWidth - _lastNavigationBarWidth) > RNSTitleWidthEpsilon) {
       _needsSlotMeasurement = YES;
+      _lastNavigationBarWidth = navigationBarWidth;
     }
-    _lastNavigationBarWidth = navigationBarWidth;
   }
 
   const BOOL isNarrowerThanTitle = [self isNarrowerThanTitle];
