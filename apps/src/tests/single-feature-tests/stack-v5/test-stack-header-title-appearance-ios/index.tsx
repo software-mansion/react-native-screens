@@ -28,6 +28,12 @@ const SUBTITLE_TEXT = 'Subtitle';
 const LARGE_TITLE_TEXT = 'Large Title';
 const LARGE_SUBTITLE_TEXT = 'Large Subtitle';
 
+// Targets of the Argent test
+// (FabricExample/.argent/e2e/test-stack-header-title-appearance-ios.yaml).
+// Both appearance sections render pickers with the same option testIDs, so the
+// test scopes its taps to a section's container.
+const TEST_ID = 'test-stack-header-title-appearance-ios';
+
 // A PlatformColor resolved by the OS — distinct from the literal red/blue below.
 const PLATFORM_COLOR = PlatformColor('systemGreenColor');
 
@@ -247,18 +253,21 @@ function AppearanceControls({
 
 function AppearanceSection({
   label,
+  testID,
   value,
   onChange,
 }: {
   label: string;
+  testID: string;
   value: AppearanceConfig;
   onChange: (next: AppearanceConfig) => void;
 }) {
   return (
-    <>
+    <View testID={testID} style={styles.section}>
       <View style={styles.switchRow}>
         <Text style={styles.heading}>{label}</Text>
         <Switch
+          testID={`${testID}-switch`}
           value={value.enabled}
           onValueChange={enabled => onChange({ ...value, enabled })}
         />
@@ -274,7 +283,7 @@ function AppearanceSection({
             }
           />
         ))}
-    </>
+    </View>
   );
 }
 
@@ -310,6 +319,7 @@ function ConfigScreen() {
 
   return (
     <ScrollView
+      testID={`${TEST_ID}-scroll-view`}
       style={styles.scroll}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic">
@@ -325,6 +335,7 @@ function ConfigScreen() {
       />
 
       <SettingsSwitch
+        testID={`${TEST_ID}-large-title-enabled`}
         label="largeTitleEnabled"
         value={config.largeTitleEnabled}
         onValueChange={v =>
@@ -334,11 +345,13 @@ function ConfigScreen() {
 
       <AppearanceSection
         label="standardAppearance"
+        testID={`${TEST_ID}-standard`}
         value={config.standard}
         onChange={next => updateAppearance('standard', next)}
       />
       <AppearanceSection
         label="scrollEdgeAppearance"
+        testID={`${TEST_ID}-scroll-edge`}
         value={config.scrollEdge}
         onChange={next => updateAppearance('scrollEdge', next)}
       />
@@ -368,6 +381,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: 'bold',
     marginTop: 8,
+  },
+  section: {
+    gap: 6,
   },
   switchRow: {
     flexDirection: 'row',
