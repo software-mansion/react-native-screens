@@ -17,7 +17,7 @@ namespace react = facebook::react;
 @implementation RNSSafeAreaViewComponentView {
   facebook::react::RNSSafeAreaViewShadowNode::ConcreteState::Shared _state;
   UIEdgeInsets _currentSafeAreaInsets;
-  UIEdgeInsets _providedSafeAreaInsets;
+  UIEdgeInsets _lastDispatchedSafeAreaInsets;
   __weak UIView<RNSSafeAreaProviding> *_Nullable _providerView;
 }
 
@@ -143,13 +143,13 @@ namespace react = facebook::react;
 
 - (void)dispatchSafeAreaDidChangeNotificationIfNeeded
 {
-  UIEdgeInsets providedSafeAreaInsets = [self providerSafeAreaInsets];
+  UIEdgeInsets providerSafeAreaInsets = [self providerSafeAreaInsets];
 
-  if (UIEdgeInsetsEqualToEdgeInsets(providedSafeAreaInsets, _providedSafeAreaInsets)) {
+  if (UIEdgeInsetsEqualToEdgeInsets(providerSafeAreaInsets, _lastDispatchedSafeAreaInsets)) {
     return;
   }
 
-  _providedSafeAreaInsets = providedSafeAreaInsets;
+  _lastDispatchedSafeAreaInsets = providerSafeAreaInsets;
   [self dispatchSafeAreaDidChangeNotification];
 }
 
@@ -198,7 +198,7 @@ namespace react = facebook::react;
   _state.reset();
   _providerView = nil;
   _currentSafeAreaInsets = UIEdgeInsetsZero;
-  _providedSafeAreaInsets = UIEdgeInsetsZero;
+  _lastDispatchedSafeAreaInsets = UIEdgeInsetsZero;
 }
 
 #pragma mark - Dynamic frameworks support
