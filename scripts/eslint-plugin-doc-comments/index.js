@@ -6,6 +6,9 @@
 module.exports = {
   rules: {
     links: require('./rules/links'),
+    ...require('./rules/platform'),
+    required: require('./rules/required'),
+    tags: require('./rules/tags'),
   },
   configs: {
     recommended: {
@@ -20,6 +23,10 @@ module.exports = {
           plugins: ['@swmansion/doc-comments', 'eslint-comments'],
           rules: {
             '@swmansion/doc-comments/links': 'error',
+            '@swmansion/doc-comments/platform': 'error',
+            '@swmansion/doc-comments/platform-member': 'warn',
+            '@swmansion/doc-comments/required': 'error',
+            '@swmansion/doc-comments/tags': 'error',
             // The generator has no such escape: a disabled rule only moves the
             // failure to the docs build after merge.
             'eslint-comments/no-restricted-disable': [

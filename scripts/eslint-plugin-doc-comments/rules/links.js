@@ -5,18 +5,14 @@
  * (RFC-1947).
  */
 
-const ts = require('typescript');
-
-const { findLinks } = require('../comment-text');
-const { publicApi, publicMember } = require('../public-api');
+const { publicMember } = require('../public-api');
+const { ruleContext } = require('../rule-context');
+const { namedTypeOf } = require('../ts-helpers');
 
 const NAME_PATH = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/;
 // TypeDoc's test for a URL target; anything else is read as a name.
 const URL = /^(http|ftp)s?:\/\//;
 const OWN_DOCS = /^https?:\/\/docs\.swmansion\.com\/react-native-screens\b/i;
-
-const docCommentOf = declaration =>
-  ts.getJSDocCommentsAndTags(declaration).filter(ts.isJSDoc).at(-1);
 
 module.exports = {
   meta: {
@@ -30,8 +26,7 @@ module.exports = {
       empty: '`{@link}` has no target.',
       ownDocsUrl:
         '`{@link {{target}}}` links our own docs by URL; link the type by name.',
-      hashSeparator:
-        '`{@link {{target}}}` uses the old `X#y` separator; write `X.y`.',
+      hashSeparator: '`{@link {{target}}}` uses `X#y`; write `X.y`.',
       notNamePath:
         '`{@link {{target}}}` is not a `Type.member` path; link text goes after `|`.',
       notPublic:
@@ -46,16 +41,8 @@ module.exports = {
   },
 
   create(context) {
-    const sourceCode = context.sourceCode ?? context.getSourceCode();
-    const services = sourceCode.parserServices;
-    if (!services?.program) {
-      throw new Error(
-        '@swmansion/doc-comments/links needs parserOptions.project to be set',
-      );
-    }
-    const program = services.program;
-    const checker = program.getTypeChecker();
-    const api = publicApi(program);
+    const { program, checker, api, publicComments, locIn } =
+      ruleContext(context);
 
     function resolve(target) {
       if (target === '') {
@@ -93,86 +80,26 @@ module.exports = {
       return { symbol };
     }
 
-    // The symbol of a prop's type when it is one named type, such as
-    // `TabsScreenIconIOS | undefined`.
-    function ownTypeOf(declaration) {
-      if (
-        !ts.isPropertySignature(declaration) &&
-        !ts.isPropertyDeclaration(declaration)
-      ) {
-        return undefined;
-      }
-      let node = declaration.type;
-      while (node && ts.isParenthesizedTypeNode(node)) {
-        node = node.type;
-      }
-      if (!node) {
-        return undefined;
-      }
-      const types = (ts.isUnionTypeNode(node) ? node.types : [node]).filter(
-        type =>
-          type.kind !== ts.SyntaxKind.UndefinedKeyword &&
-          !(
-            ts.isLiteralTypeNode(type) &&
-            type.literal.kind === ts.SyntaxKind.NullKeyword
-          ),
-      );
-      if (types.length !== 1 || !ts.isTypeReferenceNode(types[0])) {
-        return undefined;
-      }
-      const symbol = checker.getSymbolAtLocation(types[0].typeName);
-      return symbol && symbol.flags & ts.SymbolFlags.Alias
-        ? checker.getAliasedSymbol(symbol)
-        : symbol;
-    }
-
     return {
-      Program(node) {
-        const sourceFile = services.esTreeNodeToTSNodeMap.get(node);
-
-        // The offset of each public doc comment in this file, with the own
-        // type of the prop it describes.
-        const publicComments = new Map();
-        for (const declaration of api.declarations) {
-          const docComment =
-            declaration.getSourceFile() === sourceFile &&
-            docCommentOf(declaration);
-          if (docComment) {
-            publicComments.set(
-              docComment.getStart(sourceFile),
-              ownTypeOf(declaration),
-            );
-          }
-        }
-
-        for (const comment of sourceCode.getAllComments()) {
-          const start = comment.range[0];
-          if (comment.type !== 'Block' || !publicComments.has(start)) {
-            continue;
-          }
-          for (const link of findLinks(comment.value)) {
-            // `+ 2` skips the `/*` that `comment.value` leaves out.
-            const linkStart = start + 2 + link.index;
-            const loc = {
-              start: sourceCode.getLocFromIndex(linkStart),
-              end: sourceCode.getLocFromIndex(linkStart + link.length),
-            };
-            const result = resolve(link.target);
+      Program() {
+        for (const { comment, declaration, doc } of publicComments()) {
+          const ownType = namedTypeOf(checker, declaration);
+          // A broken `{@link}` itself is reported by `tags`.
+          const links = doc.tags.filter(
+            tag => tag.name === '@link' && !tag.unclosed && !tag.nestedBrace,
+          );
+          for (const link of links) {
+            const target = link.content.split('|')[0].trim();
+            const loc = locIn(comment, link.start, link.span);
+            const result = resolve(target);
             if (result.messageId) {
               context.report({
                 loc,
                 messageId: result.messageId,
-                data: { target: link.target, ...result.data },
+                data: { target, ...result.data },
               });
-            } else if (
-              result.symbol &&
-              result.symbol === publicComments.get(start)
-            ) {
-              context.report({
-                loc,
-                messageId: 'ownType',
-                data: { target: link.target },
-              });
+            } else if (result.symbol && result.symbol === ownType) {
+              context.report({ loc, messageId: 'ownType', data: { target } });
             }
           }
         }
