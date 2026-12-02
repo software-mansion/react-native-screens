@@ -1,4 +1,4 @@
-name: Test iOS build on Fabric
+name: Test iOS SPM build
 on:
   pull_request:
     branches:
@@ -6,11 +6,13 @@ on:
       - main-labs
       - v4-main
     paths:
-      - '.github/workflows/ios-build-test-fabric.yml'
-      - 'RNScreens.podspec'
+      - '.github/workflows/ios-spm-build-test.yml'
+      - 'Package.swift'
       - 'package.json'
+      - 'react-native.config.js'
       - 'ios/**'
       - 'common/**'
+      - 'cpp/**'
       - 'src/fabric/**'
       - 'FabricExample/**'
   push:
@@ -27,7 +29,7 @@ jobs:
       WORKING_DIRECTORY: FabricExample
       RNS_GAMMA_ENABLED: 1
     concurrency:
-      group: ios-fabric-${{ github.ref }}
+      group: ios-spm-${{ github.ref }}
       cancel-in-progress: true
     steps:
       - name: checkout
@@ -47,31 +49,15 @@ jobs:
         working-directory: ${{ env.WORKING_DIRECTORY }}
         run: yarn
 
-        # This step is required due to the bug introduced in 1.15.0 version of cocoapods
-        # that breaks the pod installation for cached packages.
-        # see https://github.com/facebook/react-native/issues/42698
-        # This step should be removed once this issue will be resolved:
-        # https://github.com/actions/runner-images/issues/9308
-      - name: Install Ruby gems
-        run: gem install cocoapods -v 1.15.2
+      - name: Migrate app to Swift Package Manager
+        working-directory: ${{ env.WORKING_DIRECTORY }}
+        run: npx react-native spm --deintegrate --yes
 
-      - name: Install pods
-        id: install_pods
-        continue-on-error: true
+      # `pod deintegrate` leaves the CocoaPods workspace in place and the CLI
+      # builds a workspace when it finds one, so drop it to build the project.
+      - name: Remove CocoaPods workspace
         working-directory: ${{ env.WORKING_DIRECTORY }}/ios
-        run: pod install
-
-      - if: steps.install_pods.outcome == 'failure'
-        id: remove_pods
-        name: Remove pods
-        working-directory: ${{ env.WORKING_DIRECTORY }}/ios
-        run: rm -fr build Pods Podfile.lock
-
-      - if: steps.remove_pods.outcome == 'success'
-        id: reinstall_pods
-        name: Reinstall pods
-        working-directory: ${{ env.WORKING_DIRECTORY }}/ios
-        run: pod install
+        run: rm -rf FabricExample.xcworkspace
 
       - name: Build app
         working-directory: ${{ env.WORKING_DIRECTORY }}
