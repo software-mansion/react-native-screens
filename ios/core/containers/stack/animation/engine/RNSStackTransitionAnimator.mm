@@ -2,6 +2,7 @@
 
 @implementation RNSStackTransitionAnimator {
   UIViewPropertyAnimator *_Nullable _animator;
+  UIView *_Nullable _disabledContainerView;
 }
 
 - (NSTimeInterval)transitionDuration:(nullable id<UIViewControllerContextTransitioning>)transitionContext
@@ -28,12 +29,22 @@
 {
   if (_animator == nil) {
     _animator = [self propertyAnimatorForTransition:transitionContext];
+    // Below iOS 26 UIKit drops taps during its own push and pop, while a custom transition lets them reach the
+    // screens. From iOS 26 UIKit delivers them too. `animationEnded:` turns interaction back on.
+    UIView *containerView = transitionContext.containerView;
+    if (@available(iOS 26.0, *)) {
+    } else if (containerView.userInteractionEnabled) {
+      containerView.userInteractionEnabled = NO;
+      _disabledContainerView = containerView;
+    }
   }
   return _animator;
 }
 
 - (void)animationEnded:(BOOL)transitionCompleted
 {
+  _disabledContainerView.userInteractionEnabled = YES;
+  _disabledContainerView = nil;
   // The animator's completion holds the transition context, which holds this object.
   _animator = nil;
 }
