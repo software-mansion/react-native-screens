@@ -29,8 +29,8 @@ curve, and in an `rtl` stack the swipe starts at the right screen edge.
 
 - Wait for every transition to finish before the next action.
 - Follows the finger: the screen moves or fades while the finger moves and
-  stops when the finger stops. A sliding screen keeps its left edge under the
-  finger.
+  stops when the finger stops. A sliding screen keeps the edge on the side the
+  swipe starts from under the finger.
 - **Known issue:** on iOS 26 and later a back swipe that starts away from the
   screen edge plays the `default` slide, whatever the animation (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 - **Known issue:** the back swipe of a `none` screen slides like a `default`
@@ -183,8 +183,18 @@ curve, and in an `rtl` stack the swipe starts at the right screen edge.
 
    - [ ] "Blue" stays fully opaque.
 
-2. Swipe in from the right screen edge past the middle and release, then set
-   "direction" to `ltr`.
+2. Swipe in from the right screen edge past the middle and release.
 
    - [ ] "Blue" fades out within about half a second.
+   - [ ] Only "Home" is shown.
+
+3. Set "next push" to `slideFromTrailing`, tap "Push Blue", then swipe in from
+   the right screen edge to a third of the width and hold.
+
+   - [ ] The right edge of "Blue" stays under the finger.
+   - [ ] "Home" is visible to the right of "Blue".
+
+4. Move the finger to the left screen edge and release, then set "direction"
+   to `ltr` and "next push" to `fade`.
+
    - [ ] Only "Home" is shown.
