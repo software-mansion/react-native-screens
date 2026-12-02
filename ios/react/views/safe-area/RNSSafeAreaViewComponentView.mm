@@ -117,7 +117,6 @@ namespace react = facebook::react;
 
 #pragma mark - RNSSafeAreaProviding
 
-// The insets left for the views inside: an edge this view applies has none.
 - (UIEdgeInsets)providerSafeAreaInsets
 {
   const auto &edges = static_cast<const react::RNSSafeAreaViewProps &>(*_props).edges;
