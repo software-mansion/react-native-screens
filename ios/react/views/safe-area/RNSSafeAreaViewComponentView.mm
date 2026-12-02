@@ -17,6 +17,7 @@ namespace react = facebook::react;
 @implementation RNSSafeAreaViewComponentView {
   facebook::react::RNSSafeAreaViewShadowNode::ConcreteState::Shared _state;
   UIEdgeInsets _currentSafeAreaInsets;
+  UIEdgeInsets _providedSafeAreaInsets;
   __weak UIView<RNSSafeAreaProviding> *_Nullable _providerView;
 }
 
@@ -89,6 +90,7 @@ namespace react = facebook::react;
 
   _currentSafeAreaInsets = safeAreaInsets;
   [self updateState];
+  [self dispatchSafeAreaDidChangeNotificationIfNeeded];
 }
 
 - (void)updateState
@@ -111,6 +113,44 @@ namespace react = facebook::react;
                                              },
                                              static_cast<bool>(isRTL)};
   _state->updateState(std::move(newData), facebook::react::EventQueue::UpdateMode::unstable_Immediate);
+}
+
+#pragma mark - RNSSafeAreaProviding
+
+// The insets left for the views inside: an edge this view applies has none.
+- (UIEdgeInsets)providerSafeAreaInsets
+{
+  const auto &edges = static_cast<const react::RNSSafeAreaViewProps &>(*_props).edges;
+  const BOOL isTopApplied = edges.top != react::RNSSafeAreaViewTop::Off;
+  const BOOL isBottomApplied = edges.bottom != react::RNSSafeAreaViewBottom::Off;
+  const BOOL isStartApplied = edges.start != react::RNSSafeAreaViewStart::Off;
+  const BOOL isEndApplied = edges.end != react::RNSSafeAreaViewEnd::Off;
+
+  const BOOL isRTL = _layoutMetrics.layoutDirection == react::LayoutDirection::RightToLeft;
+  const BOOL isLeftApplied = isRTL ? isEndApplied : isStartApplied;
+  const BOOL isRightApplied = isRTL ? isStartApplied : isEndApplied;
+
+  return UIEdgeInsetsMake(isTopApplied ? 0 : _currentSafeAreaInsets.top,
+                          isLeftApplied ? 0 : _currentSafeAreaInsets.left,
+                          isBottomApplied ? 0 : _currentSafeAreaInsets.bottom,
+                          isRightApplied ? 0 : _currentSafeAreaInsets.right);
+}
+
+- (void)dispatchSafeAreaDidChangeNotification
+{
+  [NSNotificationCenter.defaultCenter postNotificationName:RNSSafeAreaDidChange object:self userInfo:nil];
+}
+
+- (void)dispatchSafeAreaDidChangeNotificationIfNeeded
+{
+  UIEdgeInsets providedSafeAreaInsets = [self providerSafeAreaInsets];
+
+  if (UIEdgeInsetsEqualToEdgeInsets(providedSafeAreaInsets, _providedSafeAreaInsets)) {
+    return;
+  }
+
+  _providedSafeAreaInsets = providedSafeAreaInsets;
+  [self dispatchSafeAreaDidChangeNotification];
 }
 
 #pragma mark - RCTComponentViewProtocol
@@ -145,6 +185,9 @@ namespace react = facebook::react;
   if (updateMask & RNComponentViewUpdateMaskProps) {
     [self updateStateIfNeeded];
   }
+
+  // The edges or the layout direction may have changed.
+  [self dispatchSafeAreaDidChangeNotificationIfNeeded];
 }
 
 - (void)prepareForRecycle
@@ -155,6 +198,7 @@ namespace react = facebook::react;
   _state.reset();
   _providerView = nil;
   _currentSafeAreaInsets = UIEdgeInsetsZero;
+  _providedSafeAreaInsets = UIEdgeInsetsZero;
 }
 
 #pragma mark - Dynamic frameworks support
