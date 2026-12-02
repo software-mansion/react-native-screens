@@ -12,6 +12,7 @@ const DURATION = { duration: 350 };
 // animation's duration.
 const ANIMATION_OPTIONS = [
   'fade',
+  'slideFromTrailing',
   {
     label: 'slideFromRight 2000 ms',
     animation: { type: 'preset', name: 'slideFromRight', duration: 2000 },
