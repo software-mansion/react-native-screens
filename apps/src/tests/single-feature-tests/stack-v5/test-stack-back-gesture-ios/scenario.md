@@ -134,8 +134,22 @@ the outer stack.
 
    - [ ] "Blue" follows the finger and "Home" is shown.
 
-3. Tap "Push Blue", then swipe from the middle of the screen to the right
+3. Tap "Push Fade", toggle "fullScreenBackGestureEnabled" off, then swipe
+   from the middle of the screen to the right screen edge.
+
+   - [ ] "Fade" stays fully opaque.
+
+4. Swipe from the left screen edge to the right screen edge.
+
+   - [ ] "Fade" fades out and "Home" is shown.
+
+5. Tap "Push Blue", then swipe from the middle of the screen to the right
    screen edge.
 
    - [ ] iOS 26 and later: "Blue" follows the finger and "Home" is shown.
    - [ ] iOS 18: "Blue" stays in place (see Note).
+
+6. iOS 26 and later: tap "Push Fade", press the screen a quarter of the width
+   from the left screen edge, drag to the right screen edge and release.
+
+   - [ ] "Fade" fades out and "Home" is shown.
