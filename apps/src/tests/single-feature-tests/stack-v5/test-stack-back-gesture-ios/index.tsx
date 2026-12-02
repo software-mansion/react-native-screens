@@ -46,10 +46,10 @@ function TestStackBackGestureIOS() {
             <NamedScreen
               name="Fade"
               color={Colors.GreenLight100}
-              switches={['backGestureEnabled']}
+              switches={['backGestureEnabled', 'fullScreenBackGestureEnabled']}
             />
           ),
-          // A screen with its own pop animation has its own edge swipe.
+          // A screen with its own pop animation has its own back swipe.
           options: { animation: 'fade', headerConfig: { title: 'Fade' } },
         },
         {

@@ -23,6 +23,11 @@ function TestStackPressableUnderBackSwipeIOS() {
           element: <BlueScreen />,
           options: { headerConfig: { title: 'Blue' } },
         },
+        {
+          name: 'Fade',
+          element: <BlueScreen />,
+          options: { animation: 'fade', headerConfig: { title: 'Fade' } },
+        },
       ]}
     />
   );
@@ -31,7 +36,10 @@ function TestStackPressableUnderBackSwipeIOS() {
 function HomeScreen() {
   return (
     <View style={[styles.screen, styles.home]}>
-      <StackNavigationButtons routeNames={['Blue']} isPopEnabled={false} />
+      <StackNavigationButtons
+        routeNames={['Blue', 'Fade']}
+        isPopEnabled={false}
+      />
     </View>
   );
 }
