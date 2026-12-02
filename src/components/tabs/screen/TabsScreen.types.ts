@@ -181,9 +181,12 @@ export interface TabsScreenPropsBase {
    * tab B plays B's `animation`. This applies both to user-initiated and
    * programmatic tab changes.
    *
-   * Selecting the "More" tab (shown when there are more tabs than the tab
-   * bar can display) always uses the system transition, as does pushing a
-   * tab screen from the "More" list.
+   * Currently, the "More" tab (shown when there are more tabs than the tab
+   * bar can display) always uses the system transition: when it gets
+   * selected, when a tab screen is opened from its list, and when switching
+   * between tab screens shown inside it, even if the destination screen has
+   * `animation: 'none'`. Leaving it for a tab in the tab bar follows that
+   * tab's `animation`.
    *
    * @tip
    * Useful e.g. when tab screens are transparent and share a background

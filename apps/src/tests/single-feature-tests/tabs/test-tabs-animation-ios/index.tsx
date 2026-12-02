@@ -68,7 +68,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = TAB_NAMES.map((name, index) => ({
   },
 }));
 
-function TestTabsScreenAnimation() {
+function TestTabsAnimation() {
   return (
     <View style={styles.sharedBackground}>
       {/* Rendered behind the tabs host, visible through the transparent tab screens. */}
@@ -83,7 +83,7 @@ function TestTabsScreenAnimation() {
   );
 }
 
-export default createScenario(TestTabsScreenAnimation, scenarioDescription);
+export default createScenario(TestTabsAnimation, scenarioDescription);
 
 const styles = StyleSheet.create({
   sharedBackground: {

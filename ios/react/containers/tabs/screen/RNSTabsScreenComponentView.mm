@@ -240,7 +240,6 @@ RNS_IGNORE_SUPER_CALL_END
   }
 
   if (newComponentProps.animation != oldComponentProps.animation) {
-    // Read by the tab bar controller when the transition to this screen starts, no invalidation needed.
     _animation =
         rnscreens::conversion::RNSTabsScreenAnimationFromRNSTabsScreenIOSAnimation(newComponentProps.animation);
   }
