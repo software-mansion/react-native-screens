@@ -28,8 +28,6 @@ edge.
 ## Note
 
 - Wait for every animation to finish before the next action.
-- "The very left edge" means the first points of the screen: put the finger half
-  on the bezel. A gesture that starts further to the right is not a failure.
 
 ## Steps
 
