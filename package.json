@@ -17,8 +17,9 @@
     "format": "yarn format-js && yarn format-android && yarn format-ios && yarn format-common && yarn format-cpp && yarn format-android-cpp",
     "lint-js": "eslint --ext '.js,.ts,.tsx' --fix src",
     "lint-android": "./android/gradlew -p android spotlessCheck -q",
-    "lint": "yarn lint-js && yarn lint-android",
+    "lint-ios": "node ./scripts/generate-spm-public-headers.js --check",
     "generate-spm-public-headers": "node ./scripts/generate-spm-public-headers.js",
+    "lint": "yarn lint-js && yarn lint-android && yarn lint-ios",
     "release": "yarn prepare && npm login && release-it",
     "prepare": "bob build && husky install"
   },
