@@ -46,6 +46,7 @@ function TestStackInteractivePopIOS() {
       animationOptions={ANIMATION_OPTIONS}
       initialAnimation="fade"
       withHeaderPicker
+      withDirectionPicker
     />
   );
 }

@@ -21,15 +21,19 @@
 
 Verify the back swipe of a screen pushed with a custom `animation`. Pass: the
 screen's own pop animation follows the finger, a release past the middle or a
-flick pops it, a short release keeps it, and both settle within about half a
-second whatever the animation's duration.
+flick pops it, a short release keeps it, both settle within about half a
+second whatever the animation's duration, and in an `rtl` stack the swipe starts
+at the right screen edge.
 
 ## Note
 
 - Wait for every transition to finish before the next action.
 - Follows the finger: the screen moves or fades while the finger moves and
-  stops when the finger stops. With an eased animation it can be ahead of or
-  behind the finger.
+  stops when the finger stops.
+- **Known issue:** with `fade` "Blue" changes only slightly while the finger
+  crosses the first third of the width; with the `slideFromRight` options the
+  left edge of "Blue" lags behind the finger in the first half of the swipe and
+  runs ahead of it in the second.
 - **Known issue:** on iOS 26 and later a back swipe that starts away from the
   screen edge plays the `default` slide, whatever the animation (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 - **Known issue:** the back swipe of a `none` screen slides like a `default`
@@ -45,6 +49,7 @@ second whatever the animation's duration.
 
    - [ ] "Home" is shown.
    - [ ] "next push" and "this screen" read `fade`.
+   - [ ] "direction" reads `ltr`.
 
 ---
 
@@ -163,3 +168,18 @@ second whatever the animation's duration.
    push header hidden" on and set "next push" to `fade`.
 
    - [ ] Only "Home" is shown, without a header.
+
+---
+
+### Right-to-left
+
+1. Set "direction" to `rtl`, tap "Push Blue", then swipe in from the left
+   screen edge past the middle and release.
+
+   - [ ] "Blue" stays fully opaque.
+
+2. Swipe in from the right screen edge past the middle and release, then set
+   "direction" to `ltr`.
+
+   - [ ] "Blue" fades out within about half a second.
+   - [ ] Only "Home" is shown.

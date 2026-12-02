@@ -3,10 +3,11 @@
 
 #if !TARGET_OS_TV
 
-// UIKit's own pop transition lasts 0.35 s (read on 18.6 and 27.2).
-static const NSTimeInterval RNSStackInteractivePopTransitionDuration = 0.35;
 // UIKit's back swipe comes to rest about 0.25 s after a slow release, from any position (measured on 18.6 and 27.2).
 static const NSTimeInterval RNSStackInteractivePopSettleDuration = 0.25;
+// Release speed above which UIKit's back swipe follows the flick instead of the position. Fitted to UIKit releases
+// measured on 18.6 and 27.2; there is no public value.
+static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
 
 @implementation RNSStackInteractivePopDriver {
   __weak RNSStackNavigationController *_navigationController;
@@ -75,13 +76,13 @@ static const NSTimeInterval RNSStackInteractivePopSettleDuration = 0.25;
   return MAX(_navigationController.view.bounds.size.width, 1);
 }
 
-// Approximates UIKit's back swipe: a flick above 0.4 in velocity * 0.35 / width finishes towards the pop and cancels
-// back towards the edge, otherwise the swipe finishes past half the width. No public value; measured on 18.6 and 27.2.
+// Approximates UIKit's back swipe: a flick finishes towards the pop and cancels back towards the edge, a slower release
+// finishes past half the width.
 - (BOOL)shouldFinishAtFraction:(CGFloat)fraction velocity:(CGFloat)velocity
 {
-  CGFloat flick = velocity * RNSStackInteractivePopTransitionDuration / [self width];
-  if (ABS(flick) > 0.4) {
-    return flick > 0;
+  CGFloat widthsPerSecond = velocity / [self width];
+  if (ABS(widthsPerSecond) > RNSStackInteractivePopFlickWidthsPerSecond) {
+    return widthsPerSecond > 0;
   }
   return fraction > 0.5;
 }
@@ -95,8 +96,7 @@ static const NSTimeInterval RNSStackInteractivePopSettleDuration = 0.25;
   }
   // A spring timing curve makes UIKit replace the transition's keyframes with springs straight to their final values
   // (undocumented, observed on 18 and 27): the authored path is lost, and a cancel ends on what the screens showed
-  // before the transition instead of its start. A cubic curve keeps the keyframes and paces the whole timeline,
-  // resuming at the time where the curve reaches the current progress.
+  // before the transition instead of its start. A cubic curve keeps the keyframes.
   // The control points come from Core Animation's easeInEaseOut, the curve UIKit's ease-in-out animations use.
   float points[2][2];
   CAMediaTimingFunction *easeInOut = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
@@ -106,13 +106,17 @@ static const NSTimeInterval RNSStackInteractivePopSettleDuration = 0.25;
   CGPoint control2 = CGPointMake(points[1][0], points[1][1]);
   UICubicTimingParameters *curve = [[UICubicTimingParameters alloc] initWithControlPoint1:control1
                                                                             controlPoint2:control2];
+  // On release UIKit does not restart the curve: it resumes it at the curve time where the curve reaches the current
+  // progress and paces the whole timeline with it (measured, not documented). The remaining curve time is therefore
+  // counted from there, and `completionSpeed` below makes it last the settle duration.
   CGFloat parameter = [self parameterOfCurve:curve atProgress:transition.percentComplete];
   CGFloat curveTime = [self cubicAt:parameter control1:control1.x control2:control2.x];
   CGFloat remainingCurveTime = finish ? 1 - curveTime : curveTime;
   NSTimeInterval settleDuration = RNSStackInteractivePopSettleDuration;
   CGFloat progressVelocity = (finish ? velocity : -velocity) / [self width];
   if (progressVelocity > 0) {
-    // A flick shortens the settle so that it starts no slower than the finger moved.
+    // After a flick the settle must start no slower than the finger, or the screen brakes on release. Its starting
+    // speed is the curve's slope at the resume time scaled by the timeline's pace, so a faster finger shortens it.
     CGFloat slope = [self cubicSlopeAt:parameter control1:control1.y control2:control2.y] /
         [self cubicSlopeAt:parameter control1:control1.x control2:control2.x];
     settleDuration = MIN(settleDuration, slope * remainingCurveTime / progressVelocity);

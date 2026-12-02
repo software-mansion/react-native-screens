@@ -32,8 +32,10 @@ and `fadeFromTop` move, and an invalid value plays `default` instead.
 - Wait for every transition to finish before the next tap.
 - Static: the screen does not move and stays fully visible for the whole
   transition.
-- iOS: the back swipe follows the preset's curve, so the screen can be ahead
-  of or behind the finger.
+- **Known issue:** iOS: during a back swipe with `slideFromRight 2000 ms` the
+  screens lag behind the finger in the first half and run ahead of it in the
+  second: with the finger at a quarter of the width, the left edge of "Blue" is
+  at about a seventh.
 - **Known issue:** on iOS 26 and later a back swipe that starts away from the
   screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 

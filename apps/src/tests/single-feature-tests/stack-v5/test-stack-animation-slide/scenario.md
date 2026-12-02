@@ -37,8 +37,10 @@ the back button menu pop with the preset.
   the end.
 - "As one band" means the two screens travel together with their edges
   touching, so no window background shows between them.
-- iOS: the back swipe follows the preset's curve, so the screen can be ahead
-  of or behind the finger.
+- **Known issue:** iOS: during a back swipe with `slideFromRight` the screens
+  lag behind the finger in the first half and run ahead of it in the second:
+  with the finger at a quarter of the width, the left edge of "Blue" is at
+  about a seventh.
 - **Known issue:** on iOS 26 and later a back swipe that starts away from the
   screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
@@ -54,8 +56,9 @@ the back button menu pop with the preset.
    - [ ] No header is visible.
    - [ ] "next push" and "this screen" both read `slideFromRight`.
    - [ ] "next push header hidden" reads `true`.
-   - [ ] "direction" reads `ltr`, with "START" on the left and "END" on the
-         right of the row below it.
+   - [ ] "direction" reads `ltr`.
+   - [ ] Android: the row below "direction" reads "START" on the left and
+         "END" on the right.
    - [ ] "Push Blue" and "Push Red" are the only buttons.
 
 ---
@@ -138,7 +141,6 @@ the back button menu pop with the preset.
    `rtl`.
 
    - [ ] Android: "START" moves to the right of the row and "END" to the left.
-   - [ ] iOS: the row still reads "START" on the left.
    - [ ] The card, the pickers and the buttons stay where they are.
 
 2. Tap "Push Blue".
@@ -174,7 +176,7 @@ the back button menu pop with the preset.
 8. Set "direction" to `ltr`.
 
    - [ ] "direction" reads `ltr`.
-   - [ ] The row reads "START" on the left.
+   - [ ] Android: the row reads "START" on the left.
 
 ## Steps - Android
 
