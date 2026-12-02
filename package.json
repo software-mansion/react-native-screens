@@ -49,6 +49,7 @@
     "cpp/",
     "windows/",
     "RNScreens.podspec",
+    "Package.swift",
     "react-native.config.js",
     "README.md",
     "!**/__tests__",
@@ -239,6 +240,9 @@
         }
       }
     }
+  },
+  "swiftpmConfig": {
+    "name": "RNScreens"
   },
   "packageManager": "yarn@4.1.1"
 }
