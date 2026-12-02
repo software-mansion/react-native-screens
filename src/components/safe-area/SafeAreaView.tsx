@@ -8,7 +8,7 @@ import SafeAreaViewNativeComponent, {
   NativeProps as SafeAreaViewNativeComponentProps,
 } from '../../fabric/safe-area/SafeAreaViewNativeComponent';
 import { StyleSheet } from 'react-native';
-import { resolveSpacingPerEdge } from './SafeAreaViewUtils';
+import { resolveSpacingPerEdge } from './utils';
 
 /**
  * Component that handles the safe area.
