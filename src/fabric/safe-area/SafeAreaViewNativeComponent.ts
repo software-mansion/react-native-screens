@@ -9,16 +9,18 @@ import type {
 } from 'react-native';
 
 type InsetType = 'all' | 'system' | 'interface';
+type Mode = 'padding' | 'margin';
 
 export interface NativeProps extends ViewProps {
   edges?:
     | Readonly<{
         top: boolean;
-        right: boolean;
         bottom: boolean;
-        left: boolean;
+        start: boolean;
+        end: boolean;
       }>
     | undefined;
+  mode?: CT.WithDefault<Mode, 'padding'>;
   // Android-only
   insetType?: CT.WithDefault<InsetType, 'all'>;
 }

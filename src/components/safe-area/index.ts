@@ -1,3 +1,8 @@
 export { SafeAreaView } from './SafeAreaView';
 
-export type { Edge, InsetType, SafeAreaViewProps } from './SafeAreaView.types';
+export type {
+  SafeAreaViewEdge,
+  SafeAreaViewInsetType,
+  SafeAreaViewMode,
+  SafeAreaViewProps,
+} from './SafeAreaView.types';

@@ -35,6 +35,10 @@ class SafeAreaView(
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
     private var insetType: InsetType = InsetType.ALL
+    private var resolvedLayoutDirection = LAYOUT_DIRECTION_LTR
+
+    private val isRtl: Boolean
+        get() = resolvedLayoutDirection == LAYOUT_DIRECTION_RTL
 
     fun getStateWrapper(): StateWrapper? = stateWrapper
 
@@ -69,6 +73,17 @@ class SafeAreaView(
 
         viewTreeObserver.removeOnPreDrawListener(this)
         super.onDetachedFromWindow()
+    }
+
+    override fun onRtlPropertiesChanged(layoutDirection: Int) {
+        super.onRtlPropertiesChanged(layoutDirection)
+
+        if (layoutDirection != resolvedLayoutDirection) {
+            resolvedLayoutDirection = layoutDirection
+
+            requestApplyInsets()
+            needsInsetsUpdate = true
+        }
     }
 
     private fun findAncestorProvider(): SafeAreaProvider? {
@@ -170,25 +185,33 @@ class SafeAreaView(
         val stateWrapper = getStateWrapper()
         if (stateWrapper != null) {
             val insets = Arguments.createMap()
-            insets.putDouble("left", pxToDp(safeAreaInsets.left).toDouble())
+            val startInset = if (isRtl) safeAreaInsets.right else safeAreaInsets.left
+            val endInset = if (isRtl) safeAreaInsets.left else safeAreaInsets.right
+
             insets.putDouble("top", pxToDp(safeAreaInsets.top).toDouble())
-            insets.putDouble("right", pxToDp(safeAreaInsets.right).toDouble())
             insets.putDouble("bottom", pxToDp(safeAreaInsets.bottom).toDouble())
+            insets.putDouble("start", pxToDp(startInset).toDouble())
+            insets.putDouble("end", pxToDp(endInset).toDouble())
 
             val newState = Arguments.createMap()
             newState.putMap("insets", insets)
+            newState.putBoolean("isRTL", isRtl)
 
             stateWrapper.updateState(newState)
         }
     }
 
-    private fun getConsumedInsetsFromSelectedEdges(insets: Insets): Insets =
-        Insets.of(
-            if (edges?.left ?: false) 0 else insets.left,
+    private fun getConsumedInsetsFromSelectedEdges(insets: Insets): Insets {
+        val isLeftSelected = (if (isRtl) edges?.end else edges?.start) ?: false
+        val isRightSelected = (if (isRtl) edges?.start else edges?.end) ?: false
+
+        return Insets.of(
+            if (isLeftSelected) 0 else insets.left,
             if (edges?.top ?: false) 0 else insets.top,
-            if (edges?.right ?: false) 0 else insets.right,
+            if (isRightSelected) 0 else insets.right,
             if (edges?.bottom ?: false) 0 else insets.bottom,
         )
+    }
 
     fun setEdges(edges: SafeAreaViewEdges) {
         this.edges = edges

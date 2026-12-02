@@ -5,27 +5,27 @@ package com.swmansion.rnscreens.react.views.safearea
 import com.facebook.react.bridge.ReadableMap
 
 data class SafeAreaViewEdges(
-    val left: Boolean,
     val top: Boolean,
-    val right: Boolean,
     val bottom: Boolean,
+    val start: Boolean,
+    val end: Boolean,
 ) {
     companion object {
         val ZERO: SafeAreaViewEdges =
             SafeAreaViewEdges(
-                left = false,
                 top = false,
-                right = false,
                 bottom = false,
+                start = false,
+                end = false,
             )
 
         fun fromProp(map: ReadableMap?): SafeAreaViewEdges? =
             map?.let {
                 SafeAreaViewEdges(
-                    left = map.getBoolean("left"),
                     top = map.getBoolean("top"),
-                    right = map.getBoolean("right"),
                     bottom = map.getBoolean("bottom"),
+                    start = map.getBoolean("start"),
+                    end = map.getBoolean("end"),
                 )
             }
     }

@@ -31,8 +31,8 @@ export default function TestScreen({ navigation }: StackNavigationProp) {
       edges={{
         top: config.safeAreaTopEdge,
         bottom: config.safeAreaBottomEdge,
-        left: config.safeAreaLeftEdge,
-        right: config.safeAreaRightEdge,
+        start: config.safeAreaStartEdge,
+        end: config.safeAreaEndEdge,
       }}>
       {content}
     </SafeAreaView>

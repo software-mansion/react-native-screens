@@ -45,8 +45,8 @@ export default function TabsComponent() {
           edges: {
             top: config.safeAreaTopEdge,
             bottom: config.safeAreaBottomEdge,
-            left: config.safeAreaLeftEdge,
-            right: config.safeAreaRightEdge,
+            start: config.safeAreaStartEdge,
+            end: config.safeAreaEndEdge,
           },
         },
       },

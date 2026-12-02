@@ -3,9 +3,9 @@
 import { ViewProps } from 'react-native';
 
 /**
- * Edge of a view.
+ * Edge of a view. `start` and `end` follow the layout direction of the view.
  */
-export type Edge = 'top' | 'right' | 'bottom' | 'left';
+export type SafeAreaViewEdge = 'top' | 'bottom' | 'start' | 'end';
 
 /**
  * Kind of insets a {@link SafeAreaView} takes into account on Android.
@@ -17,7 +17,19 @@ export type Edge = 'top' | 'right' | 'bottom' | 'left';
  *   the display cutout.
  * - `'interface'` — the insets of the native containers' own interface.
  */
-export type InsetType = 'all' | 'system' | 'interface';
+export type SafeAreaViewInsetType = 'all' | 'system' | 'interface';
+
+/**
+ * How a {@link SafeAreaView} applies the insets.
+ *
+ * @remarks
+ * The following values are supported:
+ * - `'padding'` — the insets are added to the view's own padding, so the view
+ *   keeps its frame and paints its background under the bars.
+ * - `'margin'` — the insets are added to the view's own margin, so the view
+ *   is displaced and shrinks instead.
+ */
+export type SafeAreaViewMode = 'padding' | 'margin';
 
 /**
  * Props for {@link SafeAreaView}.
@@ -30,17 +42,30 @@ export interface SafeAreaViewProps extends ViewProps {
    *
    * @remarks
    * For each edge set to `true`, the inset of that edge is added to the
-   * view's own margin. The other edges are not inset.
+   * view's own padding or margin, see {@link SafeAreaViewProps.mode | mode}.
+   * The other edges are not inset. `start` and `end` follow the layout
+   * direction of the view.
+   *
+   * On an edge that has an inset, an own value that is not a number (a
+   * percentage, `'auto'`) counts as 0, because it is resolved only during
+   * layout and cannot be added to the inset before that.
    *
    * @defaultValue No edge is inset.
    * @platform android, ios
    */
-  edges?: Readonly<Partial<Record<Edge, boolean>>> | undefined;
+  edges?: Readonly<Partial<Record<SafeAreaViewEdge, boolean>>> | undefined;
+  /**
+   * How the insets are applied, as padding or as margin.
+   *
+   * @defaultValue `'padding'`
+   * @platform android, ios
+   */
+  mode?: SafeAreaViewMode | undefined;
   /**
    * Kind of insets the view takes into account.
    *
    * @defaultValue `'all'`
    * @platform android
    */
-  insetType?: InsetType | undefined;
+  insetType?: SafeAreaViewInsetType | undefined;
 }

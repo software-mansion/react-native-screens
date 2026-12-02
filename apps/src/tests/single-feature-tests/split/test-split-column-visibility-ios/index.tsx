@@ -67,7 +67,7 @@ export function TestSplitColumnVisibility() {
       <Split.Column>
         <SafeAreaView
           style={styles.secondary}
-          edges={{ left: true, right: true }}>
+          edges={{ start: true, end: true }}>
           <ScrollView contentContainerStyle={styles.controls}>
             <Text style={styles.title}>Secondary column</Text>
             <Text testID="display-mode">

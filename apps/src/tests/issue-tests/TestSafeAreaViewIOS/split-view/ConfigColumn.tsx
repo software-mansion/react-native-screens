@@ -42,7 +42,7 @@ export default function ConfigColumn({
   );
 
   return (
-    <SafeAreaView edges={{ left: true, right: true }}>
+    <SafeAreaView edges={{ start: true, end: true }}>
       <ConfigWrapperContext.Provider
         value={{
           config: tabsConfig,
