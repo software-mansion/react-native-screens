@@ -1425,8 +1425,6 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-restart (0.0.27):
-    - React-Core
   - react-native-safe-area-context (5.6.0):
     - hermes-engine
     - RCTRequired
@@ -2036,6 +2034,28 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - RNScreensApps (0.0.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-Core-prebuilt
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - RNWorklets (0.10.0-nightly-20260531-e6a8526c5):
     - hermes-engine
     - RCTRequired
@@ -2150,7 +2170,6 @@ DEPENDENCIES:
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - React-microtasksnativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
   - React-mutationobservernativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/mutationobserver`)
-  - react-native-restart (from `../node_modules/react-native-restart`)
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - React-NativeModulesApple (from `../node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios`)
   - React-networking (from `../node_modules/react-native/ReactCommon/react/networking`)
@@ -2190,6 +2209,7 @@ DEPENDENCIES:
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
+  - "RNScreensApps (from `../node_modules/@rnscreens/apps`)"
   - RNWorklets (from `../node_modules/react-native-worklets`)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
@@ -2273,8 +2293,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/microtasks"
   React-mutationobservernativemodule:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/mutationobserver"
-  react-native-restart:
-    :path: "../node_modules/react-native-restart"
   react-native-safe-area-context:
     :path: "../node_modules/react-native-safe-area-context"
   React-NativeModulesApple:
@@ -2353,6 +2371,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-reanimated"
   RNScreens:
     :path: "../node_modules/react-native-screens"
+  RNScreensApps:
+    :path: "../node_modules/@rnscreens/apps"
   RNWorklets:
     :path: "../node_modules/react-native-worklets"
   Yoga:
@@ -2398,7 +2418,6 @@ SPEC CHECKSUMS:
   React-Mapbuffer: 28ef07b2ab252009e1b982bdda6621031dcb18ae
   React-microtasksnativemodule: 288c7d25bd114499184e3364ec822d8dca690b49
   React-mutationobservernativemodule: c58d05d03f6427f0b60bfd30981264fe098bac9f
-  react-native-restart: 7595693413fe3ca15893702f2c8306c62a708162
   react-native-safe-area-context: d256e97a6801aca9e69194ac54e913cebc1846d2
   React-NativeModulesApple: 9e1e839d0da1fc106c1fc528626fc83771f602c5
   React-networking: 9e48fb621d377a1ec0b3d7cf683dcf2b985761f6
@@ -2438,6 +2457,7 @@ SPEC CHECKSUMS:
   RNGestureHandler: 87f8ed908df0e4f15c12180e844be3545cbd48df
   RNReanimated: 272275aa1f911c5de176d59f7901866d18a63d5b
   RNScreens: a1280b62d2aeeb2c82f91fd4d341c56dc7e2d9fe
+  RNScreensApps: e9464099acdd32a6692fb6d8f9071252a962498b
   RNWorklets: 1dd88123d02e4d01208bb947f8356010c5970f02
   Yoga: 45ec97d5dbb9e8d61f5792d06850a53246af1198
 
