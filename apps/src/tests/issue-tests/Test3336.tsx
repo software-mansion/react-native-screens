@@ -17,7 +17,10 @@ import {
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import { Spacer } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
-import { Edge, SafeAreaView } from 'react-native-screens/experimental';
+import {
+  SafeAreaView,
+  SafeAreaViewEdge,
+} from 'react-native-screens/experimental';
 
 /**
  * Changelog:
@@ -57,7 +60,7 @@ type MainProps = {
   navigation: NativeStackNavigationProp<StackParamList, 'Main'>;
   useSafeArea: boolean;
   shouldOverflowTopInset: boolean;
-  edges: Partial<Record<Edge, boolean>>;
+  edges: Partial<Record<SafeAreaViewEdge, boolean>>;
   toggleSafeArea: () => void;
   toggleTopEdge: () => void;
   toggleBottomEdge: () => void;
@@ -247,7 +250,7 @@ const withOptionalSafeArea =
   (
     Component: React.ComponentType,
     useSafeArea: boolean,
-    safeAreaEdges?: Partial<Record<Edge, boolean>>,
+    safeAreaEdges?: Partial<Record<SafeAreaViewEdge, boolean>>,
     safeAreaStyle?: ViewStyle,
   ) =>
   () => {

@@ -5,7 +5,7 @@ import { ViewProps } from 'react-native';
 /**
  * Edge of a view. `start` and `end` follow the layout direction of the view.
  */
-export type Edge = 'top' | 'bottom' | 'start' | 'end';
+export type SafeAreaViewEdge = 'top' | 'bottom' | 'start' | 'end';
 
 /**
  * Kind of insets a {@link SafeAreaView} takes into account on Android.
@@ -17,7 +17,7 @@ export type Edge = 'top' | 'bottom' | 'start' | 'end';
  *   the display cutout.
  * - `'interface'` — the insets of the native containers' own interface.
  */
-export type InsetType = 'all' | 'system' | 'interface';
+export type SafeAreaViewInsetType = 'all' | 'system' | 'interface';
 
 /**
  * How a {@link SafeAreaView} applies the insets.
@@ -53,7 +53,7 @@ export interface SafeAreaViewProps extends ViewProps {
    * @defaultValue No edge is inset.
    * @platform android, ios
    */
-  edges?: Readonly<Partial<Record<Edge, boolean>>> | undefined;
+  edges?: Readonly<Partial<Record<SafeAreaViewEdge, boolean>>> | undefined;
   /**
    * How the insets are applied, as padding or as margin.
    *
@@ -67,5 +67,5 @@ export interface SafeAreaViewProps extends ViewProps {
    * @defaultValue `'all'`
    * @platform android
    */
-  insetType?: InsetType | undefined;
+  insetType?: SafeAreaViewInsetType | undefined;
 }
