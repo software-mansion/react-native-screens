@@ -2,6 +2,7 @@ package com.swmansion.rnscreens.core.containers.tabs.appearance
 
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.StateListDrawable
@@ -16,10 +17,12 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigation.NavigationBarItemView
 import com.google.android.material.navigation.NavigationBarView
 import com.swmansion.rnscreens.core.common.text.FontResolver
+import com.swmansion.rnscreens.core.common.text.TextAppearanceDefaults
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsMenuItemState
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItem
 import com.swmansion.rnscreens.core.utils.dpToPx
 import com.swmansion.rnscreens.core.utils.pxToDp
+import com.swmansion.rnscreens.core.utils.spToPx
 
 internal class TabsAppearanceApplicator(
     private val bottomNavigationView: BottomNavigationView,
@@ -177,38 +180,40 @@ internal class TabsAppearanceApplicator(
         tabBarAppearance: TabsAppearance?,
         defaults: TabsAppearanceDefaults,
     ) {
+        val inactiveTypeface = resolveTitleTypeface(tabBarAppearance, defaults.inactiveLabel)
+        val activeTypeface = resolveTitleTypeface(tabBarAppearance, defaults.activeLabel)
+        val inactiveSizePx = resolveTitleSizePx(tabBarAppearance?.tabBarItemTitleSmallLabelFontSize, defaults.inactiveLabel)
+        val activeSizePx = resolveTitleSizePx(tabBarAppearance?.tabBarItemTitleLargeLabelFontSize, defaults.activeLabel)
+
         val bottomNavigationMenuView = bottomNavigationView.getChildAt(0) as ViewGroup
-
-        for (menuItem in bottomNavigationMenuView.children) {
-            val largeLabel =
-                menuItem.findViewById<TextView>(R.id.navigation_bar_item_large_label_view)
-            val smallLabel =
-                menuItem.findViewById<TextView>(R.id.navigation_bar_item_small_label_view)
-
-            val fontFamily =
-                titleFontResolver.resolveTypeface(
-                    tabBarAppearance?.tabBarItemTitleFontFamily,
-                    tabBarAppearance?.tabBarItemTitleFontWeight,
-                    tabBarAppearance?.tabBarItemTitleFontItalic,
-                )
-
-            // Both sizes are px; TextView.setTextSize defaults to sp, so the unit is passed explicitly.
-            val smallFontSize =
-                tabBarAppearance?.tabBarItemTitleSmallLabelFontSize?.takeIf { it > 0 }?.let(titleFontResolver::resolveTextSizePx)
-                    ?: defaults.inactiveLabelTextSizePx
-            val largeFontSize =
-                tabBarAppearance?.tabBarItemTitleLargeLabelFontSize?.takeIf { it > 0 }?.let(titleFontResolver::resolveTextSizePx)
-                    ?: defaults.activeLabelTextSizePx
-
-            // Inactive
-            smallLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, smallFontSize)
-            smallLabel.typeface = fontFamily
-
-            // Active
-            largeLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, largeFontSize)
-            largeLabel.typeface = fontFamily
+        // Both sizes are px; TextView.setTextSize defaults to sp, so the unit is passed explicitly.
+        for (itemView in bottomNavigationMenuView.children) {
+            itemView.findViewById<TextView>(R.id.navigation_bar_item_small_label_view).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, inactiveSizePx)
+                typeface = inactiveTypeface
+            }
+            itemView.findViewById<TextView>(R.id.navigation_bar_item_large_label_view).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, activeSizePx)
+                typeface = activeTypeface
+            }
         }
     }
+
+    private fun resolveTitleTypeface(
+        tabBarAppearance: TabsAppearance?,
+        label: TextAppearanceDefaults,
+    ): Typeface =
+        titleFontResolver.resolveTypeface(
+            label.typeface,
+            tabBarAppearance?.tabBarItemTitleFontFamily,
+            tabBarAppearance?.tabBarItemTitleFontWeight,
+            tabBarAppearance?.tabBarItemTitleFontItalic,
+        )
+
+    private fun resolveTitleSizePx(
+        sizeSp: Float?,
+        label: TextAppearanceDefaults,
+    ): Float = sizeSp?.takeIf { it > 0 }?.let(bottomNavigationView::spToPx) ?: label.textSizePx
 
     internal fun applyTitle(
         menuItem: MenuItem,

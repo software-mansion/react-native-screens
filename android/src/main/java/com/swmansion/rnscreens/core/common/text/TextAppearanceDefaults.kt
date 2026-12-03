@@ -3,12 +3,13 @@ package com.swmansion.rnscreens.core.common.text
 import android.content.Context
 import android.graphics.Typeface
 import androidx.annotation.AttrRes
+import androidx.annotation.StyleRes
 import com.swmansion.rnscreens.core.utils.resolveColorAttr
 import com.swmansion.rnscreens.core.utils.resolveStyleResAttr
 
 /**
- * Default text styling of a single title/subtitle slot, resolved from the M3 type-scale
- * style behind [textAppearanceAttr] and the color behind [textColorAttr].
+ * Default text styling of a single text slot (e.g. a header title or a tab label), resolved from
+ * the M3 type-scale style the slot's widget applies.
  *
  * Resolved from the style rather than read back from the widget: Material resolves a slot's
  * default typeface asynchronously, so until that lands the widget reports [Typeface.DEFAULT].
@@ -19,13 +20,25 @@ internal class TextAppearanceDefaults(
     val typeface: Typeface,
 ) {
     companion object {
+        /** Resolves the style behind [textAppearanceAttr] and the color behind [textColorAttr]. */
         fun resolve(
             context: Context,
             @AttrRes textAppearanceAttr: Int,
             @AttrRes textColorAttr: Int,
+        ): TextAppearanceDefaults =
+            resolveFromStyle(
+                context,
+                resolveStyleResAttr(context, textAppearanceAttr),
+                resolveColorAttr(context, textColorAttr),
+            )
+
+        /** [color] is the slot's default color; the M3 type-scale styles declare none themselves. */
+        fun resolveFromStyle(
+            context: Context,
+            @StyleRes textAppearanceRes: Int,
+            color: Int,
         ): TextAppearanceDefaults {
-            val appearanceRes = resolveStyleResAttr(context, textAppearanceAttr)
-            val attrs = context.obtainStyledAttributes(appearanceRes, APPEARANCE_ATTRS)
+            val attrs = context.obtainStyledAttributes(textAppearanceRes, APPEARANCE_ATTRS)
             try {
                 val textSizePx = attrs.getDimension(IDX_TEXT_SIZE, 0f)
                 require(textSizePx > 0f) { "[RNScreens] Text appearance defines no text size." }
@@ -40,11 +53,7 @@ internal class TextAppearanceDefaults(
                     attrs.getString(IDX_FONT_FAMILY)?.let { Typeface.create(it, textStyle) }
                         ?: Typeface.defaultFromStyle(textStyle)
 
-                return TextAppearanceDefaults(
-                    resolveColorAttr(context, textColorAttr),
-                    textSizePx,
-                    typeface,
-                )
+                return TextAppearanceDefaults(color, textSizePx, typeface)
             } finally {
                 attrs.recycle()
             }
