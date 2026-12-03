@@ -93,7 +93,6 @@ function Screen1() {
 
   const headerConfig = useMemo<StackHeaderConfigProps>(
     () => ({
-      transparent: true,
       ios: {
         titleItem: {
           id: 'title',

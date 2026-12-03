@@ -29,7 +29,6 @@ function buildHeaderConfig(
 ): StackHeaderConfigProps {
   return {
     title: 'Safe area',
-    transparent: true,
     ios: {
       minimizationBehavior: 'onScrollDown',
       safeAreaAdjustment,
