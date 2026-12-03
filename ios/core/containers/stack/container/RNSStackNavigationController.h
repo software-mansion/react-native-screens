@@ -2,6 +2,7 @@
 
 #import "RNSContainer.h"
 #import "RNSContainerTransactionSupporting.h"
+#import "RNSDefines.h"
 #include "RNSStackNavigationBarCoordinator.h"
 
 @class RNSStackContentPopGestureRecognizer;
@@ -53,18 +54,14 @@
  */
 @property (nonatomic, readonly, nonnull) RNSStackEdgePopGestureRecognizer *customTransitionEdgePopGestureRecognizer;
 
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
 /**
- * Content pop recognizer of the screens whose pop the stack plays itself, from iOS 26; nil below, where the system has
- * no content swipe. UIKit's `interactiveContentPopGestureRecognizer` keeps the other screens.
+ * Content pop recognizer of the screens whose pop the stack plays itself. UIKit's
+ * `interactiveContentPopGestureRecognizer` keeps the other screens.
  */
-@property (nonatomic, readonly, nullable)
-    RNSStackContentPopGestureRecognizer *customTransitionContentPopGestureRecognizer;
-
-/**
- * Layout direction the back swipe follows, for the stack's own recognizers and UIKit's alike: right-to-left starts at
- * the right edge and pops leftwards. See `updateViewSemanticContentAttribute`.
- */
-- (UIUserInterfaceLayoutDirection)popGestureLayoutDirection;
+@property (nonatomic, readonly, nonnull)
+    RNSStackContentPopGestureRecognizer *customTransitionContentPopGestureRecognizer API_AVAILABLE(ios(26.0));
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
 
 /**
  * Pops the top screen with `transition` driving it. Call only from the handler of a pop recognizer in `Began`: the

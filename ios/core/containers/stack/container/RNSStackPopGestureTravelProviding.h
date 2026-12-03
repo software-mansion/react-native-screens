@@ -18,6 +18,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) CGFloat translationTowardsPop;
 
 /**
+ * Points the finger has travelled since it touched down. More than the translation when the recognizer holds back its
+ * begin. Decides a slow release.
+ */
+@property (nonatomic, readonly) CGFloat travelTowardsPop;
+
+/**
  * Points per second.
  */
 @property (nonatomic, readonly) CGFloat velocityTowardsPop;

@@ -17,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (instancetype)initWithNavigationController:(RNSStackNavigationController *)navigationController;
 
-- (void)handlePopGesture:(UIPanGestureRecognizer *)recognizer;
+- (void)handlePopGesture:(UIGestureRecognizer<RNSStackPopGestureTravelProviding> *)recognizer;
 
 @end
 
