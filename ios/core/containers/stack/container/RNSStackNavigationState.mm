@@ -22,13 +22,11 @@ const int RNSStackNavigationStateInitialProvenance = -1;
 
 @implementation RNSStackNavigationStateUpdateRequest
 
-- (instancetype)initWithRequestId:(int)requestId
-                            stack:(NSArray<NSString *> *)stack
-                   baseProvenance:(int)baseProvenance
-                     actionOrigin:(RNSStackActionOrigin)actionOrigin
+- (instancetype)initWithStack:(NSArray<NSString *> *)stack
+               baseProvenance:(int)baseProvenance
+                 actionOrigin:(RNSStackActionOrigin)actionOrigin
 {
   if (self = [super init]) {
-    _requestId = requestId;
     _stack = [stack copy];
     _baseProvenance = baseProvenance;
     _actionOrigin = actionOrigin;
@@ -36,15 +34,13 @@ const int RNSStackNavigationStateInitialProvenance = -1;
   return self;
 }
 
-+ (instancetype)requestWithRequestId:(int)requestId
-                               stack:(NSArray<NSString *> *)stack
-                      baseProvenance:(int)baseProvenance
-                        actionOrigin:(RNSStackActionOrigin)actionOrigin
++ (instancetype)requestWithStack:(NSArray<NSString *> *)stack
+                  baseProvenance:(int)baseProvenance
+                    actionOrigin:(RNSStackActionOrigin)actionOrigin
 {
-  return [[RNSStackNavigationStateUpdateRequest alloc] initWithRequestId:requestId
-                                                                   stack:stack
-                                                          baseProvenance:baseProvenance
-                                                            actionOrigin:actionOrigin];
+  return [[RNSStackNavigationStateUpdateRequest alloc] initWithStack:stack
+                                                      baseProvenance:baseProvenance
+                                                        actionOrigin:actionOrigin];
 }
 
 @end
