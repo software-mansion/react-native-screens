@@ -38,14 +38,11 @@ data class StackNavigationState(
 /**
  * A request to change the navigation state of a stack container.
  *
- * @property requestId Identifies the request. Only a request with a new id is handled; it plays no role in the
- *   state model.
  * @property stack Requested screen keys, from the bottom (the root) to the top.
  * @property baseProvenance Provenance of the state the request was derived from. Used for staleness detection.
  * @property actionOrigin Origin (actor) that issued the request.
  */
 data class StackNavigationStateRequest(
-    val requestId: Int,
     val stack: List<String>,
     val baseProvenance: Int,
     val actionOrigin: StackActionOrigin,
