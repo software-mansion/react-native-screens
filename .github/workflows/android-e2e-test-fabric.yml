@@ -11,11 +11,11 @@ on:
       - '.github/workflows/android-e2e-test-fabric.yml'
       - 'FabricExample/.detoxrc.js'
       - 'FabricExample/e2e/**'
+      - 'FabricExample/.argent/**'
       - 'scripts/e2e/**'
       - '.github/actions/argent-server/**'
       - '.github/actions/install-node-deps/**'
       - '.github/actions/setup-android-avd/**'
-      - '.argent/**'
       - 'react-native-screens-testing'
   push:
     branches:
@@ -25,20 +25,22 @@ on:
       - '.github/actions/argent-server/**'
       - '.github/actions/install-node-deps/**'
       - '.github/actions/setup-android-avd/**'
-      - '.argent/**'
       - 'react-native-screens-testing'
       - 'package.json'
       - 'android/**'
       - 'common/**'
       - 'cpp/**'
       - 'src/**'
+      # Listed explicitly as a precaution, in case FabricExample/** does not
+      # match paths inside the .argent dot-directory.
+      - 'FabricExample/.argent/**'
       - 'FabricExample/**'
       - 'apps/**'
       - 'scripts/e2e/**'
   workflow_dispatch:
     inputs:
       argent-only:
-        description: Skip the Detox tests; only build the app and run the Argent flows.
+        description: Skip the Detox tests; only build the app and run the Argent tests.
         type: boolean
         default: false
 concurrency:
@@ -49,7 +51,7 @@ concurrency:
 jobs:
   changes:
     # Path filters only the PR leg of the workflow uses: a PR that touches
-    # only Argent flows or baselines skips the Detox suites, and one that
+    # only Argent tests or baselines skips the Detox suites, and one that
     # touches only Detox skips Argent (#5067: a PR runs a suite only when that
     # suite changes). Pushes to main and manual runs ignore these outputs.
     runs-on: ubuntu-latest
@@ -81,7 +83,7 @@ jobs:
               - '.github/actions/install-node-deps/**'
               - '.github/actions/argent-server/**'
               - '.github/actions/setup-android-avd/**'
-              - '.argent/**'
+              - 'FabricExample/.argent/**'
               - 'react-native-screens-testing'
               - 'scripts/e2e/*argent*'
 
@@ -196,7 +198,7 @@ jobs:
           path: ${{ env.WORKING_DIRECTORY }}/artifacts
 
   argent:
-    # Argent flows on the same release build, in parallel with Detox: own time
+    # Argent tests on the same release build, in parallel with Detox: own time
     # budget and a fresh emulator.
     needs: [changes, build]
     if: github.event_name != 'pull_request' || needs.changes.outputs.argent == 'true'
@@ -215,7 +217,7 @@ jobs:
         uses: actions/checkout@v4
 
       # Baselines live in the react-native-screens-testing submodule
-      # (.argent/flows/__baselines__ is a symlink into it).
+      # (FabricExample/.argent/e2e/__baselines__ is a symlink into it).
       - name: Fetch Argent baselines
         run: git submodule update --init --depth 1 react-native-screens-testing
 
@@ -257,7 +259,7 @@ jobs:
       # $XDG_RUNTIME_DIR. `-gpu swiftshader`, not swiftshader_indirect: with the
       # latter Argent's gRPC screenshot comes back as a square 2400x2400 frame
       # and every snapshot step errors.
-      - name: Run Argent flows
+      - name: Run Argent tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ env.API_LEVEL }}
