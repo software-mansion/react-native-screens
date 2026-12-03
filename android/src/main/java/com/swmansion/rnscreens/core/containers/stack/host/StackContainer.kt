@@ -61,7 +61,7 @@ internal class StackContainer(
     // region Navigation state
 
     /**
-     * Owns the navigation state. Its [StackNavigationStateManager.stack] (K) is the only model of the stack in the
+     * Owns the navigation state. Its [StackNavigationStateManager.stack] is the only model of the stack in the
      * container. It is the most up-to-date view of the stack and might be different from the state kept by
      * FragmentManager, as it is committed immediately, while operations on FragmentManager are scheduled.
      *
