@@ -6,6 +6,7 @@
 #import "RNSParentContainerItemRegistry.h"
 #import "RNSStackAnimationResolver.h"
 #import "RNSStackAnimationTransitionTimeline.h"
+#import "RNSStackEdgePopGestureRecognizer.h"
 #import "RNSStackInteractivePopDriver.h"
 #import "RNSStackNavigationBar.h"
 #import "RNSStackNavigationControllerDelegate.h"
@@ -64,7 +65,7 @@
   _popGestureRecognizerDelegate = [[RNSStackPopGestureRecognizerDelegate alloc] initWithNavigationController:self];
   _interactivePopDriver = [[RNSStackInteractivePopDriver alloc] initWithNavigationController:self];
   _customTransitionPopGestureRecognizer =
-      [[UIScreenEdgePanGestureRecognizer alloc] initWithTarget:_interactivePopDriver
+      [[RNSStackEdgePopGestureRecognizer alloc] initWithTarget:_interactivePopDriver
                                                         action:@selector(handlePopGesture:)];
 #endif // !TARGET_OS_TV
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
