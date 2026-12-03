@@ -2,6 +2,7 @@
 
 #import <Foundation/Foundation.h>
 #import "RNSStackNavigationState.h"
+#import "RNSStackNavigationStateRequestRejection.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -17,17 +18,15 @@ typedef RNSStackScreenController *_Nullable (^RNSStackScreenControllerLookup)(NS
  */
 @interface RNSStackNavigationStateRequestEvaluation : NSObject
 
+/**
+ * YES if and only if `rejection` is nil.
+ */
 @property (nonatomic, readonly) BOOL isAccepted;
 
 /**
- * Why the request was rejected. Meaningless for an accepted request.
+ * For a rejected request: the rule it broke. Nil for an accepted request.
  */
-@property (nonatomic, readonly) RNSStackNavigationStateRejectionReason rejectionReason;
-
-/**
- * For a request rejected as invalid: a description of the rule it broke, for development logs. Nil otherwise.
- */
-@property (nonatomic, copy, readonly, nullable) NSString *violatedRule;
+@property (nonatomic, strong, readonly, nullable) RNSStackNavigationStateRequestRejection *rejection;
 
 /**
  * For an accepted request: the screens of the requested stack, bottom to top. Nil otherwise.

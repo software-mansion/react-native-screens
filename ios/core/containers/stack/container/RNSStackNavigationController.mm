@@ -220,18 +220,19 @@
                 }
               rejectingStaleRequests:_rejectStaleNavigationStateUpdates];
 
-  if (!evaluation.isAccepted) {
+  RNSStackNavigationStateRequestRejection *rejection = evaluation.rejection;
+  if (rejection != nil) {
 #if DEBUG
-    if (evaluation.violatedRule != nil) {
+    if (rejection.reason == RNSStackNavigationStateRejectionReasonInvalid) {
       RNSLogW(
           @"[RNScreens] Stack rejected navigation state request [%@] as invalid: %@",
           [request.stack componentsJoinedByString:@", "],
-          evaluation.violatedRule);
+          rejection);
     }
 #endif // DEBUG
     [_observerRegistry emitRejectedStateUpdate:request
                                   currentState:_stateManager.navigationState
-                                    withReason:evaluation.rejectionReason
+                                    withReason:rejection.reason
                                         sender:self];
     return;
   }
