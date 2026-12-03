@@ -38,7 +38,8 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
       [_transition updateInteractiveTransition:[self fractionOfWidth:recognizer.translationTowardsPop]];
       break;
     case UIGestureRecognizerStateEnded: {
-      CGFloat fraction = [self fractionOfWidth:recognizer.translationTowardsPop];
+      // The release rule counts the recognizer's travel, not the translation the screen follows.
+      CGFloat fraction = [self fractionOfWidth:recognizer.travelTowardsPop];
       CGFloat velocity = recognizer.velocityTowardsPop;
       [self settleFinishing:[self shouldFinishAtFraction:fraction velocity:velocity] velocity:velocity];
       break;

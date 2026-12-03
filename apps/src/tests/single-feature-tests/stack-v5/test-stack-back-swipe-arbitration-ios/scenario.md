@@ -23,7 +23,9 @@ Verify a back swipe that starts at the very left edge of the screen on top of a
 control: it wins over a switch and scroll views as in a native app, and a swipe
 on the header of a nested stack pops the nested stack first. Vertical scrolling,
 the back button menu and a long press on the root screen keep working at the
-edge.
+edge. On iOS 26 and later a swipe that starts away from the edge of a `fade`
+screen moves only a pager it starts on and pops the screen elsewhere, a nested
+stack's first (the steps use `fade`; `default` gives the same result).
 
 ## Note
 
@@ -106,3 +108,47 @@ edge.
 2. Release the finger, then tap "Copy".
 
    - [ ] The menu closes.
+
+---
+
+### Content swipe with a custom animation (iOS 26 and later)
+
+1. Set "animation" to `fade`, tap "Push Controls", then start a swipe in the
+   middle of "Page 1" and release at the right screen edge.
+
+   - [ ] "Page 1" springs back.
+   - [ ] "Controls" stays fully opaque.
+
+2. Drag "Page 1" to the left screen edge, then start a swipe in the middle of
+   "Page 2" and release at the right screen edge.
+
+   - [ ] "Page 1" is shown.
+   - [ ] "Controls" stays fully opaque.
+
+3. Press the screen below the pager, a quarter of the width from the left
+   screen edge, drag to the right screen edge and release.
+
+   - [ ] "Controls" fades out and "Home" is shown.
+
+4. Tap "Push List", then drag up in the middle of the list by half of the
+   screen height.
+
+   - [ ] The list scrolls and "List" stays fully opaque.
+
+5. Press the list a quarter of the width from the left screen edge, drag to
+   the right screen edge and release.
+
+   - [ ] "List" fades out and "Home" is shown.
+
+6. Tap "Push Nested", tap "Push Inner Details", press the screen a quarter of
+   the width from the left screen edge, drag to the right screen edge and
+   release.
+
+   - [ ] "Inner Details" fades out and "Inner Home" is shown.
+
+7. Press the screen below "Push Inner Details" a quarter of the width from the
+   left screen edge, drag to the right screen edge and release, then set
+   "animation" to `default`.
+
+   - [ ] "Home" is shown.
+   - [ ] "animation" reads `default`.

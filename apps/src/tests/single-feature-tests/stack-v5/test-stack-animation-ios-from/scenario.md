@@ -37,8 +37,6 @@ and `iosFromLeft` do not.
   window background shows between them.
 - With the finger (iOS): the pop advances evenly as the finger moves, without
   the preset's easing.
-- **Known issue:** on iOS 26 and later a back swipe that starts away from the
-  screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 
