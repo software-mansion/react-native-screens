@@ -38,8 +38,7 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
       [_transition updateInteractiveTransition:[self fractionOfWidth:recognizer.translationTowardsPop]];
       break;
     case UIGestureRecognizerStateEnded: {
-      // The release counts the finger's whole travel, which brings a slow content swipe from the middle closer to where
-      // UIKit's finishes (measured, no documented value). The screen keeps trailing the finger.
+      // The release rule counts the recognizer's travel, not the translation the screen follows.
       CGFloat fraction = [self fractionOfWidth:recognizer.travelTowardsPop];
       CGFloat velocity = recognizer.velocityTowardsPop;
       [self settleFinishing:[self shouldFinishAtFraction:fraction velocity:velocity] velocity:velocity];
