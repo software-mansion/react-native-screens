@@ -4,6 +4,7 @@
 #import "RNSContainerTransactionSupporting.h"
 #include "RNSStackNavigationBarCoordinator.h"
 #import "RNSStackNavigationState.h"
+#import "RNSStackScreenControllerProviding.h"
 
 @class RNSStackScreenController;
 @protocol RNSViewControllerViewLifecycleEventsObserver;
@@ -74,6 +75,31 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, weak, nullable) id<RNSViewControllerViewLifecycleEventsObserver> viewLifecycleEventsObserver;
 
 @property (nonatomic, readonly, nonnull) RNSStackNavigationBarCoordinator *navigationBarCoordinator;
+
+/**
+ * Resolves the screen keys of requests to the rendered screens.
+ */
+@property (nonatomic, weak, nullable) id<RNSStackScreenControllerProviding> screenControllerProvider;
+
+/**
+ * Whether stale requests are rejected, see `isJsRequestBaseProvenanceStale:`. YES by default.
+ */
+@property (nonatomic) BOOL rejectStaleNavigationStateUpdates;
+
+/**
+ * Stores a request to evaluate in the next `commitTransaction`, after the children of the same transaction are
+ * mounted. Replaces a request that hasn't been evaluated yet.
+ */
+- (void)setPendingNavigationStateUpdateRequest:(RNSStackNavigationStateUpdateRequest *)request;
+
+/**
+ * Whether a JS request based on `baseProvenance` is stale, i.e. a transition of an origin other than JS has happened
+ * since the state with that provenance. A request based on `RNSStackNavigationStateInitialProvenance` is stale iff any
+ * such transition has happened since the controller was created.
+ *
+ * Does not check whether `baseProvenance` is known to the controller.
+ */
+- (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance;
 
 /**
  * Idempotent teardown. Releases the observers. Called by the host when its view is invalidated.
