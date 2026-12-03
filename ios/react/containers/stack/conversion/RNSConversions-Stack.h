@@ -19,6 +19,8 @@ namespace react = facebook::react;
 
 std::vector<std::string> RNSStdStringVectorFromNSStringArray(NSArray<NSString *> *strings);
 
+NSArray<NSString *> *RNSNSStringArrayFromStdStringVector(const std::vector<std::string> &strings);
+
 react::RNSStackHostEventEmitter::OnNavStateChangedActionOrigin
 RNSOnNavStateChangedActionOriginFromRNSStackActionOrigin(
     RNSStackActionOrigin actionOrigin);

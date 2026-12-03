@@ -17,6 +17,15 @@ std::vector<std::string> RNSStdStringVectorFromNSStringArray(NSArray<NSString *>
   return result;
 }
 
+NSArray<NSString *> *RNSNSStringArrayFromStdStringVector(const std::vector<std::string> &strings)
+{
+  NSMutableArray<NSString *> *result = [NSMutableArray arrayWithCapacity:strings.size()];
+  for (const auto &string : strings) {
+    [result addObject:RCTNSStringFromString(string)];
+  }
+  return result;
+}
+
 react::RNSStackHostEventEmitter::OnNavStateChangedActionOrigin RNSOnNavStateChangedActionOriginFromRNSStackActionOrigin(
     RNSStackActionOrigin actionOrigin)
 {
