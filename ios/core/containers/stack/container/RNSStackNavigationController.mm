@@ -143,15 +143,35 @@
     return;
   }
 
+  NSMutableArray<UIViewController *> *nextControllers = [self.viewControllers mutableCopy];
+  BOOL isReplacingRoot = NO;
+
   for ([[maybe_unused]] RNSPopOperation *op in _pendingPopOperations) {
-    RNSAssert([self.viewControllers count] > 1, @"[RNScreens] Attempt to pop last screen from the stack");
-    RNSAssert(self.topViewController == static_cast<UIViewController *>(op.screenController),
-              @"[RNScreens] Attempt to pop non-top screen");
-    [self popViewControllerAnimated:YES];
+    RNSAssert(
+        [nextControllers count] > 0 && nextControllers.lastObject == static_cast<UIViewController *>(op.screenController),
+        @"[RNScreens] Attempt to pop non-top screen");
+    if ([nextControllers count] == 1 && _pendingPushOperations.count > 0) {
+      isReplacingRoot = YES;
+      [nextControllers removeLastObject];
+    } else {
+      RNSAssert([nextControllers count] > 1, @"[RNScreens] Attempt to pop last screen from the stack");
+      [nextControllers removeLastObject];
+    }
   }
 
-  for (RNSPushOperation *op in _pendingPushOperations) {
-    [self pushViewController:op.screenController animated:YES];
+  if (isReplacingRoot) {
+    for (RNSPushOperation *op in _pendingPushOperations) {
+      [nextControllers addObject:op.screenController];
+    }
+    [self setViewControllers:nextControllers animated:YES];
+  } else {
+    for ([[maybe_unused]] RNSPopOperation *op in _pendingPopOperations) {
+      [self popViewControllerAnimated:YES];
+    }
+
+    for (RNSPushOperation *op in _pendingPushOperations) {
+      [self pushViewController:op.screenController animated:YES];
+    }
   }
 
   RNSAssert([self.viewControllers count] > 0, @"[RNScreens] Stack should never be empty after updates");
