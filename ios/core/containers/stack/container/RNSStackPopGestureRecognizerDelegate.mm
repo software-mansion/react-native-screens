@@ -32,11 +32,6 @@
   if (![self isPopAllowedWithGestureRecognizer:gestureRecognizer]) {
     return NO;
   }
-  if (gestureRecognizer == _navigationController.customTransitionContentPopGestureRecognizer &&
-      gestureRecognizer.numberOfTouches == 0 &&
-      ![self isScrollTowardsPop:_navigationController.customTransitionContentPopGestureRecognizer]) {
-    return NO;
-  }
   // Below 26, UIKit decides when the recognizer begins whether the swipe's pop follows the finger, so the
   // finish in `popViewControllerAnimated:` comes too late (undocumented, 18.6). From 26 it decides inside that
   // call (27.2, 26.5 in bare UIKit), and a finish here could end our transition for a swipe that never pops.
@@ -86,20 +81,17 @@
   return [self isCustomTransitionPopGestureRecognizer:gestureRecognizer] == [navigationController isSwipePopCustom];
 }
 
-// A trackpad scroll begins the content swipe only when it moves mostly horizontally towards the pop (our own rule).
-- (BOOL)isScrollTowardsPop:(UIPanGestureRecognizer *)recognizer
-{
-  CGPoint translation = [recognizer translationInView:recognizer.view];
-  CGFloat popSign =
-      [_navigationController popGestureLayoutDirection] == UIUserInterfaceLayoutDirectionRightToLeft ? -1 : 1;
-  CGFloat travel = popSign * translation.x;
-  return travel > 0 && travel > ABS(translation.y);
-}
-
 - (BOOL)isCustomTransitionPopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
 {
-  return gestureRecognizer == _navigationController.customTransitionEdgePopGestureRecognizer ||
-      gestureRecognizer == _navigationController.customTransitionContentPopGestureRecognizer;
+  if (gestureRecognizer == _navigationController.customTransitionEdgePopGestureRecognizer) {
+    return YES;
+  }
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  if (@available(iOS 26.0, *)) {
+    return gestureRecognizer == _navigationController.customTransitionContentPopGestureRecognizer;
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  return NO;
 }
 
 // Nil when the top is not a stack screen or its view is gone; the gate then allows the swipe.

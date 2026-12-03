@@ -17,12 +17,10 @@ static const CGFloat RNSStackContentPopVerticalSlop = 10;
 - (instancetype)initWithTarget:(nullable id)target action:(nullable SEL)action
 {
   if (self = [super initWithTarget:target action:action]) {
-    // Our own limits: one finger, and no pointer drags.
+    // One finger and no pointer drags, like UIKit's content swipe. A pan fails when another finger lands before it
+    // begins and ignores it afterwards (undocumented, 26.5 and 27.2), so the touch methods below see a single touch.
     self.maximumNumberOfTouches = 1;
     self.allowedTouchTypes = @[ @(UITouchTypeDirect), @(UITouchTypePencil) ];
-    // Two-finger trackpad scrolling. A scroll has no touches, so the begin rule in `touchesMoved:` does not apply to
-    // it; see `isScrollTowardsPop:` in the pop gesture delegate.
-    self.allowedScrollTypesMask = UIScrollTypeMaskContinuous;
   }
   return self;
 }
@@ -30,11 +28,6 @@ static const CGFloat RNSStackContentPopVerticalSlop = 10;
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event
 {
   if (self.state == UIGestureRecognizerStatePossible) {
-    // UIKit's content swipe does nothing once a second finger lands before it begins (measured on iOS 27.2).
-    if (self.numberOfTouches + touches.count > 1) {
-      self.state = UIGestureRecognizerStateFailed;
-      return;
-    }
     _touchDownLocation = [touches.anyObject locationInView:self.view];
   }
   [super touchesBegan:touches withEvent:event];
@@ -48,7 +41,7 @@ static const CGFloat RNSStackContentPopVerticalSlop = 10;
   }
   UITouch *touch = touches.anyObject;
   CGPoint location = [touch locationInView:self.view];
-  CGFloat travel = [self popSign] * (location.x - _touchDownLocation.x);
+  CGFloat travel = [self popDirection] * (location.x - _touchDownLocation.x);
   CGFloat verticalTravel = ABS(location.y - _touchDownLocation.y);
   if (travel <= -RNSStackContentPopBeginDistance ||
       (verticalTravel > RNSStackContentPopVerticalSlop && verticalTravel > ABS(travel))) {
@@ -67,19 +60,34 @@ static const CGFloat RNSStackContentPopVerticalSlop = 10;
     CGPoint previousLocation = [touch previousLocationInView:self.view];
     [self setTranslation:CGPointMake(location.x - previousLocation.x, location.y - previousLocation.y)
                   inView:self.view];
-    _heldBackTravel = [self popSign] * (previousLocation.x - _touchDownLocation.x);
   }
 }
 
-- (void)reset
+- (CGFloat)translationTowardsPop
 {
-  [super reset];
-  _heldBackTravel = 0;
+  return [self popDirection] * [self translationInView:self.view].x;
 }
 
-- (CGFloat)popSign
+// At `Ended` the location is where the last touch lifted (undocumented, 26.5 and 27.2).
+- (CGFloat)travelTowardsPop
 {
-  return _layoutDirection == UIUserInterfaceLayoutDirectionRightToLeft ? -1 : 1;
+  return [self popDirection] * ([self locationInView:self.view].x - _touchDownLocation.x);
+}
+
+- (CGFloat)velocityTowardsPop
+{
+  return [self popDirection] * [self velocityInView:self.view].x;
+}
+
+// As for UIKit's content swipe on the same view; see `updateViewSemanticContentAttribute` in
+// `RNSStackNavigationController`.
+- (CGFloat)popDirection
+{
+  UISemanticContentAttribute attribute = self.view.semanticContentAttribute;
+  return [UIView userInterfaceLayoutDirectionForSemanticContentAttribute:attribute] ==
+          UIUserInterfaceLayoutDirectionRightToLeft
+      ? -1
+      : 1;
 }
 
 @end
