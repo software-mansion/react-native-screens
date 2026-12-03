@@ -24,6 +24,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) CGSize preferredContentSize;
 @property (nonatomic, readonly) BOOL widthFollowsPreferredContentSizeWhenEdgeAttached;
 @property (nonatomic, readonly) BOOL preventNativeDismiss;
+@property (nonatomic, readonly) BOOL defaultResizeAnimationEnabled;
 @property (nonatomic, readonly, nullable) UIColor *nativeContainerBackgroundColor;
 @property (nonatomic, readonly, nullable) UIVisualEffect *backgroundEffect;
 
