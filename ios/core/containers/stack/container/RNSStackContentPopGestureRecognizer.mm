@@ -19,10 +19,10 @@ static const CGFloat RNSStackContentPopVerticalSlop = 10;
 {
   if (self = [super initWithTarget:target action:action]) {
     // One finger, like UIKit's content swipe. A pan fails when another finger lands before it begins and ignores it
-    // afterwards, so the touch methods below see a single touch. Pointer drags are refused, which UIKit's content swipe
-    // likely does too (not measured). Allowing Pencil is our choice.
+    // afterwards, so the touch methods below see a single touch.
     self.maximumNumberOfTouches = 1;
-    self.allowedTouchTypes = @[ @(UITouchTypeDirect), @(UITouchTypePencil) ];
+    // Same touch types as UIKit's content swipe, which leaves out Pencil.
+    self.allowedTouchTypes = @[ @(UITouchTypeDirect), @(UITouchTypeIndirect), @(UITouchTypeIndirectPointer) ];
   }
   return self;
 }
