@@ -4,6 +4,7 @@
 #import "RNSContainerTransactionSupporting.h"
 #include "RNSStackNavigationBarCoordinator.h"
 
+@class RNSStackEdgePopGestureRecognizer;
 @class RNSStackScreenController;
 @protocol RNSStackPopGestureObserver;
 @protocol RNSViewControllerViewLifecycleEventsObserver;
@@ -38,12 +39,36 @@
 - (void)enqueuePopOperation:(nonnull RNSStackScreenController *)screenController;
 
 /**
- * Jumps the transition animation the stack plays itself to its end before this returns, so the next navigation call
- * applies at once. Does nothing while UIKit plays the transition or none runs.
+ * Jumps the transition animation the stack plays itself to the end it is heading to before this returns, so the next
+ * navigation call applies at once. Does nothing while UIKit plays the transition, while a swipe holds it, or when none
+ * runs.
  */
 - (void)finishRunningCustomTransition;
 
 #if !TARGET_OS_TV
+/**
+ * Edge pop recognizer of the screens whose pop the stack plays itself. UIKit's `interactivePopGestureRecognizer` keeps
+ * the other screens.
+ */
+@property (nonatomic, readonly, nonnull) RNSStackEdgePopGestureRecognizer *customTransitionEdgePopGestureRecognizer;
+
+/**
+ * Pops the top screen with `transition` driving it. Call only from the handler of a pop recognizer in `Began`: the
+ * screen then leaves the stack model when the transition commits. From anywhere else the pop is a programmatic one and
+ * the screen leaves the model at once, even if `transition` cancels.
+ */
+- (void)popWithInteractiveTransition:(nonnull id<UIViewControllerInteractiveTransitioning>)transition;
+
+/**
+ * Whether a transition runs that UIKit plays itself, not the stack.
+ */
+- (BOOL)isUIKitTransitionRunning;
+
+/**
+ * Whether the pop of the two screens a back swipe would pop now is a transition the stack plays itself.
+ */
+- (BOOL)isSwipePopCustom;
+
 /**
  * Writes every screen's back-button config onto the navigation item of the screen below it, from the stack model.
  * Runs on every model change; a screen whose header config changed calls it too.

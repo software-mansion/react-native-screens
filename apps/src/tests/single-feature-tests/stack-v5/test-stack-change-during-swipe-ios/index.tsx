@@ -2,11 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Button, StyleSheet, Text } from 'react-native';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
+import type { StackScreenAnimation } from 'react-native-screens';
 import {
-  StackContainer,
+  StackContainerWithDynamicRouteConfigs,
   useStackNavigationContext,
+  useStackRouteConfigContext,
 } from '@apps/shared/containers/stack';
 import { CenteredLayoutView } from '@apps/shared/CenteredLayoutView';
+import { SettingsPicker } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import { StackNavigationButtons } from '@apps/tests/shared/components/stack-v5/StackNavigationButtons';
 
@@ -15,9 +18,15 @@ const DELAY_SECONDS = 3;
 // Separate timeouts, so each push reaches the stack in its own commit.
 const ACTION_SPACING_MS = 200;
 
+const ANIMATION_OPTIONS = [
+  'default',
+  'fade',
+] as const satisfies readonly StackScreenAnimation[];
+type AnimationOption = (typeof ANIMATION_OPTIONS)[number];
+
 function TestStackChangeDuringSwipeIOS() {
   return (
-    <StackContainer
+    <StackContainerWithDynamicRouteConfigs
       routeConfigs={[
         {
           name: 'Home',
@@ -45,9 +54,26 @@ function TestStackChangeDuringSwipeIOS() {
 }
 
 function HomeScreen() {
+  const { routeConfigs, updateRouteConfigWithOptions } =
+    useStackRouteConfigContext();
+  const animation = (routeConfigs[0]?.options?.animation ??
+    'default') as AnimationOption;
+
   return (
     <CenteredLayoutView style={{ backgroundColor: Colors.YellowLight100 }}>
       <Text style={styles.name}>Home</Text>
+      <SettingsPicker<AnimationOption>
+        label="animation"
+        value={animation}
+        // Applies to every screen, so the swiped screen and the pushed ones
+        // play the same animation.
+        onValueChange={value =>
+          routeConfigs.forEach(config =>
+            updateRouteConfigWithOptions(config.name, { animation: value }),
+          )
+        }
+        items={[...ANIMATION_OPTIONS]}
+      />
       <StackNavigationButtons routeNames={['Blue']} isPopEnabled={false} />
     </CenteredLayoutView>
   );

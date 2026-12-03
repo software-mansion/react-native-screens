@@ -1,5 +1,6 @@
 #import "RNSStackPopGestureRecognizerDelegate.h"
 #import "RNSDefines.h"
+#import "RNSStackEdgePopGestureRecognizer.h"
 #import "RNSStackNavigationController.h"
 #import "RNSStackScreenController.h"
 
@@ -62,6 +63,26 @@
       return NO;
     }
   }
+  // While UIKit plays its own transition the swipe stays UIKit's, as on a `default` screen. From 26 two cases need it.
+  // UIKit continues its own cancelled swipe under the finger, which only its recognizer can do, and `isSwipePopCustom`
+  // reads the pair below during that slide-back. And UIKit finishes the running transition inside the swipe's pop call
+  // (undocumented), so a change waiting for it would start with the stack's interactive transition. Nothing here tells
+  // these from a plain second swipe, which therefore plays UIKit's slide too.
+  // Below 26 nobody takes it, on purpose: UIKit 18 begins the swipe, but the pop it issues then is queued and never
+  // follows the finger, and with the finger lifted early the app stops responding.
+  if ([navigationController isUIKitTransitionRunning]) {
+    if (@available(iOS 26.0, *)) {
+      return gestureRecognizer != navigationController.customTransitionEdgePopGestureRecognizer;
+    }
+    return NO;
+  }
+  // The edge swipe of a screen whose pop the stack plays itself drives that transition, and UIKit's edge recognizer
+  // plays UIKit's own pop. The content swipe stays UIKit's on every screen.
+  if ([self isEdgePopGestureRecognizer:gestureRecognizer] &&
+      (gestureRecognizer == navigationController.customTransitionEdgePopGestureRecognizer) !=
+          [navigationController isSwipePopCustom]) {
+    return NO;
+  }
   return YES;
 }
 
@@ -72,6 +93,12 @@
   return [top isKindOfClass:RNSStackScreenController.class]
       ? static_cast<RNSStackScreenController *>(top).configProvider
       : nil;
+}
+
+- (BOOL)isEdgePopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
+{
+  return gestureRecognizer == _navigationController.interactivePopGestureRecognizer ||
+      gestureRecognizer == _navigationController.customTransitionEdgePopGestureRecognizer;
 }
 
 - (BOOL)isContentPopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
@@ -90,8 +117,7 @@
   // UIKit's own delegate makes every recognizer wait for the edge swipe; the priority is private and lost with any
   // other delegate, and a switch under the finger then toggles instead (undocumented, 18.6, 26.5 and 27.2).
   // The content pop recognizer needs no rule: UIKit's makes nothing wait.
-  return gestureRecognizer == _navigationController.interactivePopGestureRecognizer &&
-      [self shouldWaitForEdgeSwipe:otherGestureRecognizer];
+  return [self isEdgePopGestureRecognizer:gestureRecognizer] && [self shouldWaitForEdgeSwipe:otherGestureRecognizer];
 }
 
 - (BOOL)shouldWaitForEdgeSwipe:(UIGestureRecognizer *)recognizer

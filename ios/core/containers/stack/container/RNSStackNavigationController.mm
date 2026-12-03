@@ -6,6 +6,8 @@
 #import "RNSParentContainerItemRegistry.h"
 #import "RNSStackAnimationResolver.h"
 #import "RNSStackAnimationTransitionTimeline.h"
+#import "RNSStackEdgePopGestureRecognizer.h"
+#import "RNSStackInteractivePopDriver.h"
 #import "RNSStackNavigationBar.h"
 #import "RNSStackNavigationControllerDelegate.h"
 #import "RNSStackOperation.h"
@@ -28,6 +30,8 @@
   RNSStackNavigationControllerDelegate *_Nonnull _navigationControllerDelegate;
 #if !TARGET_OS_TV
   RNSStackPopGestureRecognizerDelegate *_Nonnull _popGestureRecognizerDelegate;
+  // Recognizers do not retain their targets.
+  RNSStackInteractivePopDriver *_Nonnull _interactivePopDriver;
 #endif // !TARGET_OS_TV
   BOOL _needsLayoutDirectionUpdateBelowIOS17;
 }
@@ -59,6 +63,10 @@
   _needsLayoutDirectionUpdateBelowIOS17 = NO;
 #if !TARGET_OS_TV
   _popGestureRecognizerDelegate = [[RNSStackPopGestureRecognizerDelegate alloc] initWithNavigationController:self];
+  _interactivePopDriver = [[RNSStackInteractivePopDriver alloc] initWithNavigationController:self];
+  _customTransitionEdgePopGestureRecognizer =
+      [[RNSStackEdgePopGestureRecognizer alloc] initWithTarget:_interactivePopDriver
+                                                        action:@selector(handlePopGesture:)];
 #endif // !TARGET_OS_TV
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
   if (@available(iOS 17.0, *)) {
@@ -72,11 +80,20 @@
 {
   [super viewDidLoad];
 #if !TARGET_OS_TV
+  [self.view addGestureRecognizer:_customTransitionEdgePopGestureRecognizer];
   // UIKit creates the system pop recognizers with the view.
-  for (UIGestureRecognizer *recognizer in [self systemPopGestureRecognizers]) {
+  for (UIGestureRecognizer *recognizer in [self popGestureRecognizers]) {
     recognizer.delegate = _popGestureRecognizerDelegate;
     [recognizer addTarget:self action:@selector(observePopGesture:)];
   }
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  if (@available(iOS 26.0, *)) {
+    // An edge swipe on a screen whose pop the stack plays itself would otherwise race the content swipe, which plays
+    // UIKit's own pop. The two edge recognizers need no rule: only one of them accepts the touch.
+    [self.interactiveContentPopGestureRecognizer
+        requireGestureRecognizerToFail:_customTransitionEdgePopGestureRecognizer];
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
 #endif // !TARGET_OS_TV
   [self updateViewSemanticContentAttribute];
 }
@@ -165,8 +182,9 @@
 
 // UIKit picks the edge of the system pop recognizers and the direction of the content swipe from this view's
 // `semanticContentAttribute` resolved against the app direction, never from the trait (undocumented): an RTL trait in
-// an LTR app pushes from the left but pops from the left edge. Descendants keep their own direction: a view resolves it
-// from its own attribute and the trait. See https://developer.apple.com/forums/thread/704049.
+// an LTR app pushes from the left but pops from the left edge. The stack's own edge recognizer follows the same rule.
+// Descendants keep their own direction: a view resolves it from its own attribute and the trait.
+// See https://developer.apple.com/forums/thread/704049.
 - (void)updateViewSemanticContentAttribute
 {
   if (!self.isViewLoaded) {
@@ -184,6 +202,13 @@
       self.view.semanticContentAttribute = UISemanticContentAttributeUnspecified;
       break;
   }
+#if !TARGET_OS_TV
+  _customTransitionEdgePopGestureRecognizer.edges =
+      [UIView userInterfaceLayoutDirectionForSemanticContentAttribute:self.view.semanticContentAttribute] ==
+          UIUserInterfaceLayoutDirectionRightToLeft
+      ? UIRectEdgeRight
+      : UIRectEdgeLeft;
+#endif // !TARGET_OS_TV
 }
 
 #pragma mark - RNSContainer
@@ -276,7 +301,10 @@
   if ([target isEqualToArray:_stackModel]) {
     return;
   }
-  [self finishRunningCustomTransition];
+  // A swipe's transition is left to settle; the change waits for it below, like for UIKit's own swipe.
+  if (!self.transitionCoordinator.initiallyInteractive) {
+    [self finishRunningCustomTransition];
+  }
   NSArray<RNSStackScreenController *> *previous = [_stackModel copy];
   [_stackModel setArray:target];
   [self stackModelDidChange];
@@ -386,10 +414,10 @@
 - (nullable UIViewController *)popViewControllerAnimated:(BOOL)animated
 {
   [self finishRunningCustomTransition];
-  // The system pop recognizers call this when they begin (undocumented). The swipe can still cancel, so the screen
-  // leaves the model only when it commits, through the coordinator `super` creates. UIKit pops its own top, which is
-  // below the model's while a change waits for a transition to end.
-  if ([self isSystemPopGestureBeginning]) {
+  // The pop recognizers call this when they begin (UIKit's from their own handler, undocumented). The swipe can still
+  // cancel, so the screen leaves the model only when it commits, through the coordinator `super` creates. UIKit pops
+  // its own top, which is below the model's while a change waits for a transition to end.
+  if ([self isPopGestureBeginning]) {
     UIViewController *popped = [super popViewControllerAnimated:animated];
     if (popped != nil) {
       [self removeFromStackModelWhenSwipeCommits:static_cast<RNSStackScreenController *>(popped)];
@@ -439,15 +467,29 @@
 
 - (void)removeFromStackModelWhenSwipeCommits:(nonnull RNSStackScreenController *)screenController
 {
+  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  // No interactive transition started: UIKit 18 queued the pop behind a running transition, or UIKit plays its own pop
+  // under the stack's recognizer. Nothing can cancel the pop anymore.
+  if (coordinator == nil || !coordinator.isInteractive) {
+    [self removeFromStackModelUnlessFirst:screenController];
+    return;
+  }
   __weak auto weakSelf = self;
-  [self.transitionCoordinator
-      notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> context) {
-        auto strongSelf = weakSelf;
-        if (strongSelf != nil && !context.isCancelled) {
-          [strongSelf->_stackModel removeObject:screenController];
-          [strongSelf stackModelDidChange];
-        }
-      }];
+  [coordinator notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+    if (!context.isCancelled) {
+      [weakSelf removeFromStackModelUnlessFirst:screenController];
+    }
+  }];
+}
+
+- (void)removeFromStackModelUnlessFirst:(nonnull RNSStackScreenController *)screenController
+{
+  // UIKit refuses to pop the root.
+  NSUInteger index = [_stackModel indexOfObject:screenController];
+  if (index != NSNotFound && index > 0) {
+    [_stackModel removeObjectAtIndex:index];
+    [self stackModelDidChange];
+  }
 }
 
 - (void)stackModelDidChange
@@ -466,10 +508,10 @@
   [_navigationControllerDelegate.transitionAnimator finish];
 }
 
-- (BOOL)isSystemPopGestureBeginning
+- (BOOL)isPopGestureBeginning
 {
 #if !TARGET_OS_TV
-  for (UIGestureRecognizer *recognizer in [self systemPopGestureRecognizers]) {
+  for (UIGestureRecognizer *recognizer in [self popGestureRecognizers]) {
     if (recognizer.state == UIGestureRecognizerStateBegan) {
       return YES;
     }
@@ -493,6 +535,40 @@
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
   return recognizers;
+}
+
+- (nonnull NSArray<UIGestureRecognizer *> *)popGestureRecognizers
+{
+  return [[self systemPopGestureRecognizers] arrayByAddingObject:_customTransitionEdgePopGestureRecognizer];
+}
+
+- (void)popWithInteractiveTransition:(nonnull id<UIViewControllerInteractiveTransitioning>)transition
+{
+  // A change waiting for the running transition applies inside the finish and must not pick up `transition`.
+  [self finishRunningCustomTransition];
+  _navigationControllerDelegate.interactivePopTransition = transition;
+  [self popViewControllerAnimated:YES];
+  _navigationControllerDelegate.interactivePopTransition = nil;
+}
+
+- (BOOL)isUIKitTransitionRunning
+{
+  return self.transitionCoordinator != nil && _navigationControllerDelegate.transitionAnimator == nil;
+}
+
+- (BOOL)isSwipePopCustom
+{
+  // UIKit's list ends with the pair a swipe pops, also while a push or a programmatic pop runs (undocumented). During
+  // a cancelled swipe's slide-back the list lacks the swiped screen, so a second swipe is judged on the pair below.
+  NSArray<UIViewController *> *shown = self.viewControllers;
+  if (shown.count < 2) {
+    return NO;
+  }
+  RNSStackAnimationTransitionTimeline *timeline =
+      [_navigationControllerDelegate transitionTimelineForOperation:UINavigationControllerOperationPop
+                                                 fromViewController:shown[shown.count - 1]
+                                                   toViewController:shown[shown.count - 2]];
+  return timeline != nil && !timeline.isStatic;
 }
 
 - (void)observePopGesture:(nonnull UIGestureRecognizer *)recognizer

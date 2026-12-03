@@ -21,7 +21,8 @@
 
 Verify `backGestureEnabled` and `fullScreenBackGestureEnabled`
 of `Stack.Screen`: a refused swipe leaves the screen where it is, an allowed one
-pops it, the header back button pops regardless, and a nested stack with hidden
+pops it, the header back button pops regardless (also on a screen with a
+custom animation), and a nested stack with hidden
 headers pops one screen at a time, while a refused swipe on its top screen pops
 the outer stack.
 
@@ -65,6 +66,15 @@ the outer stack.
    the left screen edge to the right screen edge.
 
    - [ ] "Blue" follows the finger and "Home" is shown.
+
+5. Tap "Push Fade", toggle "backGestureEnabled" off, then swipe from the left
+   screen edge to the right screen edge.
+
+   - [ ] "Fade" stays fully opaque.
+
+6. Tap the header back button.
+
+   - [ ] "Fade" fades out and "Home" is shown.
 
 ---
 

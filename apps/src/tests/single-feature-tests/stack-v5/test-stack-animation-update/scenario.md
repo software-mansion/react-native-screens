@@ -30,8 +30,8 @@ that screen's own pop.
 
 - Static: the screen does not move at all and stays fully visible for the whole
   transition.
-- **Known issue:** on iOS the back swipe plays the `default` slide, whatever
-  the `animation` of the screen (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
+- **Known issue:** on iOS 26 and later a back swipe that starts away from the
+  screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 
@@ -50,9 +50,7 @@ that screen's own pop.
 1. Tap "Push Blue", set "this screen" to `slideFromBottom`, then swipe in from
    the left screen edge and release past the middle.
 
-   - [ ] Android: "Blue" sinks to the bottom edge and "Home" is static.
-   - [ ] iOS: "Blue" slides out to the right and "Home" comes in from the left
-         behind it (see Note).
+   - [ ] "Blue" sinks to the bottom edge and "Home" is static.
 
 2. Tap "Push Blue", set "this screen" to `slideFromLeft`, then tap "Pop".
 
@@ -91,6 +89,4 @@ that screen's own pop.
 2. On "Blue", set "this screen" to `slideFromBottom`, then swipe in from the
    left screen edge and release past the middle.
 
-   - [ ] Android: "Blue" sinks to the bottom edge and "Home" is static.
-   - [ ] iOS: "Blue" slides out to the right and "Home" comes in from the left
-         behind it (see Note).
+   - [ ] "Blue" sinks to the bottom edge and "Home" is static.
