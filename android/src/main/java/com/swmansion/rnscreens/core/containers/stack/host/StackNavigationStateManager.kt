@@ -95,34 +95,24 @@ internal class StackNavigationStateManager {
             "[RNScreens] Only JS navigation state requests are supported"
         }
 
-        findInvalidTargetViolation(request.stack, isScreenRendered)?.let {
-            return StackNavigationStateRequestRejection(StackNavigationStateRejectionReason.INVALID, it)
-        }
+        findInvalidTargetViolation(request.stack, isScreenRendered)?.let { return it }
 
         if (navigationState.isEmpty()) {
             return null
         }
 
         if (!isKnownBaseProvenance(request.baseProvenance)) {
-            return StackNavigationStateRequestRejection(
-                StackNavigationStateRejectionReason.INVALID,
-                "base provenance ${request.baseProvenance} is neither the initial provenance nor the provenance " +
-                    "of a state of this stack",
-            )
+            return StackNavigationStateRequestRejection.UnknownBaseProvenance(request.baseProvenance)
         }
 
         if (request.stack == navigationState.stack) {
-            return StackNavigationStateRequestRejection(
-                StackNavigationStateRejectionReason.REPEATED,
-                "the requested stack is the current stack",
-            )
+            return StackNavigationStateRequestRejection.Repeated
         }
 
         if (rejectStale && isJsRequestBaseProvenanceStale(request.baseProvenance)) {
-            return StackNavigationStateRequestRejection(
-                StackNavigationStateRejectionReason.STALE,
-                "base provenance ${request.baseProvenance} is older than the last transition of another origin " +
-                    "($lastNonJsTransitionProvenance)",
+            return StackNavigationStateRequestRejection.Stale(
+                request.baseProvenance,
+                checkNotNull(lastNonJsTransitionProvenance),
             )
         }
 
@@ -139,23 +129,23 @@ internal class StackNavigationStateManager {
      * Screens that left the stack but are still running their exit transition are not tracked yet, so they are
      * not excluded here.
      *
-     * @return a description of the first violated rule, or `null` if [targetStack] is valid.
+     * @return the first violated rule, or `null` if [targetStack] is valid.
      */
     private fun findInvalidTargetViolation(
         targetStack: List<String>,
         isScreenRendered: (String) -> Boolean,
-    ): String? {
+    ): StackNavigationStateRequestRejection? {
         if (targetStack.isEmpty()) {
-            return "the requested stack is empty"
+            return StackNavigationStateRequestRejection.EmptyStack
         }
 
         val seenKeys = HashSet<String>(targetStack.size)
         targetStack.firstOrNull { !seenKeys.add(it) }?.let {
-            return "screen key \"$it\" appears more than once"
+            return StackNavigationStateRequestRejection.DuplicateScreenKey(it)
         }
 
         targetStack.firstOrNull { !isScreenRendered(it) }?.let {
-            return "screen key \"$it\" does not belong to a rendered screen"
+            return StackNavigationStateRequestRejection.MissingScreen(it)
         }
 
         val currentStack = navigationState.stack
@@ -163,7 +153,7 @@ internal class StackNavigationStateManager {
         val keptInTarget = targetStack.filter { it in currentKeys }
         val keptInCurrent = currentStack.filter { it in seenKeys }
         if (keptInTarget != keptInCurrent) {
-            return "screens that stay in the stack change their order: $keptInCurrent -> $keptInTarget"
+            return StackNavigationStateRequestRejection.ReorderedScreens(keptInCurrent, keptInTarget)
         }
 
         return null

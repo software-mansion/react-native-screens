@@ -68,14 +68,3 @@ enum class StackNavigationStateRejectionReason {
             INVALID -> "invalid"
         }
 }
-
-/**
- * Why a stack container rejected a navigation state request.
- *
- * @property reason The reported reason.
- * @property detail What exactly is wrong with the request, for logging.
- */
-internal data class StackNavigationStateRequestRejection(
-    val reason: StackNavigationStateRejectionReason,
-    val detail: String,
-)
