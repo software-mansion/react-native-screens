@@ -178,10 +178,9 @@ namespace react = facebook::react;
   [_stackNavigationController
       setPendingNavigationStateUpdateRequest:
           [RNSStackNavigationStateUpdateRequest
-              requestWithRequestId:request.requestId
-                             stack:rnscreens::conversion::RNSNSStringArrayFromStdStringVector(request.stack)
-                    baseProvenance:request.baseProvenance
-                      actionOrigin:RNSStackActionOriginProgrammaticJs]];
+              requestWithStack:rnscreens::conversion::RNSNSStringArrayFromStdStringVector(request.stack)
+                baseProvenance:request.baseProvenance
+                  actionOrigin:RNSStackActionOriginProgrammaticJs]];
 }
 
 - (void)updateEventEmitter:(const facebook::react::EventEmitter::Shared &)eventEmitter
