@@ -23,9 +23,6 @@ import type {
  */
 export type TabsOrientation = InterfaceOrientation | 'inherit';
 
-// Currently iOS-only. Kept as a string union so it can be extended with
-// richer transition options (e.g. Stack v5-like presets) without breaking
-// changes.
 /**
  * Transition played when switching to a tab screen.
  *
