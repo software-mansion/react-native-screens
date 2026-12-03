@@ -127,9 +127,9 @@
 
 - (BOOL)shouldWaitForEdgeSwipe:(UIGestureRecognizer *)recognizer
 {
-  // Screen-edge recognizers keep their own arbitration. A nested stack's pop recognizers, UIKit's content recognizer
-  // included, subclass `UIScreenEdgePanGestureRecognizer` (undocumented), and the stack's own content recognizer is a
-  // plain pan.
+  // Screen-edge recognizers keep their own arbitration. A nested stack's UIKit pop recognizers, content recognizer
+  // included, subclass `UIScreenEdgePanGestureRecognizer` (undocumented); a nested stack's
+  // `RNSStackContentPopGestureRecognizer` is a plain pan.
   if ([recognizer isKindOfClass:UIScreenEdgePanGestureRecognizer.class] ||
       [recognizer isKindOfClass:RNSStackContentPopGestureRecognizer.class]) {
     return NO;
