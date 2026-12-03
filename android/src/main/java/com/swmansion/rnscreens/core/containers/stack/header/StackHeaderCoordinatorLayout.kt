@@ -21,6 +21,7 @@ import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderCo
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderConfigurationProviding
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderDelegate
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderInvalidationFlags
+import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderPlacement
 import com.swmansion.rnscreens.core.containers.stack.host.StackUpdateBatchStateProviding
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import java.lang.ref.WeakReference
@@ -242,11 +243,11 @@ internal class StackHeaderCoordinatorLayout(
             }
 
             if (needsRebuild || flags.containsAny(StackHeaderInvalidationFlags.LIFT_ON_SCROLL)) {
-                // Lift-on-scroll is disabled in transparent mode: there is no content
-                // scrolling behavior installed and the app bar overlays the content.
+                // Lift-on-scroll needs the content scrolling behavior, which is installed only
+                // with the inline placement.
                 applicator.applyLiftOnScroll(
                     appBar,
-                    enabled = provider.liftOnScroll && !provider.transparent,
+                    enabled = provider.liftOnScroll && provider.placement == StackHeaderPlacement.INLINE,
                     targetScrollView = item.findContentScrollView(),
                 )
             }

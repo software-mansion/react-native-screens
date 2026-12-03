@@ -24,8 +24,8 @@ import type { TriState } from '@apps/tests/single-feature-tests/stack-v5/test-st
 /**
  * Covers the assertable half of `scenario.md`: that the app bar is attached and
  * detached as `hidden` / `headerConfig enabled` are toggled, that the `small`
- * header stays pinned while the content scrolls, that a transparent header
- * overlays the content, and that the app bar's *lifted state* follows the scroll
+ * header stays pinned while the content scrolls, that an overlay header
+ * covers the content, and that the app bar's *lifted state* follows the scroll
  * position.
  *
  * The lifted state is read through the app bar's `elevation`, which Material's
@@ -43,6 +43,8 @@ const HEADER_TITLE = 'Lift on scroll';
 const LIFT_PICKER = 'liftonscroll-picker';
 /** The picker's `label` prop — option testIDs are derived from it. */
 const PICKER_LABEL = 'liftOnScroll';
+const PLACEMENT_PICKER = 'placement-picker';
+const PLACEMENT_PICKER_LABEL = 'placement';
 
 // Espresso's idle sync does not cover the app bar's elevation animation, so the
 // lifted state has to be polled rather than read once.
@@ -96,7 +98,7 @@ const expectAtTop = () =>
     .withTimeout(3000);
 
 /**
- * Detox starts an upward scroll at the scroll view's *top edge*. A transparent
+ * Detox starts an upward scroll at the scroll view's *top edge*. An overlay
  * header sits on top of the content there and swallows the touch, so the gesture
  * moves nothing and `scrollTo('top')` hangs waiting for an edge it never reaches.
  * Both helpers below anchor the gesture clear of the header instead, which keeps
@@ -145,8 +147,8 @@ async function scrollBackToTop() {
 
 /**
  * Lands on offset zero, deterministically: Detox repeats the scroll until the
- * view reports it cannot move further. Unusable while the header is transparent,
- * which is exactly the hang described above — so this is for opaque or absent
+ * view reports it cannot move further. Unusable while the header is an overlay,
+ * which is exactly the hang described above — so this is for inline or absent
  * headers only.
  */
 async function scrollToTopEdge() {
@@ -173,10 +175,6 @@ const ENABLED: Switch = {
   testID: 'header-config-enabled-switch',
   label: 'headerConfig enabled (attach/detach)',
 };
-const TRANSPARENT: Switch = {
-  testID: 'transparent-switch',
-  label: 'transparent',
-};
 const HIDDEN: Switch = { testID: 'hidden-switch', label: 'hidden' };
 
 // Controls live inside the scrolled content, so scroll back up before reaching
@@ -196,6 +194,15 @@ async function selectLiftOnScroll(value: TriState) {
   await selectPickerOption({
     pickerId: LIFT_PICKER,
     label: PICKER_LABEL,
+    option: value,
+  });
+}
+
+async function selectPlacement(value: 'inline' | 'overlay') {
+  await scrollBackToTop();
+  await selectPickerOption({
+    pickerId: PLACEMENT_PICKER,
+    label: PLACEMENT_PICKER_LABEL,
     option: value,
   });
 }
@@ -225,8 +232,9 @@ async function expectHeaderDetached() {
 
 /**
  * Whether the content starts above the app bar's bottom edge — i.e. whether the
- * header overlays it. This is what `transparent` flips: it drops the app bar's
- * scrolling content behavior, so the content is no longer offset below it.
+ * header overlays it. This is what the `overlay` placement does: it drops the
+ * app bar's scrolling content behavior, so the content is no longer offset below
+ * it.
  */
 async function isContentUnderHeader(): Promise<boolean> {
   const { frame } = await appBarAttributes();
@@ -243,7 +251,7 @@ async function expectLiftFollowsScroll() {
   await scrollAwayFromTop();
   await expectAppBarLifted();
   // Has to be the edge jump: unlifting needs offset zero exactly. That makes
-  // this usable only with an opaque header — every caller has one.
+  // this usable only with an inline header — every caller has one.
   await scrollToTopEdge();
   await expectAppBarFlat();
 }
@@ -332,17 +340,17 @@ describeIfAndroid('Stack v5: header lift on scroll (Android)', () => {
     });
   });
 
-  describe('transparent header', () => {
-    it('should overlay the content and suppress lift while transparent', async () => {
-      await toggleSwitch(TRANSPARENT, true);
+  describe('overlay placement', () => {
+    it('should overlay the content and suppress lift with the overlay placement', async () => {
+      await selectPlacement('overlay');
 
       await expectHeaderAttached();
       jestExpect(await isContentUnderHeader()).toBe(true);
       await expectLiftUnaffectedByScroll();
     });
 
-    it('should restore the content offset and lift once transparent is off', async () => {
-      await toggleSwitch(TRANSPARENT, false);
+    it('should restore the content offset and lift with the inline placement', async () => {
+      await selectPlacement('inline');
 
       await expectHeaderAttached();
       jestExpect(await isContentUnderHeader()).toBe(false);

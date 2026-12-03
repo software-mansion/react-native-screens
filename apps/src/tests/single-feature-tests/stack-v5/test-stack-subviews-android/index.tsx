@@ -21,6 +21,7 @@ import LongText from '@apps/shared/LongText';
 import {
   type StackHeaderConfigProps,
   type StackHeaderTypeAndroid,
+  type StackHeaderPlacementAndroid,
   type StackHeaderTitleHorizontalGravityAndroid,
   type StackHeaderTitleVerticalGravityAndroid,
   type StackHeaderCollapsedTitleGravityModeAndroid,
@@ -51,7 +52,7 @@ type DpValue = 'default' | '0' | '8' | '16' | '32';
 interface Config {
   enabled: boolean;
   type: StackHeaderTypeAndroid;
-  transparent: boolean;
+  placement: StackHeaderPlacementAndroid;
   hidden: boolean;
   title: TextOption;
   subtitle: TextOption;
@@ -83,7 +84,7 @@ interface Config {
 const DEFAULT_CONFIG: Config = {
   enabled: true,
   type: 'large',
-  transparent: false,
+  placement: 'inline',
   hidden: false,
   title: 'short',
   subtitle: 'short',
@@ -114,6 +115,7 @@ const DEFAULT_CONFIG: Config = {
 
 const SUBVIEW_SIZES: SubviewSize[] = ['none', 'sm', 'md', 'lg', 'xl'];
 const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
+const HEADER_PLACEMENTS: StackHeaderPlacementAndroid[] = ['inline', 'overlay'];
 const COLLAPSE_MODES: StackHeaderBackgroundSubviewCollapseModeAndroid[] = [
   'off',
   'parallax',
@@ -250,9 +252,9 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
     title: resolveText(config.title, SHORT_TITLE, LONG_TITLE),
     subtitle: resolveText(config.subtitle, SHORT_SUBTITLE, LONG_SUBTITLE),
     hidden: config.hidden,
-    transparent: config.transparent,
     android: {
       type: config.type,
+      placement: config.placement,
       backgroundSubview,
       leadingSubview: makeToolbarSubview(config.leadingSize, 'L'),
       centerSubview: makeToolbarSubview(config.centerSize, 'C'),
@@ -339,10 +341,11 @@ function ConfigScreen() {
           onValueChange={v => updateConfig('type', v)}
           items={HEADER_TYPES}
         />
-        <SettingsSwitch
-          label="transparent"
-          value={config.transparent}
-          onValueChange={v => updateConfig('transparent', v)}
+        <SettingsPicker<StackHeaderPlacementAndroid>
+          label="placement"
+          value={config.placement}
+          onValueChange={v => updateConfig('placement', v)}
+          items={HEADER_PLACEMENTS}
         />
         <SettingsSwitch
           label="hidden"
