@@ -16,7 +16,6 @@ import androidx.core.view.children
 import androidx.core.view.size
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.FragmentManager
-import com.google.android.material.R
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.swmansion.rnscreens.core.common.colorscheme.ColorScheme
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeCoordinator
@@ -33,6 +32,7 @@ import com.swmansion.rnscreens.core.containers.common.ParentContainerItemRegistr
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearance
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearanceCoordinator
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearanceDefaults
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemLayout
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItem
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItemDelegate
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsItemInvalidationFlags
@@ -42,6 +42,7 @@ import com.swmansion.rnscreens.core.utils.RNSLog
 import com.swmansion.rnscreens.core.utils.ReplaceableThemeContextWrapper
 import com.swmansion.rnscreens.core.utils.ViewIdProviding
 import com.swmansion.rnscreens.core.utils.createTransactionWithReordering
+import com.swmansion.rnscreens.core.utils.materialExpressiveTheme
 import java.lang.ref.WeakReference
 import kotlin.properties.Delegates
 
@@ -129,11 +130,7 @@ class TabsContainer internal constructor(
     private val requireFragmentManager: FragmentManager
         get() = checkNotNull(fragmentManager) { "[RNScreens] Attempt to use nullish FragmentManager" }
 
-    private val themedContext =
-        ReplaceableThemeContextWrapper(
-            context,
-            R.style.Theme_Material3_DayNight_NoActionBar,
-        )
+    private val themedContext = ReplaceableThemeContextWrapper(context, materialExpressiveTheme(Configuration.UI_MODE_NIGHT_UNDEFINED))
 
     internal val bottomNavigationView: TabsBottomNavigationView =
         bottomNavigationViewFactory(themedContext).apply {
@@ -464,10 +461,11 @@ class TabsContainer internal constructor(
         item: TabsContainerItem,
         appearance: TabsAppearance?,
         defaults: TabsAppearanceDefaults,
+        layout: TabsItemLayout,
         iconBoxDp: Float,
     ) {
         val flags = bottomNavigationView.menuItemState(menuItem.itemId).consumePendingFlags()
-        appearanceCoordinator.updateMenuItemAppearance(menuItem, item, appearance, defaults, iconBoxDp, flags)
+        appearanceCoordinator.updateMenuItemAppearance(menuItem, item, appearance, defaults, layout, iconBoxDp, flags)
         if (flags.containsAny(TabsItemInvalidationFlags.ACCESSIBILITY)) {
             if (!a11yCoordinator.setA11yPropertiesToTabItem(menuItem, item)) {
                 // The menu item's view doesn't exist yet; keep it pending for the menu item's next update.
@@ -545,10 +543,11 @@ class TabsContainer internal constructor(
         invalidationFlags.isMenuItemsInvalidated = false
         val appearance = selectedTab.item.appearance
         val defaults = TabsAppearanceDefaults.resolve(themedContext)
-        val iconBoxDp = appearanceCoordinator.resolveIconBoxDp(defaults)
+        val layout = TabsItemLayout.current(bottomNavigationView)
+        val iconBoxDp = appearanceCoordinator.resolveIconBoxDp(defaults, layout)
         tabsModel.forEach { fragment ->
             getMenuItemForItem(fragment.item)?.let { menuItem ->
-                applyPendingMenuItemChanges(menuItem, fragment.item, appearance, defaults, iconBoxDp)
+                applyPendingMenuItemChanges(menuItem, fragment.item, appearance, defaults, layout, iconBoxDp)
             }
         }
     }
@@ -818,13 +817,7 @@ class TabsContainer internal constructor(
     }
 
     private fun applyDayNightUiMode(uiMode: Int) {
-        themedContext.replaceTheme(
-            when (uiMode) {
-                Configuration.UI_MODE_NIGHT_YES -> R.style.Theme_Material3_Dark_NoActionBar
-                Configuration.UI_MODE_NIGHT_NO -> R.style.Theme_Material3_Light_NoActionBar
-                else -> R.style.Theme_Material3_DayNight_NoActionBar
-            },
-        )
+        themedContext.replaceTheme(materialExpressiveTheme(uiMode))
 
         updateTabBarAppearance()
     }
@@ -835,7 +828,8 @@ class TabsContainer internal constructor(
     private fun updateTabBarAppearance() {
         val appearance = selectedTab.item.appearance
         val defaults = TabsAppearanceDefaults.resolve(themedContext)
-        val iconBoxDp = appearanceCoordinator.updateBarAppearance(appearance, defaults, tabBarHidden)
+        val layout = TabsItemLayout.current(bottomNavigationView)
+        val iconBoxDp = appearanceCoordinator.updateBarAppearance(appearance, defaults, layout, tabBarHidden)
         // Badge colours come from the selected tab's appearance.
         bottomNavigationView.invalidateAllMenuItems(TabsItemInvalidationFlags.BADGE)
         tabsModel.forEach { fragment ->
@@ -844,6 +838,7 @@ class TabsContainer internal constructor(
                 fragment.item,
                 appearance,
                 defaults,
+                layout,
                 iconBoxDp,
             )
         }

@@ -25,6 +25,9 @@ export const scenarioDescription: ScenarioDescription = {
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
-    'Not automated. All observable outcomes are purely visual (color, typography, pixel position of a label). Detox does not expose color or font attributes of native tab bar items, so automated assertion is not feasible.',
+    '`tabBarItemTitleFontColor` in different states step 2 and Font and Position steps 3-8 are not automated.' +
+    ' For manual testing perform `title` prop and long titles step 1, `tabBarItemTitleFontColor` in different' +
+    ' states steps 1-2 and Font and Position steps 1 and 3-8. An Argent flow covers the other steps by' +
+    ' comparing screenshots of the tab bar.',
   smokeTest: false,
 };
