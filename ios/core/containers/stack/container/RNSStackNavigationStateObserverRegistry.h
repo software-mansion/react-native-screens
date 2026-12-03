@@ -36,7 +36,7 @@ NS_ASSUME_NONNULL_BEGIN
                       sender:(RNSStackNavigationController *)sender;
 
 - (void)emitRejectedStateUpdate:(RNSStackNavigationStateUpdateRequest *)rejectedRequest
-                   currentState:(RNSStackNavigationState *)currentNavState
+                   currentState:(nullable RNSStackNavigationState *)currentNavState
                      withReason:(RNSStackNavigationStateRejectionReason)reason
                          sender:(RNSStackNavigationController *)sender;
 

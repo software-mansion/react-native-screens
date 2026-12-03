@@ -1,6 +1,7 @@
 #import "RNSStackNavigationController.h"
 #import "RNSContainer.h"
 #import "RNSDefines.h"
+#import "RNSLog.h"
 #import "RNSParentContainerItemRegistry.h"
 #import "RNSStackNavigationBar.h"
 #import "RNSStackNavigationControllerDelegate.h"
@@ -14,6 +15,9 @@
 @implementation RNSStackNavigationController {
   /// The only owner of the navigation state. See the class documentation for why the stack is not `viewControllers`.
   RNSStackNavigationStateManager *_Nonnull _stateManager;
+
+  /// Request to evaluate in the next `commitTransaction`.
+  RNSStackNavigationStateUpdateRequest *_Nullable _pendingNavigationStateUpdateRequest;
 
   /// YES while one of the pop overrides runs. UIKit may implement one pop method with another (observed UIKit
   /// behaviour, not documented by Apple); only the outermost call is a transition.
@@ -47,6 +51,8 @@
 - (void)initState
 {
   _stateManager = [RNSStackNavigationStateManager new];
+  _pendingNavigationStateUpdateRequest = nil;
+  _rejectStaleNavigationStateUpdates = YES;
   _isHandlingNativePop = NO;
   _observerRegistry = [RNSStackNavigationStateObserverRegistry new];
   _parentContainerRegistry = [RNSParentContainerItemRegistry new];
@@ -90,6 +96,11 @@
 - (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance
 {
   return [_stateManager isJsRequestBaseProvenanceStale:baseProvenance];
+}
+
+- (void)setPendingNavigationStateUpdateRequest:(RNSStackNavigationStateUpdateRequest *)request
+{
+  _pendingNavigationStateUpdateRequest = request;
 }
 
 - (void)tearDown
@@ -176,7 +187,7 @@
 
 - (void)commitTransaction
 {
-  // noop
+  [self evaluatePendingNavigationStateUpdateRequest];
 }
 
 #pragma mark - Navigation state
@@ -189,6 +200,73 @@
 {
   RNSStackNavigationStateUpdateContext *context = [_stateManager commitStack:stack withOrigin:origin];
   [_observerRegistry emitDidUpdateStateTo:context.navState withContext:context sender:self];
+}
+
+#pragma mark - Requests
+
+- (void)evaluatePendingNavigationStateUpdateRequest
+{
+  RNSStackNavigationStateUpdateRequest *request = _pendingNavigationStateUpdateRequest;
+  if (request == nil) {
+    return;
+  }
+  _pendingNavigationStateUpdateRequest = nil;
+
+  id<RNSStackScreenControllerProviding> screenControllerProvider = _screenControllerProvider;
+  RNSStackNavigationStateRequestEvaluation *evaluation =
+      [_stateManager evaluateRequest:request
+                resolvingScreensWith:^RNSStackScreenController *_Nullable(NSString *screenKey) {
+                  return [screenControllerProvider screenControllerForKey:screenKey];
+                }
+              rejectingStaleRequests:_rejectStaleNavigationStateUpdates];
+
+  if (!evaluation.isAccepted) {
+#if DEBUG
+    if (evaluation.violatedRule != nil) {
+      RNSLogW(
+          @"[RNScreens] Stack rejected navigation state request %d as invalid: %@",
+          request.requestId,
+          evaluation.violatedRule);
+    }
+#endif // DEBUG
+    [_observerRegistry emitRejectedStateUpdate:request
+                                  currentState:_stateManager.navigationState
+                                    withReason:evaluation.rejectionReason
+                                        sender:self];
+    return;
+  }
+
+  if (_stateManager.navigationState == nil) {
+    [self applyInitialStack:evaluation.targetStack ofRequest:request];
+    return;
+  }
+
+  // Applying an accepted request to an existing stack is not implemented yet.
+#if DEBUG
+  RNSLogW(
+      @"[RNScreens] Stack accepted navigation state request %d, but applying it is not supported yet",
+      request.requestId);
+#endif // DEBUG
+}
+
+/**
+ * The first request defines the initial stack. It is committed before the UIKit call, so the state change is reported
+ * before the lifecycle events of the screens.
+ */
+- (void)applyInitialStack:(nonnull NSArray<RNSStackScreenController *> *)stack
+                ofRequest:(nonnull RNSStackNavigationStateUpdateRequest *)request
+{
+#if DEBUG
+  if (request.baseProvenance != RNSStackNavigationStateInitialProvenance) {
+    RNSLogW(
+        @"[RNScreens] The first navigation state request of a stack should be based on the initial provenance "
+        @"(%d), got %d. Applying it anyway.",
+        RNSStackNavigationStateInitialProvenance,
+        request.baseProvenance);
+  }
+#endif // DEBUG
+  [self commitStack:stack withOrigin:RNSStackActionOriginProgrammaticJs];
+  [self setViewControllers:stack animated:NO];
 }
 
 #pragma mark - Native pops
