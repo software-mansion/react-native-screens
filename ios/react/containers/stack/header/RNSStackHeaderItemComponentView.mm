@@ -110,7 +110,7 @@ namespace react = facebook::react;
       _menu = [RNSStackHeaderMenuCoordinator menu:_menu replacingChildWithId:elementId withElement:newElement];
     }
   }
-  [_invalidationDelegate headerItemMenuDidUpdateFromCommand:self];
+  [_invalidationDelegate headerItemMenuDidUpdateFromCommandWithId:_itemId];
 }
 
 #pragma mark - RNSStackHeaderItemDataProviding
@@ -128,8 +128,23 @@ namespace react = facebook::react;
     return;
   }
 
-  CGRect frameInNavBar = [self convertRect:self.bounds toView:view];
-  [_shadowStateProxy updateShadowStateWithFrame:frameInNavBar];
+  [_shadowStateProxy updateShadowStateWithFrame:[self frameInNavigationBar:view]];
+}
+
+// Ignores transforms inside the bar: iOS 26+ animates bar items with temporary transforms, without a callback.
+// A view outside the bar (the large subtitle view lives in the scroll view of the screen) keeps them.
+- (CGRect)frameInNavigationBar:(UIView *)navigationBar
+{
+  CGPoint origin = CGPointZero;
+  for (UIView *view = self; view != navigationBar; view = view.superview) {
+    if (view == nil) {
+      return [self convertRect:self.bounds toView:navigationBar];
+    }
+    CALayer *layer = view.layer;
+    origin.x += layer.position.x - layer.anchorPoint.x * layer.bounds.size.width - layer.bounds.origin.x;
+    origin.y += layer.position.y - layer.anchorPoint.y * layer.bounds.size.height - layer.bounds.origin.y;
+  }
+  return CGRect{{origin.x - navigationBar.bounds.origin.x, origin.y - navigationBar.bounds.origin.y}, self.bounds.size};
 }
 
 #pragma mark - RCTComponentViewProtocol
@@ -138,16 +153,18 @@ namespace react = facebook::react;
 {
   [super mountChildComponentView:childComponentView index:index];
 
-  // An existing item may have transitioned from label-only to custom view.
-  [_invalidationDelegate headerItemDidInvalidate:self];
+  // An existing item may have transitioned from label-only to custom view,
+  // and needs to be rebuilt.
+  [_invalidationDelegate headerItemDidInvalidateWithId:_itemId];
 }
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
 {
   [super unmountChildComponentView:childComponentView index:index];
 
-  // An existing item may have transitioned from custom view to label-only.
-  [_invalidationDelegate headerItemDidInvalidate:self];
+  // An existing item may have transitioned from custom view to label-only,
+  // and needs to be rebuilt.
+  [_invalidationDelegate headerItemDidInvalidateWithId:_itemId];
 }
 
 - (void)updateState:(const react::State::Shared &)state oldState:(const react::State::Shared &)oldState
@@ -279,7 +296,7 @@ RNS_IGNORE_SUPER_CALL_END
 // tvOS and visionOS are excluded on purpose: `visibilityPriority` exists there, but the only
 // supported value is `standard`, which is already the default.
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
-    // The item is invalidated only on iOS 27+, where the priority is actually applied.
+    // The item is rebuilt only on iOS 27+, where the priority is actually applied.
     if (@available(iOS 27.0, *)) {
       needsUpdate = YES;
     }
@@ -299,21 +316,25 @@ RNS_IGNORE_SUPER_CALL_END
   [super updateProps:props oldProps:oldProps];
 
   if (menuDidChange) {
-    // Both menus share the toggle state tracker, which the header resets on `headerItemMenuDidChange`, so both go back
-    // to their props: what view commands changed in the menu whose prop stayed the same is discarded together with
-    // its toggle state.
+    // Both menus share the toggle state tracker, which is reset below, so both go back to their props: what
+    // view commands changed in the menu whose prop stayed the same is discarded together with its toggle state.
     _menu = _menuProp;
     _menuRepresentation = _menuRepresentationProp;
   }
 
-  // The header applies both at the end of the mounting transaction. They are reported separately, because the menu
-  // is applied again only when it changed: other props leave the menu, and what the user sees in it, alone.
   if (needsUpdate) {
-    [_invalidationDelegate headerItemDidInvalidate:self];
+    // rebuilds the item; needs to rebuilds the menu, but keeps its state
+    [_invalidationDelegate headerItemDidInvalidateWithId:_itemId];
   }
 
   if (menuDidChange) {
-    [_invalidationDelegate headerItemMenuDidChange:self];
+    // there are 3 distinct cases for rebuilding the menu
+    // 1. only menu changed -- no item rebuilding, menu state reset
+    // 2. some different prop changed -- item rebuilds, but menu should keep its state
+    // 3. both menu and some other prop changed -- both item and menu rebuilds + menu state should be reset
+    // If we don't have separate if-s, we won't cover all cases,
+    // but unfortunately we're rebuilding the menu twice for 3. case.
+    [_invalidationDelegate headerItemMenuDidChangeWithId:_itemId];
   }
 }
 
