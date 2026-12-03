@@ -129,6 +129,50 @@ internal class StackContainer(
     }
 
     /**
+     * Evaluates the pending request against the current state, rejects it or accepts it, and drops it.
+     *
+     * Runs once the update batch has ended, so that every screen rendered in the batch that delivered the request is
+     * available.
+     */
+    private fun handlePendingNavigationStateRequest() {
+        val request = pendingNavigationStateRequest ?: return
+        pendingNavigationStateRequest = null
+
+        val containerDelegate =
+            checkNotNull(delegate.get()) { "[RNScreens] StackContainer has no delegate to find screens with" }
+        val rejection =
+            navigationStateManager.evaluateRequest(request, rejectStaleNavigationStateUpdates) {
+                containerDelegate.findRenderedItem(it) != null
+            }
+
+        if (rejection != null) {
+            rejectNavigationStateRequest(request, rejection)
+            return
+        }
+
+        RNSLog.w(
+            TAG,
+            "[RNScreens] StackContainer [$id] accepted navigation state request ${request.requestId}, but applying " +
+                "requests is not supported yet",
+        )
+    }
+
+    private fun rejectNavigationStateRequest(
+        request: StackNavigationStateRequest,
+        rejection: StackNavigationStateRequestRejection,
+    ) {
+        val message =
+            "StackContainer [$id] rejected navigation state request ${request.requestId} as ${rejection.reason}: " +
+                rejection.detail
+        if (rejection.reason == StackNavigationStateRejectionReason.INVALID) {
+            RNSLog.w(TAG, "[RNScreens] $message")
+        } else {
+            RNSLog.d(TAG, message)
+        }
+        observerRegistry.emitOnNavigationStateUpdateRejected(navigationState, request, rejection.reason)
+    }
+
+    /**
      * Reports a transition committed through [navigationStateManager] to the observers. Must be called exactly once
      * per commit.
      */
@@ -257,6 +301,10 @@ internal class StackContainer(
         // Update will be eventually executed in onAttachedToWindow().
         if (!isAttachedToWindow) {
             return
+        }
+        // A request is evaluated only between batches: a batch that is still running may render more screens.
+        if (!isUpdatePending) {
+            handlePendingNavigationStateRequest()
         }
         if (hasPendingOperations) {
             performOperations(requireFragmentManager())
