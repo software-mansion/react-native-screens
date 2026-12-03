@@ -5,15 +5,11 @@
 
 @implementation RNSStackNavigationStateRequestEvaluation
 
-- (instancetype)initWithAcceptance:(BOOL)isAccepted
-                   rejectionReason:(RNSStackNavigationStateRejectionReason)rejectionReason
-                      violatedRule:(nullable NSString *)violatedRule
-                       targetStack:(nullable NSArray<RNSStackScreenController *> *)targetStack
+- (instancetype)initWithRejection:(nullable RNSStackNavigationStateRequestRejection *)rejection
+                      targetStack:(nullable NSArray<RNSStackScreenController *> *)targetStack
 {
   if (self = [super init]) {
-    _isAccepted = isAccepted;
-    _rejectionReason = rejectionReason;
-    _violatedRule = [violatedRule copy];
+    _rejection = rejection;
     _targetStack = targetStack;
   }
   return self;
@@ -21,16 +17,17 @@
 
 + (instancetype)acceptedWithTargetStack:(NSArray<RNSStackScreenController *> *)targetStack
 {
-  return [[self alloc] initWithAcceptance:YES
-                          rejectionReason:RNSStackNavigationStateRejectionReasonInvalid
-                             violatedRule:nil
-                              targetStack:targetStack];
+  return [[self alloc] initWithRejection:nil targetStack:targetStack];
 }
 
-+ (instancetype)rejectedWithReason:(RNSStackNavigationStateRejectionReason)reason
-                      violatedRule:(nullable NSString *)violatedRule
++ (instancetype)rejectedWith:(RNSStackNavigationStateRequestRejection *)rejection
 {
-  return [[self alloc] initWithAcceptance:NO rejectionReason:reason violatedRule:violatedRule targetStack:nil];
+  return [[self alloc] initWithRejection:rejection targetStack:nil];
+}
+
+- (BOOL)isAccepted
+{
+  return _rejection == nil;
 }
 
 @end
@@ -80,70 +77,78 @@
                                        rejectingStaleRequests:(BOOL)rejectStale
 {
   NSArray<RNSStackScreenController *> *targetStack = nil;
-  NSString *violatedRule = [self violatedRuleOfRequest:request resolvingScreensWith:lookup targetStack:&targetStack];
-  if (violatedRule != nil) {
-    return [RNSStackNavigationStateRequestEvaluation rejectedWithReason:RNSStackNavigationStateRejectionReasonInvalid
-                                                           violatedRule:violatedRule];
+  RNSStackNavigationStateRequestRejection *rejection = [self validateRequest:request
+                                                        resolvingScreensWith:lookup
+                                                                 targetStack:&targetStack];
+  if (rejection != nil) {
+    return [RNSStackNavigationStateRequestEvaluation rejectedWith:rejection];
   }
 
   if (_navigationState != nil && [_navigationState.stack isEqualToArray:request.stack]) {
-    return [RNSStackNavigationStateRequestEvaluation rejectedWithReason:RNSStackNavigationStateRejectionReasonRepeated
-                                                           violatedRule:nil];
+    return [RNSStackNavigationStateRequestEvaluation rejectedWith:[RNSStackNavigationStateRequestRejection repeated]];
   }
 
   if (rejectStale && _navigationState != nil && [self isJsRequestBaseProvenanceStale:request.baseProvenance]) {
-    return [RNSStackNavigationStateRequestEvaluation rejectedWithReason:RNSStackNavigationStateRejectionReasonStale
-                                                           violatedRule:nil];
+    return [RNSStackNavigationStateRequestEvaluation
+        rejectedWith:[RNSStackNavigationStateRequestRejection staleBaseProvenance:request.baseProvenance
+                                                    lastNonJsTransitionProvenance:_lastNonJsTransitionProvenance]];
   }
 
   return [RNSStackNavigationStateRequestEvaluation acceptedWithTargetStack:targetStack];
 }
 
 /**
- * @returns a description of the first rule the request breaks, or nil if it is valid. For a valid request,
- * `targetStack` is set to the resolved screens of the requested stack.
+ * @returns the first rule the request breaks, as an invalid-request rejection, or nil if it is valid. For a valid
+ * request, `targetStack` is set to the resolved screens of the requested stack.
  */
-- (nullable NSString *)violatedRuleOfRequest:(RNSStackNavigationStateUpdateRequest *)request
-                        resolvingScreensWith:(RNSStackScreenControllerLookup)lookup
-                                 targetStack:(NSArray<RNSStackScreenController *> *_Nullable *_Nonnull)targetStack
+- (nullable RNSStackNavigationStateRequestRejection *)
+         validateRequest:(RNSStackNavigationStateUpdateRequest *)request
+    resolvingScreensWith:(RNSStackScreenControllerLookup)lookup
+             targetStack:(NSArray<RNSStackScreenController *> *_Nullable *_Nonnull)targetStack
 {
   int baseProvenance = request.baseProvenance;
   if (_navigationState != nil && baseProvenance != RNSStackNavigationStateInitialProvenance &&
       (baseProvenance < 0 || baseProvenance > _navigationState.provenance)) {
-    return [NSString stringWithFormat:@"base provenance %d is unknown, the current provenance is %d",
-                                      baseProvenance,
-                                      _navigationState.provenance];
+    return [RNSStackNavigationStateRequestRejection unknownBaseProvenance:baseProvenance
+                                                        currentProvenance:_navigationState.provenance];
   }
 
   NSArray<NSString *> *requestedKeys = request.stack;
   if (requestedKeys.count == 0) {
-    return @"the requested stack is empty";
+    return [RNSStackNavigationStateRequestRejection emptyStack];
   }
 
   NSMutableSet<NSString *> *seenKeys = [NSMutableSet setWithCapacity:requestedKeys.count];
   NSMutableArray<RNSStackScreenController *> *resolvedStack = [NSMutableArray arrayWithCapacity:requestedKeys.count];
   for (NSString *screenKey in requestedKeys) {
     if ([seenKeys containsObject:screenKey]) {
-      return [NSString stringWithFormat:@"key \"%@\" appears more than once in the requested stack", screenKey];
+      return [RNSStackNavigationStateRequestRejection duplicateScreenKey:screenKey];
     }
     [seenKeys addObject:screenKey];
 
     RNSStackScreenController *screenController = lookup(screenKey);
     if (screenController == nil) {
-      return [NSString stringWithFormat:@"no screen with key \"%@\" is rendered in this host", screenKey];
+      return [RNSStackNavigationStateRequestRejection missingScreen:screenKey];
     }
     [resolvedStack addObject:screenController];
   }
 
-  if (_navigationState != nil && ![self keepsRelativeOrderOfStayingScreens:requestedKeys]) {
-    return @"the requested stack changes the relative order of the screens that stay in the stack";
+  if (_navigationState != nil) {
+    RNSStackNavigationStateRequestRejection *reorder = [self reorderOfStayingScreens:requestedKeys];
+    if (reorder != nil) {
+      return reorder;
+    }
   }
 
   *targetStack = resolvedStack;
   return nil;
 }
 
-- (BOOL)keepsRelativeOrderOfStayingScreens:(NSArray<NSString *> *)requestedKeys
+/**
+ * @returns a `ReorderedScreens` rejection if the screens that stay in the stack appear in `requestedKeys` in a
+ * different relative order than in the current state, nil otherwise.
+ */
+- (nullable RNSStackNavigationStateRequestRejection *)reorderOfStayingScreens:(NSArray<NSString *> *)requestedKeys
 {
   NSArray<NSString *> *currentKeys = _navigationState.stack;
   NSSet<NSString *> *currentKeySet = [NSSet setWithArray:currentKeys];
@@ -163,7 +168,11 @@
     }
   }
 
-  return [stayingInCurrentOrder isEqualToArray:stayingInRequestedOrder];
+  if ([stayingInCurrentOrder isEqualToArray:stayingInRequestedOrder]) {
+    return nil;
+  }
+  return [RNSStackNavigationStateRequestRejection reorderedScreensFrom:stayingInCurrentOrder
+                                                                    to:stayingInRequestedOrder];
 }
 
 - (NSArray<NSString *> *)screenKeysOfStack:(NSArray<RNSStackScreenController *> *)stack
