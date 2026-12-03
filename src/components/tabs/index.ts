@@ -39,6 +39,7 @@ export type {
   TabsScreenIconImageSourceAndroid,
   TabsPlatformIconTintingAndroid,
   TabBarItemLabelVisibilityMode,
+  TabsScreenTabBarItemActiveIndicatorExpandedWidthAndroid,
   TabsScreenItemStateAppearanceAndroid,
   TabsScreenAppearanceAndroid,
   TabsScreenPropsAndroid,
