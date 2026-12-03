@@ -84,7 +84,7 @@ internal class StackHost(
     }
 
     internal fun updateJSNavigationStateRequest(request: StackNavigationStateUpdateRequest) {
-        container.setPendingNavigationStateRequest(request)
+        container.submitNavigationStateRequest(request)
     }
 
     internal fun onViewManagerAddEventEmitters() {
