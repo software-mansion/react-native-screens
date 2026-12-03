@@ -205,6 +205,11 @@ class TabsScreenViewManager :
             tabBarItemActiveIndicatorExpandedHeight = appearance.readOptionalFloat("tabBarItemActiveIndicatorExpandedHeight"),
             tabBarItemActiveIndicatorExpandedMarginHorizontal =
                 appearance.readOptionalFloat("tabBarItemActiveIndicatorExpandedMarginHorizontal"),
+            tabBarItemActiveIndicatorExpandedPaddingStart = appearance.readOptionalFloat("tabBarItemActiveIndicatorExpandedPaddingStart"),
+            tabBarItemActiveIndicatorExpandedPaddingEnd = appearance.readOptionalFloat("tabBarItemActiveIndicatorExpandedPaddingEnd"),
+            tabBarItemActiveIndicatorExpandedPaddingTop = appearance.readOptionalFloat("tabBarItemActiveIndicatorExpandedPaddingTop"),
+            tabBarItemActiveIndicatorExpandedPaddingBottom =
+                appearance.readOptionalFloat("tabBarItemActiveIndicatorExpandedPaddingBottom"),
             tabBarItemTitleFontFamily = appearance.readOptionalString("tabBarItemTitleFontFamily"),
             tabBarItemTitleSmallLabelFontSize = appearance.readOptionalFloat("tabBarItemTitleSmallLabelFontSize"),
             tabBarItemTitleLargeLabelFontSize = appearance.readOptionalFloat("tabBarItemTitleLargeLabelFontSize"),
