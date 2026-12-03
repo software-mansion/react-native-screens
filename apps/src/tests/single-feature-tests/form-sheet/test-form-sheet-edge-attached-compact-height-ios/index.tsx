@@ -48,7 +48,7 @@ function TestFormSheetEdgeAttachedCompactHeight() {
         isOpen={isOpen}
         onNativeDismiss={close}
         prefersGrabberVisible
-        prefersEdgeAttachedInCompactHeight={edgeAttached}>
+        ios={{ prefersEdgeAttachedInCompactHeight: edgeAttached }}>
         <View style={styles.sheetContent}>
           <Text style={styles.sheetTitle}>FormSheet content</Text>
           <EdgeAttachedSwitch

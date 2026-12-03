@@ -1,7 +1,6 @@
 import type { StyleProp, ViewProps } from 'react-native';
 import type { EmptyEventPayload, NativeEventHandler } from '../../shared/types';
 import type {
-  SheetBackgroundEffect,
   SheetDetentChangedEvent,
   SheetDetents,
   SheetInitialDetentIndex,
@@ -9,6 +8,7 @@ import type {
   SheetNativeContainerStyleProps,
   SheetPreferredCornerRadius,
 } from '../sheet';
+import type { ModalPropsIOS } from './Modal.ios.types';
 
 /**
  * Payload of the modal's `onDetentChanged` event.
@@ -52,14 +52,6 @@ export type ModalLargestUndimmedDetentIndex = SheetLargestUndimmedDetentIndex;
 export type ModalInitialDetentIndex = SheetInitialDetentIndex;
 
 /**
- * Material the system renders behind the modal's content.
- *
- * @remarks
- * Accepts any {@link SheetBackgroundEffect} value.
- */
-export type ModalBackgroundEffect = SheetBackgroundEffect;
-
-/**
  * Style of the native container hosting a modal's content.
  *
  * @remarks
@@ -68,9 +60,9 @@ export type ModalBackgroundEffect = SheetBackgroundEffect;
 export type ModalNativeContainerStyleProps = SheetNativeContainerStyleProps;
 
 /**
- * Props for {@link Modal}.
+ * Cross-platform props for {@link Modal}.
  */
-export interface ModalProps {
+export interface ModalPropsBase {
   /**
    * Content of the sheet.
    *
@@ -174,21 +166,6 @@ export interface ModalProps {
   prefersScrollingExpandsWhenScrolledToEdge?: boolean | undefined;
 
   /**
-   * Determines whether the sheet stays attached to the bottom edge of the
-   * screen in a compact-height environment, such as iPhone in landscape.
-   *
-   * @remarks
-   * When `false`, the sheet fills the screen in a compact-height environment.
-   * When `true`, it stays attached to the bottom edge and is as wide as the
-   * safe area. It has no effect in a regular-height environment.
-   *
-   * @defaultValue `false`
-   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersedgeattachedincompactheight | UISheetPresentationController.prefersEdgeAttachedInCompactHeight}
-   * @platform ios
-   */
-  prefersEdgeAttachedInCompactHeight?: boolean | undefined;
-
-  /**
    * Prevents the user from dismissing the sheet natively by swiping down or
    * tapping the backdrop.
    *
@@ -208,19 +185,6 @@ export interface ModalProps {
    * @platform android, ios, tvos
    */
   nativeContainerStyle?: StyleProp<ModalNativeContainerStyleProps> | undefined;
-
-  /**
-   * Material the system renders behind the sheet's content.
-   *
-   * @remarks
-   * The material is drawn behind the native container, so an opaque
-   * `nativeContainerStyle.backgroundColor` covers it.
-   *
-   * @defaultValue `'automatic'`
-   * @see {@link https://developer.apple.com/documentation/uikit/uipresentationcontroller/backgroundeffect | UIPresentationController.backgroundEffect}
-   * @platform ios >= 26.1
-   */
-  backgroundEffect?: ModalBackgroundEffect | undefined;
 
   // Events
 
@@ -308,4 +272,16 @@ export interface ModalProps {
    * @platform android, ios
    */
   onNativeDismissPrevented?: NativeEventHandler<EmptyEventPayload> | undefined;
+}
+
+/**
+ * Props for {@link Modal}.
+ */
+export interface ModalProps extends ModalPropsBase {
+  /**
+   * iOS-specific props.
+   *
+   * @platform ios
+   */
+  ios?: ModalPropsIOS | undefined;
 }
