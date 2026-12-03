@@ -3,7 +3,7 @@ package com.swmansion.rnscreens.core.containers.stack.host
 import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenFragment
 
 /**
- * Owns the navigation state of a [StackContainer]: the screens in the stack (K), the provenance of the state and the
+ * Owns the navigation state of a [StackContainer]: the screens in the stack, the provenance of the state and the
  * provenance of the last transition of an origin other than JS.
  *
  * It never touches FragmentManager and never notifies anyone: the container runs the fragment operations and reports
