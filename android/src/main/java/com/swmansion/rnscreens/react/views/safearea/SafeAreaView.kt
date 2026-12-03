@@ -11,6 +11,7 @@ import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.common.annotations.UnstableReactNativeAPI
 import com.facebook.react.uimanager.StateWrapper
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.view.ReactViewGroup
@@ -22,6 +23,7 @@ import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
 
 @SuppressLint("ViewConstructor") // Should never be recreated
+@OptIn(UnstableReactNativeAPI::class)
 class SafeAreaView(
     private val reactContext: ThemedReactContext,
 ) : ReactViewGroup(reactContext),
@@ -230,7 +232,7 @@ class SafeAreaView(
             newState.putMap("insets", insets)
             newState.putBoolean("isRTL", isRtl)
 
-            stateWrapper.updateState(newState)
+            stateWrapper.updateState(newState, StateWrapper.UpdateMode.unstable_Immediate)
         }
     }
 
