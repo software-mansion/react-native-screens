@@ -152,11 +152,12 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRejectionReason) {
            withContext:(RNSStackNavigationStateUpdateContext *)context;
 
 /**
- * Called when the container rejects a navigation state update. The state stays unchanged.
+ * Called when the container rejects a navigation state update. The state stays unchanged. `currentNavState` is nil
+ * when the container has no state yet, i.e. the rejected request was the first one.
  */
 - (void)stackContainer:(RNSStackNavigationController *)stackContainer
     rejectedStateUpdate:(RNSStackNavigationStateUpdateRequest *)rejectedRequest
-           currentState:(RNSStackNavigationState *)currentNavState
+           currentState:(nullable RNSStackNavigationState *)currentNavState
              withReason:(RNSStackNavigationStateRejectionReason)reason;
 
 /**
