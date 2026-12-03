@@ -75,7 +75,7 @@
     // UIKit's content swipe waits for its edge swipe the same way (undocumented). Away from the edge the edge
     // recognizer fails within milliseconds, so the content swipe starts no later.
     [self.customTransitionContentPopGestureRecognizer
-        requireGestureRecognizerToFail:_customTransitionEdgePopGestureRecognizer];
+        requireGestureRecognizerToFail:self.customTransitionEdgePopGestureRecognizer];
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
 #endif // !TARGET_OS_TV
@@ -205,7 +205,7 @@
       break;
   }
 #if !TARGET_OS_TV
-  _customTransitionEdgePopGestureRecognizer.edges =
+  self.customTransitionEdgePopGestureRecognizer.edges =
       [UIView userInterfaceLayoutDirectionForSemanticContentAttribute:self.view.semanticContentAttribute] ==
           UIUserInterfaceLayoutDirectionRightToLeft
       ? UIRectEdgeRight
@@ -530,10 +530,10 @@
 {
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
   if (@available(iOS 26.0, *)) {
-    return @[ _customTransitionEdgePopGestureRecognizer, self.customTransitionContentPopGestureRecognizer ];
+    return @[ self.customTransitionEdgePopGestureRecognizer, self.customTransitionContentPopGestureRecognizer ];
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
-  return @[ _customTransitionEdgePopGestureRecognizer ];
+  return @[ self.customTransitionEdgePopGestureRecognizer ];
 }
 
 - (nonnull NSArray<UIGestureRecognizer *> *)popGestureRecognizers
