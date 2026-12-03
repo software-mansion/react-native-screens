@@ -33,7 +33,7 @@ so `liftOnScroll` has no effect there; that path is out of scope for this test.
 ## Note
 
 - `liftOnScroll` defaults to `true`.
-- `liftOnScroll` has no effect while the header is `transparent` (no scrolling
+- `liftOnScroll` has no effect while `placement` is `overlay` (no scrolling
   content behavior is installed in that mode).
 
 ## Steps
@@ -59,13 +59,13 @@ so `liftOnScroll` has no effect there; that path is out of scope for this test.
 
 ---
 
-### Transparent
+### Overlay placement
 
-1. Set `transparent` = `true`, then scroll.
+1. Set `placement` = `overlay`, then scroll.
 
-   - [ ] Lift is suppressed while transparent (no elevation shift).
+   - [ ] Lift is suppressed with the overlay placement (no elevation shift).
 
-2. Set `transparent` = `false`, then scroll.
+2. Set `placement` = `inline`, then scroll.
 
    - [ ] Lift behavior is restored.
 

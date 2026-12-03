@@ -3,6 +3,7 @@ package com.swmansion.rnscreens.core.containers.stack.header
 import com.swmansion.rnscreens.core.containers.stack.header.appbar.StackHeaderAppBarLayout
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderConfigurationProviding
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderDelegate
+import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderPlacement
 import com.swmansion.rnscreens.core.containers.stack.header.subview.StackHeaderSubviewProviding
 
 /**
@@ -15,11 +16,12 @@ internal object StackHeaderFrameSynchronizer {
         provider: StackHeaderConfigurationProviding,
         delegate: StackHeaderDelegate,
     ) {
-        // When config is transparent, the StackScreen is static so we need to offset the header
-        // config by the offset of the AppBarLayout (which is 0 or is negative). When config is
-        // opaque, the Screen always moves with the config, that's why we need to offset the
+        // With the overlay placement the StackScreen is static, so we need to offset the header
+        // config by the offset of the AppBarLayout (which is 0 or is negative). With the inline
+        // placement the Screen always moves with the config, that's why we need to offset the
         // header config by the negative value of AppBarLayout's height.
-        val configOffset = if (provider.transparent) appBar.top else appBar.top - appBar.bottom
+        val configOffset =
+            if (provider.placement == StackHeaderPlacement.OVERLAY) appBar.top else appBar.top - appBar.bottom
 
         delegate.onHeaderFrameChanged(
             appBar.width,
