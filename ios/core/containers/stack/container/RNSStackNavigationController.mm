@@ -224,8 +224,8 @@
 #if DEBUG
     if (evaluation.violatedRule != nil) {
       RNSLogW(
-          @"[RNScreens] Stack rejected navigation state request %d as invalid: %@",
-          request.requestId,
+          @"[RNScreens] Stack rejected navigation state request [%@] as invalid: %@",
+          [request.stack componentsJoinedByString:@", "],
           evaluation.violatedRule);
     }
 #endif // DEBUG
@@ -244,8 +244,8 @@
   // Applying an accepted request to an existing stack is not implemented yet.
 #if DEBUG
   RNSLogW(
-      @"[RNScreens] Stack accepted navigation state request %d, but applying it is not supported yet",
-      request.requestId);
+      @"[RNScreens] Stack accepted navigation state request [%@], but applying it is not supported yet",
+      [request.stack componentsJoinedByString:@", "]);
 #endif // DEBUG
 }
 
