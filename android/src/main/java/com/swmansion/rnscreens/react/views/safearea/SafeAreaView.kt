@@ -203,13 +203,11 @@ class SafeAreaView(
         return consumedInsets
     }
 
-    private fun updateInsetsIfNeeded(): Boolean {
+    private fun updateInsetsIfNeeded() {
         if (needsInsetsUpdate) {
             needsInsetsUpdate = false
             updateInsets()
-            return true
         }
-        return false
     }
 
     private fun updateInsets() {
@@ -273,11 +271,8 @@ class SafeAreaView(
     }
 
     override fun onPreDraw(): Boolean {
-        val didUpdate = updateInsetsIfNeeded()
-        if (didUpdate) {
-            requestLayout()
-        }
-        return !didUpdate
+        updateInsetsIfNeeded()
+        return true
     }
 
     companion object {
