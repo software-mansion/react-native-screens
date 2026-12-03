@@ -23,6 +23,17 @@ const std::shared_ptr<RNSScreenRemovalListener> &removalListener() {
       std::make_shared<RNSScreenRemovalListener>();
   return instance;
 }
+
+// NativeProxy.notifyTransactionPulled(
+//     surfaceId, removedScreenTags, insertedTags)
+using NotifyTransactionPulled =
+    void(jint, jni::alias_ref<jni::JArrayInt>, jni::alias_ref<jni::JArrayInt>);
+
+jni::local_ref<jni::JArrayInt> toJavaIntArray(const std::vector<int> &values) {
+  auto array = jni::JArrayInt::newArray(values.size());
+  array->setRegion(0, static_cast<jsize>(values.size()), values.data());
+  return array;
+}
 } // namespace
 
 NativeProxy::NativeProxy(jni::alias_ref<NativeProxy::javaobject> jThis)
@@ -52,12 +63,16 @@ void NativeProxy::nativeAddMutationsListener(
     // invalidateNative(). installMutex_ keeps the copy from racing the
     // invalidation write and keeps the stored token matching the last install.
     std::lock_guard<std::mutex> lock(installMutex_);
-    removalListenerToken_ =
-        removalListener()->setListener([javaPart = javaPart_](int tag) {
+    removalListenerToken_ = removalListener()->setListener(
+        [javaPart = javaPart_](const RNSPulledTransaction &transaction) {
           static const auto method =
-              javaPart->getClass()->getMethod<void(jint)>(
-                  "notifyScreenRemoved");
-          method(javaPart, tag);
+              javaPart->getClass()->getMethod<NotifyTransactionPulled>(
+                  "notifyTransactionPulled");
+          method(
+              javaPart,
+              transaction.surfaceId,
+              toJavaIntArray(transaction.removedScreenTags),
+              toJavaIntArray(transaction.insertedTags));
         });
   }
 

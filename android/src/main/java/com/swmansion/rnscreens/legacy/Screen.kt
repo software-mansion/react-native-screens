@@ -451,11 +451,17 @@ class Screen(
 
     var nativeBackButtonDismissalEnabled: Boolean = true
 
-    fun startRemovalTransition() {
+    /**
+     * Holds the screen's subtree in view transitions, so that its content stays drawn while the
+     * mounting transaction removes it. Views whose ids are in [insertedTags] are not held: a
+     * mounting transaction that may not be mounted yet inserts them, and a held view can't be
+     * inserted again.
+     */
+    fun startRemovalTransition(insertedTags: Set<Int> = emptySet()) {
         isBeingRemoved = true
         if (!isRemovalTransitionStarted) {
             isRemovalTransitionStarted = true
-            startTransitionRecursive(this)
+            startTransitionRecursive(this, insertedTags)
         }
     }
 
@@ -481,7 +487,10 @@ class Screen(
         }
     }
 
-    private fun startTransitionRecursive(parent: ViewGroup?) {
+    private fun startTransitionRecursive(
+        parent: ViewGroup?,
+        insertedTags: Set<Int>,
+    ) {
         parent?.let {
             for (i in 0 until it.childCount) {
                 val child = it.getChildAt(i)
@@ -496,18 +505,18 @@ class Screen(
                     // index `onMeasure` caches for it, which then outlives the child it points at.
                     // TODO: find a better way to handle this scenario
                     it.addView(View(context))
-                } else {
-                    child?.let { view -> it.startViewTransition(view) }
+                } else if (child != null && child.id !in insertedTags) {
+                    it.startViewTransition(child)
                 }
 
                 if (child is ScreenStackHeaderConfig) {
                     // we want to start transition on children of the toolbar too,
                     // which is not a child of ScreenStackHeaderConfig
-                    startTransitionRecursive(child.toolbar)
+                    startTransitionRecursive(child.toolbar, insertedTags)
                 }
 
                 if (child is ViewGroup) {
-                    startTransitionRecursive(child)
+                    startTransitionRecursive(child, insertedTags)
                 }
             }
         }
