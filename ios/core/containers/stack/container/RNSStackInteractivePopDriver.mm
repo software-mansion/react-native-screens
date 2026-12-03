@@ -1,5 +1,4 @@
 #import "RNSStackInteractivePopDriver.h"
-#import "RNSStackContentPopGestureRecognizer.h"
 #import "RNSStackNavigationController.h"
 
 #if !TARGET_OS_TV
@@ -23,7 +22,7 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   return self;
 }
 
-- (void)handlePopGesture:(UIPanGestureRecognizer *)recognizer
+- (void)handlePopGesture:(UIGestureRecognizer<RNSStackPopGestureTravelProviding> *)recognizer
 {
   switch (recognizer.state) {
     case UIGestureRecognizerStateBegan: {
@@ -36,11 +35,13 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
       break;
     }
     case UIGestureRecognizerStateChanged:
-      [_transition updateInteractiveTransition:[self fractionOfRecognizer:recognizer]];
+      [_transition updateInteractiveTransition:[self fractionOfWidth:recognizer.translationTowardsPop]];
       break;
     case UIGestureRecognizerStateEnded: {
-      CGFloat fraction = [self releaseFractionOfRecognizer:recognizer];
-      CGFloat velocity = [self velocityOfRecognizer:recognizer];
+      // The release counts the finger's whole travel, which brings a slow content swipe from the middle closer to where
+      // UIKit's finishes (measured, no documented value). The screen keeps trailing the finger.
+      CGFloat fraction = [self fractionOfWidth:recognizer.travelTowardsPop];
+      CGFloat velocity = recognizer.velocityTowardsPop;
       [self settleFinishing:[self shouldFinishAtFraction:fraction velocity:velocity] velocity:velocity];
       break;
     }
@@ -52,35 +53,9 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   }
 }
 
-// The part of the width the translation covers towards the pop.
-- (CGFloat)fractionOfRecognizer:(UIPanGestureRecognizer *)recognizer
+- (CGFloat)fractionOfWidth:(CGFloat)distance
 {
-  UIView *view = _navigationController.view;
-  CGFloat translation = [self popSign] * [recognizer translationInView:view].x;
-  return MIN(MAX(translation / [self width], 0), 1);
-}
-
-// The release counts the finger's whole travel, held-back part included, which brings a slow content swipe from the
-// middle closer to where UIKit's finishes (measured, no documented value). The screen keeps trailing the finger.
-- (CGFloat)releaseFractionOfRecognizer:(UIPanGestureRecognizer *)recognizer
-{
-  CGFloat travel = [self popSign] * [recognizer translationInView:_navigationController.view].x;
-  if ([recognizer isKindOfClass:RNSStackContentPopGestureRecognizer.class]) {
-    travel += ((RNSStackContentPopGestureRecognizer *)recognizer).heldBackTravel;
-  }
-  return MIN(MAX(travel / [self width], 0), 1);
-}
-
-// Points per second towards the pop.
-- (CGFloat)velocityOfRecognizer:(UIPanGestureRecognizer *)recognizer
-{
-  return [self popSign] * [recognizer velocityInView:_navigationController.view].x;
-}
-
-// 1 when the swipe pops rightwards, -1 when leftwards.
-- (CGFloat)popSign
-{
-  return [_navigationController popGestureLayoutDirection] == UIUserInterfaceLayoutDirectionRightToLeft ? -1 : 1;
+  return MIN(MAX(distance / [self width], 0), 1);
 }
 
 - (CGFloat)width

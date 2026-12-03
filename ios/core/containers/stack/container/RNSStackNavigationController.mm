@@ -74,7 +74,7 @@
                                                              action:@selector(handlePopGesture:)];
     // UIKit's content swipe waits for its edge swipe the same way (undocumented). Away from the edge the edge
     // recognizer fails within milliseconds, so the content swipe starts no later.
-    [_customTransitionContentPopGestureRecognizer
+    [self.customTransitionContentPopGestureRecognizer
         requireGestureRecognizerToFail:_customTransitionEdgePopGestureRecognizer];
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
@@ -91,9 +91,8 @@
 {
   [super viewDidLoad];
 #if !TARGET_OS_TV
-  [self.view addGestureRecognizer:_customTransitionEdgePopGestureRecognizer];
-  if (_customTransitionContentPopGestureRecognizer != nil) {
-    [self.view addGestureRecognizer:_customTransitionContentPopGestureRecognizer];
+  for (UIGestureRecognizer *recognizer in [self customTransitionPopGestureRecognizers]) {
+    [self.view addGestureRecognizer:recognizer];
   }
   // UIKit creates the system pop recognizers with the view.
   for (UIGestureRecognizer *recognizer in [self popGestureRecognizers]) {
@@ -206,10 +205,11 @@
       break;
   }
 #if !TARGET_OS_TV
-  UIUserInterfaceLayoutDirection popGestureLayoutDirection = [self popGestureLayoutDirection];
   _customTransitionEdgePopGestureRecognizer.edges =
-      popGestureLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft ? UIRectEdgeRight : UIRectEdgeLeft;
-  _customTransitionContentPopGestureRecognizer.layoutDirection = popGestureLayoutDirection;
+      [UIView userInterfaceLayoutDirectionForSemanticContentAttribute:self.view.semanticContentAttribute] ==
+          UIUserInterfaceLayoutDirectionRightToLeft
+      ? UIRectEdgeRight
+      : UIRectEdgeLeft;
 #endif // !TARGET_OS_TV
 }
 
@@ -526,19 +526,20 @@
   return recognizers;
 }
 
-- (nonnull NSArray<UIGestureRecognizer *> *)popGestureRecognizers
+- (nonnull NSArray<UIGestureRecognizer *> *)customTransitionPopGestureRecognizers
 {
-  NSArray<UIGestureRecognizer *> *recognizers =
-      [[self systemPopGestureRecognizers] arrayByAddingObject:_customTransitionEdgePopGestureRecognizer];
-  if (_customTransitionContentPopGestureRecognizer != nil) {
-    recognizers = [recognizers arrayByAddingObject:_customTransitionContentPopGestureRecognizer];
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  if (@available(iOS 26.0, *)) {
+    return @[ _customTransitionEdgePopGestureRecognizer, self.customTransitionContentPopGestureRecognizer ];
   }
-  return recognizers;
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  return @[ _customTransitionEdgePopGestureRecognizer ];
 }
 
-- (UIUserInterfaceLayoutDirection)popGestureLayoutDirection
+- (nonnull NSArray<UIGestureRecognizer *> *)popGestureRecognizers
 {
-  return [UIView userInterfaceLayoutDirectionForSemanticContentAttribute:self.view.semanticContentAttribute];
+  return
+      [[self systemPopGestureRecognizers] arrayByAddingObjectsFromArray:[self customTransitionPopGestureRecognizers]];
 }
 
 - (void)popWithInteractiveTransition:(nonnull id<UIViewControllerInteractiveTransitioning>)transition
