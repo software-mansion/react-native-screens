@@ -76,8 +76,13 @@ internal class StackContainer(
     internal var rejectStaleNavigationStateUpdates: Boolean = true
 
     /**
-     * The last request handed to the container that was not handled yet. Not evaluated yet: the container
-     * does not apply requests so far.
+     * The last request submitted to the container, handled or not. Only a request with a different
+     * [StackNavigationStateRequest.requestId] is a new request.
+     */
+    private var lastSubmittedNavigationStateRequest: StackNavigationStateRequest? = null
+
+    /**
+     * The last request submitted to the container that was not handled yet.
      */
     private var pendingNavigationStateRequest: StackNavigationStateRequest? = null
 
@@ -103,8 +108,23 @@ internal class StackContainer(
 
     /**
      * Hands a navigation state request to the container. A newer request supersedes one that was not handled yet.
+     *
+     * Only a changed [StackNavigationStateRequest.requestId] makes a new request. Submitting the same request again
+     * is a no-op, and a different payload under the same id is ignored with a warning.
      */
-    internal fun setPendingNavigationStateRequest(request: StackNavigationStateRequest) {
+    internal fun submitNavigationStateRequest(request: StackNavigationStateRequest) {
+        val lastRequest = lastSubmittedNavigationStateRequest
+        if (lastRequest != null && lastRequest.requestId == request.requestId) {
+            if (lastRequest != request) {
+                RNSLog.w(
+                    TAG,
+                    "[RNScreens] Ignoring a changed navigation state request with the same requestId " +
+                        "(${request.requestId}). Every new request needs a new requestId.",
+                )
+            }
+            return
+        }
+        lastSubmittedNavigationStateRequest = request
         pendingNavigationStateRequest = request
     }
 
