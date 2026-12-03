@@ -103,6 +103,8 @@ UIInterfaceOrientationMask UIInterfaceOrientationMaskFromRNSOrientation(RNSOrien
 RNSOrientation RNSOrientationFromUIInterfaceOrientationMask(UIInterfaceOrientationMask orientationMask);
 #endif // !TARGET_OS_TV
 
+RNSTabsScreenAnimation RNSTabsScreenAnimationFromRNSTabsScreenIOSAnimation(react::RNSTabsScreenIOSAnimation animation);
+
 UITraitEnvironmentLayoutDirection UITraitEnvironmentLayoutDirectionFromTabsHostCppEquivalent(
     react::RNSTabsHostIOSLayoutDirection layoutDirection);
 
