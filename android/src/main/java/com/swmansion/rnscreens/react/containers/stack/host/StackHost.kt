@@ -129,6 +129,8 @@ internal class StackHost(
         }
     }
 
+    override fun findRenderedItem(screenKey: String): StackContainerItem? = renderedScreens.find { it.itemKey == screenKey }
+
     override fun resolveFragmentManager(): FragmentManager =
         checkNotNull(FragmentManagerHelper.findFragmentManagerForView(this)) {
             "[RNScreens] Nullish fragment manager - can't run container operations"

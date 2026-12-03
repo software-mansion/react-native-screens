@@ -24,7 +24,8 @@ interface StackNavigationStateObserver {
     /**
      * Called when the container rejects a navigation state request.
      *
-     * @param currentNavState The current navigation state, which was kept.
+     * @param currentNavState The current navigation state, which was kept. [StackNavigationState.EMPTY] if the
+     *   container has no state yet, i.e. the first request was rejected.
      * @param rejectedRequest The request that was rejected.
      * @param reason Why the request was rejected.
      */
