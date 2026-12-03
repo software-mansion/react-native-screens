@@ -35,6 +35,7 @@ import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearanceDef
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemGravity
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemIconGravity
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemLayout
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemSpacingOverrides
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItem
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItemDelegate
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsItemInvalidationFlags
@@ -186,6 +187,12 @@ class TabsContainer internal constructor(
     }
 
     internal var tabBarItemGravity: TabsItemGravity? by Delegates.observable(null) { _, oldValue, newValue ->
+        if (newValue != oldValue) {
+            invalidateTabBarAppearance()
+        }
+    }
+
+    internal var tabBarItemSpacing: TabsItemSpacingOverrides by Delegates.observable(TabsItemSpacingOverrides()) { _, oldValue, newValue ->
         if (newValue != oldValue) {
             invalidateTabBarAppearance()
         }
@@ -857,7 +864,7 @@ class TabsContainer internal constructor(
         val appearance = selectedTab.item.appearance
         val defaults = TabsAppearanceDefaults.resolve(themedContext)
         val layout = TabsItemLayout.resolve(tabBarItemIconGravity, tabBarItemGravity, defaults)
-        val iconBoxDp = appearanceCoordinator.updateBarAppearance(appearance, defaults, layout, tabBarHidden)
+        val iconBoxDp = appearanceCoordinator.updateBarAppearance(appearance, defaults, layout, tabBarItemSpacing, tabBarHidden)
         // Badge colours come from the selected tab's appearance.
         bottomNavigationView.invalidateAllMenuItems(TabsItemInvalidationFlags.BADGE)
         tabsModel.forEach { fragment ->

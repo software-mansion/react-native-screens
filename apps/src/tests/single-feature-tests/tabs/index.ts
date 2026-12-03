@@ -38,6 +38,7 @@ import TestTabsDynamicTabCount from './test-tabs-dynamic-tab-count';
 import TestTabsItemLayout from './test-tabs-item-layout-android';
 import TestTabsItemExpandedActiveIndicator from './test-tabs-item-expanded-active-indicator-android';
 import TestTabsItemExpandedActiveIndicatorPadding from './test-tabs-item-expanded-active-indicator-padding-android';
+import TestTabsItemSpacing from './test-tabs-item-spacing-android';
 // Scenario entry-point components — each scenario's default export re-exported
 // under a name for direct rendering (e.g. from App.tsx or e2e harnesses).
 export { default as TestTabsSimpleNav } from './test-tabs-simple-nav';
@@ -76,6 +77,7 @@ export { default as TestTabsDynamicTabCount } from './test-tabs-dynamic-tab-coun
 export { default as TestTabsItemLayout } from './test-tabs-item-layout-android';
 export { default as TestTabsItemExpandedActiveIndicator } from './test-tabs-item-expanded-active-indicator-android';
 export { default as TestTabsItemExpandedActiveIndicatorPadding } from './test-tabs-item-expanded-active-indicator-padding-android';
+export { default as TestTabsItemSpacing } from './test-tabs-item-spacing-android';
 
 const scenarios = {
   TestTabsSimpleNav,
@@ -114,6 +116,7 @@ const scenarios = {
   TestTabsItemLayout,
   TestTabsItemExpandedActiveIndicator,
   TestTabsItemExpandedActiveIndicatorPadding,
+  TestTabsItemSpacing,
 };
 
 const TabsScenarioGroup: ScenarioGroup<keyof typeof scenarios> = {
