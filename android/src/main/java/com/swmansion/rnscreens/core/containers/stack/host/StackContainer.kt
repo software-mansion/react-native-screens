@@ -90,6 +90,13 @@ internal class StackContainer(
     val navigationState: StackNavigationState
         get() = navigationStateManager.navigationState
 
+    /**
+     * The fragments of the screens in the stack, from the bottom (the root) to the top. Read from
+     * [navigationStateManager], which replaces the list on every commit instead of mutating it.
+     */
+    private val stack: List<StackScreenFragment>
+        get() = navigationStateManager.stack
+
     fun addNavigationStateObserver(observer: StackNavigationStateObserver): Boolean = observerRegistry.add(observer)
 
     fun removeNavigationStateObserver(observer: StackNavigationStateObserver): Boolean = observerRegistry.remove(observer)
@@ -234,7 +241,7 @@ internal class StackContainer(
         if (hasPendingOperations) {
             performOperations(requireFragmentManager())
         }
-        navigationStateManager.stack.forEach { it.flushPendingHeaderUpdates() }
+        stack.forEach { it.flushPendingHeaderUpdates() }
     }
 
     internal fun enqueuePushOperation(item: StackContainerItem) {
@@ -279,7 +286,7 @@ internal class StackContainer(
             )
         }
 
-        val stackBeforeBatch = navigationStateManager.stack
+        val stackBeforeBatch = stack
         val nextStack = stackBeforeBatch.toMutableList()
 
         pendingPopOperations.forEach { operation ->
@@ -346,7 +353,7 @@ internal class StackContainer(
      * (a sibling stack, a stack left over from a JS reload).
      */
     private fun writeTransitionContext(modelBeforeBatch: List<StackScreenFragment>) {
-        val incoming = navigationStateManager.stack.last()
+        val incoming = stack.last()
         val outgoing = transitionContext?.outgoing ?: modelBeforeBatch.lastOrNull()
         val kind =
             when {
@@ -356,7 +363,7 @@ internal class StackContainer(
                 outgoing === incoming -> null
                 // Outgoing still in the model: it was covered. Incoming already in the model before
                 // the batch: it was revealed. Neither: the top was replaced.
-                navigationStateManager.stack.contains(outgoing) -> StackTransitionKind.PUSH
+                stack.contains(outgoing) -> StackTransitionKind.PUSH
                 modelBeforeBatch.contains(incoming) -> StackTransitionKind.POP
                 else -> StackTransitionKind.REPLACE
             }
@@ -371,7 +378,6 @@ internal class StackContainer(
     // endregion
 
     private fun onNativeFragmentPop(fragment: StackScreenFragment) {
-        val stack = navigationStateManager.stack
         require(stack.contains(fragment)) { "[RNScreens] onNativeFragmentPop must be called with the fragment present in the stack" }
         check(stack.size > 1) { "[RNScreens] Stack should not be empty after a native pop" }
 
@@ -390,7 +396,7 @@ internal class StackContainer(
 
     private fun dumpStackModel() {
         RNSLog.d(TAG, "StackContainer [$id] MODEL BEGIN")
-        navigationStateManager.stack.forEach {
+        stack.forEach {
             RNSLog.d(TAG, "${it.item.itemKey}")
         }
     }
@@ -414,13 +420,13 @@ internal class StackContainer(
     private fun updateTopFragment() {
         // Covered fragments are detached, so FragmentManager's added list holds only the top
         // fragment - the model is the only place all of them can be resigned from.
-        check(navigationStateManager.stack.isNotEmpty()) { "[RNScreens] Empty stack model while attempting to update top fragment" }
-        navigationStateManager.stack.forEach { it.onResignTopFragment() }
-        navigationStateManager.stack.last().onBecomeTopFragment()
+        check(stack.isNotEmpty()) { "[RNScreens] Empty stack model while attempting to update top fragment" }
+        stack.forEach { it.onResignTopFragment() }
+        stack.last().onBecomeTopFragment()
 
         // This assumes that the updateTopFragment is called already after primary nav frag. is updated.
         // If this needs to be changed in the future, just remove this assertion.
-        check(requireFragmentManager().primaryNavigationFragment === navigationStateManager.stack.last()) {
+        check(requireFragmentManager().primaryNavigationFragment === stack.last()) {
             "[RNScreens] Top fragment different from primary navigation fragment"
         }
     }
@@ -458,7 +464,7 @@ internal class StackContainer(
         fragment: Fragment,
         pop: Boolean,
     ) {
-        if (fragment !is StackScreenFragment || !navigationStateManager.stack.contains(fragment)) {
+        if (fragment !is StackScreenFragment || !stack.contains(fragment)) {
             return
         }
 
@@ -467,12 +473,12 @@ internal class StackContainer(
         // the popped fragment.
         // A JS push and pop executed together also gets here without a context, but FragmentManager
         // starts no transition for it, so this context is never read.
-        if (pop && transitionContext == null && navigationStateManager.stack.size > 1) {
+        if (pop && transitionContext == null && stack.size > 1) {
             transitionContext =
                 StackTransitionContext(
                     StackTransitionKind.POP,
-                    outgoing = navigationStateManager.stack.last(),
-                    incoming = navigationStateManager.stack.let { it[it.lastIndex - 1] },
+                    outgoing = stack.last(),
+                    incoming = stack[stack.lastIndex - 1],
                 )
         }
     }
@@ -496,7 +502,7 @@ internal class StackContainer(
         // and still include fragment removal operations.
         if (fragment.isRemoving) {
             delegate.get()?.onItemDismissCommitted(fragment.item)
-            if (navigationStateManager.stack.contains(fragment)) {
+            if (stack.contains(fragment)) {
                 onNativeFragmentPop(fragment)
             }
         }
@@ -522,7 +528,7 @@ internal class StackContainer(
     // hosting this container is popped) - every item gets a vote, back-to-front, so
     // the deepest preventing screen wins.
     override fun wantsToPreventStackNativeDismiss(): ContainerItem? =
-        navigationStateManager.stack
+        stack
             .asReversed()
             .firstNotNullOfOrNull { it.item.wantsToPreventStackNativeDismiss() }
 
@@ -530,7 +536,7 @@ internal class StackContainer(
     // nested container.
     override fun requestPopToRoot(): Boolean {
         RNSLog.w(TAG, "[RNScreens] Pop-to-root special effect is not implemented for v5 stack yet")
-        return navigationStateManager.stack
+        return stack
             .lastOrNull()
             ?.item
             ?.resolveNestedContainer()
@@ -548,8 +554,8 @@ internal class StackContainer(
             return
         }
 
-        val topItem = navigationStateManager.stack.lastOrNull()?.item
-        if (topItem !== pressedItem || navigationStateManager.stack.size <= 1) {
+        val topItem = stack.lastOrNull()?.item
+        if (topItem !== pressedItem || stack.size <= 1) {
             Log.w(
                 TAG,
                 "[RNScreens] Ignoring header back button press for non-top screen ${pressedItem.itemKey}",
