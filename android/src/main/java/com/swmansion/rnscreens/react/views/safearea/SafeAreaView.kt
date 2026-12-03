@@ -150,10 +150,12 @@ class SafeAreaView(
         insets: WindowInsetsCompat,
     ): WindowInsetsCompat {
         val newSystemInsets =
-            insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            EdgeInsets.fromInsets(
+                insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()),
+            )
 
         if (newSystemInsets != currentSystemInsets) {
-            currentSystemInsets = EdgeInsets.fromInsets(newSystemInsets)
+            currentSystemInsets = newSystemInsets
 
             if (insetType.containsSystem()) {
                 needsInsetsUpdate = true
