@@ -24,6 +24,16 @@ import type {
 export type TabsOrientation = InterfaceOrientation | 'inherit';
 
 /**
+ * Transition played when switching to a tab screen.
+ *
+ * @remarks
+ * The following values are supported:
+ * - `'default'` — the system transition (e.g. a cross-fade on iOS 18 and 26).
+ * - `'none'` — the tab screen is shown immediately, without any animation.
+ */
+export type TabsScreenAnimation = 'default' | 'none';
+
+/**
  * Style of a {@link Tabs.Screen}.
  */
 export type TabsScreenStyleProps = {
@@ -160,6 +170,30 @@ export interface TabsScreenPropsBase {
    * @platform ios
    */
   orientation?: TabsOrientation | undefined;
+  /**
+   * Specifies the transition played when this tab screen gets selected.
+   *
+   * @remarks
+   * The value of the destination screen is used: switching from tab A to
+   * tab B plays B's `animation`. This applies both to user-initiated and
+   * programmatic tab changes.
+   *
+   * Currently, switching to the "More" tab (shown when there are more tabs
+   * than the tab bar can display) always plays the system transition, even
+   * when it shows a tab screen with `animation: 'none'` opened earlier from
+   * its list. Opening a tab screen from the "More" list uses the navigation
+   * push animation. Leaving the "More" tab for a tab in the tab bar follows
+   * that tab's `animation`.
+   *
+   * @tip
+   * Useful e.g. when tab screens are transparent and share a background
+   * rendered behind {@link Tabs.Host}: with the system cross-fade, both
+   * screens are visible at the same time during the transition.
+   *
+   * @defaultValue `'default'`
+   * @platform ios
+   */
+  animation?: TabsScreenAnimation | undefined;
   // Accessibility
   /**
    * testID for the {@link Tabs.Screen}
