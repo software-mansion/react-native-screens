@@ -107,12 +107,13 @@ internal class StackHostViewManager :
                 requireNotNull(stackArray.getString(index)) { "[RNScreens] navStateRequest.stack must hold strings" }
             }
         view.updateJSNavigationStateRequest(
-            StackNavigationStateRequest(
-                requestId = requestMap.getInt("requestId"),
-                stack = stack,
-                baseProvenance = requestMap.getInt("baseProvenance"),
-                actionOrigin = StackActionOrigin.PROGRAMMATIC_JS,
-            ),
+            requestId = requestMap.getInt("requestId"),
+            request =
+                StackNavigationStateRequest(
+                    stack = stack,
+                    baseProvenance = requestMap.getInt("baseProvenance"),
+                    actionOrigin = StackActionOrigin.PROGRAMMATIC_JS,
+                ),
         )
     }
 

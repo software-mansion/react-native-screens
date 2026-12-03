@@ -76,12 +76,6 @@ internal class StackContainer(
     internal var rejectStaleNavigationStateUpdates: Boolean = true
 
     /**
-     * The last request submitted to the container, handled or not. Only a request with a different
-     * [StackNavigationStateRequest.requestId] is a new request.
-     */
-    private var lastSubmittedNavigationStateRequest: StackNavigationStateRequest? = null
-
-    /**
      * The last request submitted to the container that was not handled yet.
      */
     private var pendingNavigationStateRequest: StackNavigationStateRequest? = null
@@ -107,24 +101,10 @@ internal class StackContainer(
     fun removeNavigationStateObserver(observer: StackNavigationStateObserver): Boolean = observerRegistry.remove(observer)
 
     /**
-     * Hands a navigation state request to the container. A newer request supersedes one that was not handled yet.
-     *
-     * Only a changed [StackNavigationStateRequest.requestId] makes a new request. Submitting the same request again
-     * is a no-op, and a different payload under the same id is ignored with a warning.
+     * Hands a new navigation state request to the container. Every call is a new request, even with a payload equal
+     * to an earlier one. A newer request supersedes one that was not handled yet.
      */
     internal fun submitNavigationStateRequest(request: StackNavigationStateRequest) {
-        val lastRequest = lastSubmittedNavigationStateRequest
-        if (lastRequest != null && lastRequest.requestId == request.requestId) {
-            if (lastRequest != request) {
-                RNSLog.w(
-                    TAG,
-                    "[RNScreens] Ignoring a changed navigation state request with the same requestId " +
-                        "(${request.requestId}). Every new request needs a new requestId.",
-                )
-            }
-            return
-        }
-        lastSubmittedNavigationStateRequest = request
         pendingNavigationStateRequest = request
     }
 
@@ -157,8 +137,8 @@ internal class StackContainer(
 
         RNSLog.w(
             TAG,
-            "[RNScreens] StackContainer [$id] accepted navigation state request ${request.requestId}, but applying " +
-                "requests other than the first one is not supported yet",
+            "[RNScreens] StackContainer [$id] accepted navigation state request $request, but applying requests " +
+                "other than the first one is not supported yet",
         )
     }
 
@@ -191,7 +171,7 @@ internal class StackContainer(
         rejection: StackNavigationStateRequestRejection,
     ) {
         val message =
-            "StackContainer [$id] rejected navigation state request ${request.requestId} as ${rejection.reason}: " +
+            "StackContainer [$id] rejected navigation state request $request as ${rejection.reason}: " +
                 rejection.detail
         if (rejection.reason == StackNavigationStateRejectionReason.INVALID) {
             RNSLog.w(TAG, "[RNScreens] $message")

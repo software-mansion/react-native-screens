@@ -83,7 +83,33 @@ internal class StackHost(
         renderedScreens.clear()
     }
 
-    internal fun updateJSNavigationStateRequest(request: StackNavigationStateRequest) {
+    /**
+     * The id and the request last received from JS. Only a changed id makes a new request, which lets JS repeat a
+     * request with the same payload.
+     */
+    private var lastNavigationStateRequestId: Int? = null
+    private var lastNavigationStateRequest: StackNavigationStateRequest? = null
+
+    /**
+     * Submits [request] to the container if [requestId] differs from the last one. The same id with a different
+     * payload is a programmer error: it is ignored with a warning.
+     */
+    internal fun updateJSNavigationStateRequest(
+        requestId: Int,
+        request: StackNavigationStateRequest,
+    ) {
+        if (requestId == lastNavigationStateRequestId) {
+            if (request != lastNavigationStateRequest) {
+                RNSLog.w(
+                    TAG,
+                    "[RNScreens] Ignoring a changed navigation state request with the same requestId ($requestId). " +
+                        "Every new request needs a new requestId.",
+                )
+            }
+            return
+        }
+        lastNavigationStateRequestId = requestId
+        lastNavigationStateRequest = request
         container.submitNavigationStateRequest(request)
     }
 
