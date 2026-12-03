@@ -22,8 +22,8 @@ typedef struct {
 
 /** Payload of the `onNavStateRequestRejected` event, emitted when a navigation state request is rejected. */
 typedef struct {
-  /** The current navigation state, which stays unchanged. */
-  RNSStackNavigationState *_Nonnull currentNavState;
+  /** The current navigation state, which stays unchanged. Nil when the stack has no state yet. */
+  RNSStackNavigationState *_Nullable currentNavState;
   /** The rejected request. */
   RNSStackNavigationStateUpdateRequest *_Nonnull rejectedRequest;
   /** Why the request was rejected. */
