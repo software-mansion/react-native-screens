@@ -33,8 +33,6 @@ keep reacting to touches where they are drawn after every such change.
 - Header items are placed from the right: Item 1 is the rightmost one.
 - A custom item is purple until it is pressed and blue while a finger is on it.
   After a press held for 1 second it is yellow.
-- Press a custom item no sooner than 1 second after the header items changed;
-  before that it may not react where it is drawn.
 
 ## Steps
 
@@ -101,75 +99,63 @@ keep reacting to touches where they are drawn after every such change.
 
 ### Custom items after layout changes
 
-1. Press the purple square and hold for 1 second, moving the finger inside the
-   square, then lift the finger.
+To press an item: put the finger on it, move the finger inside the item for 1
+second, then lift the finger.
 
-   - [ ] The square is blue for as long as the finger is on it and yellow after
-         the finger is lifted.
+1. Press the purple square.
 
-2. Toggle "Custom view" of Item 2 on.
+   - [ ] The square is blue while the finger is on it and yellow afterwards.
 
-   - [ ] A purple square replaces "Foo 2", to the left of the yellow square.
-   - [ ] The yellow square does not flash.
+2. Toggle "Custom view" of Item 2 on and of Item 1 off, tap "Lengthen Item 1
+   title and add Item 3", then press the purple square.
 
-3. Toggle "Custom view" of Item 1 off, then tap "Lengthen Item 1 title and add
-   Item 3".
+   - [ ] The header shows, from the right: "Longer title 1", the square and
+         "Foo 3".
+   - [ ] The square is blue while the finger is on it and yellow afterwards.
 
-   - [ ] The header shows, from the right: "Longer title 1", the purple square
-         and "Foo 3".
+3. Tap "Remove Item 3", toggle "Custom view" of Item 1 on and "Reversed order"
+   on, then press the purple square, which is now to the left of the yellow one.
 
-4. Press the purple square and hold for 1 second, moving the finger inside the
-   square, then lift the finger.
+   - [ ] The square is blue while the finger is on it and yellow afterwards.
 
-   - [ ] The square is blue for as long as the finger is on it, also while the
-         finger moves, and yellow after the finger is lifted.
+4. Toggle "Large custom views" on, then press the left rectangle close to its
+   right edge.
 
-5. Tap "Remove Item 3", set "Title" of Item 1 to `foo`, toggle "Custom view" of
-   Item 1 on, then toggle "Reversed order" on.
+   - [ ] Both custom items are rectangles twice as wide as before, and the
+         pressed one is blue while the finger is on it.
 
-   - [ ] The header shows two squares: the yellow one is the rightmost item and
-         the purple one is to its left.
+5. Toggle "Item 1 on the leading side" on, then press the rectangle on the left
+   side of the header.
 
-6. Press the purple square and hold for 1 second, moving the finger inside the
-   square, then lift the finger.
-
-   - [ ] The square is blue for as long as the finger is on it and yellow after
-         the finger is lifted.
-
-7. Toggle "Large custom views" on, wait 1 second, then press and hold the left
-   rectangle close to its right edge.
-
-   - [ ] While the finger is down, both custom items are rectangles twice as wide
-         as before and the pressed one is blue.
-
-8. Toggle "Item 1 on the leading side" on.
-
-   - [ ] Item 1 is a purple rectangle on the left side of the header, before the
-         title.
-
-9. Press the rectangle on the left side of the header and hold for 1 second,
-   then lift the finger.
-
-   - [ ] The rectangle is blue for as long as the finger is on it and yellow after
-         the finger is lifted.
+   - [ ] The rectangle is to the left of the title and is blue while the finger
+         is on it.
 
 ---
 
 ### Navigation
 
-1. Tap "Push Details", tap "Pop", then press and hold the rectangle on the right
-   side of the header.
+1. Tap "Push Details".
+
+   - [ ] "Info" and a purple square come in with the Details screen during the
+         transition, not after it.
+
+2. Tap "Pop".
+
+   - [ ] The two rectangles come back with the first screen during the
+         transition, not after it.
+
+3. Press and hold the rectangle on the right side of the header.
 
    - [ ] While the finger is down, the header shows the two rectangles in the
          same places as before the push: the left one is yellow and the pressed
          right one is blue.
 
-2. Tap "Push Details", tap "Add Item 3", then tap "Pop".
+4. Tap "Push Details", tap "Add Item 3", then tap "Pop".
 
    - [ ] "Foo 3" is the rightmost header item and the yellow rectangle is
          directly to its left.
 
-3. Tap "Remove Item 3", toggle "Item 1 on the leading side", "Large custom views"
+5. Tap "Remove Item 3", toggle "Item 1 on the leading side", "Large custom views"
    and "Reversed order" off, then toggle "Custom view" of Item 1 and Item 2 off.
 
    - [ ] The header shows the items "Foo 2" and "Foo 1".

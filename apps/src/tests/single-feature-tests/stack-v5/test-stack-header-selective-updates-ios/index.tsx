@@ -212,6 +212,24 @@ export function TestStackHeaderSelectiveUpdatesIOS() {
               options: {
                 headerConfig: {
                   title: 'Details',
+                  ios: {
+                    trailingItems: [
+                      { type: 'button', id: 'details-button', title: 'Info' },
+                      {
+                        type: 'custom',
+                        id: 'details-custom',
+                        render: () => (
+                          <PressableWithFeedback
+                            testID="custom-item-details"
+                            style={{
+                              width: CUSTOM_VIEW_SIZE,
+                              height: CUSTOM_VIEW_SIZE,
+                            }}
+                          />
+                        ),
+                      },
+                    ],
+                  },
                 },
               },
             },

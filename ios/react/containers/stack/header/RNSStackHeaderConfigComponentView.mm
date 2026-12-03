@@ -44,12 +44,11 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   RNSStackHeaderConfigShadowStateProxy *_Nonnull _shadowStateProxy;
   RNSStackHeaderConfigEventEmitter *_Nonnull _reactEventEmitter;
   NSMutableArray<id> *_children;
+  // Rebuilds wait for the end of the mounting transaction, so that the navigation bar never shows a state from the
+  // middle of it, e.g. an item that is moved and therefore unmounted and mounted again.
+  BOOL _needsRebuild;
   // Children unmounted in the current mounting transaction. React moves a child by unmounting and mounting it again.
   NSMutableSet<UIView *> *_childrenUnmountedInTransaction;
-
-  // Whether a child was added, removed, moved or changed in the current mounting transaction. The header items are
-  // updated once, when the transaction ends, so that the navigation bar never shows a state from the middle of it.
-  BOOL _needsHeaderItemsUpdate;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame
@@ -119,12 +118,8 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 {
   if (self.window != nil) {
     [[self requireNavigationController] setNavigationBarFrameChangeDelegate:self];
-    // The config properties are applied here, because this is the first moment the header coordinator is available
-    // after the first mount, and because the back button configuration depends on the position in the stack. The
-    // items go through the same update as after a mounting transaction: when the view comes back to the window
-    // (pop to this screen, tab switch) and nothing changed in the meantime, the bar button items stay as they are.
-    _needsHeaderItemsUpdate = NO;
-    [self.headerCoordinator applyHeaderConfiguration];
+    _needsRebuild = NO;
+    [self.headerCoordinator rebuild];
   }
   [super didMoveToWindow];
 }
@@ -136,7 +131,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   RNSAssertIsValidHeaderChild(childComponentView);
 
   // Do NOT call super — children are not added to the view hierarchy.
-  // They are tracked here and read by the coordinator when it updates the header items.
+  // They are tracked here and read by the coordinator during rebuild.
   [_children insertObject:childComponentView atIndex:index];
 
   if ([childComponentView isKindOfClass:RNSStackHeaderItemComponentView.class]) {
@@ -151,7 +146,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
     ((RNSStackHeaderItemSpacerComponentView *)childComponentView).invalidationDelegate = self;
   }
 
-  [self setNeedsHeaderItemsUpdate];
+  _needsRebuild = YES;
 }
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
@@ -166,7 +161,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 
   [_children removeObjectAtIndex:index];
   [_childrenUnmountedInTransaction addObject:childComponentView];
-  [self setNeedsHeaderItemsUpdate];
+  _needsRebuild = YES;
 }
 
 #pragma mark - RCTMountingTransactionObserving
@@ -175,57 +170,55 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
 {
   [_childrenUnmountedInTransaction removeAllObjects];
-  [self updateHeaderItemsIfNeeded];
-}
-
-#pragma mark - Header items update
-
-/**
- * Header items are only updated through mounting transactions (`setNativeProps` commits to the shadow tree as well),
- * so the end of the transaction is the only place where the items are brought up to date.
- */
-- (void)setNeedsHeaderItemsUpdate
-{
-  _needsHeaderItemsUpdate = YES;
-}
-
-- (void)updateHeaderItemsIfNeeded
-{
-  if (_needsHeaderItemsUpdate) {
-    _needsHeaderItemsUpdate = NO;
-    [self.headerCoordinator updateItems];
+  if (_needsRebuild) {
+    _needsRebuild = NO;
+    [self.headerCoordinator rebuild];
   }
 }
 
 #pragma mark - RNSStackHeaderItemInvalidationDelegate
 
-- (void)headerItemDidInvalidate:(UIView *)headerItem
+- (void)headerItemDidInvalidateWithId:(NSString *)itemId
 {
-  [self.headerCoordinator setNeedsUpdateForChild:headerItem];
-  [self setNeedsHeaderItemsUpdate];
+  if (itemId == nil) {
+    RCTLogWarn(@"[RNScreens] headerItemDidInvalidateWithId called with nil id, will run full header rebuild");
+    [self.headerCoordinator rebuild];
+    return;
+  }
+  if (![self.headerCoordinator updateItemWithId:itemId]) {
+    _needsRebuild = YES;
+  }
 }
 
-- (void)headerItemMenuDidChange:(UIView *)headerItem
+- (void)headerItemMenuDidChangeWithId:(NSString *)itemId
 {
-  RNSStackHeaderItemComponentView *item = (RNSStackHeaderItemComponentView *)headerItem;
-  [self.headerCoordinator resetTrackerForItemWithId:item.itemId];
-  [self.headerCoordinator setNeedsMenuUpdateForItem:item];
-  [self setNeedsHeaderItemsUpdate];
+  if (itemId == nil) {
+    RCTLogWarn(@"[RNScreens] headerItemMenuDidChangeWithId called with nil id, will run full header rebuild");
+    [self.headerCoordinator rebuild];
+    return;
+  }
+  [self.headerCoordinator resetTrackerForItemWithId:itemId];
+  [self.headerCoordinator reapplyMenuForItemWithId:itemId];
 }
 
 /**
- * A view command is not a part of a mounting transaction, so the menu is applied right away. The toggle state of the
- * item is kept.
+ * Same as headerItemDidInvalidateWithId, but handles view commands and doesn't reset the tracker
  */
-- (void)headerItemMenuDidUpdateFromCommand:(UIView *)headerItem
+- (void)headerItemMenuDidUpdateFromCommandWithId:(NSString *)itemId
 {
-  [self.headerCoordinator reapplyMenuForItem:(RNSStackHeaderItemComponentView *)headerItem];
+  if (itemId == nil) {
+    RCTLogWarn(
+        @"[RNScreens] headerItemMenuDidUpdateFromCommandWithId called with nil id, will run full header rebuild");
+    [self.headerCoordinator rebuild];
+    return;
+  }
+  [self.headerCoordinator reapplyMenuForItemWithId:itemId];
 }
 
 - (void)headerItemSpacerDidInvalidate:(UIView *)headerItemSpacer
 {
-  [self.headerCoordinator setNeedsUpdateForChild:headerItemSpacer];
-  [self setNeedsHeaderItemsUpdate];
+  [self.headerCoordinator invalidateSpacer:(RNSStackHeaderItemSpacerComponentView *)headerItemSpacer];
+  _needsRebuild = YES;
 }
 
 #pragma mark - RNSStackHeaderEventsDelegate
@@ -240,11 +233,17 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   [_reactEventEmitter emitOnMenuSelectionChange:menuId selectedMenuItemIds:selectedIds];
 }
 
-- (void)didPressHeaderItem:(id<RNSStackHeaderItemDataProviding>)headerItem
+- (void)didPressHeaderItem:(NSString *)itemId
 {
-  RCTAssert([headerItem isKindOfClass:RNSStackHeaderItemComponentView.class],
-            @"[RNScreens] headerItem is expected to be of type RNSStackHeaderItemComponentView");
-  [static_cast<RNSStackHeaderItemComponentView *>(headerItem) emitOnPress];
+  for (UIView *child in _children) {
+    if ([child isKindOfClass:RNSStackHeaderItemComponentView.class]) {
+      RNSStackHeaderItemComponentView *item = (RNSStackHeaderItemComponentView *)child;
+      if ([item.itemId isEqualToString:itemId]) {
+        [item emitOnPress];
+        return;
+      }
+    }
+  }
 }
 
 #pragma mark - RNSViewFrameChangeDelegate
