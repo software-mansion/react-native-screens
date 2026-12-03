@@ -50,7 +50,7 @@
  * Edge pop recognizer of the screens whose pop the stack plays itself. UIKit's `interactivePopGestureRecognizer` keeps
  * the other screens.
  */
-@property (nonatomic, readonly, nonnull) RNSStackEdgePopGestureRecognizer *customTransitionPopGestureRecognizer;
+@property (nonatomic, readonly, nonnull) RNSStackEdgePopGestureRecognizer *customTransitionEdgePopGestureRecognizer;
 
 /**
  * Pops the top screen with `transition` driving it. Call only from the handler of a pop recognizer in `Began`: the
