@@ -150,11 +150,40 @@ internal class StackContainer(
             return
         }
 
+        if (navigationState.isEmpty()) {
+            applyFirstNavigationStateRequest(request, containerDelegate)
+            return
+        }
+
         RNSLog.w(
             TAG,
             "[RNScreens] StackContainer [$id] accepted navigation state request ${request.requestId}, but applying " +
-                "requests is not supported yet",
+                "requests other than the first one is not supported yet",
         )
+    }
+
+    /**
+     * Pushes the screens of the first request in a single batch, which commits the first state as a
+     * [StackActionOrigin.PROGRAMMATIC_JS] transition. Nothing animates, as there is no screen to transition from.
+     */
+    private fun applyFirstNavigationStateRequest(
+        request: StackNavigationStateRequest,
+        containerDelegate: StackContainerDelegate,
+    ) {
+        if (request.baseProvenance != StackNavigationState.INITIAL_PROVENANCE) {
+            RNSLog.w(
+                TAG,
+                "[RNScreens] The first navigation state request should be based on the initial provenance, " +
+                    "got ${request.baseProvenance}",
+            )
+        }
+        request.stack.forEach { screenKey ->
+            enqueuePushOperation(
+                checkNotNull(containerDelegate.findRenderedItem(screenKey)) {
+                    "[RNScreens] No rendered screen for accepted screen key $screenKey"
+                },
+            )
+        }
     }
 
     private fun rejectNavigationStateRequest(
