@@ -1,5 +1,6 @@
 #import "RNSStackPopGestureRecognizerDelegate.h"
 #import "RNSDefines.h"
+#import "RNSStackEdgePopGestureRecognizer.h"
 #import "RNSStackNavigationController.h"
 #import "RNSStackScreenController.h"
 

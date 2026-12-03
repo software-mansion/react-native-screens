@@ -22,7 +22,7 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   return self;
 }
 
-- (void)handlePopGesture:(UIScreenEdgePanGestureRecognizer *)recognizer
+- (void)handlePopGesture:(UIGestureRecognizer<RNSStackPopGestureTravelProviding> *)recognizer
 {
   switch (recognizer.state) {
     case UIGestureRecognizerStateBegan: {
@@ -35,11 +35,11 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
       break;
     }
     case UIGestureRecognizerStateChanged:
-      [_transition updateInteractiveTransition:[self fractionOfRecognizer:recognizer]];
+      [_transition updateInteractiveTransition:[self fractionOfWidth:recognizer.translationTowardsPop]];
       break;
     case UIGestureRecognizerStateEnded: {
-      CGFloat fraction = [self fractionOfRecognizer:recognizer];
-      CGFloat velocity = [self velocityOfRecognizer:recognizer];
+      CGFloat fraction = [self fractionOfWidth:recognizer.translationTowardsPop];
+      CGFloat velocity = recognizer.velocityTowardsPop;
       [self settleFinishing:[self shouldFinishAtFraction:fraction velocity:velocity] velocity:velocity];
       break;
     }
@@ -52,23 +52,9 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   }
 }
 
-// The part of the width the finger has moved towards the pop, from the edge the recognizer listens on.
-- (CGFloat)fractionOfRecognizer:(UIScreenEdgePanGestureRecognizer *)recognizer
+- (CGFloat)fractionOfWidth:(CGFloat)distance
 {
-  UIView *view = _navigationController.view;
-  CGFloat translation = [self directionOfRecognizer:recognizer] * [recognizer translationInView:view].x;
-  return MIN(MAX(translation / [self width], 0), 1);
-}
-
-// Points per second towards the pop.
-- (CGFloat)velocityOfRecognizer:(UIScreenEdgePanGestureRecognizer *)recognizer
-{
-  return [self directionOfRecognizer:recognizer] * [recognizer velocityInView:_navigationController.view].x;
-}
-
-- (CGFloat)directionOfRecognizer:(UIScreenEdgePanGestureRecognizer *)recognizer
-{
-  return recognizer.edges == UIRectEdgeRight ? -1 : 1;
+  return MIN(MAX(distance / [self width], 0), 1);
 }
 
 - (CGFloat)width
@@ -95,8 +81,8 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
     return;
   }
   // A spring timing curve makes UIKit replace the transition's keyframes with springs straight to their final values
-  // (undocumented, observed on 18 and 27): the authored path is lost, and a cancel ends on what the screens showed
-  // before the transition instead of its start. A cubic curve keeps the keyframes.
+  // (undocumented, observed on 18 and 27), so a cancel ends on what the screens showed before the transition instead
+  // of its start. A cubic curve keeps the keyframes.
   // The control points come from Core Animation's easeInEaseOut, the curve UIKit's ease-in-out animations use.
   float points[2][2];
   CAMediaTimingFunction *easeInOut = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];

@@ -1,6 +1,7 @@
 #pragma once
 
 #import <UIKit/UIKit.h>
+#import "RNSStackPopGestureTravelProviding.h"
 
 #if !TARGET_OS_TV
 
@@ -16,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (instancetype)initWithNavigationController:(RNSStackNavigationController *)navigationController;
 
-- (void)handlePopGesture:(UIScreenEdgePanGestureRecognizer *)recognizer;
+- (void)handlePopGesture:(UIGestureRecognizer<RNSStackPopGestureTravelProviding> *)recognizer;
 
 @end
 

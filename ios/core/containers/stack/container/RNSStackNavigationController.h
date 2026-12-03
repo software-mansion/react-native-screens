@@ -4,6 +4,7 @@
 #import "RNSContainerTransactionSupporting.h"
 #include "RNSStackNavigationBarCoordinator.h"
 
+@class RNSStackEdgePopGestureRecognizer;
 @class RNSStackScreenController;
 @protocol RNSStackPopGestureObserver;
 @protocol RNSViewControllerViewLifecycleEventsObserver;
@@ -49,7 +50,7 @@
  * Edge pop recognizer of the screens whose pop the stack plays itself. UIKit's `interactivePopGestureRecognizer` keeps
  * the other screens.
  */
-@property (nonatomic, readonly, nonnull) UIScreenEdgePanGestureRecognizer *customTransitionPopGestureRecognizer;
+@property (nonatomic, readonly, nonnull) RNSStackEdgePopGestureRecognizer *customTransitionPopGestureRecognizer;
 
 /**
  * Pops the top screen with `transition` driving it. Call only from the handler of a pop recognizer in `Began`: the
