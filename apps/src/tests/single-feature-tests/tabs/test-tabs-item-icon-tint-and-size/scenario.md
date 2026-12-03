@@ -6,7 +6,7 @@
 | ------------ | ----------------------------------- |
 | Key          | `test-tabs-item-icon-tint-and-size` |
 | Platforms    | iOS, Android                        |
-| E2E coverage | Incomplete                          |
+| E2E coverage | Full                                |
 | Smoke test   | No                                  |
 
 | Device        | Test on            | Setup                                                                          |
@@ -14,7 +14,7 @@
 | iPhone        | iOS 18.6, iOS 26.5 | Portrait orientation; it is the primary verification surface (stacked layout). |
 | Android phone | API Level 36       | Portrait orientation; it is the primary verification surface (stacked layout). |
 
-**E2E coverage details:** Not automated. All observable outcomes are purely visual (icon color, icon size, active indicator size). Detox does not expose tint color, rendered image attributes or drawable bounds of native tab bar items, so automated assertion is not feasible.
+**E2E coverage details:** Covered by Argent screenshot tests.
 
 <!-- scenario-metadata:end -->
 

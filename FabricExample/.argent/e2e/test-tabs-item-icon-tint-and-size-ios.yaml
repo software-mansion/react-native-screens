@@ -1,0 +1,173 @@
+# QA e2e test — Tabs · tab bar item icon tint and size, iOS (renderingMode on imageSource and
+# sfSymbol icons per slot, custom SF Symbol from the asset catalog, runtime renderingMode change)
+#
+# Source of truth: apps/src/tests/single-feature-tests/tabs/test-tabs-item-icon-tint-and-size/index.tsx
+# Scenario:        apps/src/tests/single-feature-tests/tabs/test-tabs-item-icon-tint-and-size/scenario.md ("Steps - iOS")
+# Android has a different tab set and its own test: test-tabs-item-icon-tint-and-size-android.yaml
+#
+# Covers every "Steps - iOS" section (steps are numbered per section and referenced below as
+# "<section> <n>").
+#
+# Evidence model (icon glyphs and tints are pixels, which structural tooling cannot read):
+#   - Which tab is selected: `await: { visible: { text: … } }` on that tab's CONTENT heading
+#     ("Custom SF Symbol" / "Image Source (Default)" / "Original Image Source" / "Original colors
+#     when selected" / "Runtime icon updates"; each exists only while its tab is mounted).
+#   - The tab bar itself (tint, original colors, multicolor heart): one `snapshot` per state,
+#     cropped on the native UITabBar (accessibility label "Tab Bar").
+#   - The liquid-glass selection pill is path-dependent, so a snapshot name is re-used only when
+#     the same tab is reached from the same predecessor tab. The stability cycle re-uses the
+#     names of the earlier steps where the path matches; its reverse leg is identity-gated only,
+#     and the final Symbol state gets its own name.
+#   - Runtime renderingMode change: the picker's label reads "renderingMode: <value>" once the
+#     option is applied; step 4 (back to template) re-uses step 1's snapshot name.
+#
+# Selectors: tab bar items are tapped by their exact title text; exact text outranks the
+# substring matches in the tab content ("Original" vs "Original Image Source").
+#
+# Settle before snapshots: with liquid glass the selection pill keeps animating briefly after a
+# tab tap, so `await: { idle: true }` can report "a small part of the screen was still changing".
+# The next action always gates on the destination tab's content heading, and each snapshot sits
+# behind a 700 ms `wait`.
+#
+# Runner:  argent e2e run FabricExample/.argent/e2e/test-tabs-item-icon-tint-and-size-ios.yaml --platform ios
+#          (from the repository root; run `yarn submodules:testing` first to fetch the baselines)
+#
+# Baselines must come from the CI device class: iPhone 17 simulator, iOS 27.0 (1206x2622).
+# Reseed on it with `--update-baselines`, open every PNG, commit them in the
+# react-native-screens-testing submodule (__baselines__ is a symlink into it), then bump the
+# submodule pin here.
+requires: { platform: ios }
+steps:
+  - echo: Restart FabricExample (in-memory tabs config resets); expect the root examples list
+  - launch: { ios: org.reactjs.native.example.FabricExample }
+  - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
+  - await: { idle: true }
+
+  - echo: On the root examples list; scroll down to Single Feature Tests and open it
+  - scroll-to: { target: { id: root-screen-single-feature-tests }, direction: down }
+  - tap: { id: root-screen-single-feature-tests }
+  - await: { visible: { id: single-feature-tests-Tabs }, timeout: 10000 }
+  - await: { idle: true }
+
+  - echo: On the Single Feature Tests list; open the Tabs group
+  - tap: { id: single-feature-tests-Tabs }
+  - await: { visible: { id: test-tabs-simple-nav }, timeout: 10000 }
+  - await: { idle: true }
+
+  - echo: On the Tabs scenarios list; scroll down to Tab Bar Item Icon Tint and Size and open it
+  - scroll-to: { target: { id: test-tabs-item-icon-tint-and-size }, direction: down }
+  - tap: { id: test-tabs-item-icon-tint-and-size }
+  - await: { visible: { text: Custom SF Symbol }, timeout: 10000 }
+  - await: { idle: true }
+
+  # --- Custom SF Symbol 1: five tabs, Symbol selected, custom nano.swm symbol tinted green ---
+  - echo: "Custom SF Symbol 1 — five tabs (Symbol, Image, Original, Mixed, Controls); Symbol selected, its custom nano.swm symbol tinted green by the host tabBarTintColor"
+  - await: { visible: { text: { matches: '^Image$' } }, timeout: 10000 }
+  - await: { visible: { text: { matches: '^Original$' } }, timeout: 10000 }
+  - await: { visible: { text: { matches: '^Mixed$' } }, timeout: 10000 }
+  - await: { visible: { text: { matches: '^Controls$' } }, timeout: 10000 }
+  - snapshot: { name: symbol-selected, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+
+  # --- imageSource icons are tinted by default 1 ---
+  - echo: "imageSource icons are tinted by default 1 — tap Image: icon tinted green; Symbol icon in the system theme color"
+  - tap: { text: Image }
+  - await: { visible: { text: Image Source (Default) }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: image-selected, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+
+  # --- imageSource icon with renderingMode original 1 ---
+  - echo: "imageSource icon with renderingMode original 1 — tap Original: icon in its original black, NOT green; Image icon in the system theme color"
+  - tap: { text: Original }
+  - await: { visible: { text: Original Image Source }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: original-selected, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+
+  # --- Different renderingMode per slot 1-2 ---
+  - echo: "Different renderingMode per slot 1 — tap Mixed: selected heart.fill in its multicolor rendering, RED, NOT green"
+  - tap: { text: Mixed }
+  - await: { visible: { text: Original colors when selected }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: mixed-selected, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - echo: "Different renderingMode per slot 2 — tap Original: unselected Mixed heart (monochrome) is single-color in the system theme color"
+  - tap: { text: Original }
+  - await: { visible: { text: Original Image Source }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: original-selected-from-mixed, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+
+  # --- Runtime renderingMode change 1-4 ---
+  - echo: "Runtime renderingMode change 1 — tap Controls: icon tinted green (renderingMode template)"
+  - tap: { text: Controls }
+  - await: { visible: { text: Runtime icon updates }, timeout: 10000 }
+  - await: { visible: { text: { matches: '^renderingMode: template$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: controls-template, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - echo: Open the renderingMode picker (it stays open while options are picked)
+  - tap: { id: icon-tint-and-size-rendering-mode-picker }
+  - await: { visible: { id: renderingmode-original }, timeout: 10000 }
+  - echo: "Runtime renderingMode change 2 — select original: Controls icon in its original black"
+  - tap: { id: renderingmode-original }
+  - await: { visible: { text: { matches: '^renderingMode: original$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-original, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - echo: "Runtime renderingMode change 3 — select default: Controls icon tinted green, as with template"
+  - tap: { id: renderingmode-default }
+  - await: { visible: { text: { matches: '^renderingMode: default$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-default, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - echo: "Runtime renderingMode change 4 — select template: Controls icon stays tinted green (same tab bar as step 1)"
+  - tap: { id: renderingmode-template }
+  - await: { visible: { text: { matches: '^renderingMode: template$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-template, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - echo: Close the renderingMode picker
+  - tap: { id: icon-tint-and-size-rendering-mode-picker }
+  - await: { hidden: { id: renderingmode-original }, timeout: 10000 }
+  - await: { idle: true }
+
+  # --- Stability check 1: cycle forward (names re-used where the path matches), then reverse ---
+  - echo: "Stability check 1 — cycle Symbol -> Image -> Original -> Mixed -> Controls, then reverse; each tab keeps its icon and color behavior; no crash, freeze or artifact"
+  - tap: { text: Symbol }
+  - await: { visible: { text: Custom SF Symbol }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: symbol-selected-from-controls, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - tap: { text: Image }
+  - await: { visible: { text: Image Source (Default) }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: image-selected, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - tap: { text: Original }
+  - await: { visible: { text: Original Image Source }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: original-selected, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - tap: { text: Mixed }
+  - await: { visible: { text: Original colors when selected }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: mixed-selected, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - tap: { text: Controls }
+  - await: { visible: { text: Runtime icon updates }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: controls-selected-from-mixed, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - tap: { text: Mixed }
+  - await: { visible: { text: Original colors when selected }, timeout: 10000 }
+  - await: { idle: true }
+  - tap: { text: Original }
+  - await: { visible: { text: Original Image Source }, timeout: 10000 }
+  - await: { idle: true }
+  - tap: { text: Image }
+  - await: { visible: { text: Image Source (Default) }, timeout: 10000 }
+  - await: { idle: true }
+  - tap: { text: Symbol }
+  - await: { visible: { text: Custom SF Symbol }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: symbol-after-cycle, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
+  - echo: End state = Symbol selected; next run starts clean via launch

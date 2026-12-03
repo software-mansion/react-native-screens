@@ -11,10 +11,17 @@ import {
 } from '@apps/shared/containers/tabs';
 import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
+import { TabBarBand } from '@apps/tests/shared/components/tabs/TabBarBand';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type {
   TabsPlatformIconTintingAndroid,
   TabsPlatformIconImageRenderingModeIOS,
 } from 'react-native-screens';
+
+// Android crop targets of the Argent test
+// (FabricExample/.argent/e2e/test-tabs-item-icon-tint-and-size-android.yaml), see TabBarBand.
+const tabBarBandTestID = (tab: string) =>
+  `test-tabs-item-icon-tint-and-size-${tab}-tab-bar-band`;
 
 type IconSizeOption = 'default' | '24' | '32' | '44' | '56';
 
@@ -121,6 +128,7 @@ function SizedTab() {
         This tab&apos;s active indicator wraps the logo: 52dp tall, its width
         capped by the tab item width.
       </Text>
+      <TabBarBand testID={tabBarBandTestID('sized')} />
     </View>
   );
 }
@@ -142,6 +150,7 @@ function MulticolorTab() {
         The icon renders at 30dp, centered in the shared icon box. This
         tab&apos;s active indicator wraps the 30dp icon.
       </Text>
+      <TabBarBand testID={tabBarBandTestID('multicolor')} />
     </View>
   );
 }
@@ -176,6 +185,7 @@ function ImageTab() {
           </>
         )}
       </Text>
+      <TabBarBand testID={tabBarBandTestID('image')} />
     </View>
   );
 }
@@ -249,6 +259,7 @@ function IndicatorTab() {
         The tab bar height does not change when switching tabs. Use the Controls
         tab to change the sizes at runtime.
       </Text>
+      <TabBarBand testID={tabBarBandTestID('indicator')} />
     </View>
   );
 }
@@ -267,61 +278,66 @@ function ControlsTab() {
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent}>
-      <Text style={styles.label}>Runtime icon updates</Text>
-      <Text style={styles.hint}>
-        {Platform.OS === 'ios'
-          ? '`icon`: imageSource icon.png'
-          : '`icon`: drawableResource person_walking'}
-      </Text>
-      {Platform.OS === 'ios' && (
-        <SettingsPicker<TabsPlatformIconImageRenderingModeIOS>
-          testID="icon-tint-and-size-rendering-mode-picker"
-          label="renderingMode"
-          value={config.renderingMode}
-          onValueChange={renderingMode => updateConfig({ renderingMode })}
-          items={RENDERING_MODE_OPTIONS}
-        />
-      )}
-      {Platform.OS === 'android' && (
-        <>
-          <SettingsPicker<TabsPlatformIconTintingAndroid>
-            testID="icon-tint-and-size-tinting-picker"
-            label="tinting"
-            value={config.tinting}
-            onValueChange={tinting => updateConfig({ tinting })}
-            items={TINTING_OPTIONS}
+    <View style={styles.fill}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.label}>Runtime icon updates</Text>
+        <Text style={styles.hint}>
+          {Platform.OS === 'ios'
+            ? '`icon`: imageSource icon.png'
+            : '`icon`: drawableResource person_walking'}
+        </Text>
+        {Platform.OS === 'ios' && (
+          <SettingsPicker<TabsPlatformIconImageRenderingModeIOS>
+            testID="icon-tint-and-size-rendering-mode-picker"
+            label="renderingMode"
+            value={config.renderingMode}
+            onValueChange={renderingMode => updateConfig({ renderingMode })}
+            items={RENDERING_MODE_OPTIONS}
           />
-          <SettingsPicker<IconSizeOption>
-            testID="icon-tint-and-size-icon-size-picker"
-            label="tabBarItemIconSize"
-            value={config.iconSize}
-            onValueChange={iconSize => updateConfig({ iconSize })}
-            items={ICON_SIZE_OPTIONS}
-          />
-          <SettingsPicker<IndicatorWidthOption>
-            testID="icon-tint-and-size-controls-indicator-width-picker"
-            label="tabBarItemActiveIndicatorWidth"
-            value={config.indicatorWidth}
-            onValueChange={indicatorWidth => updateConfig({ indicatorWidth })}
-            items={INDICATOR_WIDTH_OPTIONS}
-          />
-          <SettingsPicker<IndicatorHeightOption>
-            testID="icon-tint-and-size-controls-indicator-height-picker"
-            label="tabBarItemActiveIndicatorHeight"
-            value={config.indicatorHeight}
-            onValueChange={indicatorHeight => updateConfig({ indicatorHeight })}
-            items={INDICATOR_HEIGHT_OPTIONS}
-          />
-          <SettingsSwitch
-            testID="icon-tint-and-size-badge-switch"
-            label="badgeValue"
-            value={config.hasBadge}
-            onValueChange={hasBadge => updateConfig({ hasBadge })}
-          />
-        </>
-      )}
-    </ScrollView>
+        )}
+        {Platform.OS === 'android' && (
+          <>
+            <SettingsPicker<TabsPlatformIconTintingAndroid>
+              testID="icon-tint-and-size-tinting-picker"
+              label="tinting"
+              value={config.tinting}
+              onValueChange={tinting => updateConfig({ tinting })}
+              items={TINTING_OPTIONS}
+            />
+            <SettingsPicker<IconSizeOption>
+              testID="icon-tint-and-size-icon-size-picker"
+              label="tabBarItemIconSize"
+              value={config.iconSize}
+              onValueChange={iconSize => updateConfig({ iconSize })}
+              items={ICON_SIZE_OPTIONS}
+            />
+            <SettingsPicker<IndicatorWidthOption>
+              testID="icon-tint-and-size-controls-indicator-width-picker"
+              label="tabBarItemActiveIndicatorWidth"
+              value={config.indicatorWidth}
+              onValueChange={indicatorWidth => updateConfig({ indicatorWidth })}
+              items={INDICATOR_WIDTH_OPTIONS}
+            />
+            <SettingsPicker<IndicatorHeightOption>
+              testID="icon-tint-and-size-controls-indicator-height-picker"
+              label="tabBarItemActiveIndicatorHeight"
+              value={config.indicatorHeight}
+              onValueChange={indicatorHeight =>
+                updateConfig({ indicatorHeight })
+              }
+              items={INDICATOR_HEIGHT_OPTIONS}
+            />
+            <SettingsSwitch
+              testID="icon-tint-and-size-badge-switch"
+              label="badgeValue"
+              value={config.hasBadge}
+              onValueChange={hasBadge => updateConfig({ hasBadge })}
+            />
+          </>
+        )}
+      </ScrollView>
+      <TabBarBand testID={tabBarBandTestID('controls')} />
+    </View>
   );
 }
 
@@ -480,15 +496,21 @@ const ROUTE_CONFIGS = Platform.select({
 });
 
 function TestTabsItemIconTintAndSize() {
+  // The provider keeps TabBarBand's bottom inset live, see TabBarBand.
   return (
-    <TabsContainerWithHostConfigContext
-      routeConfigs={ROUTE_CONFIGS}
-      ios={{ tabBarTintColor: Colors.GreenDark100 }}
-    />
+    <SafeAreaProvider>
+      <TabsContainerWithHostConfigContext
+        routeConfigs={ROUTE_CONFIGS}
+        ios={{ tabBarTintColor: Colors.GreenDark100 }}
+      />
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
+  fill: {
+    flex: 1,
+  },
   screen: {
     flex: 1,
     justifyContent: 'center',

@@ -1,0 +1,299 @@
+# QA e2e test — Tabs · tab bar item icon tint and size, Android (tinting on drawableResource and
+# imageSource icons per slot, per-tab tabBarItemIconSize and active indicator size, runtime
+# changes, badge update keeps icons)
+#
+# Source of truth: apps/src/tests/single-feature-tests/tabs/test-tabs-item-icon-tint-and-size/index.tsx
+# Scenario:        apps/src/tests/single-feature-tests/tabs/test-tabs-item-icon-tint-and-size/scenario.md ("Steps - Android")
+# iOS has a different tab set and its own test: test-tabs-item-icon-tint-and-size-ios.yaml
+#
+# Covers every "Steps - Android" section (steps are numbered per section and referenced below as
+# "<section> <n>").
+#
+# Evidence model (icon glyphs, tints, icon and indicator sizes and the tab bar height are pixels,
+# which structural tooling cannot read):
+#   - Which tab is selected: `await: { visible: { text: … } }` on that tab's CONTENT heading
+#     ("Per-tab icon size" / "Original colors when selected" / "Image in original colors when
+#     selected" / "Explicit active indicator size" / "Runtime icon updates"; each exists only
+#     while its tab is mounted).
+#   - The tab bar itself: one `snapshot` per state. Android has no selectable tab bar container,
+#     so it crops on the selected tab's band, an invisible view covering the bottom third of the
+#     screen above the system navigation bar (TabBarBand, ids
+#     test-tabs-item-icon-tint-and-size-<tab>-tab-bar-band). A taller tab bar grows inside the
+#     same crop, so the crop also proves the bar height.
+#   - Returning to a state re-uses its snapshot name, so the capture must match exactly: Sized
+#     with every other tab unselected (sized-selected), and the stability cycle re-uses the names
+#     of every earlier selected-tab state.
+#   - Runtime pickers: each label reads "<prop>: <value>" once the option is applied. A picker
+#     is closed again before the next one opens or a tab is switched.
+#
+# Selectors: tab bar items are tapped by their exact title text; content headings are matched
+# with anchored regexes, since "Original colors when selected" is also a substring of "Image in
+# original colors when selected" (case aside).
+#
+# Runner:  argent e2e run FabricExample/.argent/e2e/test-tabs-item-icon-tint-and-size-android.yaml --platform android
+#          (from the repository root; run `yarn submodules:testing` first to fetch the baselines)
+#
+# Baselines must come from the CI device class: pixel_7 AVD, API 34, 3-button navigation, booted
+# with `-gpu swiftshader`. The crop ends above the system navigation bar, whose height depends on
+# the navigation mode, so a local emulator with gesture navigation renders a differently sized
+# crop and CI fails on the mismatch. Reseed on such a device with `--update-baselines`, open every
+# PNG, commit them in the react-native-screens-testing submodule (__baselines__ is a symlink into
+# it), then bump the submodule pin here.
+requires: { platform: android }
+steps:
+  - echo: Restart FabricExample (in-memory tabs config resets); expect the root examples list
+  - launch: { android: com.fabricexample }
+  - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
+  - await: { idle: true }
+
+  - echo: On the root examples list; scroll down to Single Feature Tests and open it
+  - scroll-to: { target: { id: root-screen-single-feature-tests }, direction: down }
+  - tap: { id: root-screen-single-feature-tests }
+  - await: { visible: { id: single-feature-tests-Tabs }, timeout: 10000 }
+  - await: { idle: true }
+
+  - echo: On the Single Feature Tests list; open the Tabs group
+  - tap: { id: single-feature-tests-Tabs }
+  - await: { visible: { id: test-tabs-simple-nav }, timeout: 10000 }
+  - await: { idle: true }
+
+  - echo: On the Tabs scenarios list; scroll down to Tab Bar Item Icon Tint and Size and open it
+  - scroll-to: { target: { id: test-tabs-item-icon-tint-and-size }, direction: down }
+  - tap: { id: test-tabs-item-icon-tint-and-size }
+  - await: { visible: { text: { matches: '^Per-tab icon size$' } }, timeout: 10000 }
+  - await: { idle: true }
+
+  # --- Per-tab icon size 1: five tabs, Sized selected, 44dp logo in a 52dp pill ---
+  - echo: "Per-tab icon size 1 — five tabs (Sized, Multicolor, Image, Indicator, Controls); Sized selected, its SWM logo at 44dp in a 52dp-tall pill; Indicator star at the default 24dp"
+  - await: { visible: { text: { matches: '^Multicolor$' } }, timeout: 10000 }
+  - await: { visible: { text: { matches: '^Image$' } }, timeout: 10000 }
+  - await: { visible: { text: { matches: '^Indicator$' } }, timeout: 10000 }
+  - await: { visible: { text: { matches: '^Controls$' } }, timeout: 10000 }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: sized-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-sized-tab-bar-band }, maxMismatch: 0.01 }
+
+  # --- Drawable in original colors when selected 1-2 ---
+  - echo: "Drawable in original colors when selected 1 — tap Multicolor: the walker in its own colors at 30dp, its pill shorter than the Sized pill"
+  - tap: { text: Multicolor }
+  - await: { visible: { text: { matches: '^Original colors when selected$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: multicolor-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-multicolor-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: "Drawable in original colors when selected 2 — tap Sized: the unselected Multicolor icon is a single-color silhouette (same tab bar as at start)"
+  - tap: { text: Sized }
+  - await: { visible: { text: { matches: '^Per-tab icon size$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: sized-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-sized-tab-bar-band }, maxMismatch: 0.01 }
+
+  # --- Image in original colors when selected 1-2 ---
+  - echo: "Image in original colors when selected 1 — tap Image: the selected icon in its original black"
+  - tap: { text: Image }
+  - await: { visible: { text: { matches: '^Image in original colors when selected$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: image-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-image-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: "Image in original colors when selected 2 — tap Sized: the unselected Image icon in the system theme color (same tab bar as at start)"
+  - tap: { text: Sized }
+  - await: { visible: { text: { matches: '^Per-tab icon size$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: sized-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-sized-tab-bar-band }, maxMismatch: 0.01 }
+
+  # --- Explicit active indicator size 1-2 ---
+  - echo: "Explicit active indicator size 1 — tap Indicator: filled star in its explicit 56x36dp pill; tab bar height unchanged"
+  - tap: { text: Indicator }
+  - await: { visible: { text: { matches: '^Explicit active indicator size$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: indicator-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-indicator-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: "Explicit active indicator size 2 — tap Sized: Sized pill unchanged (52dp), tab bar height unchanged (same tab bar as at start)"
+  - tap: { text: Sized }
+  - await: { visible: { text: { matches: '^Per-tab icon size$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: sized-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-sized-tab-bar-band }, maxMismatch: 0.01 }
+
+  # --- Runtime tinting change 1-4 ---
+  - echo: "Runtime tinting change 1 — tap Controls: single-color walker silhouette at the default 24dp"
+  - tap: { text: Controls }
+  - await: { visible: { text: { matches: '^Runtime icon updates$' } }, timeout: 10000 }
+  - await: { visible: { text: { matches: '^tinting: tinted$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: controls-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: Open the tinting picker (it stays open while options are picked)
+  - tap: { id: icon-tint-and-size-tinting-picker }
+  - await: { visible: { id: tinting-original }, timeout: 10000 }
+  - echo: "Runtime tinting change 2 — select original: the Controls walker in its own colors"
+  - tap: { id: tinting-original }
+  - await: { visible: { text: { matches: '^tinting: original$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-tinting-original, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: "Runtime tinting change 3 — select default: single-color silhouette again"
+  - tap: { id: tinting-default }
+  - await: { visible: { text: { matches: '^tinting: default$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-tinting-default, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: "Runtime tinting change 4 — select original, then tinted: single-color silhouette"
+  - tap: { id: tinting-original }
+  - await: { visible: { text: { matches: '^tinting: original$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - tap: { id: tinting-tinted }
+  - await: { visible: { text: { matches: '^tinting: tinted$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: Close the tinting picker; the Controls tab bar is back to its first capture
+  - tap: { id: icon-tint-and-size-tinting-picker }
+  - await: { hidden: { id: tinting-original }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+
+  # --- Runtime tabBarItemIconSize change 1-3 ---
+  - echo: Open the tabBarItemIconSize picker
+  - scroll-to: { target: { id: icon-tint-and-size-icon-size-picker }, direction: down }
+  - tap: { id: icon-tint-and-size-icon-size-picker }
+  - await: { visible: { id: tabbaritemiconsize-32 }, timeout: 10000 }
+  - echo: "Runtime tabBarItemIconSize change 1 — select 32: the Controls icon grows to 32dp; other icons and the bar height unchanged"
+  - tap: { id: tabbaritemiconsize-32 }
+  - await: { visible: { text: { matches: '^tabBarItemIconSize: 32$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-icon-size-32, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: "Runtime tabBarItemIconSize change 2 — select 56: the Controls icon grows to 56dp in a 64dp pill; the bar gets taller once"
+  - scroll-to: { target: { id: tabbaritemiconsize-56 }, direction: down }
+  - tap: { id: tabbaritemiconsize-56 }
+  - await: { visible: { text: { matches: '^tabBarItemIconSize: 56$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: Close the tabBarItemIconSize picker before switching tabs
+  - tap: { id: icon-tint-and-size-icon-size-picker }
+  - await: { hidden: { id: tabbaritemiconsize-56 }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-icon-size-56, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: "Runtime tabBarItemIconSize change 2 — the taller bar keeps its height on another tab; the other icons keep their own sizes"
+  - tap: { text: Sized }
+  - await: { visible: { text: { matches: '^Per-tab icon size$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: sized-selected-controls-icon-size-56, cropOn: { id: test-tabs-item-icon-tint-and-size-sized-tab-bar-band }, maxMismatch: 0.01 }
+  - tap: { text: Controls }
+  - await: { visible: { text: { matches: '^Runtime icon updates$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: "Runtime tabBarItemIconSize change 3 — select default: the Controls icon returns to 24dp, its pill to 64x32dp, the bar to its previous height"
+  - scroll-to: { target: { id: icon-tint-and-size-icon-size-picker }, direction: down }
+  - tap: { id: icon-tint-and-size-icon-size-picker }
+  - await: { visible: { id: tabbaritemiconsize-default }, timeout: 10000 }
+  - tap: { id: tabbaritemiconsize-default }
+  - await: { visible: { text: { matches: '^tabBarItemIconSize: default$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - tap: { id: icon-tint-and-size-icon-size-picker }
+  - await: { hidden: { id: tabbaritemiconsize-default }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-icon-size-default, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+
+  # --- Runtime per-tab active indicator size 1-2 ---
+  - echo: "Runtime per-tab active indicator size 1 — select 96 width and 64 height: the Controls pill grows to 64dp tall, width capped; the bar gets taller once"
+  - scroll-to: { target: { id: icon-tint-and-size-controls-indicator-width-picker }, direction: down }
+  - tap: { id: icon-tint-and-size-controls-indicator-width-picker }
+  - await: { visible: { id: tabbaritemactiveindicatorwidth-96 }, timeout: 10000 }
+  - scroll-to: { target: { id: tabbaritemactiveindicatorwidth-96 }, direction: down }
+  - tap: { id: tabbaritemactiveindicatorwidth-96 }
+  - await: { visible: { text: { matches: '^tabBarItemActiveIndicatorWidth: 96$' } }, timeout: 10000 }
+  - tap: { id: icon-tint-and-size-controls-indicator-width-picker }
+  - await: { hidden: { id: tabbaritemactiveindicatorwidth-96 }, timeout: 10000 }
+  - scroll-to: { target: { id: icon-tint-and-size-controls-indicator-height-picker }, direction: down }
+  - tap: { id: icon-tint-and-size-controls-indicator-height-picker }
+  - await: { visible: { id: tabbaritemactiveindicatorheight-64 }, timeout: 10000 }
+  - scroll-to: { target: { id: tabbaritemactiveindicatorheight-64 }, direction: down }
+  - tap: { id: tabbaritemactiveindicatorheight-64 }
+  - await: { visible: { text: { matches: '^tabBarItemActiveIndicatorHeight: 64$' } }, timeout: 10000 }
+  - tap: { id: icon-tint-and-size-controls-indicator-height-picker }
+  - await: { hidden: { id: tabbaritemactiveindicatorheight-64 }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-indicator-96x64, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: "Runtime per-tab active indicator size 1 — the other tabs keep their own pills and the taller bar keeps its height"
+  - tap: { text: Sized }
+  - await: { visible: { text: { matches: '^Per-tab icon size$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: sized-selected-controls-indicator-96x64, cropOn: { id: test-tabs-item-icon-tint-and-size-sized-tab-bar-band }, maxMismatch: 0.01 }
+  - tap: { text: Controls }
+  - await: { visible: { text: { matches: '^Runtime icon updates$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: "Runtime per-tab active indicator size 2 — select auto in both pickers: the Controls pill wraps its icon again, the bar returns to its previous height"
+  - scroll-to: { target: { id: icon-tint-and-size-controls-indicator-width-picker }, direction: down }
+  - tap: { id: icon-tint-and-size-controls-indicator-width-picker }
+  - await: { visible: { id: tabbaritemactiveindicatorwidth-auto }, timeout: 10000 }
+  - tap: { id: tabbaritemactiveindicatorwidth-auto }
+  - await: { visible: { text: { matches: '^tabBarItemActiveIndicatorWidth: auto$' } }, timeout: 10000 }
+  - tap: { id: icon-tint-and-size-controls-indicator-width-picker }
+  - await: { hidden: { id: tabbaritemactiveindicatorwidth-auto }, timeout: 10000 }
+  - scroll-to: { target: { id: icon-tint-and-size-controls-indicator-height-picker }, direction: down }
+  - tap: { id: icon-tint-and-size-controls-indicator-height-picker }
+  - await: { visible: { id: tabbaritemactiveindicatorheight-auto }, timeout: 10000 }
+  - tap: { id: tabbaritemactiveindicatorheight-auto }
+  - await: { visible: { text: { matches: '^tabBarItemActiveIndicatorHeight: auto$' } }, timeout: 10000 }
+  - tap: { id: icon-tint-and-size-controls-indicator-height-picker }
+  - await: { hidden: { id: tabbaritemactiveindicatorheight-auto }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-indicator-auto, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+
+  # --- Unrelated item update keeps icons 1-2 ---
+  - echo: "Unrelated item update keeps icons 1 — badgeValue on: a badge with 1 on Controls; all icons unchanged"
+  - scroll-to: { target: { id: icon-tint-and-size-badge-switch }, direction: down }
+  - tap: { id: icon-tint-and-size-badge-switch }
+  - await: { visible: { text: { matches: '^badgeValue: true$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-badge, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: "Unrelated item update keeps icons 2 — badgeValue off: the badge disappears; all icons unchanged"
+  - tap: { id: icon-tint-and-size-badge-switch }
+  - await: { visible: { text: { matches: '^badgeValue: false$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - snapshot: { name: controls-no-badge, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+
+  # --- Stability check 1: cycle forward, then reverse; every state re-uses its earlier name ---
+  - echo: "Stability check 1 — cycle Sized -> Multicolor -> Image -> Indicator -> Controls, then reverse; each tab keeps its icon, size and color; no crash, freeze or artifact"
+  - tap: { text: Sized }
+  - await: { visible: { text: { matches: '^Per-tab icon size$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: sized-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-sized-tab-bar-band }, maxMismatch: 0.01 }
+  - tap: { text: Multicolor }
+  - await: { visible: { text: { matches: '^Original colors when selected$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: multicolor-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-multicolor-tab-bar-band }, maxMismatch: 0.01 }
+  - tap: { text: Image }
+  - await: { visible: { text: { matches: '^Image in original colors when selected$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: image-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-image-tab-bar-band }, maxMismatch: 0.01 }
+  - tap: { text: Indicator }
+  - await: { visible: { text: { matches: '^Explicit active indicator size$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: indicator-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-indicator-tab-bar-band }, maxMismatch: 0.01 }
+  - tap: { text: Controls }
+  - await: { visible: { text: { matches: '^Runtime icon updates$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: controls-no-badge, cropOn: { id: test-tabs-item-icon-tint-and-size-controls-tab-bar-band }, maxMismatch: 0.01 }
+  - tap: { text: Indicator }
+  - await: { visible: { text: { matches: '^Explicit active indicator size$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: indicator-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-indicator-tab-bar-band }, maxMismatch: 0.01 }
+  - tap: { text: Image }
+  - await: { visible: { text: { matches: '^Image in original colors when selected$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: image-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-image-tab-bar-band }, maxMismatch: 0.01 }
+  - tap: { text: Multicolor }
+  - await: { visible: { text: { matches: '^Original colors when selected$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: multicolor-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-multicolor-tab-bar-band }, maxMismatch: 0.01 }
+  - tap: { text: Sized }
+  - await: { visible: { text: { matches: '^Per-tab icon size$' } }, timeout: 10000 }
+  - await: { idle: true }
+  - wait: 700 # let the tab-selection indicator settle before capturing
+  - snapshot: { name: sized-selected, cropOn: { id: test-tabs-item-icon-tint-and-size-sized-tab-bar-band }, maxMismatch: 0.01 }
+  - echo: End state = Sized selected; next run starts clean via launch
