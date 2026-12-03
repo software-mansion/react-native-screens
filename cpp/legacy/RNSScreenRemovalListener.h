@@ -7,8 +7,21 @@
 #include <cstdint>
 #include <functional>
 #include <mutex>
+#include <vector>
 
 using namespace facebook::react;
+
+// What a pulled mounting transaction does that the native stack has to know
+// about before the transaction is mounted.
+struct RNSPulledTransaction {
+  SurfaceId surfaceId;
+
+  // The RNSScreen views the transaction removes.
+  std::vector<Tag> removedScreenTags;
+
+  // The views the transaction inserts.
+  std::vector<Tag> insertedTags;
+};
 
 struct RNSScreenRemovalListener : public MountingOverrideDelegate {
   RNSScreenRemovalListener() = default;
@@ -18,7 +31,11 @@ struct RNSScreenRemovalListener : public MountingOverrideDelegate {
   // ownership token keeps a stale proxy's teardown from clearing a newer
   // proxy's listener.
   // See https://github.com/software-mansion/react-native-screens/pull/4413
-  uint64_t setListener(std::function<void(int)> &&listenerFunction);
+  //
+  // The callback is called for every pulled transaction that removes a screen
+  // or inserts a view.
+  uint64_t setListener(
+      std::function<void(const RNSPulledTransaction &)> &&listenerFunction);
   void clearListener(uint64_t token);
 
   bool shouldOverridePullTransaction() const override;
@@ -30,6 +47,6 @@ struct RNSScreenRemovalListener : public MountingOverrideDelegate {
 
  private:
   mutable std::mutex listenerMutex_;
-  std::function<void(int)> listenerFunction_;
+  std::function<void(const RNSPulledTransaction &)> listenerFunction_;
   uint64_t currentToken_{0};
 };

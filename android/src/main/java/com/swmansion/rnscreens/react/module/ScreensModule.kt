@@ -43,7 +43,7 @@ class ScreensModule(
 
     override fun invalidate() {
         super.invalidate()
-        proxy?.invalidateNative()
+        proxy?.invalidate()
         proxy = null
         reactContext.removeLifecycleEventListener(this)
         nativeUninstall()
@@ -51,7 +51,7 @@ class ScreensModule(
 
     override fun initialize() {
         super.initialize()
-        proxy = NativeProxy()
+        proxy = NativeProxy(reactContext)
         reactContext.addLifecycleEventListener(this)
         setupFabric()
     }
