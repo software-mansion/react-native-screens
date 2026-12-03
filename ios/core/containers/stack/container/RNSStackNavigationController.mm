@@ -64,7 +64,7 @@
 #if !TARGET_OS_TV
   _popGestureRecognizerDelegate = [[RNSStackPopGestureRecognizerDelegate alloc] initWithNavigationController:self];
   _interactivePopDriver = [[RNSStackInteractivePopDriver alloc] initWithNavigationController:self];
-  _customTransitionPopGestureRecognizer =
+  _customTransitionEdgePopGestureRecognizer =
       [[RNSStackEdgePopGestureRecognizer alloc] initWithTarget:_interactivePopDriver
                                                         action:@selector(handlePopGesture:)];
 #endif // !TARGET_OS_TV
@@ -80,7 +80,7 @@
 {
   [super viewDidLoad];
 #if !TARGET_OS_TV
-  [self.view addGestureRecognizer:_customTransitionPopGestureRecognizer];
+  [self.view addGestureRecognizer:_customTransitionEdgePopGestureRecognizer];
   // UIKit creates the system pop recognizers with the view.
   for (UIGestureRecognizer *recognizer in [self popGestureRecognizers]) {
     recognizer.delegate = _popGestureRecognizerDelegate;
@@ -90,7 +90,8 @@
   if (@available(iOS 26.0, *)) {
     // An edge swipe on a screen whose pop the stack plays itself would otherwise race the content swipe, which plays
     // UIKit's own pop. The two edge recognizers need no rule: only one of them accepts the touch.
-    [self.interactiveContentPopGestureRecognizer requireGestureRecognizerToFail:_customTransitionPopGestureRecognizer];
+    [self.interactiveContentPopGestureRecognizer
+        requireGestureRecognizerToFail:_customTransitionEdgePopGestureRecognizer];
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
 #endif // !TARGET_OS_TV
@@ -202,7 +203,7 @@
       break;
   }
 #if !TARGET_OS_TV
-  _customTransitionPopGestureRecognizer.edges =
+  _customTransitionEdgePopGestureRecognizer.edges =
       [UIView userInterfaceLayoutDirectionForSemanticContentAttribute:self.view.semanticContentAttribute] ==
           UIUserInterfaceLayoutDirectionRightToLeft
       ? UIRectEdgeRight
@@ -538,7 +539,7 @@
 
 - (nonnull NSArray<UIGestureRecognizer *> *)popGestureRecognizers
 {
-  return [[self systemPopGestureRecognizers] arrayByAddingObject:_customTransitionPopGestureRecognizer];
+  return [[self systemPopGestureRecognizers] arrayByAddingObject:_customTransitionEdgePopGestureRecognizer];
 }
 
 - (void)popWithInteractiveTransition:(nonnull id<UIViewControllerInteractiveTransitioning>)transition

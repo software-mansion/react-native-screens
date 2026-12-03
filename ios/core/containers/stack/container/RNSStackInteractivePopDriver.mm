@@ -44,7 +44,6 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
       break;
     }
     case UIGestureRecognizerStateCancelled:
-    case UIGestureRecognizerStateFailed:
       [self settleFinishing:NO velocity:0];
       break;
     default:
@@ -105,7 +104,8 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
     // speed is the curve's slope at the resume time scaled by the timeline's pace, so a faster finger shortens it.
     CGFloat slope = [self cubicSlopeAt:parameter control1:control1.y control2:control2.y] /
         [self cubicSlopeAt:parameter control1:control1.x control2:control2.x];
-    settleDuration = MIN(settleDuration, slope * remainingCurveTime / progressVelocity);
+    // The slope is 0 at the curve's ends, where a flick would settle in one frame. The 0.1 s floor has no reference.
+    settleDuration = MAX(MIN(settleDuration, slope * remainingCurveTime / progressVelocity), 0.1);
   }
   // The 0.1 floor has no reference: `completionSpeed` must stay above 0.
   transition.completionSpeed = MAX(remainingCurveTime * transition.duration / settleDuration, 0.1);

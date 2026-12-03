@@ -72,14 +72,14 @@
   // follows the finger, and with the finger lifted early the app stops responding.
   if ([navigationController isUIKitTransitionRunning]) {
     if (@available(iOS 26.0, *)) {
-      return gestureRecognizer != navigationController.customTransitionPopGestureRecognizer;
+      return gestureRecognizer != navigationController.customTransitionEdgePopGestureRecognizer;
     }
     return NO;
   }
   // The edge swipe of a screen whose pop the stack plays itself drives that transition, and UIKit's edge recognizer
   // plays UIKit's own pop. The content swipe stays UIKit's on every screen.
   if ([self isEdgePopGestureRecognizer:gestureRecognizer] &&
-      (gestureRecognizer == navigationController.customTransitionPopGestureRecognizer) !=
+      (gestureRecognizer == navigationController.customTransitionEdgePopGestureRecognizer) !=
           [navigationController isSwipePopCustom]) {
     return NO;
   }
@@ -98,7 +98,7 @@
 - (BOOL)isEdgePopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
 {
   return gestureRecognizer == _navigationController.interactivePopGestureRecognizer ||
-      gestureRecognizer == _navigationController.customTransitionPopGestureRecognizer;
+      gestureRecognizer == _navigationController.customTransitionEdgePopGestureRecognizer;
 }
 
 - (BOOL)isContentPopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
