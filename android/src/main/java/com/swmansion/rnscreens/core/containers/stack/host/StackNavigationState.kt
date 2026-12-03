@@ -22,9 +22,16 @@ data class StackNavigationState(
 
     companion object {
         /**
-         * The state of a container that has not been given its first state yet. Never reported to observers.
+         * The base provenance of a request issued before any state of the container was received. Never the
+         * provenance of a state the container commits.
          */
-        val EMPTY = StackNavigationState(emptyList(), Int.MIN_VALUE)
+        const val INITIAL_PROVENANCE = -1
+
+        /**
+         * The state of a container that has not been given its first state yet. Never reported as a transition, only
+         * as the current state when the first request is rejected.
+         */
+        val EMPTY = StackNavigationState(emptyList(), INITIAL_PROVENANCE)
     }
 }
 
@@ -64,3 +71,14 @@ enum class StackNavigationStateRejectionReason {
             INVALID -> "invalid"
         }
 }
+
+/**
+ * Why a stack container rejected a navigation state request.
+ *
+ * @property reason The reported reason.
+ * @property detail What exactly is wrong with the request, for logging.
+ */
+internal data class StackNavigationStateRequestRejection(
+    val reason: StackNavigationStateRejectionReason,
+    val detail: String,
+)
