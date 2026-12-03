@@ -26,6 +26,7 @@ export type {
 export type {
   TabsScreenEventHandler,
   TabsScreenOrientation,
+  TabsScreenAnimation,
   TabsScreenPropsBase,
   TabsScreenProps,
   // Android
