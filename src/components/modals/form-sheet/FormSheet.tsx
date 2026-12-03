@@ -15,8 +15,10 @@ import type { FormSheetProps } from './FormSheet.types';
  * set.
  *
  * On iPhone in portrait, the sheet spans the full width of the screen and is
- * anchored to its bottom. On iPad, it is a centered floating panel of a fixed
- * width, and the screen behind it is dimmed. On Android, it is a bottom sheet
+ * anchored to its bottom. On iPad, it is a centered floating panel, sized by
+ * the system unless
+ * {@link FormSheetPropsIOS.preferredContentSize | ios.preferredContentSize} is
+ * set, and the screen behind it is dimmed. On Android, it is a bottom sheet
  * dialog.
  *
  * @see {@link PageSheet} for a sheet that differs only in its iPad layout.

@@ -140,6 +140,8 @@ export type SheetNativeContainerStyleProps = {
 // iOS-specific props of `SheetBase`. Internal, like `SheetProps`.
 export interface SheetPropsIOS {
   backgroundEffect?: SheetBackgroundEffect | undefined;
+  preferredContentSize?: { width: number; height: number } | undefined;
+  widthFollowsPreferredContentSizeWhenEdgeAttached?: boolean | undefined;
 }
 
 // Props of `SheetBase`. Internal: each sheet component declares and documents
