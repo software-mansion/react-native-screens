@@ -171,8 +171,7 @@ internal class StackContainer(
         rejection: StackNavigationStateRequestRejection,
     ) {
         val message =
-            "StackContainer [$id] rejected navigation state request $request as ${rejection.reason}: " +
-                rejection.detail
+            "StackContainer [$id] rejected navigation state request $request as ${rejection.reason}: $rejection"
         if (rejection.reason == StackNavigationStateRejectionReason.INVALID) {
             RNSLog.w(TAG, "[RNScreens] $message")
         } else {
