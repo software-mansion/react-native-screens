@@ -46,6 +46,30 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (UIBarButtonItem *)getUIBarButtonItem;
 
+/**
+ * Width of the slot that UIKit gives to the title view, as last reported to the shadow tree. Non-positive when it is
+ * not known. Used only by center & title subviews.
+ */
+@property (nonatomic, readonly) CGFloat availableWidth;
+
+/**
+ * Returns the view that should be set as `navigationItem.titleView` for this (center or title) subview.
+ * See `RNSScreenStackHeaderTitleContainerView`.
+ */
+- (UIView *)titleViewForNavigationItem;
+
+/**
+ * Sends the width of the slot, that UIKit gives to the title view, to the shadow tree, where it caps the width of
+ * this subview. Does nothing if the width has not changed or is not positive.
+ */
+- (void)updateShadowStateWithAvailableWidth:(CGFloat)availableWidth;
+
+/**
+ * Forgets the width of the slot (e.g. after items of the navigation bar or its width changed), so that it is measured
+ * again, and removes the cap on the width of this subview in the shadow tree.
+ */
+- (void)invalidateAvailableWidth;
+
 @end
 
 #if defined(__cplusplus)

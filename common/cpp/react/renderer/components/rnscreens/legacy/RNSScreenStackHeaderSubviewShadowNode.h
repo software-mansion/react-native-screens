@@ -28,6 +28,9 @@ class JSI_EXPORT RNSScreenStackHeaderSubviewShadowNode final
 
 #pragma mark - Custom interface
   void applyFrameCorrections();
+#if !defined(ANDROID)
+  void applyMaxWidth(Float maxWidth);
+#endif // !ANDROID
 };
 
 } // namespace facebook::react
