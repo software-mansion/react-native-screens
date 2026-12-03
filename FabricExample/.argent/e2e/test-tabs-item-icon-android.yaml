@@ -5,9 +5,8 @@
 # Scenario:        apps/src/tests/single-feature-tests/tabs/test-tabs-item-icon/scenario.md ("Steps - Android")
 # iOS has a different tab set and its own flow: test-tabs-item-icon-ios.yaml
 #
-# Covers Android scenario steps 1, 2 and 4. Step 3 (keyboard Tab-key focus turns the focused
-# icon dark blue via focused.tabBarItemIconColor) is MANUAL — it needs a hardware keyboard focus
-# traversal the runner cannot drive deterministically.
+# Covers every "Steps - Android" section (steps are numbered per section and referenced below as
+# "<section> <n>").
 #
 # Evidence model (icon glyphs and tints are pixels, which structural tooling cannot read):
 #   - Which tab is selected: `await: { visible: { text: … } }` on that tab's CONTENT heading
@@ -18,7 +17,11 @@
 #     selectable tab bar container, so it crops on that tab's band, an invisible view covering
 #     the bottom third of the screen above the system navigation bar (TabBarBand, ids
 #     test-tabs-item-icon-{drawable,image}-tab-bar-band; only the tab bar in frame).
-#   - Step 4 "swap consistently on selection" re-uses the same snapshot names across the
+#   - Keyboard focus (Color settings for different states 2): a `keyboard` Tab key press moves
+#     focus from the selected Image tab to DrawableResource (the first press always lands there),
+#     and the focused-state snapshot shows its icon dark blue while Image stays red. The next tap
+#     leaves keyboard navigation, so the stability snapshots carry no focus state.
+#   - Stability check 1 "swap consistently on selection" re-uses the same snapshot names across the
 #     stability switches: each re-selection must reproduce the earlier capture exactly.
 #
 # Selectors: tab bar items are tapped by their exact title text. A Material indicator id
@@ -57,23 +60,28 @@ steps:
   - await: { visible: { text: Drawable Resource }, timeout: 10000 }
   - await: { idle: true }
 
-  # --- Scenario step 1: default selection and system colors ---
-  - echo: "BASELINE (scenario step 1) — two tabs (DrawableResource, Image); DrawableResource selected with the sym_call_incoming icon; both tabs' icons and titles in system theme color"
+  # --- Default color settings 1: default selection and system colors ---
+  - echo: "BASELINE (Default color settings 1) — two tabs (DrawableResource, Image); DrawableResource selected with the sym_call_incoming icon; both tabs' icons and titles in system theme color"
   - await: { visible: { text: { matches: '^Image$' } }, timeout: 10000 }
   - snapshot: { name: drawable-selected, cropOn: { id: test-tabs-item-icon-drawable-tab-bar-band }, maxMismatch: 0.01 }
 
-  # --- Scenario step 2: per-state tabBarItemIconColor ---
-  - echo: "Scenario step 2 — tap Image: icon swaps outline -> filled, selected icon RED (selected.tabBarItemIconColor); unselected DrawableResource icon becomes sym_call_missed in GREEN (normal.tabBarItemIconColor)"
+  # --- Color settings for different states 1: per-state tabBarItemIconColor ---
+  - echo: "Color settings for different states 1 — tap Image: icon swaps outline -> filled, selected icon RED (selected.tabBarItemIconColor); unselected DrawableResource icon becomes sym_call_missed in GREEN (normal.tabBarItemIconColor)"
   - tap: { text: Image }
   - await: { visible: { text: Image Source }, timeout: 10000 }
   - await: { idle: true }
   - wait: 700 # let the tab-selection ripple / indicator animation settle before capturing
   - snapshot: { name: image-selected, cropOn: { id: test-tabs-item-icon-image-tab-bar-band }, maxMismatch: 0.01 }
 
-  - echo: "MANUAL (scenario step 3): keyboard Tab-key focus turns the focused tab icon dark blue (focused.tabBarItemIconColor) while the selected icon stays red"
+  # --- Color settings for different states 2: keyboard focus uses focused.tabBarItemIconColor ---
+  - echo: "Color settings for different states 2 — press the keyboard Tab key: focus moves to DrawableResource, its icon turns DARK BLUE (focused.tabBarItemIconColor) while the selected Image icon stays red"
+  - { tool: keyboard, args: { key: tab } }
+  - await: { idle: true }
+  - wait: 700 # let the focus highlight settle before capturing
+  - snapshot: { name: image-selected-drawable-focused, cropOn: { id: test-tabs-item-icon-image-tab-bar-band }, maxMismatch: 0.01 }
 
-  # --- Scenario step 4: stability — repeated switching reproduces both states exactly ---
-  - echo: "Scenario step 4 — stability: switch between the two tabs a few times; glyph swap and colors (red selected Image, green unselected DrawableResource) must reproduce exactly each time"
+  # --- Stability check 1: stability — repeated switching reproduces both states exactly ---
+  - echo: "Stability check 1 — switch between the two tabs a few times; glyph swap and colors (red selected Image, green unselected DrawableResource) must reproduce exactly each time"
   - tap: { text: DrawableResource }
   - await: { visible: { text: Drawable Resource }, timeout: 10000 }
   - await: { idle: true }
