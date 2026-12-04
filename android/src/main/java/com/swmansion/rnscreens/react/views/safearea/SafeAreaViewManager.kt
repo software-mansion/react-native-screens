@@ -2,7 +2,6 @@
 // https://github.com/AppAndFlow/react-native-safe-area-context/tree/v5.6.1
 package com.swmansion.rnscreens.react.views.safearea
 
-import com.facebook.react.bridge.JSApplicationIllegalArgumentException
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.uimanager.ReactStylesDiffMap
@@ -12,7 +11,6 @@ import com.facebook.react.uimanager.ViewGroupManager
 import com.facebook.react.uimanager.ViewManagerDelegate
 import com.facebook.react.viewmanagers.RNSSafeAreaViewManagerDelegate
 import com.facebook.react.viewmanagers.RNSSafeAreaViewManagerInterface
-import com.swmansion.rnscreens.core.common.safearea.InsetType
 
 @ReactModule(name = SafeAreaViewManager.REACT_CLASS)
 class SafeAreaViewManager :
@@ -40,21 +38,6 @@ class SafeAreaViewManager :
         value: String?,
     ) {
         view.setIsMarginMode(value == "margin")
-    }
-
-    override fun setInsetType(
-        view: SafeAreaView,
-        value: String?,
-    ) {
-        val insetType =
-            when (value) {
-                null, "all" -> InsetType.ALL
-                "system" -> InsetType.SYSTEM
-                "interface" -> InsetType.INTERFACE
-                else -> throw JSApplicationIllegalArgumentException("Unknown inset type $value")
-            }
-
-        view.setInsetType(insetType)
     }
 
     override fun updateState(
