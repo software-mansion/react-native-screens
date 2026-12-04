@@ -1,0 +1,288 @@
+import React, { useCallback, useContext, useRef, useState } from 'react';
+import type { ColorValue, NativeSyntheticEvent } from 'react-native';
+import { Button, ScrollView, StyleSheet, Text } from 'react-native';
+import {
+  Provenance,
+  Stack,
+  type StackNavStateChangedEvent,
+  type StackNavStateRequest,
+  type StackNavStateRequestRejectedEvent,
+} from 'react-native-screens';
+import { createScenario } from '@apps/tests/shared/helpers';
+import { Colors } from '@apps/shared/styling';
+import { scenarioDescription } from './scenario-description';
+
+// Screens rendered in the host. Only the keys in the confirmed stack are in the
+// stack; the others are rendered but not shown, ready to be pushed.
+const RENDERED_SCREEN_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
+const INITIAL_STACK = ['A', 'B', 'C'];
+const LOG_LENGTH = 8;
+
+const SCREEN_COLORS: Record<string, ColorValue> = {
+  A: Colors.YellowLight100,
+  B: Colors.BlueLight100,
+  C: Colors.RedLight100,
+  D: Colors.GreenLight100,
+  E: Colors.PurpleLight100,
+  F: Colors.cardBackground,
+};
+
+type ConfirmedState = { stack: string[]; provenance: number };
+
+type ScenarioContextPayload = {
+  confirmedState: ConfirmedState | null;
+  log: string[];
+  request: (label: string, stack: string[]) => void;
+};
+
+const ScenarioContext = React.createContext<ScenarioContextPayload | null>(
+  null,
+);
+
+function useScenarioContext(): ScenarioContextPayload {
+  const context = useContext(ScenarioContext);
+  if (context === null) {
+    throw new Error('[Test] ScenarioContext is missing');
+  }
+  return context;
+}
+
+/**
+ * Returns `count` rendered screen keys that are not in `stack`, or `null` if
+ * there are not enough of them.
+ */
+function unusedKeys(stack: string[], count: number): string[] | null {
+  const keys = RENDERED_SCREEN_KEYS.filter(key => !stack.includes(key));
+  return keys.length >= count ? keys.slice(0, count) : null;
+}
+
+type Operation = {
+  title: string;
+  // Returns the target stack, or `null` if the operation does not apply to the
+  // current stack.
+  target: (stack: string[]) => string[] | null;
+};
+
+const OPERATIONS: Operation[] = [
+  {
+    title: 'Push 1',
+    target: stack => {
+      const keys = unusedKeys(stack, 1);
+      return keys && [...stack, ...keys];
+    },
+  },
+  {
+    title: 'Push 2 (multi-push)',
+    target: stack => {
+      const keys = unusedKeys(stack, 2);
+      return keys && [...stack, ...keys];
+    },
+  },
+  {
+    title: 'Pop 1',
+    target: stack => (stack.length > 1 ? stack.slice(0, -1) : null),
+  },
+  {
+    title: 'Pop 2 (multi-pop)',
+    target: stack => (stack.length > 2 ? stack.slice(0, -2) : null),
+  },
+  {
+    title: 'Pop to root',
+    target: stack => (stack.length > 1 ? stack.slice(0, 1) : null),
+  },
+  {
+    title: 'Replace the top',
+    target: stack => {
+      const keys = unusedKeys(stack, 1);
+      return keys && [...stack.slice(0, -1), ...keys];
+    },
+  },
+  {
+    title: 'Reset to 1 new screen',
+    target: stack => unusedKeys(stack, 1),
+  },
+  {
+    title: 'Replace the root only',
+    target: stack => {
+      const keys = unusedKeys(stack, 1);
+      return keys && stack.length > 1 ? [...keys, ...stack.slice(1)] : null;
+    },
+  },
+  {
+    title: 'Remove the screen below the top',
+    target: stack =>
+      stack.length > 1 ? [...stack.slice(0, -2), ...stack.slice(-1)] : null,
+  },
+  {
+    title: 'Insert 1 below the top',
+    target: stack => {
+      const keys = unusedKeys(stack, 1);
+      return keys && [...stack.slice(0, -1), ...keys, ...stack.slice(-1)];
+    },
+  },
+  {
+    title: 'Insert 2 at the bottom',
+    target: stack => {
+      const keys = unusedKeys(stack, 2);
+      return keys && [...keys, ...stack];
+    },
+  },
+];
+
+function ControlPanel({ screenKey }: { screenKey: string }) {
+  const { confirmedState, log, request } = useScenarioContext();
+  const stack = confirmedState?.stack ?? [];
+
+  return (
+    <ScrollView
+      style={[styles.container, { backgroundColor: SCREEN_COLORS[screenKey] }]}
+      contentContainerStyle={styles.content}>
+      <Text style={styles.heading}>Screen {screenKey}</Text>
+      <Text testID="confirmed-state" style={styles.text}>
+        Confirmed stack: [{stack.join(', ')}], provenance:{' '}
+        {confirmedState?.provenance ?? Provenance.INITIAL}
+      </Text>
+
+      <Text style={styles.subheading}>Operations</Text>
+      {OPERATIONS.map(operation => {
+        const target = operation.target(stack);
+        return (
+          <Button
+            key={operation.title}
+            title={
+              target
+                ? `${operation.title} → [${target.join(', ')}]`
+                : `${operation.title} (not possible)`
+            }
+            disabled={target === null}
+            onPress={() => target && request(operation.title, target)}
+          />
+        );
+      })}
+
+      <Text style={styles.subheading}>Events (newest first)</Text>
+      {log.map((entry, index) => (
+        <Text key={`${index}-${entry}`} style={styles.log}>
+          {entry}
+        </Text>
+      ))}
+    </ScrollView>
+  );
+}
+
+function TestStackNavStateRequestOperations() {
+  const nextRequestIdRef = useRef(1);
+  const [navStateRequest, setNavStateRequest] = useState<StackNavStateRequest>(
+    () => ({
+      requestId: nextRequestIdRef.current++,
+      stack: INITIAL_STACK,
+      baseProvenance: Provenance.INITIAL,
+    }),
+  );
+  const [confirmedState, setConfirmedState] = useState<ConfirmedState | null>(
+    null,
+  );
+  const [log, setLog] = useState<string[]>([]);
+
+  const appendLog = useCallback((entry: string) => {
+    console.log(`[TestStackNavStateRequestOperations] ${entry}`);
+    setLog(previous => [entry, ...previous].slice(0, LOG_LENGTH));
+  }, []);
+
+  const request = useCallback(
+    (label: string, stack: string[]) => {
+      const requestId = nextRequestIdRef.current++;
+      const baseProvenance = confirmedState?.provenance ?? Provenance.INITIAL;
+      appendLog(
+        `request ${requestId} (${label}): [${stack.join(
+          ', ',
+        )}], base ${baseProvenance}`,
+      );
+      setNavStateRequest({ requestId, stack, baseProvenance });
+    },
+    [appendLog, confirmedState],
+  );
+
+  const onNavStateChanged = useCallback(
+    ({ nativeEvent }: NativeSyntheticEvent<StackNavStateChangedEvent>) => {
+      appendLog(
+        `changed: [${nativeEvent.stack.join(', ')}], provenance ${
+          nativeEvent.provenance
+        }, ${nativeEvent.actionOrigin}`,
+      );
+      setConfirmedState({
+        stack: nativeEvent.stack,
+        provenance: nativeEvent.provenance,
+      });
+    },
+    [appendLog],
+  );
+
+  const onNavStateRequestRejected = useCallback(
+    ({
+      nativeEvent,
+    }: NativeSyntheticEvent<StackNavStateRequestRejectedEvent>) => {
+      appendLog(
+        `rejected (${
+          nativeEvent.rejectionReason
+        }): [${nativeEvent.rejectedStack.join(
+          ', ',
+        )}]; current [${nativeEvent.stack.join(', ')}]`,
+      );
+    },
+    [appendLog],
+  );
+
+  const contextPayload: ScenarioContextPayload = {
+    confirmedState,
+    log,
+    request,
+  };
+
+  return (
+    <ScenarioContext.Provider value={contextPayload}>
+      <Stack.Host
+        navStateRequest={navStateRequest}
+        onNavStateChanged={onNavStateChanged}
+        onNavStateRequestRejected={onNavStateRequestRejected}>
+        {RENDERED_SCREEN_KEYS.map(screenKey => (
+          <Stack.Screen key={screenKey} screenKey={screenKey}>
+            <ControlPanel screenKey={screenKey} />
+            <Stack.HeaderConfig title={`Screen ${screenKey}`} />
+          </Stack.Screen>
+        ))}
+      </Stack.Host>
+    </ScenarioContext.Provider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  content: {
+    padding: 20,
+    gap: 4,
+  },
+  heading: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  subheading: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginTop: 12,
+  },
+  text: {
+    color: 'gray',
+  },
+  log: {
+    fontFamily: 'Courier',
+    fontSize: 12,
+  },
+});
+
+export default createScenario(
+  TestStackNavStateRequestOperations,
+  scenarioDescription,
+);
