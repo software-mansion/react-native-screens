@@ -65,12 +65,20 @@ inline Style::Length applyInset(
     Style::Length fallbackValue,
     EdgeMode edgeMode,
     float inset) {
-  if (edgeMode == EdgeMode::Off || inset <= 0) {
+  if (edgeMode == EdgeMode::Off) {
     return styleValue;
   }
 
   const float stylePoints =
       pointsOrZero(firstDefined(styleValue, fallbackValue));
+  if (inset <= 0) {
+    // Without an inset the style value stays, also when it is not in points.
+    // Only `maximum` changes it: a negative value becomes 0.
+    const bool isNegativeUnderMaximum =
+        edgeMode == EdgeMode::Maximum && stylePoints < 0;
+    return isNegativeUnderMaximum ? Style::Length::points(0) : styleValue;
+  }
+
   const float edgePoints = edgeMode == EdgeMode::Maximum
       ? std::max(stylePoints, inset)
       : stylePoints + inset;
