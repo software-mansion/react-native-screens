@@ -19,6 +19,8 @@ import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.InsetType
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.WindowInsetsFrame
+import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
 
@@ -32,10 +34,22 @@ class SafeAreaView(
     OnInterfaceInsetsChangeListener,
     SafeAreaProvider {
     private var provider = WeakReference<SafeAreaProvider>(null)
+    private var windowInsetsFrame = WeakReference<View>(null)
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
-    private var currentInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
-    private var currentSystemInsets: EdgeInsets = EdgeInsets.ZERO
+
+    // Measured from the edges of the provider.
+    private var providerInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
+
+    // Measured from the edges of the window.
+    private var windowSystemInsets: EdgeInsets = EdgeInsets.ZERO
+
+    // The part of providerInterfaceInsets that overlaps this view.
+    private var overlappingInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
+
+    // The larger of the interface and the system insets that overlap this view.
+    private var shadowStateInsets: EdgeInsets = EdgeInsets.ZERO
     private var needsInsetsUpdate = false
+    private var isMarginMode = false
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
     private var insetType: InsetType = InsetType.ALL
@@ -61,6 +75,8 @@ class SafeAreaView(
         // the prop setters cause no dispatch of the insets.
         requestApplyInsets()
 
+        windowInsetsFrame = WeakReference(findAncestorWindowInsetsFrame())
+
         val newProvider = findAncestorProvider()
         if (newProvider == null) {
             super.onAttachedToWindow()
@@ -69,15 +85,14 @@ class SafeAreaView(
 
         newProvider.addOnInterfaceInsetsChangeListener(this)
         provider = WeakReference(newProvider)
-
-        currentInterfaceInsets = newProvider.getInterfaceInsets()
-        updateInsets()
+        providerInterfaceInsets = newProvider.getInterfaceInsets()
 
         super.onAttachedToWindow()
     }
 
     override fun onDetachedFromWindow() {
         provider.get()?.removeOnInterfaceInsetsChangeListener(this)
+        windowInsetsFrame.clear()
 
         viewTreeObserver.removeOnPreDrawListener(this)
         super.onDetachedFromWindow()
@@ -110,14 +125,7 @@ class SafeAreaView(
     }
 
     override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
-        if (newInterfaceInsets != currentInterfaceInsets) {
-            currentInterfaceInsets = newInterfaceInsets
-
-            if (insetType.containsInterface()) {
-                needsInsetsUpdate = true
-            }
-            notifyInterfaceInsetsChangeListeners()
-        }
+        providerInterfaceInsets = newInterfaceInsets
     }
 
     override fun addOnInterfaceInsetsChangeListener(listener: OnInterfaceInsetsChangeListener) {
@@ -130,17 +138,17 @@ class SafeAreaView(
 
     override fun getInterfaceInsets(): EdgeInsets {
         if (!insetType.containsInterface()) {
-            return currentInterfaceInsets
+            return overlappingInterfaceInsets
         }
 
         val isLeftSelected = (if (isRtl) edges?.end else edges?.start) ?: false
         val isRightSelected = (if (isRtl) edges?.start else edges?.end) ?: false
 
         return EdgeInsets(
-            if (isLeftSelected) 0.0f else currentInterfaceInsets.left,
-            if (edges?.top ?: false) 0.0f else currentInterfaceInsets.top,
-            if (isRightSelected) 0.0f else currentInterfaceInsets.right,
-            if (edges?.bottom ?: false) 0.0f else currentInterfaceInsets.bottom,
+            if (isLeftSelected) 0.0f else overlappingInterfaceInsets.left,
+            if (edges?.top ?: false) 0.0f else overlappingInterfaceInsets.top,
+            if (isRightSelected) 0.0f else overlappingInterfaceInsets.right,
+            if (edges?.bottom ?: false) 0.0f else overlappingInterfaceInsets.bottom,
         )
     }
 
@@ -153,18 +161,10 @@ class SafeAreaView(
         view: View,
         insets: WindowInsetsCompat,
     ): WindowInsetsCompat {
-        val newSystemInsets =
+        windowSystemInsets =
             EdgeInsets.fromInsets(
                 insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()),
             )
-
-        if (newSystemInsets != currentSystemInsets) {
-            currentSystemInsets = newSystemInsets
-
-            if (insetType.containsSystem()) {
-                needsInsetsUpdate = true
-            }
-        }
 
         var shouldConsumeDisplayCutout = false
         var consumedInsets =
@@ -208,19 +208,68 @@ class SafeAreaView(
     }
 
     private fun updateInsetsIfNeeded() {
-        if (needsInsetsUpdate) {
+        if (getStateWrapper() == null) {
+            return
+        }
+
+        val margin = appliedMargin()
+
+        val providerView = provider.get() as? View
+        val interfaceInsets =
+            providerView?.let { providerInterfaceInsets.overlapping(this, it, margin) } ?: providerInterfaceInsets
+        if (interfaceInsets != overlappingInterfaceInsets) {
+            overlappingInterfaceInsets = interfaceInsets
+            notifyInterfaceInsetsChangeListeners()
+        }
+
+        val systemInsets = overlappingSystemInsets(margin)
+        val insets =
+            EdgeInsets.max(
+                if (insetType.containsInterface()) interfaceInsets else EdgeInsets.ZERO,
+                if (insetType.containsSystem()) systemInsets else EdgeInsets.ZERO,
+            )
+
+        if (insets != shadowStateInsets || needsInsetsUpdate) {
             needsInsetsUpdate = false
-            updateInsets()
+            shadowStateInsets = insets
+            updateState(insets)
         }
     }
 
-    private fun updateInsets() {
-        val safeAreaInsets =
-            EdgeInsets.max(
-                if (insetType.containsInterface()) currentInterfaceInsets else EdgeInsets.ZERO,
-                if (insetType.containsSystem()) currentSystemInsets else EdgeInsets.ZERO,
-            )
+    private fun overlappingSystemInsets(margin: EdgeInsets): EdgeInsets {
+        val insetsFromWindow = windowSystemInsets.overlapping(this, rootView, margin)
+        val frame = windowInsetsFrame.get() ?: return insetsFromWindow
 
+        // The frame can end outside the window. Then the insets are measured from its edges.
+        return EdgeInsets.min(insetsFromWindow, windowSystemInsets.overlapping(this, frame, margin))
+    }
+
+    private fun findAncestorWindowInsetsFrame(): View? {
+        var ancestor = parent
+        while (ancestor != null && ancestor !is WindowInsetsFrame) {
+            ancestor = ancestor.parent
+        }
+        return ancestor as? View
+    }
+
+    // In margin mode the insets move the frame. The position for the insets is the one without them.
+    private fun appliedMargin(): EdgeInsets {
+        if (!isMarginMode) {
+            return EdgeInsets.ZERO
+        }
+
+        val isLeftSelected = (if (isRtl) edges?.end else edges?.start) ?: false
+        val isRightSelected = (if (isRtl) edges?.start else edges?.end) ?: false
+
+        return EdgeInsets(
+            if (isLeftSelected) shadowStateInsets.left else 0.0f,
+            if (edges?.top ?: false) shadowStateInsets.top else 0.0f,
+            if (isRightSelected) shadowStateInsets.right else 0.0f,
+            if (edges?.bottom ?: false) shadowStateInsets.bottom else 0.0f,
+        )
+    }
+
+    private fun updateState(safeAreaInsets: EdgeInsets) {
         val stateWrapper = getStateWrapper()
         if (stateWrapper != null) {
             val insets = Arguments.createMap()
@@ -263,6 +312,10 @@ class SafeAreaView(
         notifyInterfaceInsetsChangeListeners()
     }
 
+    fun setIsMarginMode(isMarginMode: Boolean) {
+        this.isMarginMode = isMarginMode
+    }
+
     fun setInsetType(insetType: InsetType) {
         this.insetType = insetType
         requestApplyInsets()
@@ -275,6 +328,8 @@ class SafeAreaView(
     }
 
     override fun onPreDraw(): Boolean {
+        // A view between this one and the provider can move without a change of this view's frame,
+        // so the position is read before each draw.
         updateInsetsIfNeeded()
         return true
     }

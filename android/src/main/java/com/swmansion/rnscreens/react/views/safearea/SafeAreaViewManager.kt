@@ -35,11 +35,12 @@ class SafeAreaViewManager :
         }
     }
 
-    // Applied by the shared shadow node, nothing to do on the view.
     override fun setMode(
         view: SafeAreaView,
         value: String?,
-    ) = Unit
+    ) {
+        view.setIsMarginMode(value == "margin")
+    }
 
     override fun setInsetType(
         view: SafeAreaView,

@@ -6,7 +6,8 @@ export const scenarioDescription: ScenarioDescription = {
   details:
     'Tests the top and bottom insets a SafeAreaView applies on a Stack v5 ' +
     'screen below an inline header, small and large, without a list and ' +
-    'with a list that collapses the large header while it is scrolled.',
+    'with a list that collapses the large header while it is scrolled, and ' +
+    'with the bottom SafeAreaView above the bottom of the content.',
   platforms: ['android'],
   devices: ['android-phone'],
   osVersions: {
