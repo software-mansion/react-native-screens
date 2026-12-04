@@ -1,15 +1,18 @@
 import type { ScenarioGroup } from '@apps/tests/shared/helpers';
 import TestSavStackSavBelowHeaderSavInStackIOS from './test-sav-stack-sav-below-header-sav-in-stack-ios';
 import TestSavStackSavBelowInlineHeaderSavInStackAndroid from './test-sav-stack-sav-below-inline-header-sav-in-stack-android';
+import TestSavStackSavBelowOverlayHeaderSavInStackAndroid from './test-sav-stack-sav-below-overlay-header-sav-in-stack-android';
 import TestSavStackSavFollowsHeaderSavInStackIOS from './test-sav-stack-sav-follows-header-sav-in-stack-ios';
 
 export { default as TestSavStackSavBelowHeaderSavInStackIOS } from './test-sav-stack-sav-below-header-sav-in-stack-ios';
 export { default as TestSavStackSavBelowInlineHeaderSavInStackAndroid } from './test-sav-stack-sav-below-inline-header-sav-in-stack-android';
+export { default as TestSavStackSavBelowOverlayHeaderSavInStackAndroid } from './test-sav-stack-sav-below-overlay-header-sav-in-stack-android';
 export { default as TestSavStackSavFollowsHeaderSavInStackIOS } from './test-sav-stack-sav-follows-header-sav-in-stack-ios';
 
 const scenarios = {
   TestSavStackSavBelowHeaderSavInStackIOS,
   TestSavStackSavBelowInlineHeaderSavInStackAndroid,
+  TestSavStackSavBelowOverlayHeaderSavInStackAndroid,
   TestSavStackSavFollowsHeaderSavInStackIOS,
 };
 
