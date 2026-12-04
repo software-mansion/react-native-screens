@@ -8,7 +8,6 @@ import type {
   ViewProps,
 } from 'react-native';
 
-type InsetType = 'all' | 'system' | 'interface';
 type Mode = 'padding' | 'margin';
 type EdgeMode = 'off' | 'additive' | 'maximum';
 
@@ -22,8 +21,6 @@ export interface NativeProps extends ViewProps {
       }>
     | undefined;
   mode?: CT.WithDefault<Mode, 'padding'>;
-  // Android-only
-  insetType?: CT.WithDefault<InsetType, 'all'>;
 }
 
 export default codegenNativeComponent<NativeProps>('RNSSafeAreaView', {
