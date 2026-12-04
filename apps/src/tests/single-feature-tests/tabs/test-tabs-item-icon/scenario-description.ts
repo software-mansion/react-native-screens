@@ -25,7 +25,8 @@ export const scenarioDescription: ScenarioDescription = {
     'android-phone':
       'Portrait orientation; it is the primary verification surface (stacked layout).',
   },
-  e2eCoverage: 'full',
-  e2eCoverageDetails: 'Covered by Argent screenshot tests.',
+  e2eCoverage: 'incomplete',
+  e2eCoverageDetails:
+    'Argent screenshot tests run on iPhone 17 (iOS 27.0) and Pixel 7 (API 34). The iOS 18 vs 26 differences (unselected icon color, selected title color, unselected Image icon color) need a manual run on iOS 18.6 and iOS 26.5.',
   smokeTest: false,
 };

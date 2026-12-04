@@ -6,7 +6,7 @@
 | ------------ | --------------------- |
 | Key          | `test-tabs-item-icon` |
 | Platforms    | iOS, Android          |
-| E2E coverage | Full                  |
+| E2E coverage | Incomplete            |
 | Smoke test   | No                    |
 
 | Device        | Test on            | Setup                                                                          |
@@ -14,7 +14,7 @@
 | iPhone        | iOS 18.6, iOS 26.5 | Portrait orientation; it is the primary verification surface (stacked layout). |
 | Android phone | API Level 36       | Portrait orientation; it is the primary verification surface (stacked layout). |
 
-**E2E coverage details:** Covered by Argent screenshot tests.
+**E2E coverage details:** Argent screenshot tests run on iPhone 17 (iOS 27.0) and Pixel 7 (API 34). The iOS 18 vs 26 differences (unselected icon color, selected title color, unselected Image icon color) need a manual run on iOS 18.6 and iOS 26.5.
 
 <!-- scenario-metadata:end -->
 

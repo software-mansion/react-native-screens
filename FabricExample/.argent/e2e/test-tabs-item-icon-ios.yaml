@@ -19,9 +19,9 @@
 #     UITabBar (accessibility label "Tab Bar") so the tab content stays out of frame.
 #   - Re-selection reproduces with no glitch (Override 2) and the forward leg of the stability
 #     cycle (Stability check 1) re-use the same snapshot names: each re-selection repeats the SAME predecessor tab
-#     as the first capture. The liquid-glass selection pill is path-dependent, so the reverse leg
-#     is identity-gated only and the final Tint state (reached from Override, not from app start)
-#     gets its own name, tint-after-cycle.
+#     as the first capture. The liquid-glass selection pill is path-dependent, so every reverse-leg
+#     state (reached from a different predecessor tab) gets its own name: xcasset-reverse-selected,
+#     override-reverse-selected and tint-after-cycle.
 #
 # Selectors: tab bar items are tapped by their exact title text; exact text outranks the
 # substring matches in the tab content headings and hints.
@@ -104,7 +104,7 @@ steps:
   - wait: 700 # liquid-glass pill settle, see header
   - snapshot: { name: image-selected, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
 
-  # --- Stability check 1: stability — cycle forward (pixel-proof via name re-use), then reverse ---
+  # --- Stability check 1: stability — cycle forward (pixel-proof via name re-use), then reverse (own names) ---
   - echo: "Stability check 1 — cycle Tint -> Override -> Xcasset -> Image (each state must match its earlier baseline), then reverse Image -> Xcasset -> Override -> Tint; no crash, freeze or artifact"
   - tap: { text: Tint }
   - await: { visible: { text: Template Image (Host Tint) }, timeout: 10000 }
@@ -127,9 +127,13 @@ steps:
   - tap: { text: Xcasset }
   - await: { visible: { text: Asset Catalog Image (Host Tint) }, timeout: 10000 }
   - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: xcasset-reverse-selected, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
   - tap: { text: Override }
   - await: { visible: { text: SF Symbol (Tint Color Override) }, timeout: 10000 }
   - await: { idle: true }
+  - wait: 700 # liquid-glass pill settle, see header
+  - snapshot: { name: override-reverse-selected, cropOn: { text: { matches: '^Tab Bar$' } }, maxMismatch: 0.01 }
   - tap: { text: Tint }
   - await: { visible: { text: Template Image (Host Tint) }, timeout: 10000 }
   - await: { idle: true }
