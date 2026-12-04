@@ -12,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)headerItemMenuDidUpdateFromCommandWithId:(NSString *)itemId;
 
-- (void)headerItemSpacerDidInvalidate;
+- (void)headerItemSpacerDidInvalidate:(UIView *)headerItemSpacer;
 
 @end
 

@@ -44,6 +44,9 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   RNSStackHeaderConfigShadowStateProxy *_Nonnull _shadowStateProxy;
   RNSStackHeaderConfigEventEmitter *_Nonnull _reactEventEmitter;
   NSMutableArray<id> *_children;
+  // Rebuilds wait for the end of the mounting transaction, so that the navigation bar never shows a state from the
+  // middle of it, e.g. an item that is moved and therefore unmounted and mounted again.
+  BOOL _needsRebuild;
   // Children unmounted in the current mounting transaction. React moves a child by unmounting and mounting it again.
   NSMutableSet<UIView *> *_childrenUnmountedInTransaction;
 }
@@ -115,6 +118,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 {
   if (self.window != nil) {
     [[self requireNavigationController] setNavigationBarFrameChangeDelegate:self];
+    _needsRebuild = NO;
     [self.headerCoordinator rebuild];
   }
   [super didMoveToWindow];
@@ -142,7 +146,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
     ((RNSStackHeaderItemSpacerComponentView *)childComponentView).invalidationDelegate = self;
   }
 
-  [self.headerCoordinator rebuild];
+  _needsRebuild = YES;
 }
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
@@ -157,7 +161,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 
   [_children removeObjectAtIndex:index];
   [_childrenUnmountedInTransaction addObject:childComponentView];
-  [self.headerCoordinator rebuild];
+  _needsRebuild = YES;
 }
 
 #pragma mark - RCTMountingTransactionObserving
@@ -165,10 +169,10 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 - (void)mountingTransactionDidMount:(const facebook::react::MountingTransaction &)transaction
                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
 {
-  if (_childrenUnmountedInTransaction.count > 0) {
-    [_childrenUnmountedInTransaction removeAllObjects];
-    // Not on unmount: a moved item is unmounted and mounted again in one transaction, and is back in the header now.
-    [self.headerCoordinator removeTrackersOfRemovedItems];
+  [_childrenUnmountedInTransaction removeAllObjects];
+  if (_needsRebuild) {
+    _needsRebuild = NO;
+    [self.headerCoordinator rebuild];
   }
 }
 
@@ -181,7 +185,9 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
     [self.headerCoordinator rebuild];
     return;
   }
-  [self.headerCoordinator rebuildItemWithId:itemId];
+  if (![self.headerCoordinator updateItemWithId:itemId]) {
+    _needsRebuild = YES;
+  }
 }
 
 - (void)headerItemMenuDidChangeWithId:(NSString *)itemId
@@ -209,9 +215,10 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   [self.headerCoordinator reapplyMenuForItemWithId:itemId];
 }
 
-- (void)headerItemSpacerDidInvalidate
+- (void)headerItemSpacerDidInvalidate:(UIView *)headerItemSpacer
 {
-  [self.headerCoordinator rebuild];
+  [self.headerCoordinator invalidateSpacer:(RNSStackHeaderItemSpacerComponentView *)headerItemSpacer];
+  _needsRebuild = YES;
 }
 
 #pragma mark - RNSStackHeaderEventsDelegate

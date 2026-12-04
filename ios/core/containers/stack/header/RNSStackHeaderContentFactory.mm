@@ -33,43 +33,58 @@
                             withHeaderEventsDelegate:(id<RNSStackHeaderEventsDelegate>)headerEventsDelegate
                                      withImageLoader:(id<RNSImageLoading>)imageLoader
 {
-  UIBarButtonItem *barButtonItem;
+  UIBarButtonItem *barButtonItem = [UIBarButtonItem new];
+  [self updateLabelBarButtonItem:barButtonItem
+                   forHeaderItem:item
+        withHeaderEventsDelegate:headerEventsDelegate
+                 withImageLoader:imageLoader];
+  return barButtonItem;
+}
+
++ (void)updateLabelBarButtonItem:(UIBarButtonItem *)barButtonItem
+                   forHeaderItem:(id<RNSStackHeaderItemDataProviding>)item
+        withHeaderEventsDelegate:(id<RNSStackHeaderEventsDelegate>)headerEventsDelegate
+                 withImageLoader:(id<RNSImageLoading>)imageLoader
+{
   if (item.respondsToOnPress) {
     __weak id<RNSStackHeaderEventsDelegate> weakDelegate = headerEventsDelegate;
     NSString *itemId = item.itemId;
-    UIAction *pressAction = [UIAction actionWithTitle:item.title
-                                                image:nil
-                                           identifier:nil
-                                              handler:^(__kindof UIAction *_Nonnull action) {
-                                                [weakDelegate didPressHeaderItem:itemId];
-                                              }];
-    barButtonItem = [[UIBarButtonItem alloc] initWithPrimaryAction:pressAction];
+    barButtonItem.primaryAction = [UIAction actionWithTitle:item.title
+                                                      image:nil
+                                                 identifier:nil
+                                                    handler:^(__kindof UIAction *_Nonnull action) {
+                                                      [weakDelegate didPressHeaderItem:itemId];
+                                                    }];
   } else {
-    barButtonItem = [[UIBarButtonItem alloc] initWithTitle:item.title
-                                                     style:UIBarButtonItemStylePlain
-                                                    target:nil
-                                                    action:nil];
+    barButtonItem.primaryAction = nil;
   }
 
+  barButtonItem.title = item.title;
   barButtonItem.style = item.style;
   barButtonItem.tintColor = item.itemTintColor;
   barButtonItem.enabled = !item.disabled;
 
-  if (item.icon != nil) {
-    __weak UIBarButtonItem *weakBarButtonItem = barButtonItem;
-    UIImage *syncImage = [RNSStackHeaderIconResolver resolveIcon:item.icon
-                                                 withImageLoader:imageLoader
-                                            asyncCompletionBlock:^(UIImage *_Nullable image) {
-                                              if (weakBarButtonItem == nil) {
-                                                RNSLogW(@"[RNScreens] Attempt to set image on nil UIBarButtonItem");
-                                                return;
-                                              }
-                                              weakBarButtonItem.image = image;
-                                            }];
-    barButtonItem.image = syncImage ? syncImage : [RNSStackHeaderIconResolver placeholderImageForIcon:item.icon];
+  RNSStackHeaderIconData *icon = item.icon;
+  if (icon == nil) {
+    barButtonItem.image = nil;
+    return;
   }
 
-  return barButtonItem;
+  __weak UIBarButtonItem *weakBarButtonItem = barButtonItem;
+  __weak id<RNSStackHeaderItemDataProviding> weakItem = item;
+  UIImage *syncImage = [RNSStackHeaderIconResolver resolveIcon:icon
+                                               withImageLoader:imageLoader
+                                          asyncCompletionBlock:^(UIImage *_Nullable image) {
+                                            if (weakBarButtonItem == nil) {
+                                              RNSLogW(@"[RNScreens] Attempt to set image on nil UIBarButtonItem");
+                                              return;
+                                            }
+                                            if (weakItem.icon != icon) {
+                                              return;
+                                            }
+                                            weakBarButtonItem.image = image;
+                                          }];
+  barButtonItem.image = syncImage ? syncImage : [RNSStackHeaderIconResolver placeholderImageForIcon:icon];
 }
 
 + (UIView *)wrappedViewForHeaderItem:(id<RNSStackHeaderItemDataProviding>)item
@@ -94,6 +109,12 @@
   ]];
 
   return wrapperView;
+}
+
++ (nullable UIView *)wrapperViewForHeaderItem:(id<RNSStackHeaderItemDataProviding>)item
+{
+  UIView *superview = item.customView.superview;
+  return [superview isKindOfClass:RNSStackHeaderItemWrapperView.class] ? superview : nil;
 }
 
 + (UIBarButtonItem *)spacerForHeaderSpacerItem:(id<RNSStackHeaderItemSpacerDataProviding>)spacer

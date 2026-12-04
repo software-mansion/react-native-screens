@@ -4,6 +4,7 @@
 #import "RNSImageLoading.h"
 #import "RNSStackHeaderConfigDataProviding.h"
 #import "RNSStackHeaderEventsDelegate.h"
+#import "RNSStackHeaderItemSpacerDataProviding.h"
 #import "RNSStackHeaderMenuData.h"
 #import "RNSViewFrameChangeDelegate.h"
 
@@ -26,22 +27,30 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic) BOOL showsNavigationBarWithoutHeaderConfig;
 
+/**
+ * Applies the whole header configuration. A child of the header config keeps its bar button item across rebuilds;
+ * bar button items are built only for new children and for the ones dropped by `updateItemWithId:` or
+ * `invalidateSpacer:`. Drops the toggle state of the items that are no longer in the header, so it is to be called
+ * once the whole mounting transaction is applied: React moves an item by removing its view and inserting it again.
+ */
 - (void)rebuild;
 
 - (void)applyConfigProperties;
 
-- (void)rebuildItemWithId:(nullable NSString *)itemId;
+/**
+ * Applies the properties of the item to its bar button item in place. Returns NO when that is not possible: the bar
+ * button item is then dropped and the item needs a `rebuild`.
+ */
+- (BOOL)updateItemWithId:(nullable NSString *)itemId;
+
+/**
+ * Drops the bar button item of the spacer, so that the next `rebuild` builds a new one.
+ */
+- (void)invalidateSpacer:(id<RNSStackHeaderItemSpacerDataProviding>)spacer;
 
 - (void)reapplyMenuForItemWithId:(nullable NSString *)itemId;
 
 - (void)resetTrackerForItemWithId:(nullable NSString *)itemId;
-
-/**
- * Drops the toggle state of the items that are no longer in the header. To be called once the whole
- * mounting transaction is applied: React moves an item by removing its view and inserting it again,
- * and the state of such item must be kept.
- */
-- (void)removeTrackersOfRemovedItems;
 
 - (void)reapplyTitleMenu;
 
