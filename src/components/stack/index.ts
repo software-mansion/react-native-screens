@@ -35,6 +35,7 @@ export type {
   // Android
   StackPlatformIconAndroid,
   StackHeaderTypeAndroid,
+  StackHeaderPlacementAndroid,
   StackHeaderTitleHorizontalGravityAndroid,
   StackHeaderTitleVerticalGravityAndroid,
   StackHeaderCollapsedTitleGravityModeAndroid,

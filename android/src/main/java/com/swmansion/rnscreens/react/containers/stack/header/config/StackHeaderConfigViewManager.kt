@@ -16,6 +16,7 @@ import com.facebook.react.uimanager.ViewManagerDelegate
 import com.facebook.react.viewmanagers.RNSStackHeaderConfigAndroidManagerDelegate
 import com.facebook.react.viewmanagers.RNSStackHeaderConfigAndroidManagerInterface
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderCollapsedTitleGravityMode
+import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderPlacement
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderType
 import com.swmansion.rnscreens.core.containers.stack.header.toolbar.update.StackHeaderToolbarMenuElementRawUpdate
 import com.swmansion.rnscreens.react.containers.stack.header.subview.StackHeaderSubview
@@ -120,6 +121,18 @@ internal open class StackHeaderConfigViewManager :
                 "medium" -> StackHeaderType.MEDIUM
                 "large" -> StackHeaderType.LARGE
                 else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid StackHeaderConfig type: $value.")
+            }
+    }
+
+    override fun setPlacement(
+        view: StackHeaderConfig,
+        value: String?,
+    ) {
+        view.placement =
+            when (value) {
+                "inline" -> StackHeaderPlacement.INLINE
+                "overlay" -> StackHeaderPlacement.OVERLAY
+                else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid StackHeaderConfig placement: $value.")
             }
     }
 
@@ -439,13 +452,6 @@ internal open class StackHeaderConfigViewManager :
         value: Boolean,
     ) {
         view.hidden = value
-    }
-
-    override fun setTransparent(
-        view: StackHeaderConfig,
-        value: Boolean,
-    ) {
-        view.transparent = value
     }
 
     override fun setBackButtonHidden(
