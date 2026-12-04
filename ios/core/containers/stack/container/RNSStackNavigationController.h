@@ -4,7 +4,6 @@
 #import "RNSContainerTransactionSupporting.h"
 #include "RNSStackNavigationBarCoordinator.h"
 #import "RNSStackNavigationState.h"
-#import "RNSStackScreenControllerProviding.h"
 
 @class RNSStackScreenController;
 @protocol RNSViewControllerViewLifecycleEventsObserver;
@@ -77,14 +76,26 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, nonnull) RNSStackNavigationBarCoordinator *navigationBarCoordinator;
 
 /**
- * Resolves the screen keys of requests to the rendered screens.
- */
-@property (nonatomic, weak, nullable) id<RNSStackScreenControllerProviding> screenControllerProvider;
-
-/**
  * Whether stale requests are rejected, see `isJsRequestBaseProvenanceStale:`. YES by default.
  */
 @property (nonatomic) BOOL rejectStaleNavigationStateUpdates;
+
+/**
+ * Makes `item` available to the container: a request may put it in the stack. The container holds the item strongly
+ * until it is removed.
+ *
+ * @returns NO if `item` is already available.
+ */
+- (BOOL)addItem:(RNSStackScreenController *)item;
+
+/**
+ * Makes `item` unavailable to the container. Removing an item that is in the stack doesn't change the stack yet.
+ *
+ * @returns NO if `item` is not available.
+ */
+- (BOOL)removeItem:(RNSStackScreenController *)item;
+
+- (void)removeAllItems;
 
 /**
  * Stores a request to evaluate in the next `commitTransaction`, after the children of the same transaction are

@@ -21,10 +21,7 @@
 
 namespace react = facebook::react;
 
-@interface RNSStackHostComponentView () <
-    RCTMountingTransactionObserving,
-    RNSStackNavigationStateObserver,
-    RNSStackScreenControllerProviding>
+@interface RNSStackHostComponentView () <RCTMountingTransactionObserving, RNSStackNavigationStateObserver>
 @end
 
 @implementation RNSStackHostComponentView {
@@ -49,7 +46,6 @@ namespace react = facebook::react;
   _props = defaultProps;
 
   _stackNavigationController = [RNSStackNavigationController new];
-  _stackNavigationController.screenControllerProvider = self;
   [[maybe_unused]] BOOL didRegisterObserver = [_stackNavigationController addNavigationStateObserver:self];
   RCTAssert(didRegisterObserver,
             @"[RNScreens] Failed to register RNSStackHostComponentView as navigation state observer");
@@ -117,6 +113,7 @@ namespace react = facebook::react;
   auto *childScreen = static_cast<RNSStackScreenComponentView *>(childComponentView);
   childScreen.stackHost = self;
   [_renderedScreens insertObject:childScreen atIndex:index];
+  [_stackNavigationController addItem:childScreen.controller];
 }
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
@@ -128,6 +125,7 @@ namespace react = facebook::react;
 
   auto *childScreen = static_cast<RNSStackScreenComponentView *>(childComponentView);
   [_renderedScreens removeObject:childScreen];
+  [_stackNavigationController removeItem:childScreen.controller];
   childScreen.stackHost = nil;
 }
 
@@ -250,18 +248,6 @@ namespace react = facebook::react;
                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
 {
   [_stackNavigationController commitTransaction];
-}
-
-#pragma mark - RNSStackScreenControllerProviding
-
-- (nullable RNSStackScreenController *)screenControllerForKey:(nonnull NSString *)screenKey
-{
-  for (RNSStackScreenComponentView *screen in _renderedScreens) {
-    if ([screen.screenKey isEqualToString:screenKey]) {
-      return screen.controller;
-    }
-  }
-  return nil;
 }
 
 #pragma mark - RNSStackNavigationStateObserver

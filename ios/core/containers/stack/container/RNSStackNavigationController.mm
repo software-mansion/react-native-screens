@@ -202,6 +202,23 @@
   [_observerRegistry emitDidUpdateStateTo:context.navState withContext:context sender:self];
 }
 
+#pragma mark - Items
+
+- (BOOL)addItem:(RNSStackScreenController *)item
+{
+  return [_stateManager addItem:item];
+}
+
+- (BOOL)removeItem:(RNSStackScreenController *)item
+{
+  return [_stateManager removeItem:item];
+}
+
+- (void)removeAllItems
+{
+  [_stateManager removeAllItems];
+}
+
 #pragma mark - Requests
 
 - (void)evaluatePendingNavigationStateUpdateRequest
@@ -212,13 +229,8 @@
   }
   _pendingNavigationStateUpdateRequest = nil;
 
-  id<RNSStackScreenControllerProviding> screenControllerProvider = _screenControllerProvider;
   RNSStackNavigationStateRequestEvaluation *evaluation =
-      [_stateManager evaluateRequest:request
-                resolvingScreensWith:^RNSStackScreenController *_Nullable(NSString *screenKey) {
-                  return [screenControllerProvider screenControllerForKey:screenKey];
-                }
-              rejectingStaleRequests:_rejectStaleNavigationStateUpdates];
+      [_stateManager evaluateRequest:request rejectingStaleRequests:_rejectStaleNavigationStateUpdates];
 
   RNSStackNavigationStateRequestRejection *rejection = evaluation.rejection;
   if (rejection != nil) {
