@@ -27,8 +27,10 @@ class SafeAreaView(
 ) : ReactViewGroup(reactContext),
     OnApplyWindowInsetsListener,
     ViewTreeObserver.OnPreDrawListener,
-    OnInterfaceInsetsChangeListener {
+    OnInterfaceInsetsChangeListener,
+    SafeAreaProvider {
     private var provider = WeakReference<SafeAreaProvider>(null)
+    private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
     private var currentInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
     private var currentSystemInsets: EdgeInsets = EdgeInsets.ZERO
     private var needsInsetsUpdate = false
@@ -83,6 +85,7 @@ class SafeAreaView(
 
             requestApplyInsets()
             needsInsetsUpdate = true
+            notifyInterfaceInsetsChangeListeners()
         }
     }
 
@@ -107,7 +110,37 @@ class SafeAreaView(
             if (insetType.containsInterface()) {
                 needsInsetsUpdate = true
             }
+            notifyInterfaceInsetsChangeListeners()
         }
+    }
+
+    override fun addOnInterfaceInsetsChangeListener(listener: OnInterfaceInsetsChangeListener) {
+        interfaceInsetsChangeListeners.add(listener)
+    }
+
+    override fun removeOnInterfaceInsetsChangeListener(listener: OnInterfaceInsetsChangeListener) {
+        interfaceInsetsChangeListeners.remove(listener)
+    }
+
+    override fun getInterfaceInsets(): EdgeInsets {
+        if (!insetType.containsInterface()) {
+            return currentInterfaceInsets
+        }
+
+        val isLeftSelected = (if (isRtl) edges?.end else edges?.start) ?: false
+        val isRightSelected = (if (isRtl) edges?.start else edges?.end) ?: false
+
+        return EdgeInsets(
+            if (isLeftSelected) 0.0f else currentInterfaceInsets.left,
+            if (edges?.top ?: false) 0.0f else currentInterfaceInsets.top,
+            if (isRightSelected) 0.0f else currentInterfaceInsets.right,
+            if (edges?.bottom ?: false) 0.0f else currentInterfaceInsets.bottom,
+        )
+    }
+
+    private fun notifyInterfaceInsetsChangeListeners() {
+        val interfaceInsets = getInterfaceInsets()
+        interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(interfaceInsets) }
     }
 
     override fun onApplyWindowInsets(
@@ -221,6 +254,7 @@ class SafeAreaView(
         // immediately after requestApplyInsets. We just set the flag to true to make sure the
         // update is eventually executed.
         needsInsetsUpdate = true
+        notifyInterfaceInsetsChangeListeners()
     }
 
     fun setInsetType(insetType: InsetType) {
@@ -231,6 +265,7 @@ class SafeAreaView(
         // immediately after requestApplyInsets. We just set the flag to true to make sure the
         // update is eventually executed, even if we set insetType to `INTERFACE`.
         needsInsetsUpdate = true
+        notifyInterfaceInsetsChangeListeners()
     }
 
     override fun onPreDraw(): Boolean {
