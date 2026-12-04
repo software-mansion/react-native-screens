@@ -1,18 +1,32 @@
 #import "RNSStackNavigationController.h"
-#import "RNSAssert.h"
 #import "RNSContainer.h"
-#import "RNSLog.h"
+#import "RNSDefines.h"
 #import "RNSParentContainerItemRegistry.h"
 #import "RNSStackNavigationBar.h"
-#import "RNSStackOperation.h"
+#import "RNSStackNavigationControllerDelegate.h"
+#import "RNSStackNavigationStateManager.h"
+#import "RNSStackNavigationStateObserverRegistry.h"
+#import "RNSStackPopGestureRecognizerDelegate.h"
 #import "RNSStackScreenController.h"
 #import "RNSViewControllerViewLifecycleEventsObserver.h"
 #import "RNSViewFrameChangeDelegate.h"
 
 @implementation RNSStackNavigationController {
-  NSMutableArray<RNSPushOperation *> *_Nonnull _pendingPushOperations;
-  NSMutableArray<RNSPopOperation *> *_Nonnull _pendingPopOperations;
+  /// The only owner of the navigation state. See the class documentation for why the stack is not `viewControllers`.
+  RNSStackNavigationStateManager *_Nonnull _stateManager;
+
+  /// YES while one of the pop overrides runs. UIKit may implement one pop method with another (observed UIKit
+  /// behaviour, not documented by Apple); only the outermost call is a transition.
+  BOOL _isHandlingNativePop;
+
+  RNSStackNavigationStateObserverRegistry *_Nonnull _observerRegistry;
   RNSParentContainerItemRegistry *_Nonnull _parentContainerRegistry;
+
+  // UIKit holds both delegates weakly.
+  RNSStackNavigationControllerDelegate *_Nonnull _navigationControllerDelegate;
+#if !TARGET_OS_TV
+  RNSStackPopGestureRecognizerDelegate *_Nonnull _popGestureRecognizerDelegate;
+#endif // !TARGET_OS_TV
 }
 
 - (instancetype)init
@@ -32,9 +46,55 @@
 
 - (void)initState
 {
-  _pendingPushOperations = [NSMutableArray array];
-  _pendingPopOperations = [NSMutableArray array];
+  _stateManager = [RNSStackNavigationStateManager new];
+  _isHandlingNativePop = NO;
+  _observerRegistry = [RNSStackNavigationStateObserverRegistry new];
   _parentContainerRegistry = [RNSParentContainerItemRegistry new];
+  _navigationControllerDelegate = [RNSStackNavigationControllerDelegate new];
+  self.delegate = _navigationControllerDelegate;
+#if !TARGET_OS_TV
+  _popGestureRecognizerDelegate = [[RNSStackPopGestureRecognizerDelegate alloc] initWithNavigationController:self];
+#endif // !TARGET_OS_TV
+}
+
+- (void)viewDidLoad
+{
+  [super viewDidLoad];
+#if !TARGET_OS_TV
+  // UIKit creates the system pop recognizers with the view.
+  for (UIGestureRecognizer *recognizer in [self systemPopGestureRecognizers]) {
+    recognizer.delegate = _popGestureRecognizerDelegate;
+  }
+#endif // !TARGET_OS_TV
+}
+
+#pragma mark - Public API
+
+- (nullable RNSStackNavigationState *)navigationState
+{
+  return _stateManager.navigationState;
+}
+
+- (BOOL)addNavigationStateObserver:(id<RNSStackNavigationStateObserver>)observer
+{
+  return [_observerRegistry addObserver:observer];
+}
+
+- (BOOL)removeNavigationStateObserver:(id<RNSStackNavigationStateObserver>)observer
+{
+  return [_observerRegistry removeObserver:observer];
+}
+
+#pragma mark - Internal API
+
+- (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance
+{
+  return [_stateManager isJsRequestBaseProvenanceStale:baseProvenance];
+}
+
+- (void)tearDown
+{
+  [_observerRegistry clear];
 }
 
 #pragma mark-- Layout
@@ -107,23 +167,6 @@
   }
 }
 
-- (BOOL)hasPendingOperations
-{
-  return _pendingPushOperations.count > 0 || _pendingPopOperations.count > 0;
-}
-
-- (void)enqueuePushOperation:(nonnull RNSStackScreenController *)screenController
-{
-  RNSPushOperation *operation = [[RNSPushOperation alloc] initWithScreenController:screenController];
-  [_pendingPushOperations addObject:operation];
-}
-
-- (void)enqueuePopOperation:(nonnull RNSStackScreenController *)screenController
-{
-  RNSPopOperation *operation = [[RNSPopOperation alloc] initWithScreenController:screenController];
-  [_pendingPopOperations addObject:operation];
-}
-
 #pragma mark - RNSContainerTransactionSupporting
 
 - (void)beginTransaction
@@ -133,45 +176,160 @@
 
 - (void)commitTransaction
 {
-  // NOTE: We consider UINavigationController.viewControllers to be part of
-  // the internal state of our stack implementation and expect it to be
-  // *synchronously* updated by UIKit while we perform our pop and push operations
-  //
-  // The assertions below work under this assumption
+  // noop
+}
 
-  if (![self hasPendingOperations]) {
+#pragma mark - Navigation state
+
+/**
+ * Commits a transition through the state manager and notifies the observers. Does not touch UIKit; the caller makes the
+ * matching UIKit call.
+ */
+- (void)commitStack:(nonnull NSArray<RNSStackScreenController *> *)stack withOrigin:(RNSStackActionOrigin)origin
+{
+  RNSStackNavigationStateUpdateContext *context = [_stateManager commitStack:stack withOrigin:origin];
+  [_observerRegistry emitDidUpdateStateTo:context.navState withContext:context sender:self];
+}
+
+#pragma mark - Native pops
+
+// The back button and the system pop recognizers pop through here.
+- (nullable UIViewController *)popViewControllerAnimated:(BOOL)animated
+{
+  if (_isHandlingNativePop) {
+    return [super popViewControllerAnimated:animated];
+  }
+  _isHandlingNativePop = YES;
+  UIViewController *popped = [self handleNativePopViewControllerAnimated:animated];
+  _isHandlingNativePop = NO;
+  return popped;
+}
+
+// The back button menu pops through here.
+- (nullable NSArray<UIViewController *> *)popToViewController:(UIViewController *)viewController animated:(BOOL)animated
+{
+  if (_isHandlingNativePop) {
+    return [super popToViewController:viewController animated:animated];
+  }
+  _isHandlingNativePop = YES;
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  NSUInteger index = [stack indexOfObject:static_cast<RNSStackScreenController *>(viewController)];
+  if (index != NSNotFound && index + 1 < stack.count) {
+    [self commitNativePopTo:[stack subarrayWithRange:NSMakeRange(0, index + 1)]];
+  }
+  NSArray<UIViewController *> *popped = [super popToViewController:viewController animated:animated];
+  _isHandlingNativePop = NO;
+  return popped;
+}
+
+- (nullable NSArray<UIViewController *> *)popToRootViewControllerAnimated:(BOOL)animated
+{
+  if (_isHandlingNativePop) {
+    return [super popToRootViewControllerAnimated:animated];
+  }
+  _isHandlingNativePop = YES;
+  // Nothing in UIKit pops a nested navigation controller to its root on its own; whoever calls this directly is
+  // treated as the user, like the back button menu.
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  if (stack.count > 1) {
+    [self commitNativePopTo:@[ stack.firstObject ]];
+  }
+  NSArray<UIViewController *> *popped = [super popToRootViewControllerAnimated:animated];
+  _isHandlingNativePop = NO;
+  return popped;
+}
+
+- (nullable UIViewController *)handleNativePopViewControllerAnimated:(BOOL)animated
+{
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  if (stack.count < 2) {
+    // Only the root is in the stack: nothing to commit. UIKit does not pop its root either.
+    return [super popViewControllerAnimated:animated];
+  }
+
+  RNSStackScreenController *top = stack.lastObject;
+  NSArray<RNSStackScreenController *> *target = [stack subarrayWithRange:NSMakeRange(0, stack.count - 1)];
+
+  if ([self isSystemPopGestureBeginning]) {
+    // A back swipe starts with UIKit calling `popViewControllerAnimated:` (observed UIKit behaviour, not documented by
+    // Apple). The swipe can still be cancelled, so the screen leaves the stack only when the swipe commits.
+    UIViewController *popped = [super popViewControllerAnimated:animated];
+    if (popped == nil) {
+      return nil;
+    }
+    [self commitWhenSwipeCommits:top];
+    return popped;
+  }
+
+  [self commitNativePopTo:target];
+  return [super popViewControllerAnimated:animated];
+}
+
+/**
+ * A non-interactive native pop is committed right away, before the UIKit call, so the state change is reported before
+ * the lifecycle events of the transition. A multi-pop is one transition.
+ */
+- (void)commitNativePopTo:(nonnull NSArray<RNSStackScreenController *> *)target
+{
+  [self commitStack:target withOrigin:RNSStackActionOriginUser];
+}
+
+- (void)commitWhenSwipeCommits:(nonnull RNSStackScreenController *)swipedScreenController
+{
+  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  if (coordinator == nil || !coordinator.isInteractive) {
+    // UIKit did not start an interactive transition after all. Nothing can cancel the pop anymore.
+    [self commitRemovalOfSwipedScreen:swipedScreenController];
     return;
   }
 
-  for ([[maybe_unused]] RNSPopOperation *op in _pendingPopOperations) {
-    RNSAssert([self.viewControllers count] > 1, @"[RNScreens] Attempt to pop last screen from the stack");
-    RNSAssert(self.topViewController == static_cast<UIViewController *>(op.screenController),
-              @"[RNScreens] Attempt to pop non-top screen");
-    [self popViewControllerAnimated:YES];
-  }
-
-  for (RNSPushOperation *op in _pendingPushOperations) {
-    [self pushViewController:op.screenController animated:YES];
-  }
-
-  RNSAssert([self.viewControllers count] > 0, @"[RNScreens] Stack should never be empty after updates");
-
-  [self dumpStackModel];
-
-  [_pendingPopOperations removeAllObjects];
-  [_pendingPushOperations removeAllObjects];
+  __weak auto weakSelf = self;
+  [coordinator notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+    auto strongSelf = weakSelf;
+    if (strongSelf == nil) {
+      return;
+    }
+    if (context.isCancelled) {
+      // No transition: the swiped screen stays on top.
+      return;
+    }
+    [strongSelf commitRemovalOfSwipedScreen:swipedScreenController];
+  }];
 }
 
-#pragma mark - Debug
-
-- (void)dumpStackModel
+- (void)commitRemovalOfSwipedScreen:(nonnull RNSStackScreenController *)swipedScreenController
 {
-#ifdef RNS_DEBUG_LOGGING
-  RNSLogD(@"[RNScreens] StackContainer [%ld] MODEL BEGIN", self.view.tag);
-  for (UIViewController *viewController in self.viewControllers) {
-    RNSLogD(@"[RNScreens] %@", static_cast<RNSStackScreenController *>(viewController).configProvider.screenKey);
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  if (![stack containsObject:swipedScreenController]) {
+    return;
   }
-#endif // RNS_DEBUG_LOGGING
+  NSMutableArray<RNSStackScreenController *> *target = [stack mutableCopy];
+  [target removeObject:swipedScreenController];
+  [self commitStack:target withOrigin:RNSStackActionOriginUser];
 }
+
+- (BOOL)isSystemPopGestureBeginning
+{
+#if !TARGET_OS_TV
+  for (UIGestureRecognizer *recognizer in [self systemPopGestureRecognizers]) {
+    if (recognizer.state == UIGestureRecognizerStateBegan) {
+      return YES;
+    }
+  }
+#endif // !TARGET_OS_TV
+  return NO;
+}
+
+#if !TARGET_OS_TV
+- (nonnull NSArray<UIGestureRecognizer *> *)systemPopGestureRecognizers
+{
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  if (@available(iOS 26.0, *)) {
+    return @[ self.interactivePopGestureRecognizer, self.interactiveContentPopGestureRecognizer ];
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  return @[ self.interactivePopGestureRecognizer ];
+}
+#endif // !TARGET_OS_TV
 
 @end
