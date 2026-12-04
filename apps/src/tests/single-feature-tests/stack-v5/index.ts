@@ -48,6 +48,7 @@ import TestStackHeaderBackgroundIOS from './test-stack-header-background-ios';
 import TestStackHeaderStatusBarScrim from './test-stack-header-status-bar-scrim-android';
 import TestStackColorScheme from './test-stack-color-scheme';
 import TestStackHeaderHiddenRestore from './test-stack-header-hidden-restore-android';
+import TestStackHostOffsetAndroid from './test-stack-host-offset-android';
 import TestStackLayoutDirection from './test-stack-layout-direction-android';
 import TestStackToolbarMenuState from './test-stack-toolbar-menu-state-android';
 // Scenario entry-point components — each scenario's default export re-exported
@@ -98,6 +99,7 @@ export { default as TestStackHeaderBackgroundIOS } from './test-stack-header-bac
 export { default as TestStackHeaderStatusBarScrim } from './test-stack-header-status-bar-scrim-android';
 export { default as TestStackColorScheme } from './test-stack-color-scheme';
 export { default as TestStackHeaderHiddenRestore } from './test-stack-header-hidden-restore-android';
+export { default as TestStackHostOffsetAndroid } from './test-stack-host-offset-android';
 export { default as TestStackLayoutDirection } from './test-stack-layout-direction-android';
 export { default as TestStackToolbarMenuState } from './test-stack-toolbar-menu-state-android';
 const scenarios = {
@@ -148,6 +150,7 @@ const scenarios = {
   TestStackHeaderStatusBarScrim,
   TestStackColorScheme,
   TestStackHeaderHiddenRestore,
+  TestStackHostOffsetAndroid,
   TestStackLayoutDirection,
 };
 
