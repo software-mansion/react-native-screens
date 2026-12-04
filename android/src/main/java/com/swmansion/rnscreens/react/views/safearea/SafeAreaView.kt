@@ -16,7 +16,6 @@ import com.facebook.react.uimanager.StateWrapper
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.view.ReactViewGroup
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
-import com.swmansion.rnscreens.core.common.safearea.InsetType
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
@@ -56,7 +55,6 @@ class SafeAreaView(
     private var needsInsetsUpdate = false
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
-    private var insetType: InsetType = InsetType.ALL
     private var resolvedLayoutDirection = LAYOUT_DIRECTION_LTR
 
     private val isRtl: Boolean
@@ -127,10 +125,6 @@ class SafeAreaView(
     }
 
     override fun getInterfaceInsets(): EdgeInsets {
-        if (!insetType.containsInterface()) {
-            return overlappingInterfaceInsets
-        }
-
         val isLeftSelected = (if (isRtl) edges?.end else edges?.start) ?: false
         val isRightSelected = (if (isRtl) edges?.start else edges?.end) ?: false
 
@@ -161,31 +155,29 @@ class SafeAreaView(
             WindowInsetsCompat
                 .Builder(insets)
                 .apply {
-                    if (insetType.containsSystem()) {
-                        val consumedSystemBarsInsets =
-                            getConsumedInsetsFromSelectedEdges(
-                                insets.getInsets(
-                                    WindowInsetsCompat.Type.systemBars(),
-                                ),
-                            )
-
-                        val consumedDisplayCutoutInsets =
-                            getConsumedInsetsFromSelectedEdges(
-                                insets.getInsets(
-                                    WindowInsetsCompat.Type.displayCutout(),
-                                ),
-                            )
-                        shouldConsumeDisplayCutout = consumedDisplayCutoutInsets == Insets.NONE
-
-                        setInsets(
-                            WindowInsetsCompat.Type.systemBars(),
-                            consumedSystemBarsInsets,
+                    val consumedSystemBarsInsets =
+                        getConsumedInsetsFromSelectedEdges(
+                            insets.getInsets(
+                                WindowInsetsCompat.Type.systemBars(),
+                            ),
                         )
-                        setInsets(
-                            WindowInsetsCompat.Type.displayCutout(),
-                            consumedDisplayCutoutInsets,
+
+                    val consumedDisplayCutoutInsets =
+                        getConsumedInsetsFromSelectedEdges(
+                            insets.getInsets(
+                                WindowInsetsCompat.Type.displayCutout(),
+                            ),
                         )
-                    }
+                    shouldConsumeDisplayCutout = consumedDisplayCutoutInsets == Insets.NONE
+
+                    setInsets(
+                        WindowInsetsCompat.Type.systemBars(),
+                        consumedSystemBarsInsets,
+                    )
+                    setInsets(
+                        WindowInsetsCompat.Type.displayCutout(),
+                        consumedDisplayCutoutInsets,
+                    )
                 }.build()
 
         // On Android versions prior to R, setInsets(WindowInsetsCompat.Type.displayCutout(), ...)
@@ -215,11 +207,7 @@ class SafeAreaView(
         }
 
         val systemInsets = geometry.overlappingSystemInsets()
-        val insets =
-            EdgeInsets.max(
-                if (insetType.containsInterface()) interfaceInsets else EdgeInsets.ZERO,
-                if (insetType.containsSystem()) systemInsets else EdgeInsets.ZERO,
-            )
+        val insets = EdgeInsets.max(interfaceInsets, systemInsets)
 
         if (insets != shadowStateInsets || needsInsetsUpdate) {
             needsInsetsUpdate = false
@@ -284,17 +272,6 @@ class SafeAreaView(
         // We don't want to call updateInsetsIfNeeded here because system insets don't arrive
         // immediately after requestApplyInsets. We just set the flag to true to make sure the
         // update is eventually executed.
-        needsInsetsUpdate = true
-        notifyInterfaceInsetsChangeListeners()
-    }
-
-    fun setInsetType(insetType: InsetType) {
-        this.insetType = insetType
-        requestApplyInsets()
-
-        // We don't want to call updateInsetsIfNeeded here because system insets don't arrive
-        // immediately after requestApplyInsets. We just set the flag to true to make sure the
-        // update is eventually executed, even if we set insetType to `INTERFACE`.
         needsInsetsUpdate = true
         notifyInterfaceInsetsChangeListeners()
     }
