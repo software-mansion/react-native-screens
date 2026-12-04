@@ -65,6 +65,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic, readonly) RNSOrientation orientation;
 @property (nonatomic, readonly) UIUserInterfaceStyle colorScheme;
+@property (nonatomic, readonly) UITraitEnvironmentLayoutDirection layoutDirection;
 
 @end
 

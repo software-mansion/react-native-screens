@@ -1,5 +1,6 @@
 import type { ViewProps } from 'react-native';
 import type {
+  Direction,
   InterfaceOrientation,
   ColorScheme,
   EmptyEventPayload,
@@ -136,6 +137,17 @@ export type SplitOrientation = InterfaceOrientation | 'inherit';
  * - `'dark'` — the dark interface style.
  */
 export type SplitColorScheme = ColorScheme | 'inherit';
+
+/**
+ * Layout direction of a Split, its views and child containers.
+ *
+ * @remarks
+ * The following values are currently supported:
+ * - `'inherit'` — uses parent's layout direction,
+ * - `'ltr'` — forces left-to-right layout direction,
+ * - `'rtl'` — forces right-to-left layout direction.
+ */
+export type SplitDirection = Direction | 'inherit';
 
 /**
  * Widths of the columns of a Split.
@@ -414,6 +426,28 @@ export interface SplitHostProps extends ViewProps {
    * @platform ios
    */
   colorScheme?: SplitColorScheme | undefined;
+  /**
+   * Specifies the layout direction of the native container, its views and child
+   * containers.
+   *
+   * @remarks
+   * The value will fallback to direction of the **native** app
+   * (`userInterfaceLayoutDirection`), potentially ignoring `react-native`'s
+   * override (e.g. when `forceRTL` is used).
+   *
+   * @tip
+   * To mitigate this, you can pass `'ltr'`/`'rtl'` to this property depending
+   * on the value of `I18nManager.isRTL`.
+   *
+   * @note
+   * This is an implementation detail and may change. This property sets
+   * `layoutDirection` trait override for the native split view controller.
+   * Property is propagated via the native trait system.
+   *
+   * @defaultValue `'inherit'`
+   * @platform ios
+   */
+  direction?: SplitDirection | undefined;
   /**
    * Determines whether gestures are enabled to change the display mode.
    *
