@@ -30,6 +30,12 @@ const TITLE_TEXT = 'Title';
 const SUBTITLE_TEXT = 'Subtitle';
 const SAME_TEXT = 'Same';
 
+// Target of the Argent test
+// (FabricExample/.argent/e2e/test-stack-header-title-appearance-android.yaml),
+// which anchors its scroll swipes on the scroll view, taps the presets by
+// testID and checks the appearance readout below them.
+const TEST_ID = 'test-stack-header-title-appearance-android';
+
 // A PlatformColor resolved by the OS — distinct from the literal red/blue below.
 const PLATFORM_COLOR = PlatformColor('@android:color/holo_green_light');
 
@@ -250,6 +256,100 @@ function withColors(
   );
 }
 
+type Axis = keyof SlotAppearance;
+type AxisValue = { [K in Axis]: { axis: K; value: SlotAppearance[K] } }[Axis];
+
+const AXES: Axis[] = [
+  'color',
+  'fontSize',
+  'fontFamily',
+  'fontWeight',
+  'fontStyle',
+];
+const SMALL_SLOTS: SlotKey[] = ['title', 'subtitle'];
+const COLLAPSING_SLOTS: SlotKey[] = [
+  'expandedTitle',
+  'collapsedTitle',
+  'expandedSubtitle',
+  'collapsedSubtitle',
+];
+
+function withSlots(
+  prev: Config,
+  patch: Partial<Record<SlotKey, Partial<SlotAppearance>>>,
+): Config {
+  const appearance = { ...prev.appearance };
+  for (const slot of Object.keys(patch) as SlotKey[]) {
+    appearance[slot] = { ...appearance[slot], ...patch[slot] };
+  }
+  return { ...prev, appearance };
+}
+
+// The title settings the scenario adds one at a time, in its order: on the
+// small `title` slot (Small — combine customizations) and on the collapsing
+// `expandedTitle` slot (Expanded vs collapsed, step 4). "Add title setting"
+// applies the first one still at default, "Remove title setting" sets the
+// first one not at default back, so every tap changes exactly one prop, as a
+// picker would.
+function titleSettingSteps(type: StackHeaderTypeAndroid): {
+  slot: SlotKey;
+  steps: AxisValue[];
+} {
+  return type === 'small'
+    ? {
+        slot: 'title',
+        steps: [
+          { axis: 'color', value: 'red' },
+          { axis: 'fontSize', value: '30' },
+          { axis: 'fontFamily', value: 'serif' },
+          { axis: 'fontWeight', value: '700' },
+          { axis: 'fontStyle', value: 'italic' },
+        ],
+      }
+    : {
+        slot: 'expandedTitle',
+        steps: [
+          { axis: 'color', value: 'red' },
+          { axis: 'fontFamily', value: 'monospace' },
+          { axis: 'fontWeight', value: '700' },
+        ],
+      };
+}
+
+function addTitleSetting(prev: Config): Config {
+  const { slot, steps } = titleSettingSteps(prev.type);
+  const next = steps.find(
+    step => prev.appearance[slot][step.axis] === 'default',
+  );
+  return next ? withSlots(prev, { [slot]: { [next.axis]: next.value } }) : prev;
+}
+
+function removeTitleSetting(prev: Config): Config {
+  const { slot, steps } = titleSettingSteps(prev.type);
+  const next = steps.find(
+    step => prev.appearance[slot][step.axis] !== 'default',
+  );
+  return next ? withSlots(prev, { [slot]: { [next.axis]: 'default' } }) : prev;
+}
+
+// Every appearance setting that is not at default, for the slots the current
+// header type uses, e.g. "expandedTitle color: red, collapsedTitle color: blue".
+// The Argent test checks it after each preset instead of scrolling to the
+// pickers, which on medium/large sit below the fold.
+function describeAppearance(config: Config): string {
+  const slots = config.type === 'small' ? SMALL_SLOTS : COLLAPSING_SLOTS;
+  const parts: string[] = [];
+  for (const slot of slots) {
+    for (const axis of AXES) {
+      const value = config.appearance[slot][axis];
+      if (value !== 'default') {
+        parts.push(`${slot} ${axis}: ${value}`);
+      }
+    }
+  }
+  return parts.length > 0 ? parts.join(', ') : 'appearance: default';
+}
+
 const PRESETS: { label: string; apply: (prev: Config) => Config }[] = [
   {
     label: 'Reset appearance',
@@ -273,7 +373,46 @@ const PRESETS: { label: string; apply: (prev: Config) => Config }[] = [
       appearance: withColors('platform', 'platform'),
     }),
   },
+  // Expanded vs collapsed, steps 1-3. Appearance only: the header type is set
+  // with its picker beforehand, so these apply as runtime changes to the
+  // collapsing header that is already built.
+  {
+    label: 'Expanded red / collapsed blue',
+    apply: prev =>
+      withSlots(prev, {
+        expandedTitle: { color: 'red' },
+        collapsedTitle: { color: 'blue' },
+      }),
+  },
+  {
+    label: 'Sizes 12 / 30',
+    apply: prev =>
+      withSlots(prev, {
+        expandedTitle: { fontSize: '12' },
+        collapsedTitle: { fontSize: '30' },
+      }),
+  },
+  {
+    label: 'Subtitles red / blue',
+    apply: prev =>
+      withSlots(prev, {
+        expandedTitle: { color: 'default', fontSize: 'default' },
+        collapsedTitle: { color: 'default', fontSize: 'default' },
+        expandedSubtitle: { color: 'red' },
+        collapsedSubtitle: { color: 'blue' },
+      }),
+  },
+  { label: 'Add title setting', apply: addTitleSetting },
+  { label: 'Remove title setting', apply: removeTitleSetting },
 ];
+
+function presetTestID(label: string): string {
+  const slug = label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `${TEST_ID}-preset-${slug}`;
+}
 
 function AppearanceControls({
   label,
@@ -356,6 +495,7 @@ function ConfigScreen() {
   return (
     <ScrollViewMarker style={styles.scrollViewMarker}>
       <ScrollView
+        testID={`${TEST_ID}-scroll-view`}
         nestedScrollEnabled
         style={styles.scroll}
         contentContainerStyle={styles.content}>
@@ -364,12 +504,16 @@ function ConfigScreen() {
           {PRESETS.map(preset => (
             <View key={preset.label} style={styles.presetItem}>
               <Button
+                testID={presetTestID(preset.label)}
                 title={preset.label}
                 onPress={() => setConfig(prev => preset.apply(prev))}
               />
             </View>
           ))}
         </View>
+        <Text testID={`${TEST_ID}-appearance-readout`} style={styles.readout}>
+          {describeAppearance(config)}
+        </Text>
 
         <Text style={styles.heading}>General</Text>
         <SettingsPicker<StackHeaderTypeAndroid>
@@ -466,6 +610,10 @@ const styles = StyleSheet.create({
   },
   presetItem: {
     flexGrow: 1,
+  },
+  readout: {
+    fontSize: 13,
+    marginTop: 4,
   },
 });
 

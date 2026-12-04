@@ -9,7 +9,7 @@ export const scenarioDescription: ScenarioDescription = {
   osVersions: {
     'android-phone': { createdOn: ['API Level 36'], testOn: ['API Level 36'] },
   },
-  e2eCoverage: 'incomplete',
-  e2eCoverageDetails: 'Hard to verify text appearance with Detox.',
+  e2eCoverage: 'full',
+  e2eCoverageDetails: 'Covered by Argent screenshot tests.',
   smokeTest: false,
 };
