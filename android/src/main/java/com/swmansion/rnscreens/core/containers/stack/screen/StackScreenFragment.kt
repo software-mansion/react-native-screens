@@ -17,7 +17,7 @@ import java.lang.ref.WeakReference
 
 internal class StackScreenFragment(
     internal val item: StackContainerItem,
-    private val canNavigateBack: Boolean,
+    canNavigateBack: Boolean,
     private val delegate: WeakReference<StackScreenFragmentDelegate>,
     private val backPressHandler: WeakReference<StackHeaderBackPressHandler>,
     private val updateBatchStateProvider: WeakReference<StackUpdateBatchStateProviding>,
@@ -44,6 +44,16 @@ internal class StackScreenFragment(
         get() = checkNotNull(preventNativeDismissBackPressedCallback) { "[RNScreens] Attempt to require nullish OnBackPressedCallback" }
 
     private var isTopFragment: Boolean = false
+
+    /**
+     * Whether the screen is above the root of the stack. The container updates it on every change of the stack, as
+     * a screen can move to or from the root position without being popped or pushed.
+     */
+    internal var canNavigateBack: Boolean = canNavigateBack
+        set(value) {
+            field = value
+            headerCoordinatorLayout?.canNavigateBack = value
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
