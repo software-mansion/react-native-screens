@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const { parseArgs } = require('util');
 const { fatal } = require('./utils');
 
@@ -7,6 +8,8 @@ const CURRENT_SCREENS_VERSION = 'current';
 const KNOWN_REF_TYPES = ['branch', 'tag', 'commit'];
 const SCREENS_VERSION_HELP = `'${CURRENT_SCREENS_VERSION}', 'branch:<name>', 'tag:<name>', or 'commit:<sha>'`;
 const EMPTY_TEMPLATE = 'empty';
+const IOS_DEPS = ['cocoapods', 'spm'];
+const SPM_MIN_RN_MINOR = 89;
 
 function parseBooleanFlag(value) {
   if (typeof value === 'string') {
@@ -52,6 +55,32 @@ function parseScreensVersion(screensVersion) {
   }
 
   return { type, target };
+}
+
+// `--rn-version` also takes dist-tags such as 'latest' or 'next', so ask npm
+// which version it stands for.
+function resolveRnVersion(rnVersion) {
+  try {
+    const output = execFileSync(
+      'npm',
+      ['view', `react-native@${rnVersion}`, 'version', '--json'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    return [].concat(JSON.parse(output)).pop();
+  } catch {
+    fatal(`Cannot resolve React Native version '${rnVersion}' from npm.`);
+  }
+}
+
+function assertRnSupportsSpm(rnVersion) {
+  const resolved = resolveRnVersion(rnVersion);
+  const [major, minor] = resolved.split('.').map(Number);
+  if (major === 0 && minor < SPM_MIN_RN_MINOR) {
+    fatal(
+      `'--ios-deps spm' needs React Native >= 0.${SPM_MIN_RN_MINOR}, but '--rn-version ${rnVersion}' is ${resolved}. ` +
+        `Pass e.g. '-r next' or an exact 0.${SPM_MIN_RN_MINOR}+ version.`,
+    );
+  }
 }
 
 function getConfig() {
@@ -113,6 +142,10 @@ function getConfig() {
       'android-device': {
         type: 'string',
       },
+      'ios-deps': {
+        type: 'string',
+        default: 'cocoapods',
+      },
     },
     strict: true,
   });
@@ -149,13 +182,18 @@ function getConfig() {
         -h, --help                       Display this help message
 
       Without --run: JS setup only (init, copy, screens) — no pod install, no native compile,
-      no launch. Run flags (-v, -p, device flags) are not allowed.
+      no launch. Run flags (-v, -p, --ios-deps, device flags) are not allowed.
 
       Run options (require --run):
-            --run                        After setup: pod install (when platform is ios/both), build,
-                                         install, and launch the app.
+            --run                        After setup: install iOS dependencies (when platform is ios/both,
+                                         see --ios-deps), build, install, and launch the app.
         -v, --variant <variant>          Build variant: 'debug' or 'release' (default: 'debug')
         -p, --platform <platform>        Platforms to build: 'ios', 'android', or 'both' (default: 'both')
+            --ios-deps <manager>         iOS dependency manager: 'cocoapods' or 'spm' (default: 'cocoapods').
+                                         'cocoapods' runs 'bundle exec pod install'. 'spm' runs
+                                         'npx react-native spm add --deintegrate' instead, which moves the
+                                         app to Swift Package Manager. 'spm' needs React Native >= 0.${SPM_MIN_RN_MINOR}
+                                         and CocoaPods ('pod') on PATH. Not allowed with -p android.
 
       Device options (require --run):
             --ios-simulator <name>       iOS simulator name
@@ -186,6 +224,7 @@ function getConfig() {
         node scripts/release_tests/create_playground.js --run -p android --android-device "emulator-5554"
         node scripts/release_tests/create_playground.js -s branch:4.26-stable --run -t tabsAndStack4.x
         node scripts/release_tests/create_playground.js -r 0.74.0 --run -v release
+        node scripts/release_tests/create_playground.js -r next --run -p ios --ios-deps spm
     `);
     process.exit(0);
   }
@@ -201,6 +240,13 @@ function getConfig() {
   if (!['ios', 'android', 'both'].includes(platform)) {
     fatal(
       `Unknown platform: ${config.platform}. Allowed: 'ios', 'android', 'both'.`,
+    );
+  }
+
+  const iosDeps = config['ios-deps'].toLowerCase();
+  if (!IOS_DEPS.includes(iosDeps)) {
+    fatal(
+      `Unknown iOS dependency manager: ${config['ios-deps']}. Allowed: 'cocoapods', 'spm'.`,
     );
   }
 
@@ -265,6 +311,7 @@ function getConfig() {
     iosDevice && '--ios-device',
     iosUdid && '--ios-udid',
     androidDevice && '--android-device',
+    argvHasFlag('--ios-deps') && '--ios-deps',
   ].filter(Boolean);
 
   if (runOnlyFlags.length > 0 && !run) {
@@ -273,6 +320,14 @@ function getConfig() {
         ', ',
       )} require '--run'. They only apply when building and launching the app.`,
     );
+  }
+
+  if (platform === 'android' && argvHasFlag('--ios-deps')) {
+    fatal(`Cannot use '--ios-deps' when '--platform' is 'android'.`);
+  }
+
+  if (iosDeps === 'spm') {
+    assertRnSupportsSpm(config['rn-version']);
   }
 
   const screens = path.resolve(__dirname, '../../..');
@@ -302,6 +357,7 @@ function getConfig() {
     'ios-device': iosDevice,
     'ios-udid': iosUdid,
     'android-device': androidDevice,
+    'ios-deps': iosDeps,
     'screens-ref-type': screensRefType,
     'screens-ref-target': screensRefTarget,
     platform,
