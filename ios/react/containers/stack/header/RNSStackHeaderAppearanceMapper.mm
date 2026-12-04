@@ -14,6 +14,7 @@
   }
 
   UINavigationBarAppearance *appearance = [UINavigationBarAppearance new];
+  [self applyBackgroundColorFromDictionary:appearanceDict toAppearance:appearance];
   [self applyTextAttributesFromDictionary:appearanceDict toAppearance:appearance];
   return appearance;
 }
@@ -32,8 +33,18 @@
   // not suddenly bring back the default bar background at the scroll edge.
   [appearance configureWithTransparentBackground];
 
+  [self applyBackgroundColorFromDictionary:appearanceDict toAppearance:appearance];
   [self applyTextAttributesFromDictionary:appearanceDict toAppearance:appearance];
   return appearance;
+}
+
++ (void)applyBackgroundColorFromDictionary:(nullable NSDictionary *)appearanceDict
+                              toAppearance:(nonnull UINavigationBarAppearance *)appearance
+{
+  id backgroundColor = [self colorValueForKey:@"backgroundColor" in:appearanceDict];
+  if (backgroundColor != nil) {
+    appearance.backgroundColor = [RCTConvert UIColor:backgroundColor];
+  }
 }
 
 + (void)applyTextAttributesFromDictionary:(nullable NSDictionary *)appearanceDict
