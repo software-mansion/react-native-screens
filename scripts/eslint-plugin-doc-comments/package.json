@@ -2,6 +2,6 @@
   "name": "@swmansion/eslint-plugin-doc-comments",
   "version": "0.0.0",
   "private": true,
-  "description": "Checks the doc comments of the v5 public API against RFC-1947 and RFC-1960.",
+  "description": "Checks the doc comments of the public API against RFC-1947 and RFC-1960.",
   "main": "index.js"
 }

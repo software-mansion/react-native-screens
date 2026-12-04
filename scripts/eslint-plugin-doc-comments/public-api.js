@@ -1,5 +1,5 @@
 /*
- * The v5 public API: what the package entries (`src/index`, and the subpaths
+ * The public API: what the package entries (`src/index`, and the subpaths
  * in `files` with their own package.json, except `private`) export from
  * `src/components` or `src/types.ts`, and the members of those declarations.
  * An `export` in a file or in a component's own barrel does not count.

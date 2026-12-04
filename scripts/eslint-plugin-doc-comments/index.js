@@ -1,5 +1,5 @@
 /*
- * Rules for the doc comments of the v5 public API (RFC-1947, RFC-1960), from
+ * Rules for the doc comments of the public API (RFC-1947, RFC-1960), from
  * which the API reference is generated. They need type information.
  */
 
