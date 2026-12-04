@@ -76,8 +76,7 @@ internal class StackContainer(
     internal var rejectStaleNavigationStateUpdates: Boolean = true
 
     /**
-     * The last request handed to the container that was not handled yet. Not evaluated yet: the container
-     * does not apply requests so far.
+     * The last request submitted to the container that was not handled yet.
      */
     private var pendingNavigationStateRequest: StackNavigationStateRequest? = null
 
@@ -102,10 +101,93 @@ internal class StackContainer(
     fun removeNavigationStateObserver(observer: StackNavigationStateObserver): Boolean = observerRegistry.remove(observer)
 
     /**
-     * Hands a navigation state request to the container. A newer request supersedes one that was not handled yet.
+     * Hands a new navigation state request to the container. Every call is a new request, even with a payload equal
+     * to an earlier one. A newer request supersedes one that was not handled yet.
      */
-    internal fun setPendingNavigationStateRequest(request: StackNavigationStateRequest) {
+    internal fun submitNavigationStateRequest(request: StackNavigationStateRequest) {
         pendingNavigationStateRequest = request
+    }
+
+    /**
+     * Makes [item] available to be put in the stack. Adding an item does not change the stack.
+     */
+    internal fun addItem(item: StackContainerItem) {
+        check(navigationStateManager.addItem(item)) { "[RNScreens] Item ${item.itemKey} was already added" }
+    }
+
+    /**
+     * Makes [item] unavailable to be put in the stack. Removing an item that is in the stack is not handled yet.
+     */
+    internal fun removeItem(item: StackContainerItem) {
+        check(navigationStateManager.removeItem(item)) { "[RNScreens] Item ${item.itemKey} was not added" }
+    }
+
+    internal fun removeAllItems() {
+        navigationStateManager.removeAllItems()
+    }
+
+    /**
+     * Evaluates the pending request against the current state, rejects it or accepts it, and drops it.
+     *
+     * Runs once the update batch has ended, so that every item added in the batch that delivered the request is
+     * available.
+     */
+    private fun handlePendingNavigationStateRequest() {
+        val request = pendingNavigationStateRequest ?: return
+        pendingNavigationStateRequest = null
+
+        val rejection = navigationStateManager.evaluateRequest(request, rejectStaleNavigationStateUpdates)
+
+        if (rejection != null) {
+            rejectNavigationStateRequest(request, rejection)
+            return
+        }
+
+        if (navigationState.isEmpty()) {
+            applyFirstNavigationStateRequest(request)
+            return
+        }
+
+        RNSLog.w(
+            TAG,
+            "[RNScreens] StackContainer [$id] accepted navigation state request $request, but applying requests " +
+                "other than the first one is not supported yet",
+        )
+    }
+
+    /**
+     * Pushes the screens of the first request in a single batch, which commits the first state as a
+     * [StackActionOrigin.PROGRAMMATIC_JS] transition. Nothing animates, as there is no screen to transition from.
+     */
+    private fun applyFirstNavigationStateRequest(request: StackNavigationStateRequest) {
+        if (request.baseProvenance != StackNavigationState.INITIAL_PROVENANCE) {
+            RNSLog.w(
+                TAG,
+                "[RNScreens] The first navigation state request should be based on the initial provenance, " +
+                    "got ${request.baseProvenance}",
+            )
+        }
+        request.stack.forEach { screenKey ->
+            enqueuePushOperation(
+                checkNotNull(navigationStateManager.findItem(screenKey)) {
+                    "[RNScreens] No item for accepted screen key $screenKey"
+                },
+            )
+        }
+    }
+
+    private fun rejectNavigationStateRequest(
+        request: StackNavigationStateRequest,
+        rejection: StackNavigationStateRequestRejection,
+    ) {
+        val message =
+            "StackContainer [$id] rejected navigation state request $request as ${rejection.reason}: $rejection"
+        if (rejection.reason == StackNavigationStateRejectionReason.INVALID) {
+            RNSLog.w(TAG, "[RNScreens] $message")
+        } else {
+            RNSLog.d(TAG, message)
+        }
+        observerRegistry.emitOnNavigationStateUpdateRejected(navigationState, request, rejection.reason)
     }
 
     /**
@@ -237,6 +319,10 @@ internal class StackContainer(
         // Update will be eventually executed in onAttachedToWindow().
         if (!isAttachedToWindow) {
             return
+        }
+        // A request is evaluated only between batches: a batch that is still running may render more screens.
+        if (!isUpdatePending) {
+            handlePendingNavigationStateRequest()
         }
         if (hasPendingOperations) {
             performOperations(requireFragmentManager())

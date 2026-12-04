@@ -69,22 +69,52 @@ internal class StackHost(
     ) {
         renderedScreens.add(index, stackScreen)
         stackScreen.stackHost = WeakReference(this)
+        container.addItem(stackScreen)
     }
 
     internal fun unmountReactSubviewAt(index: Int) {
-        renderedScreens.removeAt(index)
+        container.removeItem(renderedScreens.removeAt(index))
     }
 
     internal fun unmountReactSubview(reactSubview: StackScreen) {
-        renderedScreens.remove(reactSubview)
+        if (renderedScreens.remove(reactSubview)) {
+            container.removeItem(reactSubview)
+        }
     }
 
     internal fun unmountAllReactSubviews() {
         renderedScreens.clear()
+        container.removeAllItems()
     }
 
-    internal fun updateJSNavigationStateRequest(request: StackNavigationStateRequest) {
-        container.setPendingNavigationStateRequest(request)
+    /**
+     * The id and the request last received from JS. Only a changed id makes a new request, which lets JS repeat a
+     * request with the same payload.
+     */
+    private var lastNavigationStateRequestId: Int? = null
+    private var lastNavigationStateRequest: StackNavigationStateRequest? = null
+
+    /**
+     * Submits [request] to the container if [requestId] differs from the last one. The same id with a different
+     * payload is a programmer error: it is ignored with a warning.
+     */
+    internal fun updateJSNavigationStateRequest(
+        requestId: Int,
+        request: StackNavigationStateRequest,
+    ) {
+        if (requestId == lastNavigationStateRequestId) {
+            if (request != lastNavigationStateRequest) {
+                RNSLog.w(
+                    TAG,
+                    "[RNScreens] Ignoring a changed navigation state request with the same requestId ($requestId). " +
+                        "Every new request needs a new requestId.",
+                )
+            }
+            return
+        }
+        lastNavigationStateRequestId = requestId
+        lastNavigationStateRequest = request
+        container.submitNavigationStateRequest(request)
     }
 
     internal fun onViewManagerAddEventEmitters() {

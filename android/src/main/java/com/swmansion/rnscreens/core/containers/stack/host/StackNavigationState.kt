@@ -22,23 +22,27 @@ data class StackNavigationState(
 
     companion object {
         /**
-         * The state of a container that has not been given its first state yet. Never reported to observers.
+         * The base provenance of a request issued before any state of the container was received. Never the
+         * provenance of a state the container commits.
          */
-        val EMPTY = StackNavigationState(emptyList(), Int.MIN_VALUE)
+        const val INITIAL_PROVENANCE = -1
+
+        /**
+         * The state of a container that has not been given its first state yet. Never reported as a transition, only
+         * as the current state when the first request is rejected.
+         */
+        val EMPTY = StackNavigationState(emptyList(), INITIAL_PROVENANCE)
     }
 }
 
 /**
  * A request to change the navigation state of a stack container.
  *
- * @property requestId Identifies the request. Only a request with a new id is handled; it plays no role in the
- *   state model.
  * @property stack Requested screen keys, from the bottom (the root) to the top.
  * @property baseProvenance Provenance of the state the request was derived from. Used for staleness detection.
  * @property actionOrigin Origin (actor) that issued the request.
  */
 data class StackNavigationStateRequest(
-    val requestId: Int,
     val stack: List<String>,
     val baseProvenance: Int,
     val actionOrigin: StackActionOrigin,
