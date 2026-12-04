@@ -501,7 +501,7 @@ internal class StackHeaderCoordinatorLayout(
         // height) with Y=0. If we wrap StackScreen in another view, as Y is relative to
         // parent view, value set by Yoga will be correct.
         stackScreenWrapper =
-            StackScreenWrapper(context, appBarBottom = { appBarLayout?.bottom ?: 0 })
+            StackScreenWrapper(context, item, appBarBottom = { appBarLayout?.bottom ?: 0 })
                 .apply { addView(item.view) }
         addView(
             stackScreenWrapper,
