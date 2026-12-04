@@ -9,7 +9,8 @@ export const scenarioDescription: ScenarioDescription = {
   osVersions: {
     'android-phone': { createdOn: ['API Level 36'], testOn: ['API Level 36'] },
   },
-  e2eCoverage: 'full',
-  e2eCoverageDetails: 'Covered by Argent screenshot tests.',
+  e2eCoverage: 'incomplete',
+  e2eCoverageDetails:
+    'Argent screenshot tests run on Pixel 7 (API 34) only. Material default text appearances can differ between API levels, so API Level 36 needs a manual run.',
   smokeTest: false,
 };
