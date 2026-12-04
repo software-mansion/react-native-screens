@@ -82,7 +82,7 @@ function Screen() {
     return content;
   }
   return (
-    <SafeAreaView edges={{ top: true }} style={styles.fill}>
+    <SafeAreaView edges={{ top: 'additive' }} style={styles.fill}>
       {content}
     </SafeAreaView>
   );

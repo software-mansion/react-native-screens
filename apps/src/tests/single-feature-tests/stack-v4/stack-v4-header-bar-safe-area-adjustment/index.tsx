@@ -27,7 +27,10 @@ function TestStackV4HeaderBarSafeAreaAdjustment() {
       <Screen key="scroll" activityState={2} isNativeStack>
         {/* SafeAreaView applies the top inset as a margin, so the area above
             the yellow background is the inset it currently applies. */}
-        <SafeAreaView mode="margin" edges={{ top: true }} style={styles.safeArea}>
+        <SafeAreaView
+          mode="margin"
+          edges={{ top: 'additive' }}
+          style={styles.safeArea}>
           <ScrollView contentInsetAdjustmentBehavior="never">
             <SettingsPicker<HeaderSafeAreaAdjustment>
               label="safeAreaAdjustment"

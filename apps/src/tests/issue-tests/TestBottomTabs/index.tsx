@@ -170,8 +170,8 @@ const TAB_CONFIGS: TabRouteConfig[] = [
       title: 'Tab2',
       safeAreaConfiguration: {
         edges: {
-          top: true,
-          bottom: true,
+          top: 'additive',
+          bottom: 'additive',
         },
       },
     },

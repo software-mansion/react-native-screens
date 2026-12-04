@@ -58,7 +58,7 @@ function TestSplitStackLifecycleEvents() {
         <View style={styles.secondary}>
           {/* The top edge keeps the buttons below the navigation bar of the column, which takes the touches. */}
           <SafeAreaView
-            edges={{ top: true, start: true }}
+            edges={{ top: 'additive', start: 'additive' }}
             style={styles.secondaryContent}>
             <Button
               title="Hide primary"
