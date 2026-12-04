@@ -11,11 +11,4 @@ internal interface StackContainerDelegate {
      * is attached to a window, as the result may differ between attachments.
      */
     fun resolveFragmentManager(): FragmentManager
-
-    /**
-     * Finds the item of the rendered screen with [screenKey], whether it is in the stack or not.
-     *
-     * @return `null` if no rendered screen has this key.
-     */
-    fun findRenderedItem(screenKey: String): StackContainerItem?
 }

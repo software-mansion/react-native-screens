@@ -24,7 +24,7 @@ internal sealed interface StackNavigationStateRequestRejection {
     }
 
     /**
-     * No screen with [screenKey] is available to the container.
+     * No item with [screenKey] is available to the container.
      */
     data class MissingScreen(
         val screenKey: String,
