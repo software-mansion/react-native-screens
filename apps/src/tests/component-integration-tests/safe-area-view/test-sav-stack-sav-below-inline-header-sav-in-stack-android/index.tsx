@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ScrollViewMarker } from 'react-native-screens';
 import { SafeAreaView } from 'react-native-screens/experimental';
@@ -9,14 +9,25 @@ import {
   type StackRouteConfig,
   useStackNavigationContext,
 } from '@apps/shared/containers/stack';
+import {
+  DEFAULT_TAB_ROUTE_OPTIONS,
+  TabsContainer,
+  type TabRouteConfig,
+} from '@apps/shared/containers/tabs';
 import { SettingsPicker, ThemedText } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 
 type Content = 'static' | 'list';
+type Container = 'none' | 'Tabs';
 
 const CONTENTS: Content[] = ['static', 'list'];
 
 const SPACE_BELOW_THE_BAR = 40;
+
+const ContainerContext = createContext<{
+  container: Container;
+  toggleContainer: () => void;
+}>({ container: 'none', toggleContainer: () => {} });
 
 const LARGE_HEADER_ROUTE_NAME = 'LargeHeader';
 
@@ -37,8 +48,26 @@ const ROUTE_CONFIGS: StackRouteConfig[] = [
   },
 ];
 
+const TAB_ROUTE_CONFIGS: TabRouteConfig[] = [
+  {
+    name: 'Stack',
+    element: <StackContainer routeConfigs={ROUTE_CONFIGS} />,
+    options: {
+      ...DEFAULT_TAB_ROUTE_OPTIONS,
+      title: 'Stack',
+      // The scenario brings its own SafeAreaView.
+      safeAreaConfiguration: { edges: { bottom: 'off' } },
+      android: {
+        ...DEFAULT_TAB_ROUTE_OPTIONS.android,
+        standardAppearance: { tabBarBackgroundColor: 'transparent' },
+      },
+    },
+  },
+];
+
 function HeaderScreen({ pushedRouteName }: { pushedRouteName?: string }) {
   const { push } = useStackNavigationContext();
+  const { container, toggleContainer } = useContext(ContainerContext);
   const [content, setContent] = useState<Content>('static');
   const [spaceBelow, setSpaceBelow] = useState(0);
   const [appliedTop, setAppliedTop] = useState<number>();
@@ -88,10 +117,16 @@ function HeaderScreen({ pushedRouteName }: { pushedRouteName?: string }) {
             }
           />
           {pushedRouteName !== undefined && (
-            <Button
-              title="Push the large header screen"
-              onPress={() => push(pushedRouteName)}
-            />
+            <>
+              <Button
+                title="Push the large header screen"
+                onPress={() => push(pushedRouteName)}
+              />
+              <Button
+                title={`Container: ${container}`}
+                onPress={toggleContainer}
+              />
+            </>
           )}
         </View>
       </SafeAreaView>
@@ -115,7 +150,19 @@ function formatInset(inset: number | undefined) {
 }
 
 function TestSavStackSavBelowInlineHeaderSavInStackAndroid() {
-  return <StackContainer routeConfigs={ROUTE_CONFIGS} />;
+  const [container, setContainer] = useState<Container>('none');
+  const toggleContainer = () =>
+    setContainer(current => (current === 'none' ? 'Tabs' : 'none'));
+
+  return (
+    <ContainerContext.Provider value={{ container, toggleContainer }}>
+      {container === 'Tabs' ? (
+        <TabsContainer routeConfigs={TAB_ROUTE_CONFIGS} />
+      ) : (
+        <StackContainer routeConfigs={ROUTE_CONFIGS} />
+      )}
+    </ContainerContext.Provider>
+  );
 }
 
 export default createScenario(
