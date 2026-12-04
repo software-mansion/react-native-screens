@@ -33,6 +33,9 @@
 @end
 
 @implementation RNSStackNavigationStateManager {
+  /// The items the container may put in the stack, whether they are in the stack or not. Their order carries no
+  /// meaning.
+  NSMutableOrderedSet<RNSStackScreenController *> *_Nonnull _items;
   /// Provenance of the state created by the last transition of an origin other than JS, or
   /// `RNSStackNavigationStateInitialProvenance` if there has been none.
   int _lastNonJsTransitionProvenance;
@@ -41,12 +44,50 @@
 - (instancetype)init
 {
   if (self = [super init]) {
+    _items = [NSMutableOrderedSet orderedSet];
     _stack = @[];
     _navigationState = nil;
     _lastNonJsTransitionProvenance = RNSStackNavigationStateInitialProvenance;
   }
   return self;
 }
+
+#pragma mark - Items
+
+- (BOOL)addItem:(RNSStackScreenController *)item
+{
+  if ([_items containsObject:item]) {
+    return NO;
+  }
+  [_items addObject:item];
+  return YES;
+}
+
+- (BOOL)removeItem:(RNSStackScreenController *)item
+{
+  if (![_items containsObject:item]) {
+    return NO;
+  }
+  [_items removeObject:item];
+  return YES;
+}
+
+- (void)removeAllItems
+{
+  [_items removeAllObjects];
+}
+
+- (nullable RNSStackScreenController *)findItemWithScreenKey:(NSString *)screenKey
+{
+  for (RNSStackScreenController *item in _items) {
+    if ([item.configProvider.screenKey isEqualToString:screenKey]) {
+      return item;
+    }
+  }
+  return nil;
+}
+
+#pragma mark - State
 
 - (RNSStackNavigationStateUpdateContext *)commitStack:(NSArray<RNSStackScreenController *> *)stack
                                            withOrigin:(RNSStackActionOrigin)origin
@@ -73,13 +114,10 @@
 }
 
 - (RNSStackNavigationStateRequestEvaluation *)evaluateRequest:(RNSStackNavigationStateUpdateRequest *)request
-                                         resolvingScreensWith:(RNSStackScreenControllerLookup)lookup
                                        rejectingStaleRequests:(BOOL)rejectStale
 {
   NSArray<RNSStackScreenController *> *targetStack = nil;
-  RNSStackNavigationStateRequestRejection *rejection = [self validateRequest:request
-                                                        resolvingScreensWith:lookup
-                                                                 targetStack:&targetStack];
+  RNSStackNavigationStateRequestRejection *rejection = [self validateRequest:request targetStack:&targetStack];
   if (rejection != nil) {
     return [RNSStackNavigationStateRequestEvaluation rejectedWith:rejection];
   }
@@ -102,9 +140,8 @@
  * request, `targetStack` is set to the resolved screens of the requested stack.
  */
 - (nullable RNSStackNavigationStateRequestRejection *)
-         validateRequest:(RNSStackNavigationStateUpdateRequest *)request
-    resolvingScreensWith:(RNSStackScreenControllerLookup)lookup
-             targetStack:(NSArray<RNSStackScreenController *> *_Nullable *_Nonnull)targetStack
+    validateRequest:(RNSStackNavigationStateUpdateRequest *)request
+        targetStack:(NSArray<RNSStackScreenController *> *_Nullable *_Nonnull)targetStack
 {
   int baseProvenance = request.baseProvenance;
   if (_navigationState != nil && baseProvenance != RNSStackNavigationStateInitialProvenance &&
@@ -126,7 +163,7 @@
     }
     [seenKeys addObject:screenKey];
 
-    RNSStackScreenController *screenController = lookup(screenKey);
+    RNSStackScreenController *screenController = [self findItemWithScreenKey:screenKey];
     if (screenController == nil) {
       return [RNSStackNavigationStateRequestRejection missingScreen:screenKey];
     }
