@@ -136,32 +136,29 @@ internal class StackContainer(
         val request = pendingNavigationStateRequest ?: return
         pendingNavigationStateRequest = null
 
-        if (navigationState.isEmpty()) {
-            applyFirstNavigationStateRequest(request, requireFragmentManager())
-            return
-        }
-
-        val rejection = navigationStateManager.evaluateRequest(request, rejectStaleNavigationStateUpdates)
-        if (rejection != null) {
-            rejectNavigationStateRequest(request, rejection)
-            return
-        }
-
-        RNSLog.w(
-            TAG,
-            "[RNScreens] StackContainer [$id] accepted navigation state request $request, but applying requests " +
-                "other than the first one is not supported yet",
-        )
+        applyNavigationStateRequest(request, requireFragmentManager())
     }
 
     /**
-     * Commits the first request, if it is accepted, and adds its screens in a single batch. Nothing animates, as
-     * there is no screen to transition from.
+     * Commits [request], if it is accepted, as a transition of the request's origin and applies it as one
+     * FragmentManager batch.
+     *
+     * FragmentManager's back stack holds one record per screen above the root, named by its screen key; the root has
+     * none. Each record adds its fragment, detaches the one below and makes itself the primary navigation fragment.
+     * The batch keeps it that way:
+     * 1. the records above the longest common prefix of the current and the requested stack are popped; if the root
+     *    changes, it is removed as well;
+     * 2. the remaining screens of the requested stack are added, each with its own record.
+     *
+     * A screen that stays in the stack but sits above the common prefix is popped and added again as the same
+     * fragment. FragmentManager executes the batch with reordering allowed, so the removal and the addition cancel
+     * out: the fragment keeps its view and state.
      */
-    private fun applyFirstNavigationStateRequest(
+    private fun applyNavigationStateRequest(
         request: StackNavigationStateUpdateRequest,
         fragmentManager: FragmentManager,
     ) {
+        val isFirstRequest = navigationState.isEmpty()
         val stackBefore = stack
         val result =
             navigationStateManager.commitRequest(request, rejectStaleNavigationStateUpdates) { item, index ->
@@ -178,7 +175,7 @@ internal class StackContainer(
                 is StackNavigationStateRequestCommitResult.Accepted -> result
             }
 
-        if (request.baseProvenance != StackNavigationState.INITIAL_PROVENANCE) {
+        if (isFirstRequest && request.baseProvenance != StackNavigationState.INITIAL_PROVENANCE) {
             RNSLog.w(
                 TAG,
                 "[RNScreens] The first navigation state request should be based on the initial provenance, " +
@@ -186,7 +183,17 @@ internal class StackContainer(
             )
         }
 
+        val nextStack = stack
+
+        var commonPrefixSize = 0
+        while (commonPrefixSize < minOf(stackBefore.size, nextStack.size) &&
+            stackBefore[commonPrefixSize] === nextStack[commonPrefixSize]
+        ) {
+            commonPrefixSize++
+        }
+
         fragmentOps.clear()
+
         // Top fragment is the primary navigation fragment, so it changes with the stack.
         //
         // This is added before other operations, to make sure that they are correctly classified
@@ -203,16 +210,33 @@ internal class StackContainer(
                 flushSync = false,
             ),
         )
-        stack.forEachIndexed { index, fragment ->
+
+        if (commonPrefixSize < stackBefore.size) {
+            if (commonPrefixSize > 0) {
+                fragmentOps.add(PopBackStackOp(stackBefore[commonPrefixSize]))
+            } else {
+                // The root changes: pop every record, then remove the root, which has none.
+                if (stackBefore.size > 1) {
+                    fragmentOps.add(PopBackStackOp(stackBefore[1]))
+                }
+                fragmentOps.add(RemoveOp(stackBefore[0]))
+            }
+        }
+
+        for (index in commonPrefixSize until nextStack.size) {
             fragmentOps.add(
                 AddAndSetAsPrimaryOp(
-                    fragment,
+                    nextStack[index],
                     containerViewId = this.id,
                     addToBackStack = index > 0,
-                    coveredFragment = stack.getOrNull(index - 1),
+                    coveredFragment = nextStack.getOrNull(index - 1),
                 ),
             )
         }
+
+        // A screen can reach or leave the root position without being added or removed, e.g. when the root is
+        // removed or a screen is inserted below it.
+        nextStack.forEachIndexed { index, fragment -> fragment.canNavigateBack = index > 0 }
 
         writeTransitionContext(stackBefore)
         notifyNavigationStateTransition(accepted.navigationState, accepted.actionOrigin)
@@ -360,7 +384,7 @@ internal class StackContainer(
         if (!isAttachedToWindow) {
             return
         }
-        // A request is evaluated only between batches: a batch that is still running may render more screens.
+        // A request is evaluated only between batches: a batch that is still running may add more items.
         if (!isUpdatePending) {
             handlePendingNavigationStateRequest()
         }
@@ -381,24 +405,29 @@ internal class StackContainer(
     private var transitionContext: StackTransitionContext? = null
 
     /**
+     * Writes the transition of a batch that changed the stack from [stackBeforeBatch] to [stack]. Its kind is decided
+     * by the tops of the two stacks only; every change below the top is applied without animation, as part of the
+     * same transition:
+     * - the top did not change: no transition, e.g. a removal from the middle;
+     * - the new top was in the stack before: pop, e.g. a pop, multi-pop or pop-to;
+     * - the old top stays in the stack: push, e.g. a push or multi-push;
+     * - neither: replace, e.g. a replace or reset.
+     *
      * A batch computed while an earlier one is still pending in FragmentManager executes together
      * with it, so the outgoing screen stays the one the pending context names. FragmentManager's
      * fragments are not used: the activity's FragmentManager also holds other containers' fragments
      * (a sibling stack, a stack left over from a JS reload).
      */
-    private fun writeTransitionContext(modelBeforeBatch: List<StackScreenFragment>) {
+    private fun writeTransitionContext(stackBeforeBatch: List<StackScreenFragment>) {
         val incoming = stack.last()
-        val outgoing = transitionContext?.outgoing ?: modelBeforeBatch.lastOrNull()
+        val outgoing = transitionContext?.outgoing ?: stackBeforeBatch.lastOrNull()
         val kind =
             when {
-                // The first screen is not a back stack record; nothing animates.
+                // The first state: there is nothing to transition from.
                 outgoing == null -> null
-                // The top did not change, e.g. a screen pushed and popped before execution.
                 outgoing === incoming -> null
-                // Outgoing still in the model: it was covered. Incoming already in the model before
-                // the batch: it was revealed. Neither: the top was replaced.
+                stackBeforeBatch.contains(incoming) -> StackTransitionKind.POP
                 stack.contains(outgoing) -> StackTransitionKind.PUSH
-                modelBeforeBatch.contains(incoming) -> StackTransitionKind.POP
                 else -> StackTransitionKind.REPLACE
             }
         transitionContext = kind?.let { StackTransitionContext(it, checkNotNull(outgoing), incoming) }
