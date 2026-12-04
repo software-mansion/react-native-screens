@@ -34,7 +34,7 @@ import java.lang.ref.WeakReference
 internal class StackHeaderCoordinatorLayout(
     context: Context,
     internal val item: StackContainerItem,
-    private val canNavigateBack: Boolean,
+    canNavigateBack: Boolean,
     private val updateBatchStateProvider: WeakReference<StackUpdateBatchStateProviding>,
     parentColorSchemeProvider: WeakReference<ColorSchemeProviding>,
     private val backPressHandler: StackHeaderBackPressHandler,
@@ -174,6 +174,18 @@ internal class StackHeaderCoordinatorLayout(
     }
 
     private var pendingFlags = StackHeaderInvalidationFlags.NONE
+
+    /**
+     * Whether the header shows a back button, i.e. whether the screen is above the root of the stack. Follows the
+     * screen's position on every change of the stack; a change is applied with the next flush.
+     */
+    internal var canNavigateBack: Boolean = canNavigateBack
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate(StackHeaderInvalidationFlags.BACK_BUTTON)
+            }
+        }
 
     private fun invalidate(flags: StackHeaderInvalidationFlags) {
         pendingFlags = pendingFlags or flags
