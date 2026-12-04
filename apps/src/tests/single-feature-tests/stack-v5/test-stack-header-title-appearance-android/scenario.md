@@ -6,14 +6,14 @@
 | ------------ | -------------------------------------------- |
 | Key          | `test-stack-header-title-appearance-android` |
 | Platforms    | Android                                      |
-| E2E coverage | Full                                         |
+| E2E coverage | Incomplete                                   |
 | Smoke test   | No                                           |
 
 | Device        | Test on      |
 | ------------- | ------------ |
 | Android phone | API Level 36 |
 
-**E2E coverage details:** Covered by Argent screenshot tests.
+**E2E coverage details:** Argent screenshot tests run on Pixel 7 (API 34) only. Material default text appearances can differ between API levels, so API Level 36 needs a manual run.
 
 <!-- scenario-metadata:end -->
 
