@@ -85,7 +85,7 @@ function getConfig() {
       template: {
         type: 'string',
         short: 't',
-        default: 'tabsAndStack',
+        default: 'tabsAndStack4.x',
       },
       platform: {
         type: 'string',
@@ -138,7 +138,7 @@ function getConfig() {
         -o, --from-origin                Take the screens version from the remote repository (origin)
                                          instead of the local git repository.
                                          Mutually exclusive with --screens-version '${CURRENT_SCREENS_VERSION}'.
-        -t, --template <name>            Name of the template folder to copy (default: 'tabsAndStack').
+        -t, --template <name>            Name of the template folder to copy (default: 'tabsAndStack4.x').
                                          Copies 'App.tsx' from 'scripts/release_tests/create_playground/templates/<name>'. If a 'src'
                                          directory exists, it will also be copied. Use '${EMPTY_TEMPLATE}' to skip
                                          copying and keep the default RN App.tsx.
@@ -170,7 +170,7 @@ function getConfig() {
       Examples:
         # Setup only
         node scripts/release_tests/create_playground.js
-        node scripts/release_tests/create_playground.js -s branch:main
+        node scripts/release_tests/create_playground.js -s branch:v4-main
         node scripts/release_tests/create_playground.js -s tag:4.16.0
         node scripts/release_tests/create_playground.js -s commit:8b939b9
         node scripts/release_tests/create_playground.js -s commit:8b939b9 -o
@@ -184,7 +184,7 @@ function getConfig() {
         node scripts/release_tests/create_playground.js --run -p ios --ios-simulator "iPhone 16"
         node scripts/release_tests/create_playground.js --run -p ios --ios-device "Karol's iPhone"
         node scripts/release_tests/create_playground.js --run -p android --android-device "emulator-5554"
-        node scripts/release_tests/create_playground.js -s branch:4.26-stable --run -t tabsAndStack4.x
+        node scripts/release_tests/create_playground.js -s branch:main --run -t tabsAndStack
         node scripts/release_tests/create_playground.js -r 0.74.0 --run -v release
     `);
     process.exit(0);
