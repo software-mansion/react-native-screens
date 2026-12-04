@@ -136,7 +136,7 @@ function HomeScreen() {
   return (
     // Without a header there is nothing keeping the content below the status
     // bar, so the top inset has to take over while `hidden` is set.
-    <SafeAreaView edges={{ top: headerHidden ? 'additive' : undefined }}>
+    <SafeAreaView edges={{ top: headerHidden ? 'additive' : 'off' }}>
       <ScrollView
         testID="header-persistence-home-scrollview"
         style={styles.container}

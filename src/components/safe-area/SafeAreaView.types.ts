@@ -13,10 +13,11 @@ export type SafeAreaViewEdge = 'top' | 'bottom' | 'start' | 'end';
  *
  * @remarks
  * The following values are supported:
+ * - `'off'` — the edge is not inset.
  * - `'additive'` — the inset is added to the own value.
  * - `'maximum'` — the larger of the inset and the own value is used.
  */
-export type SafeAreaViewEdgeMode = 'additive' | 'maximum';
+export type SafeAreaViewEdgeMode = 'off' | 'additive' | 'maximum';
 
 /**
  * Kind of insets a {@link SafeAreaView} takes into account on Android.
@@ -54,7 +55,7 @@ export interface SafeAreaViewProps extends ViewProps {
    * {@link SafeAreaViewProps.mode | mode}.
    *
    * @remarks
-   * An edge that is not listed is not inset. `start` and `end` follow the
+   * An edge that is not listed is `'off'`. `start` and `end` follow the
    * layout direction of the view.
    *
    * On an edge that has an inset, an own value that is not a number (a
@@ -65,9 +66,7 @@ export interface SafeAreaViewProps extends ViewProps {
    * @platform android, ios
    */
   edges?:
-    | Readonly<
-        Partial<Record<SafeAreaViewEdge, SafeAreaViewEdgeMode | undefined>>
-      >
+    | Readonly<Partial<Record<SafeAreaViewEdge, SafeAreaViewEdgeMode>>>
     | undefined;
   /**
    * How the insets are applied, as padding or as margin.

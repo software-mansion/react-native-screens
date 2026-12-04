@@ -29,10 +29,10 @@ export default function TestScreen({ navigation }: StackNavigationProp) {
   return (
     <SafeAreaView
       edges={{
-        top: config.safeAreaTopEdge ? 'additive' : undefined,
-        bottom: config.safeAreaBottomEdge ? 'additive' : undefined,
-        start: config.safeAreaStartEdge ? 'additive' : undefined,
-        end: config.safeAreaEndEdge ? 'additive' : undefined,
+        top: config.safeAreaTopEdge ? 'additive' : 'off',
+        bottom: config.safeAreaBottomEdge ? 'additive' : 'off',
+        start: config.safeAreaStartEdge ? 'additive' : 'off',
+        end: config.safeAreaEndEdge ? 'additive' : 'off',
       }}>
       {content}
     </SafeAreaView>

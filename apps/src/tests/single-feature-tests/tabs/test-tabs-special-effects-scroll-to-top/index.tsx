@@ -17,8 +17,8 @@ function ScrollScreen({ tabName }: ScrollScreenProps) {
   return (
     <SafeAreaView
       edges={{
-        bottom: Platform.OS === 'android' ? 'additive' : undefined,
-        top: Platform.OS === 'android' ? 'additive' : undefined,
+        bottom: Platform.OS === 'android' ? 'additive' : 'off',
+        top: Platform.OS === 'android' ? 'additive' : 'off',
       }}>
       <ScrollView testID={`${tabName}-scrollview`}>
         <Text style={styles.hint}>

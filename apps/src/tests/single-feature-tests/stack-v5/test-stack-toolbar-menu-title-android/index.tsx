@@ -247,7 +247,7 @@ function MainScreen() {
     // viewport runs under the navigation bar and its lowest row cannot be
     // tapped — neither by hand nor by Detox.
     <SafeAreaView
-      edges={{ bottom: Platform.OS === 'android' ? 'additive' : undefined }}>
+      edges={{ bottom: Platform.OS === 'android' ? 'additive' : 'off' }}>
       <ScrollViewMarker style={styles.scrollViewMarker}>
         <ScrollView
           testID="toolbar-menu-title-scrollview"

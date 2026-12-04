@@ -77,7 +77,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       // Opt out of the SafeAreaView wrapper Android tab screens get by default,
       // so that the content runs edge to edge and the bottom Pressable really
       // sits in the strip the tab bar occupies, whatever the inset resolves to.
-      safeAreaConfiguration: { edges: { bottom: undefined } },
+      safeAreaConfiguration: { edges: { bottom: 'off' } },
     },
   },
 ];

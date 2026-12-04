@@ -259,8 +259,8 @@ const withOptionalSafeArea =
         <SafeAreaView
           mode="margin"
           edges={{
-            top: safeAreaEdges?.top ? 'additive' : undefined,
-            bottom: safeAreaEdges?.bottom ? 'additive' : undefined,
+            top: safeAreaEdges?.top ? 'additive' : 'off',
+            bottom: safeAreaEdges?.bottom ? 'additive' : 'off',
           }}
           style={safeAreaStyle}>
           <Component />

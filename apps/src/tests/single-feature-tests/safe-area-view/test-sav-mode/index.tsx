@@ -157,7 +157,7 @@ function ModeScreen() {
           top:
             Platform.OS === 'ios' || config.header === 'hidden'
               ? 'additive'
-              : undefined,
+              : 'off',
           bottom: 'additive',
           start: 'additive',
           end: 'additive',

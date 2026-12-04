@@ -17,13 +17,13 @@ function ConfigScreen() {
     useTabsNavigationContext();
   const { hostConfig, updateHostConfig } = useTabsHostConfig();
   const [safeAreaViewBottomEdgeEnabled, setSafeAreaViewBottomEdgeEnabled] =
-    useState(routeOptions.safeAreaConfiguration?.edges?.bottom !== undefined);
+    useState(routeOptions.safeAreaConfiguration?.edges?.bottom !== 'off');
 
   useEffect(() => {
     setRouteOptions(routeKey, {
       safeAreaConfiguration: {
         edges: {
-          bottom: safeAreaViewBottomEdgeEnabled ? 'additive' : undefined,
+          bottom: safeAreaViewBottomEdgeEnabled ? 'additive' : 'off',
         },
       },
     });

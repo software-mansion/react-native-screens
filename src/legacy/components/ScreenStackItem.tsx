@@ -352,7 +352,7 @@ function getSafeAreaEdges(
 }
 
 function toEdgeMode(isInset: boolean | undefined) {
-  return isInset ? 'additive' : undefined;
+  return isInset ? 'additive' : 'off';
 }
 
 type PhysicalEdge = 'top' | 'right' | 'bottom' | 'left';
