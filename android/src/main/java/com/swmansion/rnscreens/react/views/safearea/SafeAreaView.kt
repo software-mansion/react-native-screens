@@ -19,6 +19,7 @@ import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.InsetType
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.WindowInsetsFrame
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
@@ -33,6 +34,7 @@ class SafeAreaView(
     OnInterfaceInsetsChangeListener,
     SafeAreaProvider {
     private var provider = WeakReference<SafeAreaProvider>(null)
+    private var windowInsetsFrame = WeakReference<View>(null)
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
     // Measured from the edges of the provider.
@@ -72,6 +74,8 @@ class SafeAreaView(
         // the prop setters cause no dispatch of the insets.
         requestApplyInsets()
 
+        windowInsetsFrame = WeakReference(findAncestorWindowInsetsFrame())
+
         val newProvider = findAncestorProvider()
         if (newProvider == null) {
             super.onAttachedToWindow()
@@ -87,6 +91,7 @@ class SafeAreaView(
 
     override fun onDetachedFromWindow() {
         provider.get()?.removeOnInterfaceInsetsChangeListener(this)
+        windowInsetsFrame.clear()
 
         viewTreeObserver.removeOnPreDrawListener(this)
         super.onDetachedFromWindow()
@@ -214,7 +219,7 @@ class SafeAreaView(
             notifyInterfaceInsetsChangeListeners()
         }
 
-        val systemInsets = windowSystemInsets.overlapping(this, rootView)
+        val systemInsets = overlappingSystemInsets()
         val insets =
             EdgeInsets.max(
                 if (insetType.containsInterface()) interfaceInsets else EdgeInsets.ZERO,
@@ -226,6 +231,22 @@ class SafeAreaView(
             shadowStateInsets = insets
             updateState(insets)
         }
+    }
+
+    private fun overlappingSystemInsets(): EdgeInsets {
+        val insetsFromWindow = windowSystemInsets.overlapping(this, rootView)
+        val frame = windowInsetsFrame.get() ?: return insetsFromWindow
+
+        // The frame can end outside the window. Then the insets are measured from its edges.
+        return EdgeInsets.min(insetsFromWindow, windowSystemInsets.overlapping(this, frame))
+    }
+
+    private fun findAncestorWindowInsetsFrame(): View? {
+        var ancestor = parent
+        while (ancestor != null && ancestor !is WindowInsetsFrame) {
+            ancestor = ancestor.parent
+        }
+        return ancestor as? View
     }
 
     private fun updateState(safeAreaInsets: EdgeInsets) {
