@@ -222,7 +222,10 @@ internal class StackContainer(
             // recognized.
             fragmentOps.add(
                 OnCommitCallbackOp(
-                    { updateTopFragment() },
+                    {
+                        updateTopFragment()
+                        transitionContext = null
+                    },
                     allowStateLoss = true,
                     flushSync = false,
                 ),
@@ -237,15 +240,21 @@ internal class StackContainer(
                     "[RNScreens] Unable to find a fragment to pop"
                 }
 
-            check(stackModel.size > 1) {
-                "[RNScreens] Attempt to pop last screen from the stack"
-            }
-
-            fragmentOps.add(PopBackStackOp(fragment))
-
-            check(stackModel.removeAt(stackModel.lastIndex) === fragment) {
+            check(stackModel.last() === fragment) {
                 "[RNScreens] Attempt to pop non-top screen"
             }
+
+            if (stackModel.size == 1 && pendingPushOperations.isNotEmpty()) {
+                fragmentOps.add(RemoveOp(fragment))
+            } else {
+                check(stackModel.size > 1) {
+                    "[RNScreens] Attempt to pop last screen from the stack"
+                }
+
+                fragmentOps.add(PopBackStackOp(fragment))
+            }
+
+            stackModel.removeAt(stackModel.lastIndex)
         }
 
         pendingPushOperations.forEach { operation ->
