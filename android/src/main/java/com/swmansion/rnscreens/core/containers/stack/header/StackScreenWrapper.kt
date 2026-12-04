@@ -52,7 +52,7 @@ internal class StackScreenWrapper(
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
     // The scroll view whose insets this view set. It gets 0 when it is no longer the content
-    // scroll view.
+    // scroll view, or when the screen turns the insets off.
     private var scrollViewWithInsets = WeakReference<ViewGroup>(null)
 
     override fun onAttachedToWindow() {
@@ -138,6 +138,10 @@ internal class StackScreenWrapper(
     }
 
     private fun findScrollViewToInset(): ViewGroup? {
+        if (!item.automaticallyAdjustsContentScrollViewInsets) {
+            return null
+        }
+
         // A scroll view in a nested stack has its insets from the wrapper of its own screen.
         return item.findContentScrollView()?.takeIf { it.findAncestorStackScreenWrapper() === this }
     }
