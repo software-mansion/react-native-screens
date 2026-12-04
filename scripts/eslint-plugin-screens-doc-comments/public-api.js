@@ -15,7 +15,7 @@ function libraryRoot(program) {
   const { configFilePath } = program.getCompilerOptions();
   if (typeof configFilePath !== 'string') {
     throw new Error(
-      '@swmansion/eslint-plugin-doc-comments needs parserOptions.project to be set',
+      '@swmansion/eslint-plugin-screens-doc-comments needs parserOptions.project to be set',
     );
   }
   return path.posix.dirname(configFilePath);

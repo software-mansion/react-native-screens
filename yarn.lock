@@ -4028,9 +4028,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swmansion/eslint-plugin-doc-comments@link:./scripts/eslint-plugin-doc-comments::locator=react-native-screens%40workspace%3A.":
+"@swmansion/eslint-plugin-screens-doc-comments@link:./scripts/eslint-plugin-screens-doc-comments::locator=react-native-screens%40workspace%3A.":
   version: 0.0.0-use.local
-  resolution: "@swmansion/eslint-plugin-doc-comments@link:./scripts/eslint-plugin-doc-comments::locator=react-native-screens%40workspace%3A."
+  resolution: "@swmansion/eslint-plugin-screens-doc-comments@link:./scripts/eslint-plugin-screens-doc-comments::locator=react-native-screens%40workspace%3A."
   languageName: node
   linkType: soft
 
@@ -13642,7 +13642,7 @@ __metadata:
     "@react-native/typescript-config": "npm:0.89.0-rc.0"
     "@react-navigation/native": "npm:^5.8.0"
     "@react-navigation/stack": "npm:^5.10.0"
-    "@swmansion/eslint-plugin-doc-comments": "link:./scripts/eslint-plugin-doc-comments"
+    "@swmansion/eslint-plugin-screens-doc-comments": "link:./scripts/eslint-plugin-screens-doc-comments"
     "@types/jest": "npm:^29.5.13"
     "@types/react": "npm:^19.2.0"
     "@types/react-test-renderer": "npm:^19.1.0"

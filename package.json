@@ -99,7 +99,7 @@
     "@react-native/typescript-config": "0.89.0-rc.0",
     "@react-navigation/native": "^5.8.0",
     "@react-navigation/stack": "^5.10.0",
-    "@swmansion/eslint-plugin-doc-comments": "link:./scripts/eslint-plugin-doc-comments",
+    "@swmansion/eslint-plugin-screens-doc-comments": "link:./scripts/eslint-plugin-screens-doc-comments",
     "@types/jest": "^29.5.13",
     "@types/react": "^19.2.0",
     "@types/react-test-renderer": "^19.1.0",

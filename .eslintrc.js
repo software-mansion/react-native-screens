@@ -3,7 +3,7 @@ module.exports = {
     '@react-native',
     'standard',
     'prettier',
-    'plugin:@swmansion/doc-comments/recommended',
+    'plugin:@swmansion/screens-doc-comments/recommended',
   ],
 
   env: {
