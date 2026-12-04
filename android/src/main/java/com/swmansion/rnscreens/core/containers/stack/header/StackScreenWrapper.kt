@@ -3,20 +3,25 @@ package com.swmansion.rnscreens.core.containers.stack.header
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.WindowInsetsFrame
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.overlapping
+import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import java.lang.ref.WeakReference
 import kotlin.math.max
 
 /**
  * Holds the screen in [StackHeaderCoordinatorLayout] and provides the interface insets to the
- * views in it: the insets of the provider above the stack and the app bar of the screen.
+ * views in it: the insets of the provider above the stack and the app bar of the screen. It also
+ * sets the insets of the content scroll view of the screen.
  *
  * Below an expanded inline collapsing app bar this view ends below the bottom edge of the
  * window, and [StackHeaderCoordinatorLayout] adds that part to the bottom window inset of the
@@ -30,6 +35,7 @@ import kotlin.math.max
 @SuppressLint("ViewConstructor")
 internal class StackScreenWrapper(
     context: Context,
+    private val item: StackContainerItem,
     private val appBarBottom: () -> Int,
 ) : FrameLayout(context),
     SafeAreaProvider,
@@ -44,6 +50,10 @@ internal class StackScreenWrapper(
     // Measured from the edges of this view.
     private var interfaceInsets = EdgeInsets.ZERO
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
+
+    // The scroll view whose insets this view set. It gets 0 when it is no longer the content
+    // scroll view, or when the screen turns the insets off.
+    private var scrollViewWithInsets = WeakReference<ViewGroup>(null)
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -84,6 +94,7 @@ internal class StackScreenWrapper(
             interfaceInsets = newInterfaceInsets
             interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(newInterfaceInsets) }
         }
+        updateContentScrollViewInsets()
         return true
     }
 
@@ -98,12 +109,69 @@ internal class StackScreenWrapper(
         val inheritedOverlap = (inheritedInsets.top - top).coerceAtLeast(0f)
         val appBarOverlap = (appBarBottom() - top).coerceAtLeast(0).toFloat()
 
-        // Below an expanded inline collapsing app bar this view ends below the coordinator layout.
-        val heightBelowCoordinatorLayout = (bottom - coordinatorLayout.height).coerceAtLeast(0)
-
         return inheritedInsets.copy(
             top = max(inheritedOverlap, appBarOverlap),
-            bottom = inheritedInsets.bottom + heightBelowCoordinatorLayout,
+            bottom = inheritedInsets.bottom + heightBelowCoordinatorLayout(),
         )
+    }
+
+    // Below an expanded inline collapsing app bar this view ends below the coordinator layout.
+    private fun heightBelowCoordinatorLayout(): Int {
+        val coordinatorLayout = parent as? View ?: return 0
+        return (bottom - coordinatorLayout.height).coerceAtLeast(0)
+    }
+
+    private fun updateContentScrollViewInsets() {
+        val scrollView = findScrollViewToInset()
+
+        val previousScrollView = scrollViewWithInsets.get()
+        if (previousScrollView !== scrollView) {
+            previousScrollView?.let { item.setContentScrollViewInsets(it, 0, 0) }
+            scrollViewWithInsets = WeakReference(scrollView)
+        }
+        if (scrollView == null) {
+            return
+        }
+
+        val insets = resolveInsetsOverlapping(scrollView)
+        item.setContentScrollViewInsets(scrollView, insets.top.toInt(), insets.bottom.toInt())
+    }
+
+    private fun findScrollViewToInset(): ViewGroup? {
+        if (!item.automaticallyAdjustsContentScrollViewInsets) {
+            return null
+        }
+
+        // A scroll view in a nested stack has its insets from the wrapper of its own screen.
+        return item.findContentScrollView()?.takeIf { it.findAncestorStackScreenWrapper() === this }
+    }
+
+    /**
+     * The larger of the interface and the system insets that overlap [scrollView].
+     *
+     * An inline collapsing app bar collapses before the scroll view reaches its end. Thus the
+     * bottom insets are measured from the bottom edge of this view, also while it ends below
+     * the window.
+     */
+    private fun resolveInsetsOverlapping(scrollView: View): EdgeInsets {
+        val interfaceInsets = interfaceInsets.copy(bottom = interfaceInsets.bottom - heightBelowCoordinatorLayout())
+        val systemInsets =
+            ViewCompat
+                .getRootWindowInsets(this)
+                ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                ?.let { EdgeInsets.fromInsets(it) } ?: EdgeInsets.ZERO
+
+        return EdgeInsets.max(
+            interfaceInsets.overlapping(scrollView, this),
+            EdgeInsets.min(systemInsets.overlapping(scrollView, rootView), systemInsets.overlapping(scrollView, this)),
+        )
+    }
+
+    private fun View.findAncestorStackScreenWrapper(): StackScreenWrapper? {
+        var ancestor = parent
+        while (ancestor != null && ancestor !is StackScreenWrapper) {
+            ancestor = ancestor.parent
+        }
+        return ancestor as? StackScreenWrapper
     }
 }

@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.views.scroll.ReactScrollView
 import com.swmansion.rnscreens.core.common.FragmentProviding
 import com.swmansion.rnscreens.core.common.event.ViewAppearanceEventEmitter
 import com.swmansion.rnscreens.core.containers.common.Container
@@ -67,6 +68,13 @@ internal class StackScreen(
     override var animation: StackAnimationConfig = StackAnimationConfig.DEFAULT
 
     override var replaceAnimation: StackReplaceAnimation = StackReplaceAnimation.POP
+
+    override var automaticallyAdjustsContentScrollViewInsets: Boolean by Delegates.observable(true) { _, oldValue, newValue ->
+        if (oldValue != newValue) {
+            // The stack sets the insets before a draw.
+            invalidate()
+        }
+    }
 
     var screenKey: String? = null
         set(value) {
@@ -194,6 +202,30 @@ internal class StackScreen(
     override fun resolveNestedContainer(): Container? = containerItemSupport.resolveNestedContainer()
 
     override fun findContentScrollView(): ViewGroup? = containerItemSupport.findContentScrollView(this)
+
+    override fun setContentScrollViewInsets(
+        scrollView: ViewGroup,
+        top: Int,
+        bottom: Int,
+    ) {
+        // The only scroll view of React Native with a public method for scroll-away padding.
+        if (scrollView !is ReactScrollView) {
+            return
+        }
+
+        // Scroll-away padding adds both insets to the bottom padding and moves the content view
+        // down by the top inset. It does not move a content view that is added later, so the
+        // applied insets are read from the views.
+        val contentView = scrollView.getChildAt(0) ?: return
+        val isContentViewMoved = top == 0 || contentView.translationY == top.toFloat()
+        if (scrollView.paddingBottom == top + bottom && isContentViewMoved) {
+            return
+        }
+
+        scrollView.setScrollAwayPaddingEnabledUnstable(top, bottom)
+        // The content stays visible in the padding.
+        scrollView.clipToPadding = false
+    }
 
     override fun wantsToPreventStackNativeDismiss(): ContainerItem? =
         resolveNestedContainer()?.wantsToPreventStackNativeDismiss()
