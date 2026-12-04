@@ -1,15 +1,33 @@
 package com.swmansion.rnscreens.core.containers.stack.host
 
+import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenFragment
 
 /**
- * Owns the navigation state of a [StackContainer]: the screens in the stack, the provenance of the state and the
- * provenance of the last transition of an origin other than JS.
+ * Owns the navigation state of a [StackContainer]: the items available to the container, the screens in the stack, the
+ * provenance of the state and the provenance of the last transition of an origin other than JS.
  *
  * It never touches FragmentManager and never notifies anyone: the container runs the fragment operations and reports
  * what [commitStack] returns to its observers. The container keeps no copy of this state.
  */
 internal class StackNavigationStateManager {
+    /**
+     * The items the container may put in the stack, whether they are in the stack or not. Their order carries no
+     * meaning.
+     */
+    private val items: MutableSet<StackContainerItem> = linkedSetOf()
+
+    fun addItem(item: StackContainerItem): Boolean = items.add(item)
+
+    fun removeItem(item: StackContainerItem): Boolean = items.remove(item)
+
+    fun removeAllItems() = items.clear()
+
+    /**
+     * @return the available item with [screenKey], or `null` if there is none.
+     */
+    fun findItem(screenKey: String): StackContainerItem? = items.find { it.itemKey == screenKey }
+
     /**
      * The fragments of the screens in the stack, from the bottom (the root) to the top. Empty until the first commit.
      * Replaced, never mutated, by each commit, so a reference obtained from here stays valid as a snapshot.
@@ -83,19 +101,17 @@ internal class StackNavigationStateManager {
      * The first request is only checked for a valid target: there is no state yet that it could repeat or be stale
      * against, so its base provenance does not matter.
      *
-     * @param isScreenRendered Whether a screen with the given key is available to the container.
      * @return `null` if the request is accepted, the rejection otherwise.
      */
     fun evaluateRequest(
         request: StackNavigationStateRequest,
         rejectStale: Boolean,
-        isScreenRendered: (String) -> Boolean,
     ): StackNavigationStateRequestRejection? {
         require(request.actionOrigin == StackActionOrigin.PROGRAMMATIC_JS) {
             "[RNScreens] Only JS navigation state requests are supported"
         }
 
-        findInvalidTargetViolation(request.stack, isScreenRendered)?.let { return it }
+        findInvalidTargetViolation(request.stack)?.let { return it }
 
         if (navigationState.isEmpty()) {
             return null
@@ -123,7 +139,7 @@ internal class StackNavigationStateManager {
      * Checks whether [targetStack] is a valid target for the current state, i.e.:
      * 1. it is not empty,
      * 2. its keys are pairwise distinct,
-     * 3. every key belongs to a screen that is rendered,
+     * 3. every key belongs to an available item,
      * 4. keys present in both the current stack and [targetStack] keep their relative order.
      *
      * Screens that left the stack but are still running their exit transition are not tracked yet, so they are
@@ -131,10 +147,7 @@ internal class StackNavigationStateManager {
      *
      * @return the first violated rule, or `null` if [targetStack] is valid.
      */
-    private fun findInvalidTargetViolation(
-        targetStack: List<String>,
-        isScreenRendered: (String) -> Boolean,
-    ): StackNavigationStateRequestRejection? {
+    private fun findInvalidTargetViolation(targetStack: List<String>): StackNavigationStateRequestRejection? {
         if (targetStack.isEmpty()) {
             return StackNavigationStateRequestRejection.EmptyStack
         }
@@ -144,7 +157,7 @@ internal class StackNavigationStateManager {
             return StackNavigationStateRequestRejection.DuplicateScreenKey(it)
         }
 
-        targetStack.firstOrNull { !isScreenRendered(it) }?.let {
+        targetStack.firstOrNull { findItem(it) == null }?.let {
             return StackNavigationStateRequestRejection.MissingScreen(it)
         }
 

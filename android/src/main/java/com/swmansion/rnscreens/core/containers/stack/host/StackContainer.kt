@@ -109,21 +109,34 @@ internal class StackContainer(
     }
 
     /**
+     * Makes [item] available to be put in the stack. Adding an item does not change the stack.
+     */
+    internal fun addItem(item: StackContainerItem) {
+        check(navigationStateManager.addItem(item)) { "[RNScreens] Item ${item.itemKey} was already added" }
+    }
+
+    /**
+     * Makes [item] unavailable to be put in the stack. Removing an item that is in the stack is not handled yet.
+     */
+    internal fun removeItem(item: StackContainerItem) {
+        check(navigationStateManager.removeItem(item)) { "[RNScreens] Item ${item.itemKey} was not added" }
+    }
+
+    internal fun removeAllItems() {
+        navigationStateManager.removeAllItems()
+    }
+
+    /**
      * Evaluates the pending request against the current state, rejects it or accepts it, and drops it.
      *
-     * Runs once the update batch has ended, so that every screen rendered in the batch that delivered the request is
+     * Runs once the update batch has ended, so that every item added in the batch that delivered the request is
      * available.
      */
     private fun handlePendingNavigationStateRequest() {
         val request = pendingNavigationStateRequest ?: return
         pendingNavigationStateRequest = null
 
-        val containerDelegate =
-            checkNotNull(delegate.get()) { "[RNScreens] StackContainer has no delegate to find screens with" }
-        val rejection =
-            navigationStateManager.evaluateRequest(request, rejectStaleNavigationStateUpdates) {
-                containerDelegate.findRenderedItem(it) != null
-            }
+        val rejection = navigationStateManager.evaluateRequest(request, rejectStaleNavigationStateUpdates)
 
         if (rejection != null) {
             rejectNavigationStateRequest(request, rejection)
@@ -131,7 +144,7 @@ internal class StackContainer(
         }
 
         if (navigationState.isEmpty()) {
-            applyFirstNavigationStateRequest(request, containerDelegate)
+            applyFirstNavigationStateRequest(request)
             return
         }
 
@@ -146,10 +159,7 @@ internal class StackContainer(
      * Pushes the screens of the first request in a single batch, which commits the first state as a
      * [StackActionOrigin.PROGRAMMATIC_JS] transition. Nothing animates, as there is no screen to transition from.
      */
-    private fun applyFirstNavigationStateRequest(
-        request: StackNavigationStateRequest,
-        containerDelegate: StackContainerDelegate,
-    ) {
+    private fun applyFirstNavigationStateRequest(request: StackNavigationStateRequest) {
         if (request.baseProvenance != StackNavigationState.INITIAL_PROVENANCE) {
             RNSLog.w(
                 TAG,
@@ -159,8 +169,8 @@ internal class StackContainer(
         }
         request.stack.forEach { screenKey ->
             enqueuePushOperation(
-                checkNotNull(containerDelegate.findRenderedItem(screenKey)) {
-                    "[RNScreens] No rendered screen for accepted screen key $screenKey"
+                checkNotNull(navigationStateManager.findItem(screenKey)) {
+                    "[RNScreens] No item for accepted screen key $screenKey"
                 },
             )
         }
