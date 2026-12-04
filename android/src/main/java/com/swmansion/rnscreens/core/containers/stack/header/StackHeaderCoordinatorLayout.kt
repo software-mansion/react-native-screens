@@ -499,7 +499,9 @@ internal class StackHeaderCoordinatorLayout(
         // because SurfaceMountingManager will override Y offset (that depends on the header
         // height) with Y=0. If we wrap StackScreen in another view, as Y is relative to
         // parent view, value set by Yoga will be correct.
-        stackScreenWrapper = StackScreenWrapper(context).apply { addView(item.view) }
+        stackScreenWrapper =
+            StackScreenWrapper(context, appBarBottom = { appBarLayout?.bottom ?: 0 })
+                .apply { addView(item.view) }
         addView(
             stackScreenWrapper,
             LayoutParams(MATCH_PARENT, MATCH_PARENT),
