@@ -11,11 +11,13 @@
 #import "RNSLog.h"
 
 #import "RNSContainerHelpers.h"
+#import "RNSConversions-Stack.h"
 #import "RNSStackHeaderConfigComponentView.h"
 #import "RNSStackHostEventEmitter.h"
 #import "RNSStackNavigationController.h"
 #import "RNSStackNavigationState.h"
 #import "RNSStackScreenComponentView.h"
+#import "RNSStackScreenController.h"
 
 namespace react = facebook::react;
 
@@ -26,6 +28,8 @@ namespace react = facebook::react;
   RNSStackHostEventEmitter *_Nonnull _reactEventEmitter;
   NSMutableArray<RNSStackScreenComponentView *> *_Nonnull _renderedScreens;
   BOOL _didSetHeadlessModeEnabled;
+  /// Whether `navStateRequest` has been read from the props at least once. The first one is always a new request.
+  BOOL _didReceiveNavStateRequest;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame
@@ -48,6 +52,7 @@ namespace react = facebook::react;
 
   _reactEventEmitter = [RNSStackHostEventEmitter new];
   _renderedScreens = [NSMutableArray new];
+  _didReceiveNavStateRequest = NO;
 }
 
 - (nonnull RNSStackHostEventEmitter *)reactEventEmitter
@@ -108,6 +113,7 @@ namespace react = facebook::react;
   auto *childScreen = static_cast<RNSStackScreenComponentView *>(childComponentView);
   childScreen.stackHost = self;
   [_renderedScreens insertObject:childScreen atIndex:index];
+  [_stackNavigationController addItem:childScreen.controller];
 }
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
@@ -119,6 +125,7 @@ namespace react = facebook::react;
 
   auto *childScreen = static_cast<RNSStackScreenComponentView *>(childComponentView);
   [_renderedScreens removeObject:childScreen];
+  [_stackNavigationController removeItem:childScreen.controller];
   childScreen.stackHost = nil;
 }
 
@@ -137,7 +144,41 @@ namespace react = facebook::react;
   }
   _didSetHeadlessModeEnabled = YES;
 
+  [self updateNavStateRequestFrom:newComponentProps.navStateRequest old:oldComponentProps.navStateRequest];
+
+  if (oldComponentProps.rejectStaleNavStateUpdates != newComponentProps.rejectStaleNavStateUpdates) {
+    _stackNavigationController.rejectStaleNavigationStateUpdates = newComponentProps.rejectStaleNavStateUpdates;
+  }
+
   [super updateProps:props oldProps:oldProps];
+}
+
+/**
+ * Only a new `requestId` makes a new request. The request is evaluated after the transaction that delivered it mounts
+ * its children, see `mountingTransactionDidMount:withSurfaceTelemetry:`.
+ */
+- (void)updateNavStateRequestFrom:(const react::RNSStackHostNavStateRequestStruct &)request
+                              old:(const react::RNSStackHostNavStateRequestStruct &)oldRequest
+{
+  if (_didReceiveNavStateRequest && request.requestId == oldRequest.requestId) {
+#if DEBUG
+    if (request.stack != oldRequest.stack || request.baseProvenance != oldRequest.baseProvenance) {
+      RNSLogW(
+          @"[RNScreens] Stack.Host received navStateRequest %d again with a different stack or baseProvenance. "
+          @"The change is ignored: a new request needs a new requestId.",
+          request.requestId);
+    }
+#endif // DEBUG
+    return;
+  }
+  _didReceiveNavStateRequest = YES;
+
+  [_stackNavigationController
+      setPendingNavigationStateUpdateRequest:
+          [RNSStackNavigationStateUpdateRequest
+              requestWithStack:rnscreens::conversion::RNSNSStringArrayFromStdStringVector(request.stack)
+                baseProvenance:request.baseProvenance
+                  actionOrigin:RNSStackActionOriginProgrammaticJs]];
 }
 
 - (void)updateEventEmitter:(const facebook::react::EventEmitter::Shared &)eventEmitter
@@ -220,7 +261,7 @@ namespace react = facebook::react;
 
 - (void)stackContainer:(nonnull RNSStackNavigationController *)stackContainer
     rejectedStateUpdate:(nonnull RNSStackNavigationStateUpdateRequest *)rejectedRequest
-           currentState:(nonnull RNSStackNavigationState *)currentNavState
+           currentState:(nullable RNSStackNavigationState *)currentNavState
              withReason:(RNSStackNavigationStateRejectionReason)reason
 {
   [self.reactEventEmitter emitOnNavStateRequestRejected:{.currentNavState = currentNavState,
