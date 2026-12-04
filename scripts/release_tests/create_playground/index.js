@@ -5,6 +5,7 @@ const utils = require('./utils');
 const initApp = require('./tasks/initApp');
 const copyExample = require('./tasks/copyExample');
 const setupScreens = require('./tasks/setupScreens');
+const patchMainActivity = require('./tasks/patchMainActivity');
 const buildAndRun = require('./tasks/buildApp');
 
 const config = getConfig();
@@ -36,6 +37,7 @@ console.time('⏳ Total execution time');
 initApp(config, utils);
 copyExample(config, utils);
 setupScreens(config, utils);
+patchMainActivity(config, utils);
 if (config.run) {
   buildAndRun(config, utils);
 }
