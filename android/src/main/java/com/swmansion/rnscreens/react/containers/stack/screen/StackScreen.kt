@@ -69,6 +69,13 @@ internal class StackScreen(
 
     override var replaceAnimation: StackReplaceAnimation = StackReplaceAnimation.POP
 
+    override var automaticallyAdjustsContentScrollViewInsets: Boolean by Delegates.observable(true) { _, oldValue, newValue ->
+        if (oldValue != newValue) {
+            // The stack sets the insets before a draw.
+            invalidate()
+        }
+    }
+
     var screenKey: String? = null
         set(value) {
             require(

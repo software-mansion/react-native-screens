@@ -29,6 +29,11 @@ internal interface StackContainerItem : ContainerItem {
     val replaceAnimation: StackReplaceAnimation
 
     /**
+     * Whether the stack sets the insets of the content scroll view of this item.
+     */
+    val automaticallyAdjustsContentScrollViewInsets: Boolean
+
+    /**
      * Use this to set/unset the observer.
      */
     var preventNativeDismissChangeObserver: PreventNativeDismissChangeObserver?
