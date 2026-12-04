@@ -16,6 +16,7 @@ import TestStackAnimationOptionsAndroid from './test-stack-animation-options-and
 import TestStackAnimationReplaceAndroid from './test-stack-animation-replace-android';
 import TestStackSimpleNav from './test-stack-simple-nav';
 import TestStackNavStateRequestRejections from './test-stack-nav-state-request-rejections';
+import TestStackNavStateRequestOperations from './test-stack-nav-state-request-operations';
 import TestStackSubviewsAndroid from './test-stack-subviews-android';
 import TestStackLiftOnScrollAndroid from './test-stack-lift-on-scroll-android';
 import TestStackSubviewsIOS from './test-stack-subviews-ios';
@@ -66,6 +67,7 @@ export { default as TestStackAnimationOptionsAndroid } from './test-stack-animat
 export { default as TestStackAnimationReplaceAndroid } from './test-stack-animation-replace-android';
 export { default as TestStackSimpleNav } from './test-stack-simple-nav';
 export { default as TestStackNavStateRequestRejections } from './test-stack-nav-state-request-rejections';
+export { default as TestStackNavStateRequestOperations } from './test-stack-nav-state-request-operations';
 export { default as TestStackSubviewsAndroid } from './test-stack-subviews-android';
 export { default as TestStackLiftOnScrollAndroid } from './test-stack-lift-on-scroll-android';
 export { default as TestStackSubviewsIOS } from './test-stack-subviews-ios';
@@ -115,6 +117,7 @@ const scenarios = {
   TestStackAnimationReplaceAndroid,
   TestStackSimpleNav,
   TestStackNavStateRequestRejections,
+  TestStackNavStateRequestOperations,
   TestStackSubviewsAndroid,
   TestStackLiftOnScrollAndroid,
   TestStackSubviewsIOS,

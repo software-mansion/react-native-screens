@@ -33,9 +33,10 @@ provenance, buttons that send requests, and the last events.
 
 ## Note
 
-- Only the first accepted request is applied for now. A later accepted request
-  changes nothing and reports no event; development builds log that it was
-  accepted. Applying requests comes in a later layer of the stack.
+- On Android every accepted request is applied. On iOS only the first accepted
+  request is applied for now: a later one changes nothing and reports no event,
+  and development builds log that it was accepted. Applying requests on iOS
+  comes in a later layer of the stack.
 - Every rejection of an `'invalid'` request is also logged natively in
   development builds, with the rule the request broke.
 - Provenance values are opaque. The steps refer to them only as "the current
