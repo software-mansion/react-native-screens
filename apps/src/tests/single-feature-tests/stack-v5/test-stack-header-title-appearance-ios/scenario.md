@@ -13,6 +13,8 @@
 | ------ | -------- |
 | iPhone | iOS 26.0 |
 
+**E2E coverage details:** Argent screenshot test covers steps 1-7 on iPhone 17 (iOS 27.0) only, so iOS 26.0 needs a manual run.
+
 <!-- scenario-metadata:end -->
 
 ## Description
@@ -49,7 +51,7 @@ restoring props to their defaults at runtime, and `PlatformColor` resolution.
 
 2. Enable `standardAppearance`. Under title, select `red` for `color`.
 
-   - [ ] When fully scrolled to top, nothing changes
+   - [ ] When fully scrolled to top, the title is red too: with `scrollEdgeAppearance` unset, the scroll edge uses `standardAppearance`
 
    - [ ] When scrolled down, title is red, font family, size (!), weight, style remain default
 
@@ -57,7 +59,7 @@ restoring props to their defaults at runtime, and `PlatformColor` resolution.
    italic for `fontStyle`. Under subtitle select blue for `color`, 12 for `fontSize`,
    Courier New for `fontFamily`, 400 for `fontWeight`, normal for `fontStyle`.
 
-   - [ ] When fully scrolled to top, nothing changes
+   - [ ] When fully scrolled to top, the same configuration is visible (`scrollEdgeAppearance` is still unset)
 
    - [ ] When scrolled down, updated configuration is visible on both title and subtitle
 
