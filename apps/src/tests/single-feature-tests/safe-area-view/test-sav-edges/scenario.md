@@ -9,10 +9,10 @@
 | E2E coverage | TBD              |
 | Smoke test   | No               |
 
-| Device        | Test on      | Setup                                     |
-| ------------- | ------------ | ----------------------------------------- |
-| iPhone        | iOS 27.2     | -                                         |
-| Android phone | API Level 36 | 3-button navigation. Auto-rotate enabled. |
+| Device        | Test on      | Setup                                                               |
+| ------------- | ------------ | ------------------------------------------------------------------- |
+| iPhone        | iOS 27.2     | -                                                                   |
+| Android phone | API Level 36 | 3-button navigation for the Landscape section. Auto-rotate enabled. |
 
 <!-- scenario-metadata:end -->
 

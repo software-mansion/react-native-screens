@@ -15,7 +15,8 @@ export const scenarioDescription: ScenarioDescription = {
     },
   },
   deviceSetup: {
-    'android-phone': '3-button navigation. Auto-rotate enabled.',
+    'android-phone':
+      '3-button navigation for the Landscape section. Auto-rotate enabled.',
   },
   e2eCoverage: 'tbd',
   smokeTest: false,
