@@ -69,18 +69,22 @@ internal class StackHost(
     ) {
         renderedScreens.add(index, stackScreen)
         stackScreen.stackHost = WeakReference(this)
+        container.addItem(stackScreen)
     }
 
     internal fun unmountReactSubviewAt(index: Int) {
-        renderedScreens.removeAt(index)
+        container.removeItem(renderedScreens.removeAt(index))
     }
 
     internal fun unmountReactSubview(reactSubview: StackScreen) {
-        renderedScreens.remove(reactSubview)
+        if (renderedScreens.remove(reactSubview)) {
+            container.removeItem(reactSubview)
+        }
     }
 
     internal fun unmountAllReactSubviews() {
         renderedScreens.clear()
+        container.removeAllItems()
     }
 
     /**
@@ -154,8 +158,6 @@ internal class StackHost(
             "[RNScreens] Unexpected stack item type: ${item.javaClass.simpleName}"
         }
     }
-
-    override fun findRenderedItem(screenKey: String): StackContainerItem? = renderedScreens.find { it.itemKey == screenKey }
 
     override fun resolveFragmentManager(): FragmentManager =
         checkNotNull(FragmentManagerHelper.findFragmentManagerForView(this)) {
