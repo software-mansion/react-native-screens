@@ -6,9 +6,13 @@ import android.content.res.Configuration
 import android.os.Parcelable
 import android.util.SparseArray
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.WindowInsets
 import android.widget.FrameLayout
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import com.google.android.material.R
 import com.google.android.material.appbar.AppBarLayout
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeCoordinator
@@ -96,6 +100,12 @@ internal class StackHeaderCoordinatorLayout(
     private val appBarOffsetListener =
         AppBarLayout.OnOffsetChangedListener { appBar, verticalOffset ->
             evaluateCollapseState(appBar, verticalOffset)
+            inlineAppBarRemainingScrollRange =
+                if (currentProvider?.placement == StackHeaderPlacement.INLINE) {
+                    appBar.totalScrollRange + verticalOffset
+                } else {
+                    0
+                }
             onMaybeHeaderLayoutChanged()
         }
 
@@ -359,7 +369,78 @@ internal class StackHeaderCoordinatorLayout(
         isAppBarFullyCollapsed = null
         builtLayoutDirection = null
         removeContentBehavior()
+        inlineAppBarRemainingScrollRange = 0
+        dispatchWindowInsetsToContent()
         requestLayout()
+    }
+
+    // endregion
+
+    // region Window insets
+
+    private var windowInsets: WindowInsets? = null
+
+    // The scrolling content behavior lays the content out this far below the bottom edge.
+    private var inlineAppBarRemainingScrollRange = 0
+        set(value) {
+            if (field != value) {
+                field = value
+                dispatchWindowInsetsToContent()
+            }
+        }
+
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        windowInsets = insets
+        if (insets.isConsumed) {
+            return insets
+        }
+
+        for (child in children) {
+            if (child === stackScreenWrapper) {
+                dispatchWindowInsetsToContent()
+            } else {
+                child.dispatchApplyWindowInsets(insets)
+            }
+        }
+
+        return insets
+    }
+
+    private fun dispatchWindowInsetsToContent() {
+        val insets = windowInsets ?: return
+        stackScreenWrapper.dispatchApplyWindowInsets(windowInsetsForContent(insets))
+    }
+
+    /**
+     * Below an inline app bar the content gets the insets without the top inset, which the app
+     * bar applied, and with [inlineAppBarRemainingScrollRange] added to the bottom one.
+     */
+    private fun windowInsetsForContent(insets: WindowInsets): WindowInsets {
+        val appBar = appBarLayout
+        if (appBar == null || currentProvider?.placement != StackHeaderPlacement.INLINE) {
+            return insets
+        }
+
+        val compatInsets = WindowInsetsCompat.toWindowInsetsCompat(insets, this)
+
+        // The top inset the app bar applies, read as StackHeaderAppBarLayout.Collapsing reads it.
+        @Suppress("DEPRECATION")
+        val appBarTopInset = if (appBar.fitsSystemWindows) compatInsets.systemWindowInsetTop else 0
+        val insetsBelowAppBar = compatInsets.inset(0, appBarTopInset, 0, 0)
+        val navigationBars = insetsBelowAppBar.getInsets(WindowInsetsCompat.Type.navigationBars())
+
+        return WindowInsetsCompat
+            .Builder(insetsBelowAppBar)
+            .setInsets(
+                WindowInsetsCompat.Type.navigationBars(),
+                Insets.of(
+                    navigationBars.left,
+                    navigationBars.top,
+                    navigationBars.right,
+                    navigationBars.bottom + inlineAppBarRemainingScrollRange,
+                ),
+            ).build()
+            .toWindowInsets() ?: insets
     }
 
     // endregion

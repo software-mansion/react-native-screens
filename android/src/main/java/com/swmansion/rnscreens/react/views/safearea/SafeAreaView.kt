@@ -11,6 +11,7 @@ import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.common.annotations.UnstableReactNativeAPI
 import com.facebook.react.uimanager.StateWrapper
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.view.ReactViewGroup
@@ -22,6 +23,7 @@ import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
 
 @SuppressLint("ViewConstructor") // Should never be recreated
+@OptIn(UnstableReactNativeAPI::class)
 class SafeAreaView(
     private val reactContext: ThemedReactContext,
 ) : ReactViewGroup(reactContext),
@@ -148,10 +150,12 @@ class SafeAreaView(
         insets: WindowInsetsCompat,
     ): WindowInsetsCompat {
         val newSystemInsets =
-            insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            EdgeInsets.fromInsets(
+                insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()),
+            )
 
         if (newSystemInsets != currentSystemInsets) {
-            currentSystemInsets = EdgeInsets.fromInsets(newSystemInsets)
+            currentSystemInsets = newSystemInsets
 
             if (insetType.containsSystem()) {
                 needsInsetsUpdate = true
@@ -199,13 +203,11 @@ class SafeAreaView(
         return consumedInsets
     }
 
-    private fun updateInsetsIfNeeded(): Boolean {
+    private fun updateInsetsIfNeeded() {
         if (needsInsetsUpdate) {
             needsInsetsUpdate = false
             updateInsets()
-            return true
         }
-        return false
     }
 
     private fun updateInsets() {
@@ -230,7 +232,7 @@ class SafeAreaView(
             newState.putMap("insets", insets)
             newState.putBoolean("isRTL", isRtl)
 
-            stateWrapper.updateState(newState)
+            stateWrapper.updateState(newState, StateWrapper.UpdateMode.unstable_Immediate)
         }
     }
 
@@ -269,11 +271,8 @@ class SafeAreaView(
     }
 
     override fun onPreDraw(): Boolean {
-        val didUpdate = updateInsetsIfNeeded()
-        if (didUpdate) {
-            requestLayout()
-        }
-        return !didUpdate
+        updateInsetsIfNeeded()
+        return true
     }
 
     companion object {
