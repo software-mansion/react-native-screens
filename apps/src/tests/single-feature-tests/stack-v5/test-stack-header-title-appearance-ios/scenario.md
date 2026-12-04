@@ -13,6 +13,8 @@
 | ------ | -------- |
 | iPhone | iOS 26.0 |
 
+**E2E coverage details:** Argent screenshot test covers steps 1-7 on iPhone 17 (iOS 27.0) only, so iOS 26.0 needs a manual run.
+
 <!-- scenario-metadata:end -->
 
 ## Description
