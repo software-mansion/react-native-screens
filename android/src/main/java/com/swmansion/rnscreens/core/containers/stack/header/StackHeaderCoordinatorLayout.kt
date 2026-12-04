@@ -7,7 +7,6 @@ import android.os.Parcelable
 import android.util.SparseArray
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.WindowInsets
-import android.widget.FrameLayout
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.graphics.Insets
@@ -489,7 +488,7 @@ internal class StackHeaderCoordinatorLayout(
 
     // region Init
 
-    internal var stackScreenWrapper: FrameLayout
+    internal var stackScreenWrapper: StackScreenWrapper
 
     init {
         // Needed when Transition API is in use to ensure that shadows do not disappear,
@@ -501,7 +500,7 @@ internal class StackHeaderCoordinatorLayout(
         // because SurfaceMountingManager will override Y offset (that depends on the header
         // height) with Y=0. If we wrap StackScreen in another view, as Y is relative to
         // parent view, value set by Yoga will be correct.
-        stackScreenWrapper = FrameLayout(context).apply { addView(item.view) }
+        stackScreenWrapper = StackScreenWrapper(context).apply { addView(item.view) }
         addView(
             stackScreenWrapper,
             LayoutParams(MATCH_PARENT, MATCH_PARENT),
