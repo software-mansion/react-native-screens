@@ -16,6 +16,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// The provider's context controller (`definesPresentationContext == YES`).
 - (nonnull UIViewController *)contextViewController;
 
+#if DEBUG
+/// Warns when the presentation container of `presentedView` (a content
+/// controller's view) is not where the provider keeps it.
+- (void)validateContainmentOfPresentedView:(nullable UIView *)presentedView;
+#endif
+
 @end
 
 NS_ASSUME_NONNULL_END
