@@ -87,6 +87,11 @@ internal class StackHeaderApplicator(
     ) {
         val toolbar = appBar.toolbar
 
+        // Leave clipping to the subviews' `overflow`, as React Native's views do. With
+        // `clipChildren` on, the toolbar draws each subview only within the subview's own bounds,
+        // so content reaching past it, such as a badge, is cut off.
+        toolbar.clipChildren = false
+
         // Toolbar measures children in insertion order. Leading and trailing go first so the
         // title/center gets the remaining space.
         config.leadingSubview?.let {
