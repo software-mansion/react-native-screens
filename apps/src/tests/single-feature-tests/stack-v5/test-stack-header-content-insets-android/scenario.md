@@ -41,21 +41,21 @@ zeroed.
 
 - Material's defaults are **not symmetric**: the start inset is 16dp, the end
   inset is 0.
-- **Layout order differs by header type.** The toolbar lays out its title
-  block before its start-gravity custom children, so on `small` the order is
-  `[start inset][title][L probe]` — the leading probe is _not_ a direct
-  measure of the start inset there, it only moves with the title. On
-  `medium` / `large` the toolbar has no title view (the collapsing layout
-  draws the collapsed title itself), so the order is
-  `[start inset][L probe][collapsed title]` and the probe does measure the
-  inset. The end side is `[T probe][menu][end inset]` on every type.
+- **Layout order:** `[start inset][L probe][title]` on every header type,
+  so the leading probe measures the start inset. The end side is
+  `[T probe][menu][end inset]` on every type.
 - The inset is a **minimum**, not an offset. The navigation icon and the
   toolbar menu are laid out first and are not bounded by it, so
   `contentInsetStart` is inert while a back button is visible until it
   exceeds the nav icon's width (`64` / `96` in the picker are above it,
   `0`–`32` are below). `contentInsetEnd` behaves the same way against menu
   items.
-- On `medium` / `large` the props affect the **collapsed** title only.
+- On `medium` / `large` the props do not affect the **expanded** title.
+- **Gap between the `L·40` probe and the title.** On `small` the title
+  touches the probe, except at `contentInsetStart` `0`, and while a back
+  button is shown with `contentInsetStart` at `default` or `0`–`32`: there a
+  narrow gap separates them. On `medium` / `large` the collapsed title
+  always keeps a narrow gap to the probe.
 - Toggling `forceRTL` requires an app restart or reload before it takes
   effect.
 
@@ -66,10 +66,10 @@ zeroed.
 1. Navigate to Single feature tests → Stack v5 →
    `test-stack-header-content-insets-android`.
 
-   - [ ] A `small` header titled "Insets" is visible. The title sits at the
-         start of the content area, the `L·40` probe immediately after it, and the
-         `T·40` probe at the trailing edge.
-   - [ ] The title's leading edge is inset by roughly 16dp — visibly less than
+   - [ ] A `small` header titled "Insets" is visible. The `L·40` probe sits at
+         the start of the content area, the title right after it with no gap,
+         and the `T·40` probe at the trailing edge.
+   - [ ] The probe's leading edge is inset by roughly 16dp — visibly less than
          half the `L·40` probe's width. The trailing probe sits flush against the
          trailing edge, because Material's end default is 0.
 
@@ -77,20 +77,19 @@ zeroed.
 
 ### Start inset — small
 
-The title is the measure here; the probe follows it.
-
 1. Set `contentInsetStart` to `0`.
 
-   - [ ] The title moves to the very leading edge of the toolbar, and the
-         `L·40` probe moves with it by the same amount.
+   - [ ] The `L·40` probe moves to the very leading edge of the toolbar.
+   - [ ] The title follows the probe, with a narrow gap between them.
    - [ ] The trailing probe does not move.
 
 2. Step `contentInsetStart` through `16`, `32`, `64`, `96`.
 
-   - [ ] The title's leading edge moves further from the leading edge at each
-         step, by the amount the value grew, and the probe keeps the same distance
-         behind it.
-   - [ ] At `96` the title starts roughly two and a half `L·40` widths in.
+   - [ ] The probe's leading edge moves further from the leading edge at each
+         step, by the amount the value grew.
+   - [ ] From `16` on, the title touches the probe's trailing edge, with no
+         gap.
+   - [ ] At `96` the probe starts roughly two and a half `L·40` widths in.
 
 3. Set `contentInsetStart` back to `default`.
 
@@ -104,8 +103,9 @@ The title is the measure here; the probe follows it.
 5. Set `leadingSubview` to `none`, then step `contentInsetStart` between `0`
    and `96` again.
 
-   - [ ] The title behaves exactly as it did with the probe present; the probe
-         was never affecting the measurement.
+   - [ ] The title takes the probe's place: from `16` on it starts where the
+         probe started in **Start inset — small** step 2.
+   - [ ] At `0` the title keeps a narrow gap to the leading edge.
 
 ---
 
@@ -128,8 +128,9 @@ The title is the measure here; the probe follows it.
 
 1. Reset, then tap "Push screen (adds a back button)".
 
-   - [ ] The pushed header shows a back button, and the title now starts after
-         it — further in than it did on `Root`. The `L·40` probe follows.
+   - [ ] The pushed header shows a back button, the `L·40` probe right after
+         it — further in than it was on `Root` — and the title after the probe,
+         with a narrow gap.
 
 2. On the pushed screen, set `contentInsetStart` to `0`, then `16`, then
    `32`.
@@ -139,13 +140,14 @@ The title is the measure here; the probe follows it.
 
 3. Set `contentInsetStart` to `96`.
 
-   - [ ] The title finally moves further in, past the back button, and the probe
-         follows.
+   - [ ] The probe finally moves further in, past the back button, and the
+         title follows.
+   - [ ] The title now touches the probe, with no gap.
 
 4. Turn `backButtonHidden` on and set `contentInsetStart` to `0`.
 
-   - [ ] The back button disappears and the title jumps to the toolbar's leading
-         edge.
+   - [ ] The back button disappears and the probe jumps to the toolbar's
+         leading edge, with the title after it and a narrow gap between them.
 
 ---
 
@@ -199,10 +201,9 @@ The title is the measure here; the probe follows it.
 
 2. Set `leadingSubview` to `ruler`.
 
-   - [ ] The `L·40` probe takes the 96dp position — here it _is_ the start-inset
-         measure, because the toolbar has no title view of its own.
-   - [ ] The collapsed title is pushed a further 40dp in, to the probe's
-         trailing side. This is the opposite order from the `small` header.
+   - [ ] The `L·40` probe takes the 96dp position.
+   - [ ] The collapsed title is pushed in past the probe's trailing side, with
+         a narrow gap, the same order as on the `small` header.
 
 ---
 
@@ -217,8 +218,8 @@ The title is the measure here; the probe follows it.
 
 2. Set `contentInsetStart` to `96`.
 
-   - [ ] The title moves further from the **right** edge — the props are
-         relative, so start follows the layout direction.
+   - [ ] The `L·40` probe moves further from the **right** edge, and the
+         title with it.
    - [ ] The trailing probe on the left does not move.
 
 3. Turn `forceRTL` off and reload.
