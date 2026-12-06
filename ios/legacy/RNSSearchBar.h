@@ -24,6 +24,7 @@
 @property (nonatomic) BOOL allowToolbarIntegration;
 
 @property (nonatomic, retain) UISearchController *controller;
+@property (nonatomic, weak) UIViewController *searchHost;
 
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(16_0) && !TARGET_OS_TV
 - (UINavigationItemSearchBarPlacement)placementAsUINavigationItemSearchBarPlacement API_AVAILABLE(ios(16.0))
