@@ -1298,6 +1298,17 @@ RNS_IGNORE_SUPER_CALL_END
     }
   }
 
+  // The swipe pops UIKit's top view controller, so gate it on that screen. After a native pop,
+  // `_reactSubviews` keeps the popped screen until JS commits its removal, and a quick second swipe
+  // in that gap would otherwise be checked against the popped screen and pop the one below it,
+  // even when that one has `gestureEnabled: false`. A modal on top is presented rather than pushed,
+  // so it is not the top view controller: keep it, and the check below refuses the swipe.
+  UIViewController *nativeTop = _controller.topViewController;
+  if (![topScreen isModal] && [nativeTop isKindOfClass:[RNSScreen class]] &&
+      ((RNSScreen *)nativeTop).screenView != nil) {
+    topScreen = ((RNSScreen *)nativeTop).screenView;
+  }
+
   if (![topScreen isKindOfClass:[RNSScreenView class]] || !topScreen.gestureEnabled ||
       _controller.viewControllers.count < 2 || [topScreen isModal]) {
     return NO;
