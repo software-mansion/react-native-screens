@@ -25,6 +25,13 @@ import {
 // removed, before the removal is committed, so the second swipe lands in that gap
 // every time. Locked shows how many holds have run.
 //
+// Plain and Custom check that the gesture callbacks agree on the top screen. Both
+// have the full-screen back swipe on; Custom also has a custom swipe animation
+// (`simple_push` with `animationMatchesGesture`), so the two are popped by
+// different gesture recognizers. Open Plain, push Custom (or the other way
+// round), then swipe back twice from the middle of the screen in quick
+// succession: both swipes must pop, and you end on Start.
+//
 // Run it as the app root (import it as `Example` in apps/App.tsx). In the example
 // app's test list the test sits inside the example's own native stack, and when
 // Locked refuses a back swipe, UIKit hands the swipe to that outer stack, which
@@ -40,6 +47,8 @@ type StackParams = {
   Locked: undefined;
   LockedNested: NavigatorScreenParams<NestedParams>;
   Support: undefined;
+  Plain: undefined;
+  Custom: undefined;
 };
 
 const Stack = createNativeStackNavigator<StackParams>();
@@ -61,14 +70,38 @@ function useHoldCount() {
   return count;
 }
 
+// Blocks JS when the screen is being removed, before the removal is committed.
+function useHoldJsOnRemove(navigation: {
+  addListener: (type: 'beforeRemove', callback: () => void) => () => void;
+}) {
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', () => {
+        if (!holdJsAfterPop) {
+          return;
+        }
+        console.log(`[Test5281] holding JS for ${HOLD_JS_MS} ms`);
+        const end = Date.now() + HOLD_JS_MS;
+        while (Date.now() < end) {
+          // Keep JS busy, so the stack still lists the screen for a while.
+        }
+        holdCount += 1;
+        holdListeners.forEach(listener => listener(holdCount));
+      }),
+    [navigation],
+  );
+}
+
 function Start({ navigation }: NativeStackScreenProps<StackParams, 'Start'>) {
   const [holdJs, setHoldJs] = useState(holdJsAfterPop);
+  const holds = useHoldCount();
   return (
     <View style={styles.container}>
       <Text>
         This is Start. Reaching it from Support with back swipes means the
         gesture popped Locked.
       </Text>
+      <Text>{`JS holds so far: ${holds}`}</Text>
       <View style={styles.row}>
         <Text style={styles.rowLabel}>Hold the JS thread after a pop</Text>
         <Switch
@@ -89,6 +122,8 @@ function Start({ navigation }: NativeStackScreenProps<StackParams, 'Start'>) {
           navigation.navigate('LockedNested', { screen: 'NestedHome' })
         }
       />
+      <Button title="Open Plain" onPress={() => navigation.push('Plain')} />
+      <Button title="Open Custom" onPress={() => navigation.push('Custom')} />
     </View>
   );
 }
@@ -145,28 +180,31 @@ function LockedNested() {
 function Support({
   navigation,
 }: NativeStackScreenProps<StackParams, 'Support'>) {
-  useEffect(
-    () =>
-      navigation.addListener('beforeRemove', () => {
-        if (!holdJsAfterPop) {
-          return;
-        }
-        console.log(`[Test5281] holding JS for ${HOLD_JS_MS} ms`);
-        const end = Date.now() + HOLD_JS_MS;
-        while (Date.now() < end) {
-          // Keep JS busy, so the stack still lists Support for a while.
-        }
-        holdCount += 1;
-        holdListeners.forEach(listener => listener(holdCount));
-      }),
-    [navigation],
-  );
+  useHoldJsOnRemove(navigation);
 
   return (
     <View style={styles.container}>
       <Text>
         Swipe back twice in quick succession. You should stay on Locked.
       </Text>
+    </View>
+  );
+}
+
+// Rendered as Plain and as Custom, which differ only in their screen options.
+function Swipeable({
+  navigation,
+  route,
+}: NativeStackScreenProps<StackParams, 'Plain' | 'Custom'>) {
+  useHoldJsOnRemove(navigation);
+
+  return (
+    <View style={styles.container}>
+      <Text>
+        {`This is ${route.name}. With the other kind of screen below this one, swipe back twice from the middle of the screen in quick succession. Both swipes should pop.`}
+      </Text>
+      <Button title="Push Plain" onPress={() => navigation.push('Plain')} />
+      <Button title="Push Custom" onPress={() => navigation.push('Custom')} />
     </View>
   );
 }
@@ -187,6 +225,20 @@ export default function App() {
           options={{ gestureEnabled: false, headerShown: false }}
         />
         <Stack.Screen name="Support" component={Support} />
+        <Stack.Screen
+          name="Plain"
+          component={Swipeable}
+          options={{ fullScreenGestureEnabled: true }}
+        />
+        <Stack.Screen
+          name="Custom"
+          component={Swipeable}
+          options={{
+            fullScreenGestureEnabled: true,
+            animation: 'simple_push',
+            animationMatchesGesture: true,
+          }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
