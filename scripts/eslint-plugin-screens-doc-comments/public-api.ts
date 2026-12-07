@@ -5,13 +5,25 @@
  * An `export` in a file or in a component's own barrel does not count.
  */
 
-const fs = require('fs');
-const path = require('path');
-const ts = require('typescript');
+import fs from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
 
-const apiByProgram = new WeakMap();
+interface PublicApi {
+  // A name maps to its symbols; more than one means two entries export
+  // different declarations under that name.
+  exports: Map<string, Set<ts.Symbol>>;
+  declarations: Set<ts.Declaration>;
+}
 
-function libraryRoot(program) {
+interface Manifest {
+  'react-native': string;
+  files?: string[];
+}
+
+const apiByProgram = new WeakMap<ts.Program, PublicApi>();
+
+function libraryRoot(program: ts.Program): string {
   const { configFilePath } = program.getCompilerOptions();
   if (typeof configFilePath !== 'string') {
     throw new Error(
@@ -22,13 +34,13 @@ function libraryRoot(program) {
 }
 
 // typescript-eslint lower-cases file names on a case-insensitive file system.
-const normalizePath = fileName =>
+const normalizePath = (fileName: string) =>
   ts.sys.useCaseSensitiveFileNames ? fileName : fileName.toLowerCase();
 
-const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+const readJson = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
-function entryModules(root) {
-  const manifest = readJson(path.join(root, 'package.json'));
+function entryModules(root: string): string[] {
+  const manifest: Manifest = readJson(path.join(root, 'package.json'));
   const entries = [path.posix.join(root, manifest['react-native'])];
   for (const pattern of manifest.files ?? []) {
     const subpath = pattern.replace(/\/$/, '');
@@ -40,7 +52,7 @@ function entryModules(root) {
     ) {
       continue;
     }
-    const entry = readJson(subManifest)['react-native'];
+    const { 'react-native': entry }: Partial<Manifest> = readJson(subManifest);
     if (entry) {
       entries.push(path.posix.join(root, subpath, entry));
     }
@@ -48,7 +60,7 @@ function entryModules(root) {
   return entries;
 }
 
-function entrySourceFile(program, entry) {
+function entrySourceFile(program: ts.Program, entry: string): ts.SourceFile {
   for (const suffix of ['.ts', '.tsx', '/index.ts', '/index.tsx']) {
     const sourceFile = program.getSourceFile(entry + suffix);
     if (sourceFile) {
@@ -58,7 +70,7 @@ function entrySourceFile(program, entry) {
   throw new Error(`The package entry ${entry} is not in the program`);
 }
 
-function isInScope(symbol, root) {
+function isInScope(symbol: ts.Symbol, root: string): boolean {
   const components = normalizePath(`${root}/src/components/`);
   const types = normalizePath(`${root}/src/types.ts`);
   return (symbol.declarations ?? []).some(declaration => {
@@ -71,7 +83,7 @@ function isInScope(symbol, root) {
 // them: those of an interface, of an object type alias, of a namespace object
 // and of a property's inline object type. A property typed with a named type
 // has none: its members are linked through that type.
-function membersOf(checker, symbol) {
+function membersOf(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol[] {
   const declaration = symbol.declarations?.[0];
   if (!declaration) {
     return [];
@@ -97,7 +109,7 @@ function membersOf(checker, symbol) {
     : [];
 }
 
-function publicApi(program) {
+export function publicApi(program: ts.Program): PublicApi {
   const cached = apiByProgram.get(program);
   if (cached) {
     return cached;
@@ -105,11 +117,9 @@ function publicApi(program) {
 
   const root = libraryRoot(program);
   const checker = program.getTypeChecker();
-  // `exports` maps a name to its symbols; more than one means two entries
-  // export different declarations under that name.
-  const api = { exports: new Map(), declarations: new Set() };
+  const api: PublicApi = { exports: new Map(), declarations: new Set() };
 
-  const addDeclarations = symbol => {
+  const addDeclarations = (symbol: ts.Symbol) => {
     if (!isInScope(symbol, root)) {
       return;
     }
@@ -123,9 +133,10 @@ function publicApi(program) {
   };
 
   for (const entry of entryModules(root)) {
+    // Only a file with no imports or exports has no symbol.
     const moduleSymbol = checker.getSymbolAtLocation(
       entrySourceFile(program, entry),
-    );
+    )!;
     for (const exported of checker.getExportsOfModule(moduleSymbol)) {
       const symbol =
         exported.flags & ts.SymbolFlags.Alias
@@ -147,11 +158,13 @@ function publicApi(program) {
 
 // Not a member that React Native, React or the language adds (`onLayout`,
 // `displayName`, `toString`).
-function publicMember(program, symbol, name) {
+export function publicMember(
+  program: ts.Program,
+  symbol: ts.Symbol,
+  name: string,
+): ts.Symbol | undefined {
   const member = membersOf(program.getTypeChecker(), symbol).find(
     candidate => candidate.name === name,
   );
   return member && isInScope(member, libraryRoot(program)) ? member : undefined;
 }
-
-module.exports = { publicApi, publicMember };

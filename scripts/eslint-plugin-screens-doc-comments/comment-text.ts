@@ -7,16 +7,16 @@
  */
 
 // Replaces code and escaped characters with spaces, keeping offsets.
-function maskCode(text) {
+function maskCode(text: string): string {
   const masked = text.split('');
-  const mask = (from, to) => {
+  const mask = (from: number, to: number) => {
     for (let index = from; index < to; index++) {
       if (masked[index] !== '\n') {
         masked[index] = ' ';
       }
     }
   };
-  const ticksAt = at => {
+  const ticksAt = (at: number) => {
     let end = at;
     while (text[end] === '`') {
       end++;
@@ -77,8 +77,14 @@ function maskCode(text) {
   return masked.join('');
 }
 
+interface Link {
+  target: string;
+  index: number;
+  length: number;
+}
+
 // A target may wrap onto the next line.
-function findLinks(text) {
+export function findLinks(text: string): Link[] {
   return [...maskCode(text).matchAll(/\{[ \t]*@link(?=[\s}])([^}]*)\}/g)].map(
     match => ({
       target: match[1]
@@ -90,5 +96,3 @@ function findLinks(text) {
     }),
   );
 }
-
-module.exports = { findLinks };
