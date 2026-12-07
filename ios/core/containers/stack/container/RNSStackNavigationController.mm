@@ -322,8 +322,7 @@
   return [super popToViewController:viewController animated:animated];
 }
 
-// A tab bar re-selecting its tab pops to root through here. `RNSTabBarController` refuses the repeated selection,
-// so only another tab bar controller reaches it.
+// A tab bar re-selecting its tab pops to root through here.
 - (nullable NSArray<UIViewController *> *)popToRootViewControllerAnimated:(BOOL)animated
 {
   [self finishRunningCustomTransition];
@@ -361,9 +360,8 @@
       }];
 }
 
-// UIKit queues a navigation call behind a running custom animator and a swipe's queued pop then plays without the
-// finger (undocumented, 18 and 27). UIKit finishes its own running transition inside the next call on 26 and later
-// (undocumented); this does the same for ours.
+// UIKit queues a navigation call behind a running custom animator, and a swipe's queued pop then plays without the
+// finger (undocumented). This finishes ours first, as UIKit does with its own transition.
 - (void)finishRunningCustomTransition
 {
   [_navigationControllerDelegate.transitionAnimator finish];
