@@ -43,9 +43,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
-/**
- * A scrim of `color` over the screen, its alpha interpolated from `from` to `to`.
- */
 @interface RNSStackAnimationDimTrack : RNSStackAnimationTrack
 
 @property (nonatomic, readonly) UIColor *color;
