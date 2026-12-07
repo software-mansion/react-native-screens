@@ -5,9 +5,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/**
- * The two screens' motions named separately. An omitted one is `none`, a static screen spanning the transition.
- */
 @interface RNSStackAnimationCustomTransitionConfig : NSObject <RNSStackAnimationTransitionConfig>
 
 @property (nonatomic, readonly) id<RNSStackAnimationMotionConfig> enter;
