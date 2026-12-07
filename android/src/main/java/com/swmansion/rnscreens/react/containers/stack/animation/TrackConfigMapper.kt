@@ -26,10 +26,6 @@ private const val KEY_DELAY = "delay"
 private const val KEY_EASING = "easing"
 private const val KEY_COLOR = "color"
 
-/**
- * Converts a `{ type: 'custom', …tracks }` motion. Each track is an object under its property's
- * key; an omitted key leaves the property at rest.
- */
 internal fun parseCustomMotion(
     map: ReadableMap,
     context: Context,

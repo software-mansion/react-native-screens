@@ -90,10 +90,7 @@ type NativeAnimation = NativeProps['animation'];
 type NativeTransition = Extract<NativeAnimation, { type: 'custom' }>['push'];
 type NativeMotion = Extract<NativeTransition, { type: 'custom' }>['enter'];
 
-/**
- * Processes the colors the value carries (the `color` of a `dim` track); everything else
- * reaches native as written, `null` included (native reads it as an omitted value).
- */
+// Only the `color` of a `dim` track needs processing; `null` reaches native as an omitted value.
 function parseAnimationToNativeProp(
   animation: StackScreenAnimation | undefined,
 ): NativeAnimation {

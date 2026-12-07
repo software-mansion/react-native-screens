@@ -15,13 +15,10 @@ import com.swmansion.rnscreens.core.containers.stack.animation.timeline.ViewProp
 // platform, and what a predictive back gesture plays anyway.
 private val DEFAULT_EASING = Easing.Named(EasingName.LINEAR)
 
-// A scrim at rest is absent.
 private const val DIM_REST_ALPHA = 0f
 
 /**
- * The tracks of a motion written as tracks, endpoints completed with the rest values; a track
- * with both omitted holds the rest value. The horizontal axis is physical: a raw `translateX`
- * never mirrors in a right-to-left container.
+ * `translateX` is physical: it never mirrors in a right-to-left container.
  */
 internal fun customMotionTracks(config: MotionConfig.Custom): List<Track> =
     buildList {
@@ -33,9 +30,6 @@ internal fun customMotionTracks(config: MotionConfig.Custom): List<Track> =
         config.dim?.let { add(dimTrack(it)) }
     }
 
-/**
- * `scaleX` / `scaleY` replace the matching axis of `scale`; an axis they leave out keeps it.
- */
 private fun scaleTracks(
     scale: TrackConfig.Scalar?,
     scaleX: TrackConfig.Scalar?,

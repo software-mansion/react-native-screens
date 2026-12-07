@@ -1,8 +1,8 @@
 package com.swmansion.rnscreens.core.containers.stack.animation.timeline
 
 /**
- * A view property a track animates. [restValue] is the `View` default the property returns to
- * after a transition and the value an omitted endpoint of a custom track stands for.
+ * [restValue] is the `View` default: where the property returns after a transition and what an
+ * omitted custom endpoint stands for.
  */
 internal enum class ViewProperty(
     internal val restValue: Float,
