@@ -34,7 +34,7 @@ open class StackHeaderSubviewViewManager :
     ) {
         view.type =
             when (value) {
-                "leading" -> StackHeaderSubviewType.LEADING
+                null, "leading" -> StackHeaderSubviewType.LEADING
                 "center" -> StackHeaderSubviewType.CENTER
                 "trailing" -> StackHeaderSubviewType.TRAILING
                 "background" -> StackHeaderSubviewType.BACKGROUND
@@ -48,7 +48,7 @@ open class StackHeaderSubviewViewManager :
     ) {
         view.collapseMode =
             when (value) {
-                "off" -> StackHeaderSubviewCollapseMode.OFF
+                null, "off" -> StackHeaderSubviewCollapseMode.OFF
                 "parallax" -> StackHeaderSubviewCollapseMode.PARALLAX
                 else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid StackHeaderSubview collapseMode: $value")
             }

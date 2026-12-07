@@ -1,14 +1,13 @@
 package com.swmansion.rnscreens.react.containers.stack.host
 
 import android.view.View
-import com.facebook.react.bridge.JSApplicationIllegalArgumentException
 import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.ViewGroupManager
 import com.facebook.react.uimanager.ViewManagerDelegate
 import com.facebook.react.viewmanagers.RNSStackHostManagerDelegate
 import com.facebook.react.viewmanagers.RNSStackHostManagerInterface
-import com.swmansion.rnscreens.core.common.colorscheme.ColorScheme
+import com.swmansion.rnscreens.react.common.colorscheme.parseColorScheme
 import com.swmansion.rnscreens.react.containers.stack.screen.StackScreen
 
 @ReactModule(name = StackHostViewManager.REACT_CLASS)
@@ -76,12 +75,7 @@ internal class StackHostViewManager :
         view: StackHost,
         value: String?,
     ) {
-        when (value) {
-            null, "inherit" -> view.colorScheme = ColorScheme.INHERIT
-            "light" -> view.colorScheme = ColorScheme.LIGHT
-            "dark" -> view.colorScheme = ColorScheme.DARK
-            else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid color scheme: $value.")
-        }
+        view.colorScheme = parseColorScheme(value)
     }
 
     override fun setHeadlessModeEnabled(

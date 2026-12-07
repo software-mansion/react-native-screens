@@ -116,7 +116,7 @@ internal open class StackHeaderConfigViewManager :
     ) {
         view.type =
             when (value) {
-                "small" -> StackHeaderType.SMALL
+                null, "small" -> StackHeaderType.SMALL
                 "medium" -> StackHeaderType.MEDIUM
                 "large" -> StackHeaderType.LARGE
                 else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid StackHeaderConfig type: $value.")
@@ -162,28 +162,28 @@ internal open class StackHeaderConfigViewManager :
         view: StackHeaderConfig,
         value: String?,
     ) {
-        view.expandedTitleHorizontalGravity = parseHorizontalGravity(value)
+        view.expandedTitleHorizontalGravity = parseHorizontalGravity(value, default = Gravity.START)
     }
 
     override fun setExpandedTitleVerticalGravity(
         view: StackHeaderConfig,
         value: String?,
     ) {
-        view.expandedTitleVerticalGravity = parseVerticalGravity(value)
+        view.expandedTitleVerticalGravity = parseVerticalGravity(value, default = Gravity.BOTTOM)
     }
 
     override fun setCollapsedTitleHorizontalGravity(
         view: StackHeaderConfig,
         value: String?,
     ) {
-        view.collapsedTitleHorizontalGravity = parseHorizontalGravity(value)
+        view.collapsedTitleHorizontalGravity = parseHorizontalGravity(value, default = Gravity.START)
     }
 
     override fun setCollapsedTitleVerticalGravity(
         view: StackHeaderConfig,
         value: String?,
     ) {
-        view.collapsedTitleVerticalGravity = parseVerticalGravity(value)
+        view.collapsedTitleVerticalGravity = parseVerticalGravity(value, default = Gravity.CENTER_VERTICAL)
     }
 
     override fun setCollapsedTitleGravityMode(
@@ -193,7 +193,7 @@ internal open class StackHeaderConfigViewManager :
         view.collapsedTitleGravityMode =
             when (value) {
                 "entireSpace" -> StackHeaderCollapsedTitleGravityMode.ENTIRE_SPACE
-                "availableSpace" -> StackHeaderCollapsedTitleGravityMode.AVAILABLE_SPACE
+                null, "availableSpace" -> StackHeaderCollapsedTitleGravityMode.AVAILABLE_SPACE
                 else -> throw JSApplicationIllegalArgumentException(
                     "[RNScreens] Invalid StackHeaderConfig collapsedTitleGravityMode: $value.",
                 )
@@ -623,8 +623,12 @@ internal open class StackHeaderConfigViewManager :
         view.dispatchMenuElementUpdates(parsed)
     }
 
-    private fun parseHorizontalGravity(value: String?): Int =
+    private fun parseHorizontalGravity(
+        value: String?,
+        default: Int,
+    ): Int =
         when (value) {
+            null -> default
             "start" -> Gravity.START
             "center" -> Gravity.CENTER_HORIZONTAL
             "end" -> Gravity.END
@@ -633,8 +637,12 @@ internal open class StackHeaderConfigViewManager :
             )
         }
 
-    private fun parseVerticalGravity(value: String?): Int =
+    private fun parseVerticalGravity(
+        value: String?,
+        default: Int,
+    ): Int =
         when (value) {
+            null -> default
             "top" -> Gravity.TOP
             "center" -> Gravity.CENTER_VERTICAL
             "bottom" -> Gravity.BOTTOM
