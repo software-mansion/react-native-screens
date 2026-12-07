@@ -25,9 +25,6 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (instancetype)retimedTo:(NSInteger)durationMs;
 
-/**
- * Every track of both transitions on one curve, the dim included.
- */
 - (instancetype)withEasing:(RNSStackAnimationEasing *)easing;
 
 @end

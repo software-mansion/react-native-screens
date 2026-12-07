@@ -14,9 +14,8 @@ typedef NS_ENUM(NSInteger, RNSStackAnimationPresetOption) {
 };
 
 /**
- * Options applied while a preset's tables are built: `durationMs` replaces the reference duration, `easing` the curve
- * of every track, `distance` the travel of the moving screen. The mapper has checked the values: a duration is at least
- * 1 ms, a distance is positive.
+ * Options applied while a preset's tables are built: `durationMs` (at least 1) replaces the reference duration,
+ * `easing` the curve of every track, `distance` (positive) the travel of the moving screen.
  */
 @interface RNSStackAnimationPresetOptions : NSObject
 
