@@ -130,7 +130,7 @@ internal open class StackHeaderConfigViewManager :
     ) {
         view.layoutMode =
             when (value) {
-                "inline" -> StackHeaderLayoutMode.INLINE
+                null, "inline" -> StackHeaderLayoutMode.INLINE
                 "overlay" -> StackHeaderLayoutMode.OVERLAY
                 else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid StackHeaderConfig layoutMode: $value.")
             }
