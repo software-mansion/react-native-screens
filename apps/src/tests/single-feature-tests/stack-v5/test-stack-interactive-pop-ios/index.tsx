@@ -46,7 +46,6 @@ const ANIMATION_OPTIONS = [
     },
   },
   'default',
-  'none',
 ] satisfies readonly AnimationPresetOption[];
 
 function TestStackInteractivePopIOS() {
