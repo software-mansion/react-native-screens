@@ -197,11 +197,9 @@ internal class StackContainer(
     }
 
     private fun performOperations(fragmentManager: FragmentManager) {
-        // A batch committed while a transition runs merges into the interrupted screen's running
-        // operation, which FragmentManager then cancels: the screen leaves without its transition
-        // (undocumented, fragment 1.8.9). Ending the transition first completes its operations, so
-        // the batch gets fresh ones. FragmentManager does the same before it starts a predictive
-        // back gesture.
+        // A batch committed during a running transition merges into the interrupted screen's
+        // operation, which FragmentManager then cancels, so the screen leaves without its transition
+        // (undocumented). FragmentManager also ends transitions before a predictive back gesture.
         TransitionManager.endTransitions(this)
         applyOperationsAndComputeFragmentManagerOperations()
         fragmentOpExecutor.executeOperations(fragmentManager, fragmentOps, flushSync = false)
