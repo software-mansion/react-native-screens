@@ -12,6 +12,10 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
 @implementation RNSStackInteractivePopDriver {
   __weak RNSStackNavigationController *_navigationController;
   UIPercentDrivenInteractiveTransition *_Nullable _transition;
+  // The top screen when a swipe on a pop without animation began. A change during the swipe applies at once, as no
+  // transition holds it back, so the release pops only this screen, unless the swipe began during the stack's own
+  // transition, such as a cancelled swipe's slide-back: the pop finishes it first and pops the screen it leaves on top.
+  __weak UIViewController *_Nullable _screenPoppedOnRelease;
 }
 
 - (instancetype)initWithNavigationController:(RNSStackNavigationController *)navigationController
@@ -26,6 +30,11 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
 {
   switch (recognizer.state) {
     case UIGestureRecognizerStateBegan: {
+      _screenPoppedOnRelease = nil;
+      if ([_navigationController isSwipePopStatic]) {
+        _screenPoppedOnRelease = _navigationController.topViewController;
+        break;
+      }
       _transition = [UIPercentDrivenInteractiveTransition new];
       [_navigationController popWithInteractiveTransition:_transition];
       // A pop UIKit refused or played on its own leaves nothing to drive.
@@ -41,14 +50,33 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
       // The release rule counts the recognizer's travel, not the translation the screen follows.
       CGFloat fraction = [self fractionOfWidth:recognizer.travelTowardsPop];
       CGFloat velocity = recognizer.velocityTowardsPop;
-      [self settleFinishing:[self shouldFinishAtFraction:fraction velocity:velocity] velocity:velocity];
+      BOOL finish = [self shouldFinishAtFraction:fraction velocity:velocity];
+      [self popScreenHeldUntilReleaseIfFinishing:finish];
+      [self settleFinishing:finish velocity:velocity];
       break;
     }
     case UIGestureRecognizerStateCancelled:
+      _screenPoppedOnRelease = nil;
       [self settleFinishing:NO velocity:0];
       break;
     default:
       break;
+  }
+}
+
+- (void)popScreenHeldUntilReleaseIfFinishing:(BOOL)finish
+{
+  UIViewController *screen = _screenPoppedOnRelease;
+  _screenPoppedOnRelease = nil;
+  if (!finish || screen == nil) {
+    return;
+  }
+  if (_navigationController.topViewController == screen) {
+    // `animated:YES` would play `RNSStackNoneAnimator`: on 26 and later it blurs the bar items, and on 27 it can show
+    // the old bar for one frame. Without animation the screens and the bar swap in one frame, as for a JS pop with
+    // `none` (undocumented, 18 and 27). The recognizer has left `Began`, so the pop takes the programmatic path in
+    // `popViewControllerAnimated:` and the screen leaves the stack model at once.
+    [_navigationController popViewControllerAnimated:NO];
   }
 }
 
