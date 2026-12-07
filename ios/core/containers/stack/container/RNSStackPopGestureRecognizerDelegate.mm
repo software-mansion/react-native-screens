@@ -61,13 +61,10 @@
       return NO;
     }
   }
-  // While UIKit plays its own transition the swipe stays UIKit's, as on a `default` screen. From 26 two cases need it.
-  // UIKit continues its own cancelled swipe under the finger, which only its recognizer can do, and `isSwipePopCustom`
-  // reads the pair below during that slide-back. And UIKit finishes the running transition inside the swipe's pop call
-  // (undocumented), so a change waiting for it would start with the stack's interactive transition. Nothing here tells
-  // these from a plain second swipe, which therefore plays UIKit's slide too.
-  // Below 26 nobody takes it, on purpose: UIKit 18 begins the swipe, but the pop it issues then is queued and never
-  // follows the finger, and with the finger lifted early the app stops responding.
+  // While UIKit plays its own transition the swipe stays UIKit's (undocumented): from iOS 26 only UIKit's recognizer
+  // continues a cancelled swipe, and UIKit finishes the transition inside the swipe's pop call, where a waiting change
+  // would pick up ours. Below iOS 26 the pop a swipe issues now is queued and never follows the finger, and an early
+  // release leaves the app unresponsive.
   if ([navigationController isUIKitTransitionRunning]) {
     if (@available(iOS 26.0, *)) {
       return gestureRecognizer != navigationController.customTransitionEdgePopGestureRecognizer;

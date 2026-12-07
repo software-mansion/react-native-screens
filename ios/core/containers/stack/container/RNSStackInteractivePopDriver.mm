@@ -3,10 +3,10 @@
 
 #if !TARGET_OS_TV
 
-// UIKit's back swipe comes to rest about 0.25 s after a slow release, from any position (measured on 18.6 and 27.2).
+// UIKit's back swipe comes to rest about 0.25 s after a slow release, from any position (measured).
 static const NSTimeInterval RNSStackInteractivePopSettleDuration = 0.25;
-// Release speed above which UIKit's back swipe follows the flick instead of the position. Fitted to UIKit releases
-// measured on 18.6 and 27.2; there is no public value.
+// Release speed above which UIKit's back swipe follows the flick instead of the position, fitted to measured UIKit
+// releases; there is no public value.
 static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
 
 @implementation RNSStackInteractivePopDriver {
@@ -61,8 +61,7 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   return MAX(_navigationController.view.bounds.size.width, 1);
 }
 
-// Approximates UIKit's back swipe: a flick finishes towards the pop and cancels back towards the edge, a slower release
-// finishes past half the width.
+// Approximates UIKit's back swipe.
 - (BOOL)shouldFinishAtFraction:(CGFloat)fraction velocity:(CGFloat)velocity
 {
   CGFloat widthsPerSecond = velocity / [self width];
@@ -79,10 +78,9 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   if (transition == nil) {
     return;
   }
-  // A spring timing curve makes UIKit replace the transition's keyframes with springs straight to their final values
-  // (undocumented, observed on 18 and 27), so a cancel ends on what the screens showed before the transition instead
-  // of its start. A cubic curve keeps the keyframes.
-  // The control points come from Core Animation's easeInEaseOut, the curve UIKit's ease-in-out animations use.
+  // A spring curve would make UIKit replace the keyframes with springs to their final values (undocumented); a cubic
+  // curve keeps them. The control points come from Core Animation's easeInEaseOut, the closest public curve to UIKit's
+  // settle.
   float points[2][2];
   CAMediaTimingFunction *easeInOut = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
   [easeInOut getControlPointAtIndex:1 values:points[0]];
@@ -91,9 +89,8 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   CGPoint control2 = CGPointMake(points[1][0], points[1][1]);
   UICubicTimingParameters *curve = [[UICubicTimingParameters alloc] initWithControlPoint1:control1
                                                                             controlPoint2:control2];
-  // On release UIKit does not restart the curve: it resumes it at the curve time where the curve reaches the current
-  // progress and paces the whole timeline with it (measured, not documented). The remaining curve time is therefore
-  // counted from there, and `completionSpeed` below makes it last the settle duration.
+  // On release UIKit resumes the curve where it reaches the current progress instead of restarting it, and paces the
+  // whole timeline with it (undocumented).
   CGFloat parameter = [self parameterOfCurve:curve atProgress:transition.percentComplete];
   CGFloat curveTime = [self cubicAt:parameter control1:control1.x control2:control2.x];
   CGFloat remainingCurveTime = finish ? 1 - curveTime : curveTime;
@@ -117,7 +114,7 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   }
 }
 
-// Bezier parameter at which the curve reaches `progress`, found by bisection.
+// Bezier parameter at which the curve reaches `progress`.
 - (CGFloat)parameterOfCurve:(UICubicTimingParameters *)curve atProgress:(CGFloat)progress
 {
   CGFloat low = 0;
