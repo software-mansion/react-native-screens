@@ -61,7 +61,7 @@ internal class StackHeaderApplicator(
                 config.collapsedTitleGravityMode,
             )
 
-        if (config.transparent) {
+        if (config.layoutMode.isOverlay()) {
             coordinatorLayout.removeContentBehavior()
             coordinatorLayout.addView(appBar)
         } else {

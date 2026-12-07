@@ -242,11 +242,11 @@ internal class StackHeaderCoordinatorLayout(
             }
 
             if (needsRebuild || flags.containsAny(StackHeaderInvalidationFlags.LIFT_ON_SCROLL)) {
-                // Lift-on-scroll is disabled in transparent mode: there is no content
-                // scrolling behavior installed and the app bar overlays the content.
+                // Lift-on-scroll needs the content scrolling behavior, which is installed only
+                // with the inline layout mode.
                 applicator.applyLiftOnScroll(
                     appBar,
-                    enabled = provider.liftOnScroll && !provider.transparent,
+                    enabled = provider.liftOnScroll && provider.layoutMode.isInline(),
                     targetScrollView = item.findContentScrollView(),
                 )
             }
