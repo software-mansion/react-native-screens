@@ -41,8 +41,7 @@ static const struct {
 
 // CSS Easing Functions Level 1, the `ease` / `ease-in` / `ease-out` / `ease-in-out` keywords:
 // https://www.w3.org/TR/css-easing-1/#cubic-bezier-easing-functions
-// `ease` is also `kCAMediaTimingFunctionDefault`, whose control points
-// `-[CAMediaTimingFunction getControlPointAtIndex:values:]` returns as (0.25, 0.1) and (0.25, 1).
+// `ease` is also `kCAMediaTimingFunctionDefault` (`-[CAMediaTimingFunction getControlPointAtIndex:values:]`).
 static const RNSStackAnimationControlPoints kRNSEase = {0.25, 0.1, 0.25, 1};
 static const RNSStackAnimationControlPoints kRNSEaseIn = {0.42, 0, 1, 1};
 static const RNSStackAnimationControlPoints kRNSEaseOut = {0, 0, 0.58, 1};
