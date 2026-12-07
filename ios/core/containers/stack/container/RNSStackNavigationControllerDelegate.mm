@@ -42,9 +42,9 @@ static RNSStackScreenController *_Nullable RNSStackScreenControllerOrNil(UIViewC
   }
 #if !TARGET_OS_TV
   if (_interactivePopTransition != nil) {
-    // UIKit drives an interactive transition with linear timing (see `completionCurve`), but the tracks' curves sit
-    // in the keyframes, out of its reach: an eased screen would run ahead of or behind the finger, and the settle after
-    // the release would ease it a second time. UIKit's own back swipe keeps the screen under the finger (measured).
+    // The tracks' curves sit in the keyframes, out of reach of the interactive transition's linear timing: an eased
+    // screen would drift from the finger and ease twice after the release. UIKit's back swipe keeps the screen under
+    // the finger.
     timeline = [timeline withEasing:[RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear]];
   }
 #endif // !TARGET_OS_TV
