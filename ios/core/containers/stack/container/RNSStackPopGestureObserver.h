@@ -8,7 +8,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * Notified at `Began` of a pop gesture recognizer of the navigation controller, after the recognizer's handler has
- * started the pop. A swipe that is refused or loses arbitration never begins.
+ * run. A swipe that is refused or loses arbitration never begins.
  */
 @protocol RNSStackPopGestureObserver <NSObject>
 

@@ -21,6 +21,7 @@ const ACTION_SPACING_MS = 200;
 const ANIMATION_OPTIONS = [
   'default',
   'fade',
+  'none',
 ] as const satisfies readonly StackScreenAnimation[];
 type AnimationOption = (typeof ANIMATION_OPTIONS)[number];
 
@@ -35,8 +36,19 @@ function TestStackChangeDuringSwipeIOS() {
         },
         {
           name: 'Blue',
-          element: <BlueScreen />,
+          element: (
+            <TimerScreen
+              name="Blue"
+              color={Colors.BlueLight100}
+              pushRouteName="Purple"
+            />
+          ),
           options: { headerConfig: { title: 'Blue' } },
+        },
+        {
+          name: 'Purple',
+          element: <TimerScreen name="Purple" color={Colors.PurpleLight100} />,
+          options: { headerConfig: { title: 'Purple' } },
         },
         {
           name: 'Red',
@@ -79,13 +91,24 @@ function HomeScreen() {
   );
 }
 
-function BlueScreen() {
+function TimerScreen(props: {
+  name: string;
+  color: string;
+  pushRouteName?: string;
+}) {
+  const { pushRouteName } = props;
   const navigation = useStackNavigationContext();
   const { timer, start } = useDelayedActions();
 
   return (
-    <CenteredLayoutView style={{ backgroundColor: Colors.BlueLight100 }}>
-      <Text style={styles.name}>Blue</Text>
+    <CenteredLayoutView style={{ backgroundColor: props.color }}>
+      <Text style={styles.name}>{props.name}</Text>
+      {pushRouteName && (
+        <Button
+          title={`Push ${pushRouteName}`}
+          onPress={() => navigation.push(pushRouteName)}
+        />
+      )}
       <Button
         title="Push Red in 3 s"
         onPress={() => start([() => navigation.push('Red')])}
