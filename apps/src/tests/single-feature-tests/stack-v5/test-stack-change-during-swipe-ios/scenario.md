@@ -28,8 +28,7 @@ every screen in order.
 ## Note
 
 - "Timer" counts down from 3 after a timer button is tapped and reads `done`
-  when the app makes the change, unless the change removes the screen that
-  shows it.
+  when the app makes the change.
 - Wait for every transition to finish before the next action.
 
 ## Steps
@@ -141,16 +140,16 @@ every screen in order.
 
 ### No animation
 
-1. Set "animation" to `none`, tap "Push Blue" twice, tap "Pop in 3 s", then
-   swipe from the left screen edge to three quarters of the screen width and
-   hold the finger still until "Timer" reads `off`.
+1. Set "animation" to `none`, tap "Push Blue", tap "Push Purple", tap "Pop in
+   3 s", then swipe from the left screen edge to three quarters of the screen
+   width and hold the finger still until "Blue" is shown.
 
-   - [ ] "Blue" does not move while "Timer" counts down.
-   - [ ] "Timer" changes from `1` to `off` while the finger is down.
+   - [ ] "Purple" does not move while "Timer" counts down.
+   - [ ] "Blue" replaces "Purple" in one frame while the finger is down.
 
 2. Release the finger.
 
-   - [ ] "Blue" stays shown and "Timer" reads `off`.
+   - [ ] "Blue" stays shown.
 
 3. Tap "Push Red in 3 s", then swipe from the left screen edge to three
    quarters of the screen width and hold the finger still until "Red" is shown.
