@@ -1,7 +1,6 @@
 package com.swmansion.rnscreens.react.containers.tabs.host
 
 import android.view.View
-import com.facebook.react.bridge.JSApplicationIllegalArgumentException
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.uimanager.ThemedReactContext
@@ -9,9 +8,9 @@ import com.facebook.react.uimanager.ViewGroupManager
 import com.facebook.react.uimanager.ViewManagerDelegate
 import com.facebook.react.viewmanagers.RNSTabsHostAndroidManagerDelegate
 import com.facebook.react.viewmanagers.RNSTabsHostAndroidManagerInterface
-import com.swmansion.rnscreens.core.common.colorscheme.ColorScheme
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsActionOrigin
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsNavigationStateUpdateRequest
+import com.swmansion.rnscreens.react.common.colorscheme.parseColorScheme
 import com.swmansion.rnscreens.react.containers.tabs.host.event.TabsHostTabSelectedEvent
 import com.swmansion.rnscreens.react.containers.tabs.host.event.TabsHostTabSelectionPreventedEvent
 import com.swmansion.rnscreens.react.containers.tabs.host.event.TabsHostTabSelectionRejectedEvent
@@ -136,12 +135,7 @@ class TabsHostViewManager :
         view: TabsHost,
         value: String?,
     ) {
-        when (value) {
-            "inherit" -> view.colorScheme = ColorScheme.INHERIT
-            "light" -> view.colorScheme = ColorScheme.LIGHT
-            "dark" -> view.colorScheme = ColorScheme.DARK
-            else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid color scheme: $value.")
-        }
+        view.colorScheme = parseColorScheme(value)
     }
 
     companion object {

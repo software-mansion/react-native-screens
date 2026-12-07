@@ -128,7 +128,7 @@ internal class StackScreenViewManager :
     ) {
         when (value) {
             "attached" -> view.activityMode = StackScreen.ActivityMode.ATTACHED
-            "detached" -> view.activityMode = StackScreen.ActivityMode.DETACHED
+            null, "detached" -> view.activityMode = StackScreen.ActivityMode.DETACHED
             else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid activity mode: $value.")
         }
     }
