@@ -23,7 +23,6 @@
     default:
       break;
   }
-  // Both transitions, so that `duration` scales them against the longer one.
   RNSStackAnimationPresetOptions *options = preset.options;
   RNSStackAnimationTransitionTimeline *push = [self transitionForName:preset.name
                                                              distance:options.distance

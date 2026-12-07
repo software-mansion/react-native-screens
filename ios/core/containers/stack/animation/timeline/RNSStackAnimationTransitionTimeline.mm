@@ -3,8 +3,8 @@
 #import "RNSStackAnimationTiming.h"
 #import "RNSStackAnimationTrack.h"
 
-// Scaling rounds each track on its own, so a short transition can round every track to 0 ms; a 0 ms animator would
-// end the transition before UIKit updates the navigation bar (the reason `RNSStackNoneAnimator` lasts 1 ms).
+// Scaling rounds each track on its own, so a short transition can round every track to 0 ms; the transition must stay
+// positive, see `RNSStackNoneAnimator`.
 static const NSInteger kRNSMinDurationMs = 1;
 
 @implementation RNSStackAnimationTransitionTimeline

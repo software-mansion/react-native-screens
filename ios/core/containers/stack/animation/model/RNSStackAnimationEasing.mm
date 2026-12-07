@@ -18,8 +18,7 @@ typedef struct {
 + (CGFloat)valueAt:(CGFloat)progress controlPoints:(RNSStackAnimationControlPoints)points;
 @end
 
-// The strings of the `easing` option; keep them in sync with `StackScreenAnimationEasingName` in
-// `src/components/stack/screen/animation/types.ts`.
+// The strings of the `easing` option.
 static const struct {
   RNSStackAnimationEasingName name;
   const char *string;
