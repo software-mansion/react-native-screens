@@ -22,8 +22,7 @@ static NSArray<RNSStackAnimationTrack *> *RNSMotionTracks(RNSStackAnimationPrese
   }
 }
 
-// The name whose vector points the other way; a preset's pop transition is its opposite's. Names without a vector are
-// their own opposite.
+// A preset's pop transition is the push transition of the name whose vector points the other way.
 static RNSStackAnimationPresetName RNSOppositeName(RNSStackAnimationPresetName name)
 {
   switch (name) {
@@ -40,10 +39,8 @@ static RNSStackAnimationPresetName RNSOppositeName(RNSStackAnimationPresetName n
   }
 }
 
-// Whether the screen that is not pushed or popped moves too: the horizontal slides move both screens as one band,
-// `fade` crossfades them, as the legacy Android `rns_fade_in.xml` / `rns_fade_out.xml` pair. The vertical slides keep
-// the other screen static, as the legacy `RNSScreenStackAnimator` and the legacy Android `rns_no_animation_*.xml` on
-// that side.
+// The vertical slides keep the other screen static, as the legacy `RNSScreenStackAnimator` and Android
+// `rns_no_animation_*.xml` do.
 static BOOL RNSAnimatesBothScreens(RNSStackAnimationPresetName name)
 {
   switch (name) {
@@ -56,8 +53,6 @@ static BOOL RNSAnimatesBothScreens(RNSStackAnimationPresetName name)
   }
 }
 
-// The pushed or popped screen moves along the name's vector, and the other screen with it for the names that animate
-// both. A pop plays the opposite name.
 static RNSStackAnimationTransitionTimeline *RNSTransition(RNSStackAnimationPresetName name,
                                                           RNSStackAnimationTransitionKind kind)
 {

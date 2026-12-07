@@ -32,9 +32,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (class, nonatomic, readonly) RNSStackAnimationTransitionTimeline *staticTimeline;
 
 /**
- * The transition of `kind` playing `enterTracks` on the appearing screen and `exitTracks` on the disappearing one. On
- * a push the covered screen is drawn under the entering one; on a pop the popped screen stays on top of the revealed
- * one.
+ * On a push the covered screen is drawn under the entering one; on a pop the popped screen stays on top.
  */
 + (instancetype)timelineForKind:(RNSStackAnimationTransitionKind)kind
                     enterTracks:(NSArray<RNSStackAnimationTrack *> *)enterTracks

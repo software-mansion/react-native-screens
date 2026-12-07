@@ -7,9 +7,8 @@ NS_ASSUME_NONNULL_BEGIN
 @class RNSStackAnimationMotionTimeline;
 
 /**
- * One screen's motion bound to its view: resolves the lengths against the container, composes the tracks into the
- * view's transform and alpha, adds the keyframes, restores the rest values. Only the properties a track animates are
- * written, and the view's frame never changes.
+ * Writes only the properties a track animates, through the view's transform and alpha; the view's frame never
+ * changes.
  */
 @interface RNSStackAnimationMotionBinding : NSObject
 
@@ -24,7 +23,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)addKeyframesForDurationMs:(NSInteger)durationMs;
 
 /**
- * Returns the animated properties to their rest values: no translation, alpha 1.
+ * Returns the animated properties to their rest values.
  */
 - (void)restore;
 

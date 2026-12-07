@@ -8,9 +8,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface RNSStackAnimationFadePresets : NSObject
 
-/**
- * One screen fading in when appearing, out when disappearing.
- */
 + (NSArray<RNSStackAnimationTrack *> *)tracksAppearing:(BOOL)isAppearing;
 
 @end

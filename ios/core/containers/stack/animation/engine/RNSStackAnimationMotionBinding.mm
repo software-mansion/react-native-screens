@@ -8,9 +8,8 @@
 #import <algorithm>
 #import <vector>
 
-// UIKit joins the keyframes with straight lines, so the curve is exact only at the samples. One sample per frame of a
-// 120 Hz display, the fastest an iPhone refreshes: a coarser step shows short tracks as a polyline, a finer one changes
-// nothing a frame can show.
+// UIKit joins keyframes with straight lines, so the curve is exact only at the samples: one per frame at 120 Hz, the
+// fastest an iPhone refreshes.
 // https://developer.apple.com/documentation/quartzcore/optimizing-promotion-refresh-rates-for-iphone-13-pro-and-ipad-pro
 static const double kRNSStackKeyframeStepMs = 8;
 
@@ -51,9 +50,8 @@ static const double kRNSStackKeyframeStepMs = 8;
   if (_motion.tracks.count == 0 || durationMs == 0) {
     return;
   }
-  // The property animator starts a keyframe animation from the presentation value of a view that was displayed
-  // before, such as the incoming screen of a pop, not from the model. Time 0 is a keyframe of its own so that the
-  // first segment starts there.
+  // The property animator starts a keyframe animation of a view shown before, such as a pop's incoming screen, from
+  // its presentation value, so time 0 gets its own keyframe.
   [UIView addKeyframeWithRelativeStartTime:0
                           relativeDuration:0
                                 animations:^{

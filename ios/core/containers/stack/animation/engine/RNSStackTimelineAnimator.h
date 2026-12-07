@@ -7,8 +7,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class RNSStackAnimationTransitionTimeline;
 
 /**
- * Plays a transition timeline: both screens' tracks as keyframes of one linear `UIViewPropertyAnimator`, so that
- * every track keeps its own timing and curve.
+ * Plays a transition timeline as keyframes of one linear `UIViewPropertyAnimator`.
  */
 @interface RNSStackTimelineAnimator : RNSStackTransitionAnimator
 

@@ -10,9 +10,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class RNSStackAnimationLength;
 @class RNSStackAnimationTiming;
 
-/**
- * A value interpolated on the screen's timeline from a `from` to a `to` value.
- */
 @interface RNSStackAnimationTrack : NSObject
 
 @property (nonatomic, readonly) RNSStackAnimationTiming *timing;
