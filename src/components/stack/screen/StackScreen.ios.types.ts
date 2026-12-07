@@ -20,7 +20,7 @@ export interface StackScreenPropsIOS {
    * Has no effect while
    * {@link StackScreenPropsIOS.backGestureEnabled | backGestureEnabled} is
    * `false`. A gesture that starts away from the edge yields to horizontal
-   * scroll views, as the system decides.
+   * scroll views.
    *
    * @note
    * Below iOS 26 the system has no full-screen back gesture and the prop has no
