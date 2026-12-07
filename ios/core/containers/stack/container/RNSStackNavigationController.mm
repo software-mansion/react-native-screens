@@ -324,9 +324,8 @@
     [self setViewControllers:[_stackModel copy] animated:NO];
     return;
   }
-  // `setViewControllers:` plays a new top as a push. A replace that looks like a pop keeps the outgoing screen on
-  // top without animation, with the new screens underneath, and pops it: UIKit then asks for that screen's pop
-  // transition or plays its own pop. Same two calls as the legacy stack.
+  // `setViewControllers:` plays a new top as a push, so a replace that looks like a pop puts the new screens under the
+  // outgoing one without animation, then pops it, as `RNSScreenStack.mm` does.
   if (kind == RNSStackAnimationTransitionKindPop && ![previous containsObject:incoming]) {
     [self setViewControllers:[_stackModel arrayByAddingObject:outgoing] animated:NO];
     // `super`: the model is already cut, and this pop is not a native one.
@@ -336,9 +335,7 @@
   [self setViewControllers:[_stackModel copy] animated:YES];
 }
 
-// The kind of the transition from `previous` to the model, same rule as Android: a top still in the model was
-// covered, a new top that was in the stack is revealed, a replaced top plays as the incoming screen's
-// `replaceAnimation` says.
+// Same rule as Android.
 - (RNSStackAnimationTransitionKind)transitionKindFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
 {
   RNSStackScreenController *incoming = _stackModel.lastObject;
