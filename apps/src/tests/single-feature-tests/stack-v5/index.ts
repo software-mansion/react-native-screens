@@ -44,6 +44,7 @@ import TestStackHeaderTitleAppearanceAndroid from './test-stack-header-title-app
 import TestStackHeaderTitleAppearanceIOS from './test-stack-header-title-appearance-ios';
 import TestStackHeaderContentInsets from './test-stack-header-content-insets-android';
 import TestStackHeaderBackground from './test-stack-header-background-android';
+import TestStackHeaderBackgroundIOS from './test-stack-header-background-ios';
 import TestStackHeaderStatusBarScrim from './test-stack-header-status-bar-scrim-android';
 import TestStackColorScheme from './test-stack-color-scheme';
 import TestStackHeaderHiddenRestore from './test-stack-header-hidden-restore-android';
@@ -93,6 +94,7 @@ export { default as TestStackHeaderTitleAppearanceAndroid } from './test-stack-h
 export { default as TestStackHeaderTitleAppearanceIOS } from './test-stack-header-title-appearance-ios';
 export { default as TestStackHeaderContentInsets } from './test-stack-header-content-insets-android';
 export { default as TestStackHeaderBackground } from './test-stack-header-background-android';
+export { default as TestStackHeaderBackgroundIOS } from './test-stack-header-background-ios';
 export { default as TestStackHeaderStatusBarScrim } from './test-stack-header-status-bar-scrim-android';
 export { default as TestStackColorScheme } from './test-stack-color-scheme';
 export { default as TestStackHeaderHiddenRestore } from './test-stack-header-hidden-restore-android';
@@ -142,6 +144,7 @@ const scenarios = {
   TestStackToolbarMenuState,
   TestStackHeaderContentInsets,
   TestStackHeaderBackground,
+  TestStackHeaderBackgroundIOS,
   TestStackHeaderStatusBarScrim,
   TestStackColorScheme,
   TestStackHeaderHiddenRestore,
