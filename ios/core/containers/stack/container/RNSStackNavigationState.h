@@ -77,15 +77,10 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRejectionReason) {
 @end
 
 /**
- * A request to change the navigation state of a stack container. Mirrors the public `StackNavStateRequest` TS type,
- * plus the origin carried internally.
+ * A request to change the navigation state of a stack container: the requested stack, its base provenance and its
+ * origin. Telling a new request from a repeated delivery of the same one is up to the caller.
  */
 @interface RNSStackNavigationStateUpdateRequest : NSObject
-
-/**
- * Identifies the request. Only a new `requestId` makes the container evaluate a request.
- */
-@property (nonatomic, readonly) int requestId;
 
 /**
  * Requested screen keys, bottom to top.
@@ -99,15 +94,13 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRejectionReason) {
 
 @property (nonatomic, readonly) RNSStackActionOrigin actionOrigin;
 
-- (instancetype)initWithRequestId:(int)requestId
-                            stack:(NSArray<NSString *> *)stack
-                   baseProvenance:(int)baseProvenance
-                     actionOrigin:(RNSStackActionOrigin)actionOrigin;
+- (instancetype)initWithStack:(NSArray<NSString *> *)stack
+               baseProvenance:(int)baseProvenance
+                 actionOrigin:(RNSStackActionOrigin)actionOrigin;
 
-+ (instancetype)requestWithRequestId:(int)requestId
-                               stack:(NSArray<NSString *> *)stack
-                      baseProvenance:(int)baseProvenance
-                        actionOrigin:(RNSStackActionOrigin)actionOrigin;
++ (instancetype)requestWithStack:(NSArray<NSString *> *)stack
+                  baseProvenance:(int)baseProvenance
+                    actionOrigin:(RNSStackActionOrigin)actionOrigin;
 
 @end
 
@@ -152,11 +145,12 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRejectionReason) {
            withContext:(RNSStackNavigationStateUpdateContext *)context;
 
 /**
- * Called when the container rejects a navigation state update. The state stays unchanged.
+ * Called when the container rejects a navigation state update. The state stays unchanged. `currentNavState` is nil
+ * when the container has no state yet, i.e. the rejected request was the first one.
  */
 - (void)stackContainer:(RNSStackNavigationController *)stackContainer
     rejectedStateUpdate:(RNSStackNavigationStateUpdateRequest *)rejectedRequest
-           currentState:(RNSStackNavigationState *)currentNavState
+           currentState:(nullable RNSStackNavigationState *)currentNavState
              withReason:(RNSStackNavigationStateRejectionReason)reason;
 
 /**

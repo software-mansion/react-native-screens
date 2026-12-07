@@ -2,19 +2,63 @@
 
 #import <Foundation/Foundation.h>
 #import "RNSStackNavigationState.h"
+#import "RNSStackNavigationStateRequestRejection.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class RNSStackScreenController;
 
 /**
- * Owns the navigation state of a stack container: the screens in the stack, the provenance of the state and the
- * provenance of the last transition of an origin other than JS.
+ * Outcome of evaluating a navigation state update request against the current state.
+ */
+@interface RNSStackNavigationStateRequestEvaluation : NSObject
+
+/**
+ * YES if and only if `rejection` is nil.
+ */
+@property (nonatomic, readonly) BOOL isAccepted;
+
+/**
+ * For a rejected request: the rule it broke. Nil for an accepted request.
+ */
+@property (nonatomic, strong, readonly, nullable) RNSStackNavigationStateRequestRejection *rejection;
+
+/**
+ * For an accepted request: the screens of the requested stack, bottom to top. Nil otherwise.
+ */
+@property (nonatomic, strong, readonly, nullable) NSArray<RNSStackScreenController *> *targetStack;
+
+@end
+
+/**
+ * Owns the navigation state of a stack container: the items available to the container, the screens in the stack, the
+ * provenance of the state and the provenance of the last transition of an origin other than JS.
  *
  * It never touches UIKit and never notifies anyone: the container makes the UIKit calls and reports what `commitStack:`
  * returns to its observers. The container keeps no copy of this state.
  */
 @interface RNSStackNavigationStateManager : NSObject
+
+/**
+ * Makes `item` available to the container, whether it is in the stack or not.
+ *
+ * @returns NO if `item` is already available.
+ */
+- (BOOL)addItem:(RNSStackScreenController *)item;
+
+/**
+ * Makes `item` unavailable to the container.
+ *
+ * @returns NO if `item` is not available.
+ */
+- (BOOL)removeItem:(RNSStackScreenController *)item;
+
+- (void)removeAllItems;
+
+/**
+ * @returns the available item whose screen key is `screenKey`, or nil if there is none.
+ */
+- (nullable RNSStackScreenController *)findItemWithScreenKey:(NSString *)screenKey;
 
 /**
  * The screens in the stack, bottom to top. Empty until the first commit. Replaced, never mutated, by each commit, so a
@@ -45,6 +89,24 @@ NS_ASSUME_NONNULL_BEGIN
  * See `-[RNSStackNavigationController isJsRequestBaseProvenanceStale:]`.
  */
 - (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance;
+
+/**
+ * Evaluates a request against the current state, without changing it. The checks run in this order:
+ *
+ * 1. `invalid`: the base provenance is unknown, i.e. neither `RNSStackNavigationStateInitialProvenance` nor a
+ *    provenance of a state this manager has committed; or the requested stack is not a valid target: it is empty, has
+ *    duplicate keys, has a key of no available item, or changes the relative order of the screens that stay in the
+ *    stack;
+ * 2. `repeated`: the requested stack equals the current one;
+ * 3. `stale`: only when `rejectStale` is YES, see `isJsRequestBaseProvenanceStale:`.
+ *
+ * Before the first commit there is no state to be repeated or stale, and any base provenance is accepted: the first
+ * request defines the initial stack.
+ *
+ * Keys of screens that left the stack and haven't been released yet are not checked: nothing releases screens yet.
+ */
+- (RNSStackNavigationStateRequestEvaluation *)evaluateRequest:(RNSStackNavigationStateUpdateRequest *)request
+                                       rejectingStaleRequests:(BOOL)rejectStale;
 
 @end
 
