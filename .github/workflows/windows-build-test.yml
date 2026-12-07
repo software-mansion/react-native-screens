@@ -7,7 +7,6 @@ on:
     paths:
       - 'windows/**'
       - '.github/workflows/windows-build-test.yml'
-      - '.nvmrc'
 
   push:
     branches:
@@ -15,7 +14,6 @@ on:
     paths:
       - 'windows/**'
       - '.github/workflows/windows-build-test.yml'
-      - '.nvmrc'
 
   workflow_dispatch:
 
