@@ -163,7 +163,8 @@ export type StackScreenProps = {
    *
    * On iOS, `'default'` plays UIKit's own transition and `'none'` is the only
    * other preset that plays; any other value logs a warning and plays
-   * `'default'`. A pop by the back swipe always plays UIKit's transition.
+   * `'default'`. A replace always plays the incoming screen's push transition,
+   * and a pop by the back swipe plays UIKit's transition.
    *
    * @note
    * A value the native side cannot use logs a warning and falls back to
