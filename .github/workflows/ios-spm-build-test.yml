@@ -8,6 +8,7 @@ on:
       - '.github/workflows/ios-spm-build-test.yml'
       - 'Package.swift'
       - 'package.json'
+      - '.nvmrc'
       - 'react-native.config.js'
       - 'ios/**'
       - 'common/**'
