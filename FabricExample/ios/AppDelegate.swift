@@ -1,5 +1,6 @@
 #if !RNS_USE_SCENE_DELEGATE
 
+  import React
   import ReactAppDependencyProvider
   import React_RCTAppDelegate
   import UIKit
@@ -32,6 +33,13 @@
 
       return true
     }
+
+    func application(
+      _ app: UIApplication, open url: URL,
+      options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+    ) -> Bool {
+      return RCTLinkingManager.application(app, open: url, options: options)
+    }
   }
 
 #else
@@ -42,6 +50,19 @@
   @main
   class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
+
+    // A URL the app was launched with through the app delegate instead of the scene's
+    // connection options. Detox does this for `launchApp({url})`. `SceneDelegate` passes it
+    // to React Native as the launch URL. Static, because Detox replaces
+    // `UIApplication.shared.delegate` with its own proxy object.
+    static private var launchURL: URL?
+
+    // Returns the launch URL once: only the first scene was launched with it, a scene
+    // connected later (e.g. a second iPad window) must open the examples list.
+    static func takeLaunchURL() -> URL? {
+      defer { launchURL = nil }
+      return launchURL
+    }
 
     // Under the scene lifecycle the React Native factory is owned by `SceneDelegate`.
     // Tooling that resolves the React host through `UIApplication.shared.delegate`
@@ -59,6 +80,7 @@
       _ application: UIApplication,
       didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+      AppDelegate.launchURL = launchOptions?[.url] as? URL
       return true
     }
 

@@ -1,0 +1,85 @@
+# Deep links
+
+FabricExample registers the `fabricexample` URL scheme on iOS and Android. A
+link opens one test screen as the app root, skipping the examples and scenario
+lists.
+
+- `fabricexample://scenario/<key>` opens the single-feature or
+  component-integration scenario whose `scenarioDescription.key` is `<key>`.
+- `fabricexample://issue/<name>` opens the issue test exported as `<name>`
+  from `apps/src/tests/issue-tests`, e.g. `Test42`.
+- `fabricexample://` opens the examples list.
+
+- A link works both as the launch URL and while the app is running.
+- A link received while the app runs replaces the root and remounts it.
+  Opening the same link again starts the screen from a clean state.
+- An unknown key or name, or a URL in another format, shows a "Cannot open
+  deep link" screen (`testID` `deep-link-error`) with the reason and an
+  **Open examples list** button.
+- A launch without a URL behaves as before.
+- A JS reload (dev reload, or a setting that restarts the app such as RTL)
+  after a launch by link opens the launch link again, not the examples list:
+  React Native keeps returning it from `Linking.getInitialURL()`. Relaunch
+  the app without a URL to get back to the list.
+
+The linked screen is the app root, not pushed onto a stack, as when its
+component is imported as `Example` in `apps/App.tsx`, so scenarios that must be
+the app root, such as the split ones, can be opened by link. Unlike the import
+swap, it is wrapped in `GestureHandlerRootView` and `GestureDetectorProvider`,
+as the examples list is. The lists host the same screen differently: they push
+it on top of the list screen, inside the app's own stacks, and give issue tests
+the Screens light or dark theme.
+
+Use the scheme in lowercase. iOS also opens the app for `FabricExample://`,
+and the app accepts it, but Android matches the scheme case-sensitively and
+does not. Scenario keys and issue test names are case-sensitive.
+
+## Argent
+
+`launch:` takes no URL, so launch the app, wait for the examples list and then
+open the link with a raw `open-url` step. A link sent before the app's JS has
+subscribed to links is dropped, so do not skip the first `await`:
+
+```yaml
+steps:
+  - launch:
+      ios: org.reactjs.native.example.FabricExample
+      android: com.fabricexample
+  - await: { visible: { id: root-screen-examples-scrollview }, timeout: 30000 }
+  - tool: open-url
+    args:
+      url: fabricexample://scenario/test-stack-header-title-appearance-ios
+  - await: { visible: { id: <a testID on the target screen> } }
+```
+
+A raw `tool:` step ends the `launch:` pin of runner-tree reads (they go back
+to auto-detecting the frontmost app), so gate the first interaction on an
+element of the target screen.
+
+On iOS, the first custom-scheme link opened on a simulator can show an
+"Open in “FabricExample”?" system prompt. Tap **Open** once; the simulator
+remembers the answer, including across app reinstalls.
+
+## Detox
+
+Launch the app with the link:
+
+```ts
+await device.launchApp({
+  newInstance: true,
+  url: 'fabricexample://scenario/test-stack-header-title-appearance-ios',
+});
+```
+
+`device.openURL({ url })` on a running app works on Android only. On iOS,
+Detox hands the URL to the app delegate, and under the scene lifecycle (the
+default build) React Native accepts URLs from the scene delegate only, so the
+link never reaches JS. Relaunch with `launchApp({ newInstance: true, url })`
+instead.
+
+## By hand
+
+```sh
+xcrun simctl openurl booted fabricexample://issue/Test42
+adb shell am start -a android.intent.action.VIEW -d fabricexample://issue/Test42
+```

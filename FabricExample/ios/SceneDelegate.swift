@@ -34,11 +34,23 @@
         factory.devMenuConfiguration = devMenuConfiguration
       #endif
 
-      factory.startReactNative(
-        withModuleName: "FabricExample",
-        in: window,
-        connectionOptions: connectionOptions
-      )
+      // A launch URL that came through the app delegate (Detox) is passed as the only
+      // launch option; a scene launched that way has no URL contexts or user activities
+      // to forward. Any other launch goes through `connectionOptions` as usual.
+      let launchURL = AppDelegate.takeLaunchURL()
+      if connectionOptions.urlContexts.isEmpty, let launchURL {
+        factory.startReactNative(
+          withModuleName: "FabricExample",
+          in: window,
+          launchOptions: [UIApplication.LaunchOptionsKey.url: launchURL]
+        )
+      } else {
+        factory.startReactNative(
+          withModuleName: "FabricExample",
+          in: window,
+          connectionOptions: connectionOptions
+        )
+      }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
