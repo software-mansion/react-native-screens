@@ -558,17 +558,25 @@
 
 - (BOOL)isSwipePopCustom
 {
+  return [self swipePopTransitionTimeline] != nil;
+}
+
+- (BOOL)isSwipePopStatic
+{
+  return [self swipePopTransitionTimeline].isStatic;
+}
+
+- (nullable RNSStackAnimationTransitionTimeline *)swipePopTransitionTimeline
+{
   // UIKit's list ends with the pair a swipe pops, also while a push or a programmatic pop runs (undocumented). During
   // a cancelled swipe's slide-back the list lacks the swiped screen, so a second swipe is judged on the pair below.
   NSArray<UIViewController *> *shown = self.viewControllers;
   if (shown.count < 2) {
-    return NO;
+    return nil;
   }
-  RNSStackAnimationTransitionTimeline *timeline =
-      [_navigationControllerDelegate transitionTimelineForOperation:UINavigationControllerOperationPop
-                                                 fromViewController:shown[shown.count - 1]
-                                                   toViewController:shown[shown.count - 2]];
-  return timeline != nil && !timeline.isStatic;
+  return [_navigationControllerDelegate transitionTimelineForOperation:UINavigationControllerOperationPop
+                                                    fromViewController:shown[shown.count - 1]
+                                                      toViewController:shown[shown.count - 2]];
 }
 
 - (void)observePopGesture:(nonnull UIGestureRecognizer *)recognizer
