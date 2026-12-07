@@ -123,7 +123,11 @@ class TabsScreen(
             oldValue?.tabBarItemActiveIndicatorHeight != newValue?.tabBarItemActiveIndicatorHeight ||
             oldValue?.tabBarItemActiveIndicatorExpandedWidth != newValue?.tabBarItemActiveIndicatorExpandedWidth ||
             oldValue?.tabBarItemActiveIndicatorExpandedHeight != newValue?.tabBarItemActiveIndicatorExpandedHeight ||
-            oldValue?.tabBarItemActiveIndicatorExpandedMarginHorizontal != newValue?.tabBarItemActiveIndicatorExpandedMarginHorizontal
+            oldValue?.tabBarItemActiveIndicatorExpandedMarginHorizontal != newValue?.tabBarItemActiveIndicatorExpandedMarginHorizontal ||
+            oldValue?.tabBarItemActiveIndicatorExpandedPaddingStart != newValue?.tabBarItemActiveIndicatorExpandedPaddingStart ||
+            oldValue?.tabBarItemActiveIndicatorExpandedPaddingEnd != newValue?.tabBarItemActiveIndicatorExpandedPaddingEnd ||
+            oldValue?.tabBarItemActiveIndicatorExpandedPaddingTop != newValue?.tabBarItemActiveIndicatorExpandedPaddingTop ||
+            oldValue?.tabBarItemActiveIndicatorExpandedPaddingBottom != newValue?.tabBarItemActiveIndicatorExpandedPaddingBottom
         ) {
             flags = flags or TabsItemInvalidationFlags.ACTIVE_INDICATOR_SIZE
         }
