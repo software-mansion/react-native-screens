@@ -119,9 +119,8 @@
   _layoutDirection = layoutDirection;
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
   if (@available(iOS 17.0, *)) {
-    // Assigning `Unspecified` installs an override with that value, which views resolve against the app direction
-    // instead of the parent's (undocumented, 18 and 27). Removing the override restores inheritance, see
-    // https://developer.apple.com/videos/play/wwdc2023/10057/.
+    // Assigning `Unspecified` installs an override that views resolve against the app direction, not the parent's;
+    // removing it restores inheritance. See https://developer.apple.com/videos/play/wwdc2023/10057/.
     if (layoutDirection == UITraitEnvironmentLayoutDirectionUnspecified) {
       [self.traitOverrides removeTrait:UITraitLayoutDirection.class];
     } else {
@@ -159,10 +158,9 @@
   }
 }
 
-// UIKit picks the edge of the system pop recognizers and the direction of the content swipe from this view's
-// `semanticContentAttribute` resolved against the app direction, never from the trait (undocumented): an RTL trait in
-// an LTR app pushes from the left but pops from the left edge. Descendants keep their own direction: a view resolves it
-// from its own attribute and the trait. See https://developer.apple.com/forums/thread/704049.
+// UIKit, undocumented, takes the edge of the system pop recognizers and the content swipe direction from this view's
+// `semanticContentAttribute`, never from the trait. Descendants still resolve their own. See
+// https://developer.apple.com/forums/thread/704049.
 - (void)updateViewSemanticContentAttribute
 {
   if (!self.isViewLoaded) {

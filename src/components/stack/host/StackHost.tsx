@@ -7,10 +7,8 @@ import SplitColumnMarkerContext from '../../split/SplitColumnMarkerContext';
 function StackHost(props: StackHostProps) {
   const { children, ref, direction, ...restProps } = props;
 
-  // Android lays the native subtree out by the View's layoutDirection, which RN
-  // sets from the `direction` style on every layout. iOS lays system views out by
-  // the layoutDirection trait, which the native side overrides from
-  // `layoutDirection`.
+  // RN's `direction` style sets the Android View's layoutDirection on every
+  // layout; iOS needs the trait override from `layoutDirection`.
   const directionStyle = Platform.OS === 'android' ? { direction } : undefined;
 
   const headlessModeEnabled =
