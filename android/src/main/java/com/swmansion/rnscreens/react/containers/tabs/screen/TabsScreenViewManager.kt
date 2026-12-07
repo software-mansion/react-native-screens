@@ -1,6 +1,7 @@
 package com.swmansion.rnscreens.react.containers.tabs.screen
 
 import android.content.Context
+import android.view.ViewGroup
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.uimanager.ThemedReactContext
@@ -9,6 +10,7 @@ import com.facebook.react.uimanager.ViewManagerDelegate
 import com.facebook.react.viewmanagers.RNSTabsScreenAndroidManagerDelegate
 import com.facebook.react.viewmanagers.RNSTabsScreenAndroidManagerInterface
 import com.swmansion.rnscreens.core.containers.tabs.appearance.ItemStateAppearance
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsActiveIndicatorExpandedWidth
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearance
 import com.swmansion.rnscreens.core.utils.RNSLog
 import com.swmansion.rnscreens.react.common.text.parseFontItalicOrNull
@@ -198,6 +200,11 @@ class TabsScreenViewManager :
             tabBarItemActiveIndicatorEnabled = appearance.readOptionalBoolean("tabBarItemActiveIndicatorEnabled"),
             tabBarItemActiveIndicatorWidth = appearance.readOptionalFloat("tabBarItemActiveIndicatorWidth"),
             tabBarItemActiveIndicatorHeight = appearance.readOptionalFloat("tabBarItemActiveIndicatorHeight"),
+            tabBarItemActiveIndicatorExpandedWidth =
+                parseActiveIndicatorExpandedWidth(appearance.readOptionalFloat("tabBarItemActiveIndicatorExpandedWidth")),
+            tabBarItemActiveIndicatorExpandedHeight = appearance.readOptionalFloat("tabBarItemActiveIndicatorExpandedHeight"),
+            tabBarItemActiveIndicatorExpandedMarginHorizontal =
+                appearance.readOptionalFloat("tabBarItemActiveIndicatorExpandedMarginHorizontal"),
             tabBarItemTitleFontFamily = appearance.readOptionalString("tabBarItemTitleFontFamily"),
             tabBarItemTitleSmallLabelFontSize = appearance.readOptionalFloat("tabBarItemTitleSmallLabelFontSize"),
             tabBarItemTitleLargeLabelFontSize = appearance.readOptionalFloat("tabBarItemTitleLargeLabelFontSize"),
@@ -206,6 +213,17 @@ class TabsScreenViewManager :
             tabBarItemBadgeBackgroundColor = appearance.readOptionalColor(context, "tabBarItemBadgeBackgroundColor"),
             tabBarItemBadgeTextColor = appearance.readOptionalColor(context, "tabBarItemBadgeTextColor"),
         )
+
+    // The JS side encodes the two modes as ViewGroup.LayoutParams does (the values of Material's expandedWidth
+    // enums); see the codegen spec.
+    private fun parseActiveIndicatorExpandedWidth(value: Float?): TabsActiveIndicatorExpandedWidth? =
+        when {
+            value == null -> null
+            value == ViewGroup.LayoutParams.MATCH_PARENT.toFloat() -> TabsActiveIndicatorExpandedWidth.MatchParent
+            value == ViewGroup.LayoutParams.WRAP_CONTENT.toFloat() -> TabsActiveIndicatorExpandedWidth.WrapContent
+            value > 0f -> TabsActiveIndicatorExpandedWidth.Fixed(value)
+            else -> null
+        }
 
     private fun parseItemStateAppearance(
         context: Context,
