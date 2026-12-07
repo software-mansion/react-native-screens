@@ -10,8 +10,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class RNSStackAnimationTranslateTrackConfig;
 
 /**
- * The motion written as tracks, one per animated property. A property without a track stays at rest and a motion
- * without tracks is a static screen, like `none`. `scaleX` and `scaleY` take their axis over `scale`.
+ * A property without a track stays at rest; `scaleX` and `scaleY` take their axis over `scale`.
  */
 @interface RNSStackAnimationCustomMotionConfig : NSObject <RNSStackAnimationMotionConfig>
 

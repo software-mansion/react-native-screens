@@ -21,9 +21,8 @@
                                              animations:(nullable void (^)(void))animations
                                              completion:(nullable void (^)(void))completion
 {
-  // UIKit adds no Core Animation animation for a property set to the value it already has, and a property animator
-  // without animations completes at once, ending the transition early. Animating a hidden view keeps the transition
-  // open for its whole duration without changing anything on screen.
+  // A property animator whose animations change nothing completes at once, ending the transition early; animating a
+  // hidden view keeps it open for its whole duration.
   UIView *hiddenView = [UIView new];
   hiddenView.hidden = YES;
   [transitionContext.containerView addSubview:hiddenView];

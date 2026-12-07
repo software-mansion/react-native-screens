@@ -9,8 +9,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface RNSStackAnimationTrackConfigMapper : NSObject
 
 /**
- * Converts a `{ type: 'custom', ...tracks }` motion. Each track is an object under its property's key; an omitted key
- * leaves the property at rest. nil after a warning.
+ * Converts a `{ type: 'custom', ...tracks }` motion; nil after a warning.
  */
 + (nullable RNSStackAnimationCustomMotionConfig *)customMotionConfigFromDictionary:(NSDictionary *)map;
 

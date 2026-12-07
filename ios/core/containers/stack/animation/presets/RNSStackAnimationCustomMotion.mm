@@ -31,7 +31,6 @@
   return tracks;
 }
 
-// `scaleX` / `scaleY` replace the matching axis of `scale`; an axis they leave out keeps it.
 + (NSArray<RNSStackAnimationTrack *> *)scaleTracksForScale:(nullable RNSStackAnimationScalarTrackConfig *)scale
                                                     scaleX:(nullable RNSStackAnimationScalarTrackConfig *)scaleX
                                                     scaleY:(nullable RNSStackAnimationScalarTrackConfig *)scaleY

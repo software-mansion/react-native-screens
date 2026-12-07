@@ -58,8 +58,8 @@ static const double kRNSStackKeyframeStepMs = 8;
         _scrim.backgroundColor = dim.color;
         _scrim.alpha = dim.from;
         _scrim.userInteractionEnabled = NO;
-        // Relies on React mounting the screen's children by index: as the last subview, the scrim keeps their
-        // indices, and a child mounted during the transition goes in below it.
+        // Relies on the screen's children being inserted by index: as the last subview, the scrim keeps their
+        // indices, and a child inserted during the transition goes below it.
         [view addSubview:_scrim];
       }
     }
