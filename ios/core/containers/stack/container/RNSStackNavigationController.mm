@@ -443,9 +443,8 @@
   [self applyBackButtonConfigsForScreens:_stackModel];
 }
 
-// The top item keeps the config of the screen that was above it. UIKit reads it only while a screen sits above, and
-// every change that puts one there rewrites it here first; clearing it on a pop would relabel the back button of the
-// leaving screen, which iOS 18 and 26 redraw live.
+// The top item keeps the config of the screen that was above it: UIKit reads it only while a screen sits above, and
+// clearing it on a pop would relabel the leaving screen's back button during the transition.
 - (void)applyBackButtonConfigsForScreens:(nonnull NSArray<RNSStackScreenController *> *)screens
 {
   for (NSUInteger index = 1; index < screens.count; index++) {
