@@ -30,12 +30,6 @@ internal class SheetAnimationCoordinator(
     private var isSheetAnimationInProgress: Boolean = false
     private var currentContentAnimator: ValueAnimator? = null
 
-    /**
-     * translationY the resize animation offsets from and returns to, captured when the animation
-     * starts. Null when no resize animation runs - then it is simply the current translationY.
-     */
-    private var resizeAnimationOriginTranslationY: Float? = null
-
     private var lastKeyboardBottomOffset: Int = 0
     private var lastScreenContainerBottomOffset: Int = 0
     private val screenContainerRect = android.graphics.Rect()
@@ -92,7 +86,18 @@ internal class SheetAnimationCoordinator(
         behavior: BottomSheetBehavior<Screen>,
         newHeight: Int,
     ) {
-        val originTranslationY = resizeAnimationOriginTranslationY ?: screen.translationY
+        // If an entry/exit animation or a keyboard animation is in progress - it owns
+        // translationY writes. Then when the content size is changing, we silently
+        // update behavior metrics and re-layout so the ongoing slide animation
+        // lands at the correct final geometry, without firing a competing animation.
+        if (isSheetAnimationInProgress || isKeyboardAnimationInProgress) {
+            updateSheetContentHeightWithoutAnimation(behavior, newHeight)
+            return
+        }
+
+        // Not the current translationY: with the keyboard open, the sheet rests at a different
+        // translation for the new content height.
+        val originTranslationY = restingTranslationY()
 
         /*
          * WHY OVERFLOW MATTERS:
@@ -108,27 +113,40 @@ internal class SheetAnimationCoordinator(
          */
         val clampedNewHeight = screen.resolveClampedHeight(newHeight, originTranslationY)
 
-        // If an entry/exit animation or a keyboard animation is in progress - it owns
-        // translationY writes. Then when the content size is changing, we silently
-        // update behavior metrics and re-layout so the ongoing slide animation
-        // lands at the correct final geometry, without firing a competing animation.
-        if (isSheetAnimationInProgress || isKeyboardAnimationInProgress) {
-            behavior.updateMetrics(clampedNewHeight)
-            screen.layoutBottomSheetAtHeight(clampedNewHeight)
-            screen.finalizeBottomSheetLayoutUpdates()
-            return
-        }
-
         // Compare with screen.height, because that is where the animation visually starts from, also when
-        // interrupting a running one. Equal heights are a no-op only when no resize animation is running,
-        // otherwise translationY still has to get back to the origin.
-        if (clampedNewHeight == screen.height && resizeAnimationOriginTranslationY == null) return
+        // interrupting a running one. Equal heights are a no-op only when the sheet already rests at the origin
+        // and no resize animation is running, otherwise translationY still has to get back to the origin.
+        if (clampedNewHeight == screen.height && screen.translationY == originTranslationY && currentContentAnimator == null) return
 
         if (clampedNewHeight >= screen.height) {
             animateContentExpanding(behavior, clampedNewHeight, originTranslationY)
         } else {
             animateContentShrinking(behavior, clampedNewHeight, originTranslationY)
         }
+    }
+
+    /**
+     * This should be used only with sheet in `fitToContents` mode.
+     *
+     * We're just updating sheets height and forcing Screen layout to be updated immediately.
+     * This allows custom animators in RN to work, as we do not interfere with these animations
+     * and we're just reacting to the sheet's content size changes.
+     */
+    internal fun updateSheetContentHeightWithoutAnimation(
+        behavior: BottomSheetBehavior<Screen>,
+        newHeight: Int,
+    ) {
+        cancelCurrentContentAnimation()
+
+        val restingTranslationY = restingTranslationY()
+        val clampedNewHeight = screen.resolveClampedHeight(newHeight, restingTranslationY)
+        behavior.updateMetrics(clampedNewHeight)
+        screen.layoutBottomSheetAtHeight(clampedNewHeight)
+        // An entry/exit animation owns translationY and accounts for the new height on its next frame.
+        if (!isSheetAnimationInProgress) {
+            screen.translationY = restingTranslationY
+        }
+        screen.finalizeBottomSheetLayoutUpdates()
     }
 
     /*
@@ -155,7 +173,6 @@ internal class SheetAnimationCoordinator(
         // same amount so that it stays drawn where it is.
         screen.translationY += clampedNewHeight - screen.height
         cancelCurrentContentAnimation()
-        resizeAnimationOriginTranslationY = originTranslationY
         currentContentAnimator =
             ValueAnimator.ofFloat(screen.translationY, originTranslationY).apply {
                 addListener(
@@ -167,7 +184,6 @@ internal class SheetAnimationCoordinator(
 
                         override fun onAnimationEnd(animation: Animator) {
                             currentContentAnimator = null
-                            resizeAnimationOriginTranslationY = null
                             screen.finalizeBottomSheetLayoutUpdates()
                         }
                     },
@@ -202,7 +218,6 @@ internal class SheetAnimationCoordinator(
     ) {
         val targetTranslationY = originTranslationY + (screen.height - clampedNewHeight)
         cancelCurrentContentAnimation()
-        resizeAnimationOriginTranslationY = originTranslationY
         // Start animation from where the sheet is drawn to properly handle the translationY origin,
         // when this content change is interrupting another content resize animation.
         currentContentAnimator =
@@ -215,7 +230,6 @@ internal class SheetAnimationCoordinator(
 
                         override fun onAnimationEnd(animation: Animator) {
                             currentContentAnimator = null
-                            resizeAnimationOriginTranslationY = null
                             screen.layoutBottomSheetAtHeight(clampedNewHeight)
                             screen.translationY = originTranslationY
                             screen.finalizeBottomSheetLayoutUpdates()
@@ -284,6 +298,11 @@ internal class SheetAnimationCoordinator(
 
         return minOf(offsetFromTop, keyboardHeight)
     }
+
+    // translationY the sheet rests at for its current content height: lifted above the keyboard as far as it fits.
+    // A detached Screen has nothing to resolve the lift against, so it stays where it is.
+    private fun restingTranslationY(): Float =
+        if (screen.fragment == null) screen.translationY else -calculateKeyboardShiftHidingBottomInset()
 
     private fun updateScreenContainerBottomOffset() {
         screen.container?.let { container ->
@@ -355,7 +374,6 @@ internal class SheetAnimationCoordinator(
         currentContentAnimator?.removeAllUpdateListeners()
         currentContentAnimator?.cancel()
         currentContentAnimator = null
-        resizeAnimationOriginTranslationY = null
     }
 
     private fun Screen.layoutBottomSheetAtHeight(height: Int) = layout(left, bottom - height, right, bottom)
