@@ -10,14 +10,15 @@ import type {
 
 type InsetType = 'all' | 'system' | 'interface';
 type Mode = 'padding' | 'margin';
+type EdgeMode = 'off' | 'additive' | 'maximum';
 
 export interface NativeProps extends ViewProps {
   edges?:
     | Readonly<{
-        top: boolean;
-        bottom: boolean;
-        start: boolean;
-        end: boolean;
+        top?: CT.WithDefault<EdgeMode, 'off'>;
+        bottom?: CT.WithDefault<EdgeMode, 'off'>;
+        start?: CT.WithDefault<EdgeMode, 'off'>;
+        end?: CT.WithDefault<EdgeMode, 'off'>;
       }>
     | undefined;
   mode?: CT.WithDefault<Mode, 'padding'>;

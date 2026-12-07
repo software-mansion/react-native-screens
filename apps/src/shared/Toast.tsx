@@ -89,7 +89,7 @@ function ToastContainer({ toasts, remove, anchorSide }: ToastContainerProps) {
       <SafeAreaView
         pointerEvents="box-none"
         collapsable={false}
-        edges={{ top: true, bottom: true }}
+        edges={{ top: 'additive', bottom: 'additive' }}
         style={styles.toastArea}>
         {toasts.map((toast, i) => (
           <Toast index={i} key={toast.id} {...toast} remove={remove} />

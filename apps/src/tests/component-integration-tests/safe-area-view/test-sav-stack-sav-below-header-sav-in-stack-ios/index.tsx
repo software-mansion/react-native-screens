@@ -23,7 +23,12 @@ function SafeAreaViewScreen() {
   return (
     <SafeAreaView
       mode="margin"
-      edges={{ top: true, bottom: true, start: true, end: true }}
+      edges={{
+        top: 'additive',
+        bottom: 'additive',
+        start: 'additive',
+        end: 'additive',
+      }}
       style={styles.safeArea}
     />
   );

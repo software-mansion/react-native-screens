@@ -81,7 +81,7 @@ function Footer() {
 
 function FormSheetBase() {
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={{ bottom: true }}>
+    <SafeAreaView style={{ flex: 1 }} edges={{ bottom: 'additive' }}>
       <View style={{ flex: 1, justifyContent: 'space-between' }}>
         <View style={{ padding: 20 }}>
           <Text style={{ marginBottom: 10 }}>Content Area</Text>

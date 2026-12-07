@@ -41,11 +41,10 @@ function getNativeEdgesProp(
   edges: SafeAreaViewProps['edges'],
 ): SafeAreaViewNativeComponentProps['edges'] {
   return {
-    top: false,
-    bottom: false,
-    start: false,
-    end: false,
-    ...edges,
+    top: edges?.top ?? 'off',
+    bottom: edges?.bottom ?? 'off',
+    start: edges?.start ?? 'off',
+    end: edges?.end ?? 'off',
   };
 }
 

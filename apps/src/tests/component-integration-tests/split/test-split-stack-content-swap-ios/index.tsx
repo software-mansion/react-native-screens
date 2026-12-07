@@ -21,7 +21,7 @@ function TestSplitStackContentSwap() {
   return (
     <Split.Host preferredDisplayMode="oneBesideSecondary">
       <Split.Column>
-        <SafeAreaView edges={{ top: true }} style={styles.controls}>
+        <SafeAreaView edges={{ top: 'additive' }} style={styles.controls}>
           <Text style={styles.title}>Secondary content: {content}</Text>
           <Button title="Plain view" onPress={() => setContent('plain')} />
           <Button title="Stack A" onPress={() => setContent('stackA')} />

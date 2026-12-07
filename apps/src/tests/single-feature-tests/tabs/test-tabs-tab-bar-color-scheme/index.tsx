@@ -89,7 +89,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       title: 'Config',
       safeAreaConfiguration: {
         edges: {
-          bottom: true,
+          bottom: 'additive',
         },
       },
     },

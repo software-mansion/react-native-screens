@@ -49,7 +49,7 @@ const SplitPrimaryBackgroundStyleApp = ({
         <View style={styles.leftColumn} />
       </Split.Column>
       <Split.Column>
-        <SafeAreaView edges={{ top: true }}>
+        <SafeAreaView edges={{ top: 'additive' }}>
           <ScrollView contentContainerStyle={styles.rightColumn}>
             <ConfigPanel setPrimaryBgStyle={setPrimaryBgStyle} />
             <ItemsPanel />

@@ -129,7 +129,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       tabBarItemAccessibilityLabel: 'tab-bar-item-1-label',
       safeAreaConfiguration: {
         edges: {
-          bottom: true,
+          bottom: 'additive',
         },
       },
     },
