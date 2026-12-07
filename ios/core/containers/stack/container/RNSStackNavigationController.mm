@@ -274,10 +274,8 @@
   NSArray<RNSStackScreenController *> *previous = [_stackModel copy];
   [_stackModel setArray:target];
   [self dumpStackModel];
-  // UIKit mishandles `setViewControllers:` during an interactive transition: a back swipe, or dragging down an
-  // `RNSSheetContentController` the stack is in or under. From 26 a swiped pop commits inside the call even if the
-  // finger cancels, below 26 the call is replayed after the swipe; the popped screen stays shown although it left the
-  // model (undocumented, 18 and 27). A sheet drag queues each call and replays them after it ends (undocumented, 27).
+  // UIKit mishandles `setViewControllers:` during an interactive transition, such as a back swipe or a sheet drag: it
+  // commits a swiped pop the finger cancels, or replays the call after the gesture (undocumented).
   if (self.transitionCoordinator.initiallyInteractive) {
     [self updateViewControllersWhenTransitionEnds];
     return;
@@ -285,12 +283,8 @@
   [self updateViewControllersTransitioningFrom:previous];
 }
 
-// Each change made during the transition registers its own completion. A pending flag would work too; this keeps the
-// controller free of extra state until the stack model refactor handles changes during transitions. The completions run
-// in order once the transition has ended, the first with no transition running (undocumented, 18 and 27). It hands the
-// model to UIKit; the later ones return because the push or pop it started is running (during a pop `viewControllers`
-// still lists the outgoing screen) or because the lists are equal. A swipe leaves its screen in `viewControllers` after
-// a cancel and removes it after a commit.
+// Each change registers its own completion. They run in order once the transition has ended, only the first with no
+// transition running (undocumented): it hands the model to UIKit, and the later ones see its transition or equal lists.
 - (void)updateViewControllersWhenTransitionEnds
 {
   __weak auto weakSelf = self;
