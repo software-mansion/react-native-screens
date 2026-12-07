@@ -20,14 +20,16 @@
 ## Description
 
 Verify a push or pop that the app makes while a back swipe
-is held. Pass: nothing changes under the finger, the swipe ends the way the
-finger releases it, then the change plays, and later back swipes show every
-screen in order.
+is held. Pass: with an animation nothing changes under the finger, the swipe
+ends the way the finger releases it, then the change plays; with `none` the
+change shows at once and the release pops nothing more; later back swipes show
+every screen in order.
 
 ## Note
 
 - "Timer" counts down from 3 after a timer button is tapped and reads `done`
-  when the app makes the change.
+  when the app makes the change, unless the change removes the screen that
+  shows it.
 - Wait for every transition to finish before the next action.
 
 ## Steps
@@ -131,7 +133,40 @@ screen in order.
    - [ ] "Blue" fades out, then "Red" fades in.
    - [ ] Neither screen moves.
 
-3. Swipe from the left screen edge to the right screen edge and release, then
+3. Swipe from the left screen edge to the right screen edge and release.
+
+   - [ ] "Home" is shown.
+
+---
+
+### No animation
+
+1. Set "animation" to `none`, tap "Push Blue" twice, tap "Pop in 3 s", then
+   swipe from the left screen edge to three quarters of the screen width and
+   hold the finger still until "Timer" reads `off`.
+
+   - [ ] "Blue" does not move while "Timer" counts down.
+   - [ ] "Timer" changes from `1` to `off` while the finger is down.
+
+2. Release the finger.
+
+   - [ ] "Blue" stays shown and "Timer" reads `off`.
+
+3. Tap "Push Red in 3 s", then swipe from the left screen edge to three
+   quarters of the screen width and hold the finger still until "Red" is shown.
+
+   - [ ] "Blue" does not move while "Timer" counts down.
+   - [ ] "Red" replaces "Blue" in one frame while the finger is down.
+
+4. Release the finger.
+
+   - [ ] "Red" stays shown.
+
+5. Swipe from the left screen edge to the right screen edge and release.
+
+   - [ ] "Blue" replaces "Red" in one frame.
+
+6. Swipe from the left screen edge to the right screen edge and release, then
    set "animation" to `default`.
 
    - [ ] "Home" is shown.
