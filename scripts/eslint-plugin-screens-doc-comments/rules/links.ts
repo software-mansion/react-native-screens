@@ -39,14 +39,12 @@ const messages = {
 
 type MessageId = keyof typeof messages;
 
-// What is wrong with a link, or the declaration it points to; neither for a URL.
-interface Resolution {
-  messageId?: MessageId;
-  data?: Record<string, string>;
-  symbol?: ts.Symbol;
-}
+// What is wrong with a link, or the declaration it points to (none for a URL).
+type Resolution =
+  | { messageId: MessageId; data?: Record<string, string> }
+  | { symbol?: ts.Symbol };
 
-export const links = ESLintUtils.RuleCreator.withoutDocs<[], MessageId>({
+export const links = ESLintUtils.RuleCreator.withoutDocs({
   defaultOptions: [],
   meta: {
     type: 'problem',
@@ -136,7 +134,9 @@ export const links = ESLintUtils.RuleCreator.withoutDocs<[], MessageId>({
 
     return {
       Program(node) {
-        const sourceFile = services.esTreeNodeToTSNodeMap.get(node);
+        // typescript-eslint 6 types this as `any` with TypeScript 6.
+        const sourceFile: ts.SourceFile =
+          services.esTreeNodeToTSNodeMap.get(node);
 
         // The offset of each public doc comment in this file, with the own
         // type of the prop it describes.
@@ -166,7 +166,7 @@ export const links = ESLintUtils.RuleCreator.withoutDocs<[], MessageId>({
               end: sourceCode.getLocFromIndex(linkStart + link.length),
             };
             const result = resolve(link.target);
-            if (result.messageId) {
+            if ('messageId' in result) {
               context.report({
                 loc,
                 messageId: result.messageId,

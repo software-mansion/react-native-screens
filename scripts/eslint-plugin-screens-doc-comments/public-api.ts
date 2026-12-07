@@ -133,10 +133,12 @@ export function publicApi(program: ts.Program): PublicApi {
   };
 
   for (const entry of entryModules(root)) {
-    // Only a file with no imports or exports has no symbol.
     const moduleSymbol = checker.getSymbolAtLocation(
       entrySourceFile(program, entry),
-    )!;
+    );
+    if (!moduleSymbol) {
+      throw new Error(`The package entry ${entry} is not a module`);
+    }
     for (const exported of checker.getExportsOfModule(moduleSymbol)) {
       const symbol =
         exported.flags & ts.SymbolFlags.Alias

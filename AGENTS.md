@@ -77,7 +77,8 @@ Library:
 yarn check-types
 ```
 
-Runs `tsc --noEmit` against the root `tsconfig.json` (covers `./src/`).
+Runs `tsc` against the root `tsconfig.json` (covers `./src/`) and against the
+one of our ESLint plugin, `./scripts/eslint-plugin-screens-doc-comments/`.
 
 > Type-checking the example apps directly (`FabricExample/`, `TVOSExample/`,
 > `apps/`) is intentionally not documented here yet. Each app's `tsconfig.json`
