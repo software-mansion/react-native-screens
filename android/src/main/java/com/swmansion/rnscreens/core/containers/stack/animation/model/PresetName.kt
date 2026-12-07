@@ -29,8 +29,7 @@ internal enum class PresetName(
     ;
 
     /**
-     * The levels the name may be written at: `default` is only a whole animation (its two
-     * transitions are not built from screen motions), `iosFrom*` has no single-screen motion.
+     * `default` is not built from screen motions; `iosFrom*` has no single-screen motion.
      */
     internal val levels: Set<PresetLevel>
         get() =
@@ -41,9 +40,6 @@ internal enum class PresetName(
                     ALL_LEVELS
             }
 
-    /**
-     * The options the preset accepts at [level] in the object form of the `animation` prop.
-     */
     internal fun optionsAt(level: PresetLevel): Set<PresetOption> =
         when (this) {
             DEFAULT, NONE -> emptySet()
@@ -59,8 +55,7 @@ internal enum class PresetName(
         }
 
     /**
-     * The name whose vector points the other way; a preset's pop transition is its opposite's.
-     * Names without a vector are their own opposite.
+     * The name whose vector points the other way; a preset's pop transition is its opposite's push.
      */
     internal val opposite: PresetName
         get() =
@@ -77,9 +72,8 @@ internal enum class PresetName(
             }
 
     /**
-     * Whether a transition of this preset animates the covered or revealed screen too. Both screens
-     * travel together in the horizontal slides and cross-fade in `fade`; in the vertical slides and
-     * `fadeFrom*` the other screen stays put (legacy parity: `rns_no_animation_*.xml` on that side).
+     * Whether a transition also animates the covered or revealed screen; if not, that screen stays
+     * still, as with the legacy `rns_no_animation_*.xml`.
      */
     internal val animatesBothScreens: Boolean
         get() =

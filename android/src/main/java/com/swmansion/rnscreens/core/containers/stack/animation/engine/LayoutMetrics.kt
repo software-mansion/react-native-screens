@@ -15,7 +15,7 @@ internal data class LayoutMetrics(
     val isRTL: Boolean,
 ) {
     /**
-     * [length] in pixels along [axis]; a logical X mirrors in a right-to-left container.
+     * A logical X mirrors in a right-to-left container.
      */
     internal fun toPx(
         length: Length,

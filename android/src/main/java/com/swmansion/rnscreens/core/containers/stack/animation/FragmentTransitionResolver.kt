@@ -11,10 +11,8 @@ import com.swmansion.rnscreens.core.utils.RNSLog
 private const val TAG = "FragmentTransitionResolver"
 
 /**
- * Picks the fragment transition [fragment] plays in [slot] from the executing operation in
- * [context] and the screens' configs. Without a context nothing animates (the first screen, a
- * stack torn down with its FragmentManager); a fragment outside its role in the context is
- * unexpected and logged.
+ * `null` without a context (the first screen, a stack torn down with its FragmentManager) or for
+ * a fragment outside its role in it.
  */
 internal fun resolveFragmentTransition(
     fragment: StackScreenFragment,
@@ -34,16 +32,10 @@ internal fun resolveFragmentTransition(
     return MotionVisibility(motion, slot.isAppearing, timeline.exitZOrder)
 }
 
-/**
- * Which screen's config governs the operation, and which of its two transitions plays.
- */
 private fun timelineOf(context: StackOperationContext): TransitionTimeline =
     when (context.kind) {
-        // The incoming screen's config governs a push.
         StackOperationKind.PUSH -> transitionTimelineOf(context.incoming.item.animation, StackTransitionKind.PUSH)
-        // The outgoing screen's config governs a pop.
         StackOperationKind.POP -> transitionTimelineOf(context.outgoing.item.animation, StackTransitionKind.POP)
-        // The incoming screen chooses; the outgoing screen's z-order follows the chosen timeline.
         StackOperationKind.REPLACE ->
             when (context.incoming.item.replaceAnimation) {
                 StackTransitionKind.PUSH -> transitionTimelineOf(context.incoming.item.animation, StackTransitionKind.PUSH)

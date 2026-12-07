@@ -9,9 +9,8 @@ import com.swmansion.rnscreens.core.containers.stack.animation.timeline.MotionTi
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.ZOrder
 
 /**
- * The androidx `Visibility` of one screen: it plays that screen's motion in one operation. One
- * instance per request, never shared, holding only immutable data: FragmentManager clones it and
- * the seek controller attaches per-instance state.
+ * One instance per request, never shared: FragmentManager clones it and the seek controller
+ * attaches per-instance state.
  */
 internal class MotionVisibility(
     internal val timeline: MotionTimeline,

@@ -18,10 +18,6 @@ private val EASING_ACCELERATE_DECELERATE = Easing.Named(EasingName.ACCELERATE_DE
 // container.
 private val DISTANCE_FULL = Length.Percent(1f)
 
-/**
- * One screen sliding along [edge]'s vector over the full width or height, or over [distance] when
- * given.
- */
 internal fun slideTracks(
     edge: Edge,
     distance: Length?,

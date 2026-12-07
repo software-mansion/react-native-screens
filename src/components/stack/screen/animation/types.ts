@@ -60,9 +60,8 @@ export interface StackScreenAnimationTimingOptions {
    * Duration in milliseconds.
    *
    * @remarks
-   * Replaces the reference duration of what the option is written on: the
-   * longer of a preset's push and pop transition (both are rescaled by the same
-   * factor), a single transition's own length, or a single motion's length.
+   * On a whole animation it replaces the longer of the push and pop transitions
+   * and rescales both by the same factor.
    *
    * @defaultValue The preset's own duration.
    * @platform android
@@ -151,9 +150,7 @@ export interface StackScreenAnimationSlideFromMotionPresetConfig
    * How far the screen travels.
    *
    * @remarks
-   * Only a single motion can be shortened; the parallax recede of the
-   * `iosFrom*` presets' background is a `'30%'` slide. A whole transition keeps
-   * the full width or height.
+   * The background of the `iosFrom*` presets recedes by a `'30%'` slide.
    *
    * @defaultValue `'100%'`
    * @platform android
@@ -311,7 +308,7 @@ export type StackScreenAnimationMotion =
  * Transition built from the two screens' motions.
  *
  * @remarks
- * Both omitted equals `'none'`. The draw order is the transition's: on a push
+ * The draw order is the transition's: on a push
  * the entering screen is drawn over the exiting one, on a pop the exiting
  * screen stays on top. A motion written only on the screen underneath an
  * opaque, still one is not visible.
@@ -349,10 +346,7 @@ export interface StackScreenAnimationCustomTransition {
  * A name denotes a motion along its vector: the pushed or popped screen moves
  * along it. The position decides the role, so `pop: 'slideFromLeft'` is the
  * pop transition of the `'slideFromRight'` preset, and `pop: 'slideFromRight'`
- * keeps both screens moving left. The other screen is animated too by
- * `'fade'` (a cross-fade), `'slideFromRight'`, `'slideFromLeft'` and the
- * `iosFrom*` presets; the vertical slides and the `fadeFrom*` presets leave it
- * still.
+ * keeps both screens moving left. `'fade'` cross-fades both screens.
  *
  * Accepts any {@link StackScreenAnimationMotionPresetName} and any
  * {@link StackScreenAnimationIosFromPresetName} value.
