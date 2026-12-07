@@ -78,8 +78,8 @@ static NSString *const kPercentSuffix = @"%";
   }
 }
 
-// An omitted part is `none`. The Fabric conversion drops `null` values (`RNSConvertFollyDynamicToId`), so nil covers an
-// omitted and a `null` key alike.
+// The Fabric conversion drops `null` values (`RNSConvertFollyDynamicToId`), so nil covers an omitted and a `null` key
+// alike.
 + (nullable id)partFromValue:(nullable id)value level:(RNSStackAnimationPresetLevel)level
 {
   return value == nil ? RNSStackAnimationPresetConfig.noneConfig : [self configFromValue:value level:level];

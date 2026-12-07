@@ -50,7 +50,7 @@
   return [animation transitionForKind:kind];
 }
 
-// The transition written at a push or pop position: the name is played as written and the options apply to it alone.
+// At a push or pop position the name plays as written, not its opposite.
 + (RNSStackAnimationTransitionTimeline *)transitionTimelineForTransitionConfig:
                                              (id<RNSStackAnimationTransitionConfig>)config
                                                                           kind:(RNSStackAnimationTransitionKind)kind
@@ -76,7 +76,6 @@
   return transition;
 }
 
-// The motion written at an enter or exit position: the options apply to it alone.
 + (NSArray<RNSStackAnimationTrack *> *)motionTracksForMotionConfig:(id<RNSStackAnimationMotionConfig>)config
                                                          appearing:(BOOL)isAppearing
 {

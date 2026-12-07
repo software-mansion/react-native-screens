@@ -33,14 +33,10 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSString *)stringFromName:(RNSStackAnimationPresetName)name;
 
 /**
- * Whether `name` may be written at `level`: `default` only as the whole animation (its two transitions are not built
- * from screen motions), `iosFrom*` never as one screen's motion.
+ * `default` is not built from screen motions; `iosFrom*` has no single-screen motion.
  */
 + (BOOL)presetNamed:(RNSStackAnimationPresetName)name isAllowedAtLevel:(RNSStackAnimationPresetLevel)level;
 
-/**
- * The options `name` accepts at `level` in the object form of the `animation` prop.
- */
 + (BOOL)presetNamed:(RNSStackAnimationPresetName)name
       acceptsOption:(RNSStackAnimationPresetOption)option
             atLevel:(RNSStackAnimationPresetLevel)level;
