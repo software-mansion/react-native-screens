@@ -68,7 +68,7 @@ deprecated `templateSource` and `xcasset` types keep working.
    - [ ] **Action** and **Submenu** show the logo in the menu text color, NOT
          blue.
 
-8. Select `imageSource`.
+8. Close the menu and select `imageSource`.
 
    - [ ] The header button shows a black search icon, NOT green.
 
@@ -94,7 +94,7 @@ deprecated `templateSource` and `xcasset` types keep working.
     - [ ] The header button shows a green square with a "3", the
           `custom-icon-fill` asset catalog image.
 
-14. Close the menu, select `catalogImage` and tap **Menu** in the header.
+14. Select `catalogImage` and tap **Menu** in the header.
 
     - [ ] **Action** and **Submenu** show the walking man in his own colors.
 
