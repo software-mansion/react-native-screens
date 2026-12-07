@@ -23,7 +23,11 @@ internal class TabsHostA11yCoordinator(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // The setting will overwrite default item title when building a11y description
             // see https://github.com/material-components/material-components-android/blob/9cc5d57d7b5a41d0ceafa29b98d2cd6d4094d19c/lib/java/com/google/android/material/navigation/NavigationBarItemView.java#L692
-            menuItem.contentDescription = item.tabBarItemAccessibilityLabel
+            // MenuItem.setContentDescription has no equality check and re-initializes every item view
+            // (NavigationBarMenuView.updateMenuView), which lays them all out again.
+            if (!menuItem.contentDescription.contentEquals(item.tabBarItemAccessibilityLabel)) {
+                menuItem.contentDescription = item.tabBarItemAccessibilityLabel
+            }
         }
 
         return findTabItemView(menuItem.itemId)?.let { tabItemView ->
