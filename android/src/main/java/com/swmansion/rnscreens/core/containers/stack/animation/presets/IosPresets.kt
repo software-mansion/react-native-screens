@@ -10,9 +10,9 @@ import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Transiti
 // `res/base/anim/rns_ios_from_{right,left}_{foreground,background}_{open,close}.xml` animations;
 // the timing and the dim are not.
 
-// UIKit's push on iOS 18, measured on 18.6 (Apple documents neither value): 350 ms on the curve of
-// `kCAMediaTimingFunctionDefault`, which is the `ease` easing. iOS 26 moved the push to a spring,
-// which this table does not follow. Same table as `RNSStackAnimationIosPresets.mm`.
+// UIKit's push on iOS 18, which Apple does not document: 350 ms on the curve of
+// `kCAMediaTimingFunctionDefault`, the `ease` easing. iOS 26 moved the push to a spring, which this
+// table does not follow.
 private const val DURATION_MS = 350L
 private val EASING = Easing.Named(EasingName.EASE)
 

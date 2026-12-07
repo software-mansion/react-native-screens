@@ -11,10 +11,9 @@ import java.util.EnumMap
 import com.google.android.material.R as MaterialR
 
 /**
- * Named curves come from the platform's and Material Components' interpolator resources or from
- * constants of the CSS and Material 3 specifications. The platform inflates the XML on every load,
- * so they are cached (immutable, theme-independent). Bezier easings are cheap and built per
- * request, so arbitrary curves never accumulate. Main thread only.
+ * The platform inflates interpolator XML on every load, so named curves are cached (immutable,
+ * theme-independent); beziers are built per request, so arbitrary curves never accumulate. Main
+ * thread only.
  */
 internal object Interpolators {
     // CSS Easing Functions Level 1, the `ease` / `ease-in` / `ease-out` / `ease-in-out` keywords;
@@ -26,8 +25,7 @@ internal object Interpolators {
 
     // Material 3 easing tokens: https://m3.material.io/styles/motion/easing-and-duration/tokens-specs
     // Material Components ships (0.3, 0, 0.8, 0.2) and (0.1, 0.7, 0.1, 1) for these two tokens; the
-    // token values are the exact halves of the `emphasized` path, so they are pinned. Same values as
-    // `RNSStackAnimationEasing.mm`.
+    // token values are the exact halves of the `emphasized` path, so they are pinned.
     private val M3_EMPHASIZED_ACCELERATE = Easing.Bezier(0.3f, 0f, 0.8f, 0.15f)
     private val M3_EMPHASIZED_DECELERATE = Easing.Bezier(0.05f, 0.7f, 0.1f, 1f)
 
