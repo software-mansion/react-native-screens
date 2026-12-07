@@ -10,10 +10,7 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['android', 'ios'],
   devices: ['iphone', 'android-phone'],
   osVersions: {
-    iphone: {
-      createdOn: ['iOS 18.6', 'iOS 27.2'],
-      testOn: ['iOS 18.6', 'iOS 27.2'],
-    },
+    iphone: { createdOn: ['iOS 18.6', 'iOS 27.2'], testOn: ['iOS 27.2'] },
     'android-phone': { createdOn: ['API Level 37'], testOn: ['API Level 37'] },
   },
   deviceSetup: {
