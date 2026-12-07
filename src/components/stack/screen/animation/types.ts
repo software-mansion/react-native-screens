@@ -299,9 +299,8 @@ export interface StackScreenAnimationTrackTiming {
    * Duration in milliseconds.
    *
    * @remarks
-   * Whole milliseconds, at least 1. Every track states its own duration. The
-   * transition lasts until the longest track of either screen ends, and both
-   * screens stay in place that long.
+   * Whole milliseconds, at least 1. The transition lasts until the longest track
+   * of either screen ends, and both screens stay in place that long.
    *
    * @platform android
    */

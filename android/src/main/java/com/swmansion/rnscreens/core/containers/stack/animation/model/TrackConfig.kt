@@ -1,9 +1,8 @@
 package com.swmansion.rnscreens.core.containers.stack.animation.model
 
 /**
- * When a track of a custom motion runs: [delayMs] after the transition starts, for [durationMs],
- * on [easing]; `null` is the default curve, see `customMotionTracks`. Until the delay elapses the
- * property sits at the track's `from` value, not at rest.
+ * A `null` [easing] is `DEFAULT_EASING`. Until [delayMs] elapses the property sits at the track's
+ * `from` value, not at rest.
  */
 internal data class TrackTimingConfig(
     val durationMs: Long,
@@ -17,9 +16,8 @@ internal data class TrackTimingConfig(
 }
 
 /**
- * One animated property of a custom motion as a `from` / `to` span. An omitted endpoint is the
- * property's rest value, filled in when the motion is resolved; with both omitted the track holds
- * it, which only lengthens the transition.
+ * An omitted endpoint is the property's rest value; with both omitted the track only lengthens the
+ * transition.
  */
 internal sealed interface TrackConfig {
     val timing: TrackTimingConfig
@@ -53,8 +51,7 @@ internal sealed interface TrackConfig {
     }
 
     /**
-     * A translation along one axis; the endpoints are lengths the engine resolves against the
-     * container. An omitted endpoint is zero.
+     * An omitted endpoint is zero.
      */
     data class Translate(
         val from: Length?,
@@ -63,8 +60,7 @@ internal sealed interface TrackConfig {
     ) : TrackConfig
 
     /**
-     * A scrim over the screen whose alpha spans [from] to [to]; an omitted endpoint is an absent
-     * scrim. A `null` [color] is the default one.
+     * A scrim over the screen; an omitted endpoint is alpha 0, a `null` [color] is `DIM_COLOR`.
      */
     data class Dim(
         val color: Int?,
