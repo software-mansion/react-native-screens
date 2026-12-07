@@ -21,6 +21,7 @@ const ACTION_SPACING_MS = 200;
 const ANIMATION_OPTIONS = [
   'default',
   'fade',
+  'none',
 ] as const satisfies readonly StackScreenAnimation[];
 type AnimationOption = (typeof ANIMATION_OPTIONS)[number];
 
@@ -86,6 +87,9 @@ function BlueScreen() {
   return (
     <CenteredLayoutView style={{ backgroundColor: Colors.BlueLight100 }}>
       <Text style={styles.name}>Blue</Text>
+      {/* A second Blue below the swiped one shows whether the release pops
+          again after the app popped the swiped screen. */}
+      <Button title="Push Blue" onPress={() => navigation.push('Blue')} />
       <Button
         title="Push Red in 3 s"
         onPress={() => start([() => navigation.push('Red')])}
