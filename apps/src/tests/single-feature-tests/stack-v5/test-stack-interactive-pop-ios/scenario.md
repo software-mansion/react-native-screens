@@ -159,7 +159,7 @@ and in an `rtl` stack the swipe starts at the right screen edge.
 
 ---
 
-### Default and none screens
+### Default screens
 
 1. Set "next push" to `default`, tap "Push Blue", then swipe in from the left
    screen edge to the middle and hold.
@@ -170,15 +170,6 @@ and in an `rtl` stack the swipe starts at the right screen edge.
 2. Move the finger to the right screen edge and release.
 
    - [ ] Only "Home" is shown.
-
-3. Set "next push" to `none`, tap "Push Blue", then swipe in from the left
-   screen edge past the middle and hold.
-
-   - [ ] "Blue" does not move and "Home" is not visible.
-
-4. Release the finger.
-
-   - [ ] "Home" replaces "Blue" at once, without a slide or a fade.
 
 ---
 

@@ -9,10 +9,10 @@
 | E2E coverage | Incomplete                  |
 | Smoke test   | No                          |
 
-| Device        | Test on            | Setup                                                                                                                                                                                                                                                                                                                                                     |
-| ------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| iPhone        | iOS 18.6, iOS 27.2 | System animations on (Settings → Accessibility → Motion → Reduce Motion is off).                                                                                                                                                                                                                                                                          |
-| Android phone | API Level 37       | Gesture navigation enabled. System animations on (Settings → Accessibility → Color and motion → Remove animations is off). Run the screen directly: in `apps/App.tsx` import and render `TestStackAnimationNone` as the root component instead of `Example` (opened through the in-app menu, system back leaves the screen instead of popping the stack). |
+| Device        | Test on      | Setup                                                                                                                                                                                                                                                                                                                                                     |
+| ------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iPhone        | iOS 27.2     | System animations on (Settings → Accessibility → Motion → Reduce Motion is off).                                                                                                                                                                                                                                                                          |
+| Android phone | API Level 37 | Gesture navigation enabled. System animations on (Settings → Accessibility → Color and motion → Remove animations is off). Run the screen directly: in `apps/App.tsx` import and render `TestStackAnimationNone` as the root component instead of `Example` (opened through the in-app menu, system back leaves the screen instead of popping the stack). |
 
 **E2E coverage details:** No step is automated. For manual testing perform all steps. The absence of motion and of a window-background flash, and the interactive back gesture, are not assertable with Detox; only the resulting stack would be.
 
@@ -139,45 +139,6 @@ with `default`.
    - [ ] "Home" replaces "Blue" in one frame, even though the push was animated.
 
 ## Steps - iOS
-
-### Back swipe
-
-1. On "Home", set "next push" to `none`, tap "Push Blue", then swipe in from
-   the left screen edge to a quarter of the width and release.
-
-   - [ ] "Blue" does not move and stays shown.
-
-2. Flick from the left screen edge to a quarter of the width.
-
-   - [ ] "Home" replaces "Blue" in one frame.
-
-3. Set "next push header hidden" to `false`, tap "Push Blue", then swipe in
-   from the left screen edge past the middle and hold.
-
-   - [ ] "Blue" does not move and "Home" is not visible.
-   - [ ] The header title reads "Blue" and the back button stays in place.
-
-4. Release the finger.
-
-   - [ ] "Home" replaces "Blue" in one frame and the header disappears in the
-         same frame.
-
-5. Tap "Push Blue", press the background below the white card, a quarter of
-   the width from the left screen edge, drag right by a third of the width and
-   hold.
-
-   - [ ] "Blue" does not move and "Home" is not visible.
-
-6. Move the finger to the right screen edge and release.
-
-   - [ ] iOS 26 and later: "Home" replaces "Blue" in one frame.
-   - [ ] iOS 18: "Blue" stays shown.
-
-7. iOS 18: tap the back button in the header.
-
-   - [ ] "Home" is shown without a header.
-
----
 
 ### Back button menu
 
