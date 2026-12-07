@@ -8,6 +8,7 @@ import {
   type HeaderBarButtonItemIcon,
 } from 'react-native-screens';
 import { SettingsPicker } from '@apps/shared';
+import { Colors } from '@apps/shared/styling';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { scenarioDescription } from './scenario-description';
 
@@ -17,6 +18,8 @@ type IconVariant =
   | 'monochromeSymbol'
   | 'originalSymbol'
   | 'originalCustomSymbol'
+  | 'multicolorIntentSymbol'
+  | 'monochromeMulticolorIntentSymbol'
   | 'imageSource'
   | 'templateImage'
   | 'catalogImage'
@@ -30,6 +33,8 @@ const ICON_VARIANTS: IconVariant[] = [
   'monochromeSymbol',
   'originalSymbol',
   'originalCustomSymbol',
+  'multicolorIntentSymbol',
+  'monochromeMulticolorIntentSymbol',
   'imageSource',
   'templateImage',
   'catalogImage',
@@ -58,6 +63,14 @@ function iconForVariant(variant: IconVariant): HeaderBarButtonItemIcon {
       };
     case 'originalCustomSymbol':
       return { type: 'sfSymbol', name: 'nano.swm', renderingMode: 'original' };
+    case 'multicolorIntentSymbol':
+      return { type: 'sfSymbol', name: 'nano.swm.multicolor' };
+    case 'monochromeMulticolorIntentSymbol':
+      return {
+        type: 'sfSymbol',
+        name: 'nano.swm.multicolor',
+        renderingMode: 'monochrome',
+      };
     case 'imageSource':
       return {
         type: 'imageSource',
@@ -96,7 +109,7 @@ function buildHeaderItems(variant: IconVariant): HeaderBarButtonItem[] {
     {
       type: 'button',
       icon,
-      tintColor: 'blue',
+      tintColor: Colors.GreenDark100,
       accessibilityLabel: 'Icon button',
       onPress: () => Alert.alert('Icon button pressed'),
     },

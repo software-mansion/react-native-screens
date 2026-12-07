@@ -27,63 +27,77 @@ deprecated `templateSource` and `xcasset` types keep working.
 
 ## Note
 
-- The header button has a blue `tintColor`. Menu rows do not use it.
+- The header button has a green `tintColor`. Menu rows do not use it.
 - The header button and every menu row use the same icon.
 
 ## Steps
 
 1. Navigate to **Stack v4** > **Header Item Icon**.
 
-   - [ ] The header button shows a blue "star" SF Symbol.
+   - [ ] The header button shows a green "star" SF Symbol.
 
 2. Select `customSymbol` in the **icon** picker.
 
-   - [ ] The header button shows the Software Mansion logo in blue, the
+   - [ ] The header button shows the Software Mansion logo in green, the
          `nano.swm` custom symbol from the asset catalog.
 
 3. Select `monochromeSymbol`.
 
-   - [ ] The header button shows a blue heart, NOT red.
+   - [ ] The header button shows a green heart, NOT red.
 
 4. Select `originalSymbol`.
 
-   - [ ] The header button shows a red heart, NOT blue.
+   - [ ] The header button shows a red heart, NOT green.
 
 5. Select `originalCustomSymbol`.
 
    - [ ] The header button shows the Software Mansion logo in its own colors:
-         a navy box with white lettering, NOT blue.
+         a blue (#4242F0) box with white lettering, NOT green.
 
-6. Select `imageSource`.
+6. Select `multicolorIntentSymbol` and tap **Menu** in the header.
 
-   - [ ] The header button shows a black search icon, NOT blue.
+   - [ ] The header button shows the Software Mansion logo in green: header
+         buttons tint symbols by default.
+   - [ ] **Action** and **Submenu** show the logo in its own colors, a blue
+         (#4242F0) box with white lettering: `nano.swm.multicolor` renders as
+         multicolor in the asset catalog.
 
-7. Select `templateImage`.
+7. Close the menu, select `monochromeMulticolorIntentSymbol` and tap **Menu**.
 
-   - [ ] The header button shows a blue search icon, NOT white.
+   - [ ] The header button shows the Software Mansion logo in green.
+   - [ ] **Action** and **Submenu** show the logo in the menu text color, NOT
+         blue.
 
-8. Select `catalogImage`.
+8. Select `imageSource`.
 
-   - [ ] The header button shows a walking man in his own colors, the
-         `nanomc.walker` asset catalog image, NOT blue.
+   - [ ] The header button shows a black search icon, NOT green.
 
-9. Select `templateCatalogImage`.
+9. Select `templateImage`.
 
-   - [ ] The header button shows the walking man as a blue silhouette.
+   - [ ] The header button shows a green search icon, NOT white.
 
-10. Select `templateSource`.
+10. Select `catalogImage`.
 
-    - [ ] The header button shows a blue search icon, NOT white.
+    - [ ] The header button shows a walking man in his own colors, the
+          `nanomc.walker` asset catalog image, NOT green.
 
-11. Select `xcasset`.
+11. Select `templateCatalogImage`.
 
-    - [ ] The header button shows a blue square with a "3", the
+    - [ ] The header button shows the walking man as a green silhouette.
+
+12. Select `templateSource`.
+
+    - [ ] The header button shows a green search icon, NOT white.
+
+13. Select `xcasset`.
+
+    - [ ] The header button shows a green square with a "3", the
           `custom-icon-fill` asset catalog image.
 
-12. Select `catalogImage` and tap **Menu** in the header.
+14. Close the menu, select `catalogImage` and tap **Menu** in the header.
 
     - [ ] **Action** and **Submenu** show the walking man in his own colors.
 
-13. Tap **Submenu**.
+15. Tap **Submenu**.
 
     - [ ] **Nested action** shows the walking man in his own colors.
