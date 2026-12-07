@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import type {
   StackDirection,
   StackScreenAnimation,
@@ -247,7 +247,7 @@ function AnimationControls() {
             onValueChange={setDirection}
             items={[...DIRECTION_OPTIONS]}
           />
-          <ContentDirectionMarker />
+          {Platform.OS === 'android' ? <ContentDirectionMarker /> : null}
         </>
       ) : null}
     </View>
@@ -257,7 +257,9 @@ function AnimationControls() {
 /**
  * The card, the pickers and the buttons are all centred, so a change of the host's layout
  * direction leaves them where they are. This row is laid out by Yoga, so START and END swap
- * sides with the direction and make it readable.
+ * sides with the direction and make it readable. Android only: on iOS the stack's `direction`
+ * reaches only the native container and the screen content follows `I18nManager`, so the row
+ * would never flip there.
  */
 function ContentDirectionMarker() {
   return (

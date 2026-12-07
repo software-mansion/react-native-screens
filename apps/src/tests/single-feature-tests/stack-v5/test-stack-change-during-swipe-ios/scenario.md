@@ -37,6 +37,7 @@ screen in order.
 1. Launch the app and navigate to the **Stack Change During Swipe** screen.
 
    - [ ] "Home" is shown.
+   - [ ] "animation" reads `default`.
 
 ---
 
@@ -111,5 +112,26 @@ screen in order.
 
 4. Swipe from the left screen edge to the right screen edge and release, 2
    times.
+
+   - [ ] "Home" is shown.
+
+---
+
+### Custom animation
+
+1. Set "animation" to `fade`, tap "Push Blue", tap "Push Red in 3 s", then
+   swipe from the left screen edge to three quarters of the screen width and
+   hold the finger still until "Timer" reads `done`.
+
+   - [ ] "Blue" is partly transparent and "Home" shows through it.
+   - [ ] "Red" does not appear while the finger is down.
+
+2. Release the finger.
+
+   - [ ] "Blue" fades out, then "Red" fades in.
+   - [ ] Neither screen moves.
+
+3. Swipe from the left screen edge to the right screen edge and release, then
+   set "animation" to `default`.
 
    - [ ] "Home" is shown.

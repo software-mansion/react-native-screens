@@ -35,8 +35,11 @@ and `iosFromLeft` do not.
   is white, not grey.
 - As one band: the two screens travel together with their edges touching, so no
   window background shows between them.
-- **Known issue:** iOS: the back swipe plays UIKit's own pop, whatever the
-  preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
+- **Known issue:** iOS: during a back swipe "Blue" runs ahead of the finger:
+  with the finger at the middle of the screen, the left edge of "Blue" is
+  about four fifths across.
+- **Known issue:** on iOS 26 and later a back swipe that starts away from the
+  screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 
@@ -52,8 +55,8 @@ and `iosFromLeft` do not.
    - [ ] "next push" and "this screen" read `iosFromRight`.
    - [ ] "next push header hidden" reads `true`.
    - [ ] "direction" reads `ltr`.
-   - [ ] The row below "direction" reads "START" on the left and "END" on the
-         right.
+   - [ ] Android: the row below "direction" reads "START" on the left and
+         "END" on the right.
    - [ ] "Push Blue" and "Push Red" are the only buttons.
 
 ---
@@ -153,7 +156,6 @@ and `iosFromLeft` do not.
    `rtl`.
 
    - [ ] Android: "START" moves to the right of the row and "END" to the left.
-   - [ ] iOS: the row still reads "START" on the left.
    - [ ] The card, the pickers, the buttons and the swatches stay where they
          are.
 
@@ -191,7 +193,7 @@ and `iosFromLeft` do not.
 8. Set "direction" to `ltr`.
 
    - [ ] "direction" reads `ltr`.
-   - [ ] The row reads "START" on the left.
+   - [ ] Android: the row reads "START" on the left.
 
 ## Steps - Android
 
@@ -278,6 +280,7 @@ and `iosFromLeft` do not.
 1. Tap "Push Blue", then swipe in from the left screen edge and release past
    the middle.
 
-   - [ ] "Blue" follows the finger.
-   - [ ] "Blue" pops when released (see Note).
+   - [ ] "Blue" moves to the right with the finger, drawn above "Home", and
+         "Home" returns from the left (see Note).
+   - [ ] "Blue" pops when released.
    - [ ] "Home" is untinted once the pop ends.

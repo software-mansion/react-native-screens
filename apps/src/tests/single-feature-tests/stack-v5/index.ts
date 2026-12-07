@@ -21,6 +21,7 @@ import TestStackChangeDuringSwipeIOS from './test-stack-change-during-swipe-ios'
 import TestStackBackGestureIOS from './test-stack-back-gesture-ios';
 import TestStackPressableUnderBackSwipeIOS from './test-stack-pressable-under-back-swipe-ios';
 import TestStackBackSwipeArbitrationIOS from './test-stack-back-swipe-arbitration-ios';
+import TestStackInteractivePopIOS from './test-stack-interactive-pop-ios';
 import TestStackSimpleNav from './test-stack-simple-nav';
 import TestStackSubviewsAndroid from './test-stack-subviews-android';
 import TestStackLiftOnScrollAndroid from './test-stack-lift-on-scroll-android';
@@ -77,6 +78,7 @@ export { default as TestStackChangeDuringSwipeIOS } from './test-stack-change-du
 export { default as TestStackBackGestureIOS } from './test-stack-back-gesture-ios';
 export { default as TestStackPressableUnderBackSwipeIOS } from './test-stack-pressable-under-back-swipe-ios';
 export { default as TestStackBackSwipeArbitrationIOS } from './test-stack-back-swipe-arbitration-ios';
+export { default as TestStackInteractivePopIOS } from './test-stack-interactive-pop-ios';
 export { default as TestStackSimpleNav } from './test-stack-simple-nav';
 export { default as TestStackSubviewsAndroid } from './test-stack-subviews-android';
 export { default as TestStackLiftOnScrollAndroid } from './test-stack-lift-on-scroll-android';
@@ -132,6 +134,7 @@ const scenarios = {
   TestStackBackGestureIOS,
   TestStackPressableUnderBackSwipeIOS,
   TestStackBackSwipeArbitrationIOS,
+  TestStackInteractivePopIOS,
   TestStackSimpleNav,
   TestStackSubviewsAndroid,
   TestStackLiftOnScrollAndroid,

@@ -34,8 +34,8 @@ options on the whole animation are covered by `test-stack-animation-options`.
   transition.
 - "next push" applies to every screen pushed from then on; "this screen"
   changes how the current screen is popped.
-- **Known issue:** iOS: the back swipe plays UIKit's own pop, whatever the
-  animation (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
+- **Known issue:** on iOS 26 and later a back swipe that starts away from the
+  screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 
