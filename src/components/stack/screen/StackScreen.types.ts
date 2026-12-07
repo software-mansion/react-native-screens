@@ -161,10 +161,8 @@ export type StackScreenProps = {
    * {@link StackScreenProps.replaceAnimation | replaceAnimation}. Changing the
    * value on the top screen takes effect for the next pop.
    *
-   * On iOS, `'default'` plays UIKit's own transition and every other preset
-   * and custom animation plays as described. A replace always plays the
-   * incoming screen's push transition, and a pop by the back swipe plays
-   * UIKit's transition.
+   * On iOS, a replace always plays the incoming screen's push transition, and a
+   * pop by the back swipe plays UIKit's transition.
    *
    * @note
    * A value the native side cannot use logs a warning and falls back to

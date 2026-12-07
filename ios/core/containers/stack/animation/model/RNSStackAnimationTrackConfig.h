@@ -8,9 +8,8 @@ NS_ASSUME_NONNULL_BEGIN
 @class RNSStackAnimationLength;
 
 /**
- * When a track of a custom motion runs: `delayMs` after the transition starts, for `durationMs`, on `easing`; nil is
- * the default curve, see `RNSStackAnimationCustomMotion`. Until the delay elapses the property sits at the track's
- * `from` value, not at rest. The mapper has checked the values: a duration is at least 1 ms, a delay is not negative.
+ * A nil `easing` is the default curve, see `RNSStackAnimationCustomMotion`. Until `delayMs` elapses the property sits
+ * at the track's `from` value, not at rest. `durationMs` is at least 1, `delayMs` not negative.
  */
 @interface RNSStackAnimationTrackTimingConfig : NSObject
 
@@ -25,8 +24,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /**
- * One animated property of a custom motion as a `from` / `to` span. An omitted endpoint is the property's rest value,
- * filled in when the motion is resolved; with both omitted the track holds it, which only lengthens the transition.
+ * An omitted endpoint is the property's rest value; with both omitted the track only lengthens the transition.
  */
 @interface RNSStackAnimationTrackConfig : NSObject
 
@@ -37,7 +35,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /**
- * The mapper has checked the range: opacity and dim in [0, 1].
+ * Opacity and dim values are in [0, 1].
  */
 @interface RNSStackAnimationScalarTrackConfig : RNSStackAnimationTrackConfig
 
@@ -51,7 +49,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /**
- * Lengths the engine resolves against the container. An omitted endpoint is zero.
+ * An omitted endpoint is zero.
  */
 @interface RNSStackAnimationTranslateTrackConfig : RNSStackAnimationTrackConfig
 
@@ -65,7 +63,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /**
- * A scrim whose alpha spans `from` to `to`; an omitted endpoint is an absent scrim. A nil `color` is the default one.
+ * An omitted endpoint is alpha 0; a nil `color` is `defaultDimColor`.
  */
 @interface RNSStackAnimationDimTrackConfig : RNSStackAnimationScalarTrackConfig
 

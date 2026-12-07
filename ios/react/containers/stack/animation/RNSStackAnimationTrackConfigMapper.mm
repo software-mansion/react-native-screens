@@ -24,7 +24,7 @@ static NSString *const kEasingKey = @"easing";
 static NSString *const kColorKey = @"color";
 
 // Every reader below returns nil both for an omitted value and after a warning, so each caller tells the two apart by
-// the raw value. The Fabric conversion drops `null` values, so a `null` track or endpoint reads as omitted.
+// the raw value.
 @implementation RNSStackAnimationTrackConfigMapper
 
 + (nullable RNSStackAnimationCustomMotionConfig *)customMotionConfigFromDictionary:(NSDictionary *)map
