@@ -50,11 +50,16 @@ updates (badge) keep the icons intact.
 
 Android specific notes:
 
-- The active indicator width is capped by the tab item width (item width minus
-  4dp margin on each side). With five tabs on a phone in portrait the cap is
-  about 74dp, so an auto-scaled pill grows in height, but not in width.
+- The active indicator is never wider than its tab item minus 4dp on each
+  side. With five tabs that cap is a fifth of the window width minus 8dp:
+  about 74dp in a 411dp-wide window, 64dp in a 360dp-wide one.
 - Each tab has its own active indicator. The icon box of the whole bar fits the
   tallest one, so the tab bar height does not change when switching tabs.
+- Run the Android steps in a window at least 400dp and narrower than 600dp
+  wide (a current phone in portrait). Below 400dp the cap makes the pills too
+  similar in width for the "wider" and "narrower" checks. From 600dp the icons
+  sit next to their labels and the per-tab active indicator size props have no
+  effect.
 
 ## Steps - iOS
 
@@ -142,7 +147,7 @@ Android specific notes:
    - [ ] The **Sized** tab is selected by default. Its icon is the wide SWM logo,
          rendered at 44dp - visibly larger than the other icons.
    - [ ] The active indicator pill wraps the enlarged icon: 52dp tall, NOT the
-         default 32dp tall pill. Its width is capped (see Note).
+         default 32dp tall pill, and wider than the default pill.
    - [ ] The **Indicator** tab star renders at the default 24dp, centered in its slot.
 
 ---
@@ -154,8 +159,8 @@ Android specific notes:
    - [ ] The selected icon is the walker in its own colors (skin, dark clothes,
          gray box).
    - [ ] The icon renders at 30dp: smaller than the SWM logo, larger than the star.
-   - [ ] Its active indicator pill wraps the 30dp icon: shorter than the **Sized**
-         pill.
+   - [ ] Its active indicator pill wraps the 30dp icon: narrower than the
+         **Sized** pill.
 
 2. Tap the **Sized** tab.
 
@@ -181,8 +186,8 @@ Android specific notes:
 1. Tap the **Indicator** tab.
 
    - [ ] The selected icon is the filled star.
-   - [ ] Its active indicator pill has the explicit 56x36dp size: narrower than the
-         **Sized** pill, taller than the default 32dp pill.
+   - [ ] Its active indicator pill is wider than the default 56dp pill: 72dp,
+         or the cap when the cap is lower (see Note).
    - [ ] The tab bar height is the same as on the other tabs.
 
 2. Tap the **Sized** tab.
@@ -225,13 +230,13 @@ Android specific notes:
    - [ ] All other icons keep their own sizes (SWM logo 44dp, walker 30dp, star
          24dp) and stay centered.
    - [ ] The **Controls** pill grows to 64dp tall to wrap its 56dp icon. The other
-         tabs keep their own pills.
+         tabs keep their own pill widths.
    - [ ] The tab bar gets taller once, and keeps that height when switching tabs.
 
 3. Select `default` in the **tabBarItemIconSize** picker.
 
    - [ ] The **Controls** icon returns to 24dp.
-   - [ ] The **Controls** pill returns to 64x32dp and the tab bar returns to its
+   - [ ] The **Controls** pill returns to 56dp wide and the tab bar returns to its
          previous height.
 
 ---
@@ -243,12 +248,12 @@ Android specific notes:
 
    - [ ] The **Controls** pill grows to 64dp tall. Its width is capped by the tab
          item width (see Note).
-   - [ ] The other tabs keep their own pills. The tab bar gets taller once, and
-         keeps that height when switching tabs.
+   - [ ] The other tabs keep their own pill widths. The tab bar gets taller
+         once, and keeps that height when switching tabs.
 
 2. Select `auto` in both indicator pickers.
 
-   - [ ] The **Controls** pill wraps its icon again and the tab bar returns to its
+   - [ ] The **Controls** pill returns to 56dp wide and the tab bar returns to its
          previous height.
 
 ---
