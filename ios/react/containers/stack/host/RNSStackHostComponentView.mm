@@ -232,10 +232,9 @@ namespace react = facebook::react;
 
 #pragma mark - RNSStackPopGestureObserver
 
-// `RCTSurfaceTouchHandler` yields only to recognizers outside its view (`canBePreventedByGestureRecognizer:`), and the
-// pop recognizers sit inside it, so a press under a beginning swipe would complete on release. The `enabled` toggle is
-// RN's own `_cancelTouches`. The walk checks every ancestor's recognizers instead of a known view class, because a
-// sheet or modal may own the handler.
+// `RCTSurfaceTouchHandler` yields only to recognizers outside its view, so a press under a beginning swipe would
+// complete on release. Toggling `enabled` cancels its touches, as RN's `_cancelTouches` does. A sheet or modal may own
+// the handler.
 - (void)stackNavigationControllerPopGestureDidBegin:(RNSStackNavigationController *)navigationController
 {
   // A host that navigates a Split column is not in the view hierarchy, so the walk starts at the view of its navigation
