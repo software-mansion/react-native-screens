@@ -80,11 +80,10 @@ export interface StackHeaderMenuItemIOS {
    * Icon displayed for the menu item.
    *
    * @remarks
-   * Supports SF Symbols, xcassets, and image sources. Image sources that point
-   * to a local file, including images bundled in a release build, are loaded
-   * synchronously. Other image sources (remote URLs, images served by Metro in
-   * development) are loaded asynchronously: the menu item renders without an icon
-   * first and updates when loaded.
+   * Supports SF Symbols, xcassets, and image sources. Local files, including
+   * images bundled in a release build, load synchronously. Remote images and
+   * images served by Metro in development load asynchronously: the menu item
+   * renders without an icon first and updates when loaded.
    *
    * @platform ios
    */
@@ -178,11 +177,10 @@ export interface StackHeaderMenuIOS {
    * Icon displayed for the submenu.
    *
    * @remarks
-   * Supports SF Symbols, xcassets, and image sources. Image sources that point
-   * to a local file, including images bundled in a release build, are loaded
-   * synchronously. Other image sources (remote URLs, images served by Metro in
-   * development) are loaded asynchronously: the menu renders without an icon
-   * first and updates when loaded.
+   * Supports SF Symbols, xcassets, and image sources. Local files, including
+   * images bundled in a release build, load synchronously. Remote images and
+   * images served by Metro in development load asynchronously: the menu
+   * renders without an icon first and updates when loaded.
    *
    * @platform ios
    */

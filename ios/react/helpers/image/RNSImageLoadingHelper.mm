@@ -16,9 +16,8 @@
 
 #if !defined(NDEBUG) // We're in debug mode here
   if (imageSource.packagerAsset) {
-    // We use `+ [RCTConvert UIImage:]` only in debug mode, because it is deprecated, however
-    // we haven't found different way to load image synchronously in debug other than
-    // writing the code manually.
+    // Metro serves assets over http in debug builds, which `RCTImageLoader` loads asynchronously.
+    // `+[RCTConvert UIImage:]` downloads packager assets synchronously.
     UIImage *image = [RCTConvert UIImage:jsonImageSource];
     imageLoadingCompletionBlock([RNSImageLoadingHelper handleRenderingModeForImage:image isTemplate:isTemplate]);
   } else
@@ -39,12 +38,12 @@
   RCTAssert(imageSource != nil, @"[RNScreens] imageSource must not be nil");
   RCTAssert(imageLoader != nil, @"[RNScreens] imageLoader must not be nil");
 
-  // `RCTImageLoader` is synchronous only for png/jpg inside the app bundle; any other local file goes
-  // through `RCTNetworking`. `+[RCTConvert UIImage:]` is RN's synchronous loader for local files and
-  // sizes them like bundle assets do (pixels / `scale`, `width` / `height` are not applied).
-  if (RCTIsMainQueue() && imageSource.request.URL.isFileURL) {
+  // `RCTImageLoader` is synchronous only for png and jpg files inside the app bundle. Bundle files stay on it, as
+  // `+[RCTConvert UIImage:]` would apply the default scale of 1 to asset catalog images.
+  NSURL *url = imageSource.request.URL;
+  if (RCTIsMainQueue() && url.isFileURL && RCTBundlePathForURL(url) == nil) {
     UIImage *image = [RCTConvert UIImage:[self jsonSourceFromImageSource:imageSource]];
-    // A missing file falls through, so `RCTImageLoader` reports it as before.
+    // `RCTImageLoader` also tries the decoders the app registers, so a file `RCTConvert` cannot read falls through.
     if (image != nil) {
       imageLoadingCompletionBlock([RNSImageLoadingHelper handleRenderingModeForImage:image isTemplate:isTemplate]);
       return;
