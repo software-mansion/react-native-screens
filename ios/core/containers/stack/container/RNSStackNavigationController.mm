@@ -452,8 +452,8 @@
 - (void)removeFromStackModelWhenSwipeCommits:(nonnull RNSStackScreenController *)screenController
 {
   id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
-  // No interactive transition started: UIKit 18 queued the pop behind a running transition, or UIKit plays its own pop
-  // under the stack's recognizer. Nothing can cancel the pop anymore.
+  // No interactive transition started: UIKit queued the pop behind a running transition, or plays its own pop under the
+  // stack's recognizer, so nothing can cancel it.
   if (coordinator == nil || !coordinator.isInteractive) {
     [self removeFromStackModelUnlessFirst:screenController];
     return;
