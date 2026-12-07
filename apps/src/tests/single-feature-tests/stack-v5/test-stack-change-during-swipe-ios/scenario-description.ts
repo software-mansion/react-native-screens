@@ -4,9 +4,10 @@ export const scenarioDescription: ScenarioDescription = {
   name: 'Stack Change During Swipe',
   key: 'test-stack-change-during-swipe-ios',
   details:
-    'Test a push or pop the app makes while a back swipe is held: nothing ' +
-    'changes under the finger, the swipe ends as released, then the change ' +
-    'plays and later back swipes walk the stack in order',
+    'Test a push or pop the app makes while a back swipe is held: with an ' +
+    'animation it plays after the release, with none it shows at once and ' +
+    'the release pops nothing more, and later back swipes walk the stack in ' +
+    'order',
   platforms: ['ios'],
   devices: ['iphone'],
   osVersions: {
