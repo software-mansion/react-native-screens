@@ -24,9 +24,9 @@ static BOOL RNSPanWaitsForEdgeSwipe(UIGestureRecognizer *otherGestureRecognizer,
   // bar hidden.
   RNSStackNavigationController *navigationController = _navigationController;
   BOOL shouldBegin = navigationController.viewControllers.count > 1;
-  // Below 26, UIKit decides when the recognizer begins whether the swipe's pop follows the finger, so the
-  // finish in `popViewControllerAnimated:` comes too late (undocumented, 18.6). From 26 it decides inside that
-  // call (27.2, 26.5 in bare UIKit), and a finish here could end our transition for a swipe that never pops.
+  // Below iOS 26 UIKit decides when the recognizer begins whether the swipe's pop follows the finger, so the finish
+  // in `popViewControllerAnimated:` would come too late (undocumented). From 26 a finish here could end our
+  // transition for a swipe that never pops.
   if (@available(iOS 26.0, *)) {
   } else if (shouldBegin) {
     [navigationController finishRunningCustomTransition];

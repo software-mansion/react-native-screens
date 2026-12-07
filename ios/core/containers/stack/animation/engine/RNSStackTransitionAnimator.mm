@@ -79,8 +79,7 @@
   if (!self.isRunning) {
     return;
   }
-  // `finishAnimationAtPosition:` needs a stopped animator. It writes the end values and runs the completion, which
-  // completes the transition and clears `_animator` inside this call.
+  // `finishAnimationAtPosition:` needs a stopped animator, and its completion clears `_animator` within this call.
   UIViewPropertyAnimator *animator = _animator;
   [animator stopAnimation:NO];
   [animator finishAnimationAtPosition:UIViewAnimatingPositionEnd];
