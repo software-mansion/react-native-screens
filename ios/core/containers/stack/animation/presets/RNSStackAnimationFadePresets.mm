@@ -3,8 +3,8 @@
 #import "RNSStackAnimationPresetTracks.h"
 #import "RNSStackAnimationTrack.h"
 
-// Taken from the legacy Android implementation's `res/base/anim/rns_fade_in.xml` / `rns_fade_out.xml`: 150 ms
-// ("duration taken from debugging source code"), no interpolator.
+// Taken from the legacy Android implementation's `res/base/anim/rns_fade_in.xml` / `rns_fade_out.xml`, which set no
+// interpolator.
 static const NSInteger kRNSFadeDurationMs = 150;
 
 @implementation RNSStackAnimationFadePresets

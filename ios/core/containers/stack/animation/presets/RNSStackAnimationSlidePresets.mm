@@ -5,8 +5,7 @@
 #import "RNSStackAnimationTrack.h"
 
 // Taken from the legacy Android implementation's `res/base/anim/rns_slide_{in_from,out_to}_{right,left,bottom}.xml`:
-// `@android:integer/config_mediumAnimTime` (400 ms), no interpolator (`accelerate_decelerate`, the default of a view
-// `Animation`), `android:fromXDelta="100%"` / `android:fromYDelta="100%"` (the full width or height of the container).
+// `config_mediumAnimTime`, the default `accelerate_decelerate`, a 100% travel.
 static const NSInteger kRNSSlideDurationMs = 400;
 static const CGFloat kRNSSlideDistanceFraction = 1;
 

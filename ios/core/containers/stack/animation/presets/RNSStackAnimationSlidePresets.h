@@ -9,9 +9,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface RNSStackAnimationSlidePresets : NSObject
 
-/**
- * One screen sliding along `edge`'s vector over the full width or height.
- */
 + (NSArray<RNSStackAnimationTrack *> *)tracksFromEdge:(RNSStackAnimationEdge)edge appearing:(BOOL)isAppearing;
 
 @end
