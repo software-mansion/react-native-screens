@@ -20,7 +20,7 @@
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch
 {
   // Where the swipe cannot pop, a touch held at the screen edge would otherwise block the recognizers that wait for
-  // the swipe. UIKit's edge recognizer gets no such touch either (undocumented, 18.6, 26.5 and 27.2).
+  // the swipe. UIKit's edge recognizer gets no such touch either (undocumented).
   return [self isPopAllowedWithGestureRecognizer:gestureRecognizer];
 }
 
