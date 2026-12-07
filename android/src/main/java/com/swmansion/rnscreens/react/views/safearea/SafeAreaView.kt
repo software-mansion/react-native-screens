@@ -57,6 +57,10 @@ class SafeAreaView(
     override fun onAttachedToWindow() {
         viewTreeObserver.addOnPreDrawListener(this)
 
+        // The initial props are set before the view is attached, so the requests from
+        // the prop setters cause no dispatch of the insets.
+        requestApplyInsets()
+
         val newProvider = findAncestorProvider()
         if (newProvider == null) {
             super.onAttachedToWindow()
