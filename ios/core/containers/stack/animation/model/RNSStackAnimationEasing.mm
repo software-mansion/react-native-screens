@@ -81,7 +81,6 @@ static const int kRNSBezierMaxIterations = 32;
   return self;
 }
 
-// The output is y at the parameter where x equals the progress, found by Newton's method with a bisection fallback.
 // Core Animation and UIKit expose a cubic timing curve's control points only, not its value at a time.
 // https://www.w3.org/TR/css-easing-1/#cubic-bezier-easing-functions
 - (CGFloat)valueAt:(CGFloat)progress
