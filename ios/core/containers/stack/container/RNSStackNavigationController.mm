@@ -11,9 +11,8 @@
 #import "RNSViewFrameChangeDelegate.h"
 
 @implementation RNSStackNavigationController {
-  // The screens in the stack, bottom to top. `viewControllers` cannot serve as the model (undocumented):
-  // it ignores a `setViewControllers:` UIKit queues behind its running transition, and it drops the
-  // swiped screen when the swipe begins, before it commits or cancels.
+  // `viewControllers` cannot be the model: UIKit, undocumented, ignores there a `setViewControllers:`
+  // queued behind a running transition and drops the swiped screen when the swipe begins.
   NSMutableArray<RNSStackScreenController *> *_Nonnull _stackModel;
   NSMutableArray<RNSPushOperation *> *_Nonnull _pendingPushOperations;
   NSMutableArray<RNSPopOperation *> *_Nonnull _pendingPopOperations;
@@ -175,8 +174,8 @@
 
 - (nullable UIViewController *)popViewControllerAnimated:(BOOL)animated
 {
-  // The system pop recognizers call this when they begin (undocumented). The swipe can still cancel,
-  // so the screen leaves the model only when it commits, through the coordinator `super` creates.
+  // The system pop recognizers call this when they begin, which UIKit does not document. The swipe
+  // can still cancel, so the screen leaves the model only when it commits.
   if ([self isSystemPopGestureBeginning]) {
     RNSStackScreenController *top = _stackModel.lastObject;
     UIViewController *popped = [super popViewControllerAnimated:animated];
