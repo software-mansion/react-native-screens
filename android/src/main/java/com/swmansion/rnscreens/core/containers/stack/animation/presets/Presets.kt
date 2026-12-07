@@ -13,10 +13,6 @@ import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Transiti
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.retimed
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.withEasing
 
-/**
- * The transition of [kind] that [config] plays: a preset's own, or, for a custom animation, the
- * one written at its `push` or `pop` position.
- */
 internal fun transitionTimelineOf(
     config: StackAnimationConfig,
     kind: StackTransitionKind,
@@ -55,9 +51,6 @@ private fun motionTracksOf(
         is MotionConfig.Preset -> presetMotionTracks(config.preset, isAppearing)
     }
 
-/**
- * Both transitions of the preset written as the whole animation.
- */
 private fun presetAnimation(preset: PresetConfig): AnimationTimeline {
     val (name, options) = preset
     var animation =
@@ -74,9 +67,6 @@ private fun presetAnimation(preset: PresetConfig): AnimationTimeline {
     return animation
 }
 
-/**
- * The transition of the preset written at a push or pop position.
- */
 private fun presetTransition(
     preset: PresetConfig,
     kind: StackTransitionKind,
@@ -88,9 +78,6 @@ private fun presetTransition(
     return transition
 }
 
-/**
- * The motion of the preset written at an enter or exit position.
- */
 private fun presetMotionTracks(
     preset: PresetConfig,
     isAppearing: Boolean,
@@ -102,10 +89,6 @@ private fun presetMotionTracks(
     return tracks
 }
 
-/**
- * The pushed or popped screen moves along the name's vector; the other screen is animated with it
- * only for the names that animate both. The position decides which screen is which and the z-order.
- */
 private fun baseTransition(
     name: PresetName,
     distance: Length?,

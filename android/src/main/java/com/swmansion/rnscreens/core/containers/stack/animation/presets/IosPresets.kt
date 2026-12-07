@@ -26,10 +26,6 @@ private val DISTANCE_PARALLAX = Length.Percent(0.3f)
 // `RNSShadowViewMaxAlpha` (0.1).
 private const val DIM_ALPHA = 0.1f
 
-/**
- * The iOS look: the pushed or popped screen travels the full width along [edge]'s vector over a
- * background that moves 30 % with it and is darkened while covered.
- */
 internal fun iosFromTransition(
     edge: Edge,
     kind: StackTransitionKind,

@@ -28,9 +28,8 @@ private const val TYPE_CUSTOM = "custom"
 private const val PERCENT_SUFFIX = "%"
 
 /**
- * Converts the `animation` prop into [StackAnimationConfig]. The shape is checked here and the
- * level validity of a preset by the config it is wrapped in; every rejected value is an
- * [IllegalArgumentException] the view manager turns into a warning and the default animation.
+ * Throws [IllegalArgumentException] for a rejected value; the view manager turns it into a warning
+ * and the default animation.
  */
 internal fun parseStackAnimationConfig(value: Dynamic): StackAnimationConfig =
     when (val shape = shapeOf(value)) {
@@ -76,11 +75,7 @@ private fun parseMotion(
         }
     }
 
-/**
- * Every level is written the same way: a preset name, `{ type: 'preset', name, …options }` or
- * `{ type: 'custom', …the next level }`. What a custom object holds depends on the level, so
- * only its map is read here.
- */
+// A custom object's keys depend on its level, so only its map is kept.
 private sealed interface Shape {
     data class Preset(
         val preset: PresetConfig,
@@ -108,8 +103,7 @@ private fun shapeOf(value: Dynamic): Shape =
 // `isNull` alone throws for a missing key.
 private fun ReadableMap.isAbsent(key: String): Boolean = !hasKey(key) || isNull(key)
 
-// A `null` value means no value, as if the key were omitted (`undefined` never arrives, the
-// bridge drops it before conversion).
+// A `null` value counts as an omitted key.
 private fun ReadableMap.presentKeys(): List<String> =
     buildList {
         val keys = keySetIterator()

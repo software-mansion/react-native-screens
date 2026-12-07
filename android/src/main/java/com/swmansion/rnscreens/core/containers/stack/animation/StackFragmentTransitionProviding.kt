@@ -5,8 +5,7 @@ import com.swmansion.rnscreens.core.containers.stack.animation.engine.StackFragm
 import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenFragment
 
 /**
- * Answers a fragment's transition getters: the fragment transition it plays in a slot right now;
- * `null` is none (and no seeking for that batch).
+ * Answers a fragment's transition getters; `null` is no transition and no seeking for the batch.
  */
 internal fun interface StackFragmentTransitionProviding {
     fun fragmentTransitionFor(

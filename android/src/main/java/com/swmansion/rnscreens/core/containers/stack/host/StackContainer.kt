@@ -275,16 +275,9 @@ internal class StackContainer(
 
     // region Fragment transition provision
 
-    /**
-     * The operation FragmentManager is about to execute, read by [fragmentTransitionFor]. Written
-     * right before FragmentManager calls the transition getters: by [writeOperationContext] for a
-     * batch, by [onBackStackChangeStarted] for a pop FragmentManager starts itself (predictive back
-     * included).
-     *
-     * Cleared in [onBackStackChanged], which follows the getter calls in every path
-     * (`onBackStackChangeCommitted` comes before them). So a predictive back gesture start clears it
-     * too: neither the commit nor the cancel (the record re-executed forward) resolves a transition.
-     */
+    // Written right before FragmentManager calls the transition getters and cleared in
+    // onBackStackChanged, which follows them in every path, a predictive back gesture start
+    // included.
     private var operationContext: StackOperationContext? = null
 
     /**

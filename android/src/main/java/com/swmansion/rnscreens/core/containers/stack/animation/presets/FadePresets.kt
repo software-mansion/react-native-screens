@@ -44,9 +44,7 @@ internal fun fadeTracks(isAppearing: Boolean): List<Track> =
     )
 
 /**
- * One screen fading while travelling a short distance along [edge]'s vector: the 350 ms rise when
- * appearing, the 250 ms fall when disappearing, as in the legacy XMLs. A `null` [distance] is the
- * legacy 8 %.
+ * One screen fading while travelling along [edge]'s vector; a `null` [distance] is the legacy 8 %.
  */
 internal fun fadeFromTracks(
     edge: Edge,

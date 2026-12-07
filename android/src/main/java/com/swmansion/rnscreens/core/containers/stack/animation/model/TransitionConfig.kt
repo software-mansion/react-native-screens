@@ -12,10 +12,6 @@ internal sealed interface TransitionConfig {
         }
     }
 
-    /**
-     * The two screens' motions named separately. An omitted one is `none`, a static screen
-     * spanning the transition; the mapper never leaves one out.
-     */
     data class Custom(
         val enter: MotionConfig,
         val exit: MotionConfig,

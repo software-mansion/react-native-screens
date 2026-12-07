@@ -162,11 +162,8 @@ export type StackScreenProps = {
    * value on the top screen takes effect for the next pop.
    *
    * @note
-   * This is an implementation detail and may change. A value the native side
-   * cannot use (an unknown name, an option a preset does not accept where it is
-   * written, a preset written where it is not allowed, a bezier with `x`
-   * outside `[0, 1]`, a non-positive duration or distance) logs a warning and
-   * falls back to `'default'` for the whole prop.
+   * A value the native side cannot use logs a warning and falls back to
+   * `'default'` for the whole prop. This fallback may change.
    *
    * @defaultValue `'default'`
    * @platform android

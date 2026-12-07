@@ -4,10 +4,8 @@ import com.swmansion.rnscreens.core.containers.stack.animation.model.Easing
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackTransitionKind
 import kotlin.math.roundToLong
 
-// Taken from the legacy implementation's `rns_no_animation_20.xml`: "non-zero duration ensures
-// transition events are triggered correctly". A 0 ms transition would also complete a
-// predictive-back pop at gesture start and destroy the fragment before FragmentManager commits
-// it; 1 ms already avoids that, 20 keeps the legacy value.
+// Taken from the legacy implementation's `rns_no_animation_20.xml`. A 0 ms transition would
+// complete a predictive-back pop at gesture start, before FragmentManager commits it.
 private const val NONE_DURATION_MS = 20L
 
 /**
@@ -48,9 +46,8 @@ internal data class TransitionTimeline(
 
     companion object {
         /**
-         * The transition of [kind] playing [enter] on the appearing screen and [exit] on the
-         * disappearing one. On a push the covered screen is drawn under the entering one; on a
-         * pop the popped screen stays on top of the revealed one.
+         * On a push the covered screen is drawn under the entering one; on a pop the popped screen
+         * stays on top.
          */
         internal fun of(
             kind: StackTransitionKind,
@@ -66,11 +63,6 @@ internal data class TransitionTimeline(
                 },
             )
 
-        /**
-         * The transition lasts as long as its longest track; a screen without tracks is static,
-         * spanning it. A transition without any track (`none` at any level) lasts
-         * [NONE_DURATION_MS].
-         */
         private fun of(
             enterTracks: List<Track>,
             exitTracks: List<Track>,
