@@ -10,7 +10,7 @@ import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
   type StackHeaderConfigProps,
-  type StackHeaderPlacementAndroid,
+  type StackHeaderLayoutModeAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import LongText from '@apps/shared/LongText';
@@ -19,19 +19,19 @@ export type TriState = 'undefined' | 'true' | 'false';
 
 const TRI_STATE_VALUES: TriState[] = ['undefined', 'true', 'false'];
 
-const PLACEMENTS: StackHeaderPlacementAndroid[] = ['inline', 'overlay'];
+const LAYOUT_MODES: StackHeaderLayoutModeAndroid[] = ['inline', 'overlay'];
 
 interface Config {
   enabled: boolean;
   liftOnScroll: TriState;
-  placement: StackHeaderPlacementAndroid;
+  layoutMode: StackHeaderLayoutModeAndroid;
   hidden: boolean;
 }
 
 const DEFAULT_CONFIG: Config = {
   enabled: true,
   liftOnScroll: 'undefined', // -> default (true)
-  placement: 'inline',
+  layoutMode: 'inline',
   hidden: false,
 };
 
@@ -49,7 +49,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
     hidden: config.hidden,
     android: {
       type: 'small',
-      placement: config.placement,
+      layoutMode: config.layoutMode,
       liftOnScroll: resolveTriState(config.liftOnScroll),
     },
   };
@@ -90,7 +90,7 @@ function ConfigScreen() {
           styles.content,
           // An overlay header covers the content, which would otherwise
           // bury the controls that switch it back.
-          config.placement === 'overlay' && styles.contentUnderOverlayHeader,
+          config.layoutMode === 'overlay' && styles.contentUnderOverlayHeader,
         ]}>
         <Text style={styles.heading}>Header config</Text>
         <SettingsSwitch
@@ -106,12 +106,12 @@ function ConfigScreen() {
           onValueChange={v => updateConfig('liftOnScroll', v)}
           items={TRI_STATE_VALUES}
         />
-        <SettingsPicker<StackHeaderPlacementAndroid>
-          testID="placement-picker"
-          label="placement"
-          value={config.placement}
-          onValueChange={v => updateConfig('placement', v)}
-          items={PLACEMENTS}
+        <SettingsPicker<StackHeaderLayoutModeAndroid>
+          testID="layout-mode-picker"
+          label="layoutMode"
+          value={config.layoutMode}
+          onValueChange={v => updateConfig('layoutMode', v)}
+          items={LAYOUT_MODES}
         />
         <SettingsSwitch
           testID="hidden-switch"

@@ -10,7 +10,7 @@ import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderCo
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderConfigurationProviding
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderDelegate
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderInvalidationFlags
-import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderPlacement
+import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderLayoutMode
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderType
 import com.swmansion.rnscreens.core.containers.stack.header.subview.OnStackHeaderSubviewChangeListener
 import com.swmansion.rnscreens.core.containers.stack.header.subview.StackHeaderSubviewType
@@ -55,8 +55,8 @@ internal class StackHeaderConfig(
     override var type: StackHeaderType by invalidatingProperty(StackHeaderType.SMALL, StackHeaderInvalidationFlags.STRUCTURE)
         internal set
 
-    override var placement: StackHeaderPlacement by invalidatingProperty(
-        StackHeaderPlacement.INLINE,
+    override var layoutMode: StackHeaderLayoutMode by invalidatingProperty(
+        StackHeaderLayoutMode.INLINE,
         StackHeaderInvalidationFlags.STRUCTURE,
     )
         internal set

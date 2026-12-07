@@ -16,7 +16,7 @@ import com.facebook.react.uimanager.ViewManagerDelegate
 import com.facebook.react.viewmanagers.RNSStackHeaderConfigAndroidManagerDelegate
 import com.facebook.react.viewmanagers.RNSStackHeaderConfigAndroidManagerInterface
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderCollapsedTitleGravityMode
-import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderPlacement
+import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderLayoutMode
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderType
 import com.swmansion.rnscreens.core.containers.stack.header.toolbar.update.StackHeaderToolbarMenuElementRawUpdate
 import com.swmansion.rnscreens.react.containers.stack.header.subview.StackHeaderSubview
@@ -124,15 +124,15 @@ internal open class StackHeaderConfigViewManager :
             }
     }
 
-    override fun setPlacement(
+    override fun setLayoutMode(
         view: StackHeaderConfig,
         value: String?,
     ) {
-        view.placement =
+        view.layoutMode =
             when (value) {
-                "inline" -> StackHeaderPlacement.INLINE
-                "overlay" -> StackHeaderPlacement.OVERLAY
-                else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid StackHeaderConfig placement: $value.")
+                "inline" -> StackHeaderLayoutMode.INLINE
+                "overlay" -> StackHeaderLayoutMode.OVERLAY
+                else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid StackHeaderConfig layoutMode: $value.")
             }
     }
 

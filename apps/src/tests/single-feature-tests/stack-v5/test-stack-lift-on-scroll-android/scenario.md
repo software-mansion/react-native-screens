@@ -33,7 +33,7 @@ so `liftOnScroll` has no effect there; that path is out of scope for this test.
 ## Note
 
 - `liftOnScroll` defaults to `true`.
-- `liftOnScroll` has no effect while `placement` is `overlay` (no scrolling
+- `liftOnScroll` has no effect while `layoutMode` is `overlay` (no scrolling
   content behavior is installed in that mode).
 
 ## Steps
@@ -59,13 +59,13 @@ so `liftOnScroll` has no effect there; that path is out of scope for this test.
 
 ---
 
-### Overlay placement
+### Overlay layout mode
 
-1. Set `placement` = `overlay`, then scroll.
+1. Set `layoutMode` = `overlay`, then scroll.
 
-   - [ ] Lift is suppressed with the overlay placement (no elevation shift).
+   - [ ] Lift is suppressed with the overlay layout mode (no elevation shift).
 
-2. Set `placement` = `inline`, then scroll.
+2. Set `layoutMode` = `inline`, then scroll.
 
    - [ ] Lift behavior is restored.
 

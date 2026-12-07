@@ -7,7 +7,7 @@ import com.swmansion.rnscreens.core.containers.stack.header.toolbar.StackHeaderT
 
 internal interface StackHeaderConfigurationProviding {
     val type: StackHeaderType
-    val placement: StackHeaderPlacement
+    val layoutMode: StackHeaderLayoutMode
     val title: String
     val subtitle: String
     val maxLines: Int

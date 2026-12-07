@@ -43,8 +43,8 @@ const HEADER_TITLE = 'Lift on scroll';
 const LIFT_PICKER = 'liftonscroll-picker';
 /** The picker's `label` prop — option testIDs are derived from it. */
 const PICKER_LABEL = 'liftOnScroll';
-const PLACEMENT_PICKER = 'placement-picker';
-const PLACEMENT_PICKER_LABEL = 'placement';
+const LAYOUT_MODE_PICKER = 'layout-mode-picker';
+const LAYOUT_MODE_PICKER_LABEL = 'layoutMode';
 
 // Espresso's idle sync does not cover the app bar's elevation animation, so the
 // lifted state has to be polled rather than read once.
@@ -198,11 +198,11 @@ async function selectLiftOnScroll(value: TriState) {
   });
 }
 
-async function selectPlacement(value: 'inline' | 'overlay') {
+async function selectLayoutMode(value: 'inline' | 'overlay') {
   await scrollBackToTop();
   await selectPickerOption({
-    pickerId: PLACEMENT_PICKER,
-    label: PLACEMENT_PICKER_LABEL,
+    pickerId: LAYOUT_MODE_PICKER,
+    label: LAYOUT_MODE_PICKER_LABEL,
     option: value,
   });
 }
@@ -232,7 +232,7 @@ async function expectHeaderDetached() {
 
 /**
  * Whether the content starts above the app bar's bottom edge — i.e. whether the
- * header overlays it. This is what the `overlay` placement does: it drops the
+ * header overlays it. This is what the `overlay` layout mode does: it drops the
  * app bar's scrolling content behavior, so the content is no longer offset below
  * it.
  */
@@ -340,17 +340,17 @@ describeIfAndroid('Stack v5: header lift on scroll (Android)', () => {
     });
   });
 
-  describe('overlay placement', () => {
-    it('should overlay the content and suppress lift with the overlay placement', async () => {
-      await selectPlacement('overlay');
+  describe('overlay layout mode', () => {
+    it('should overlay the content and suppress lift with the overlay layout mode', async () => {
+      await selectLayoutMode('overlay');
 
       await expectHeaderAttached();
       jestExpect(await isContentUnderHeader()).toBe(true);
       await expectLiftUnaffectedByScroll();
     });
 
-    it('should restore the content offset and lift with the inline placement', async () => {
-      await selectPlacement('inline');
+    it('should restore the content offset and lift with the inline layout mode', async () => {
+      await selectLayoutMode('inline');
 
       await expectHeaderAttached();
       jestExpect(await isContentUnderHeader()).toBe(false);

@@ -13,7 +13,7 @@ import type { UnsafeMixed } from '../codegenUtils';
 
 type StackHeaderTypeAndroid = 'small' | 'medium' | 'large';
 
-type StackHeaderPlacementAndroid = 'inline' | 'overlay';
+type StackHeaderLayoutModeAndroid = 'inline' | 'overlay';
 
 type StackHeaderTitleHorizontalGravityAndroid = 'start' | 'center' | 'end';
 
@@ -101,7 +101,7 @@ export interface NativeProps extends ViewProps {
 
   // Android-specific props
   type?: CT.WithDefault<StackHeaderTypeAndroid, 'small'>;
-  placement?: CT.WithDefault<StackHeaderPlacementAndroid, 'inline'>;
+  layoutMode?: CT.WithDefault<StackHeaderLayoutModeAndroid, 'inline'>;
 
   titleCentered?: CT.WithDefault<boolean, false>;
   subtitleCentered?: CT.WithDefault<boolean, false>;

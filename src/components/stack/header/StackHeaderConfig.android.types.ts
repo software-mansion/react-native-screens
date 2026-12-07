@@ -27,14 +27,14 @@ export type StackPlatformIconAndroid = PlatformIconAndroid;
 export type StackHeaderTypeAndroid = 'small' | 'medium' | 'large';
 
 /**
- * Placement of the header relative to the content of the screen.
+ * How the header is laid out relative to the content of the screen.
  *
  * @remarks
  * The following values are available:
  * - `'inline'` — the content starts below the header,
  * - `'overlay'` — the content is rendered behind the header.
  */
-export type StackHeaderPlacementAndroid = 'inline' | 'overlay';
+export type StackHeaderLayoutModeAndroid = 'inline' | 'overlay';
 
 /**
  * Horizontal alignment of the title and the subtitle of a `'medium'` or
@@ -651,7 +651,7 @@ export interface StackHeaderConfigPropsAndroid {
    */
   type?: StackHeaderTypeAndroid | undefined;
   /**
-   * Specifies the placement of the header relative to the content of the
+   * Specifies how the header is laid out relative to the content of the
    * screen.
    *
    * @remarks
@@ -661,7 +661,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue `'inline'`
    * @platform android
    */
-  placement?: StackHeaderPlacementAndroid | undefined;
+  layoutMode?: StackHeaderLayoutModeAndroid | undefined;
   /**
    * Custom view rendered behind the header content.
    *
@@ -862,7 +862,7 @@ export interface StackHeaderConfigPropsAndroid {
    * Applies to the `'small'` header only.
    *
    * Has no effect while
-   * {@link StackHeaderConfigPropsAndroid.placement | placement} is `'overlay'`
+   * {@link StackHeaderConfigPropsAndroid.layoutMode | layoutMode} is `'overlay'`
    * (there is no scrolling content behavior installed in that mode).
    *
    * @info
