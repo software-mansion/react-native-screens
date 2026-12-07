@@ -1,10 +1,13 @@
 import type { ScenarioGroup } from '@apps/tests/shared/helpers';
 import TestSavStackSavBelowHeaderSavInStackIOS from './test-sav-stack-sav-below-header-sav-in-stack-ios';
+import TestSavStackSavFollowsHeaderSavInStackIOS from './test-sav-stack-sav-follows-header-sav-in-stack-ios';
 
 export { default as TestSavStackSavBelowHeaderSavInStackIOS } from './test-sav-stack-sav-below-header-sav-in-stack-ios';
+export { default as TestSavStackSavFollowsHeaderSavInStackIOS } from './test-sav-stack-sav-follows-header-sav-in-stack-ios';
 
 const scenarios = {
   TestSavStackSavBelowHeaderSavInStackIOS,
+  TestSavStackSavFollowsHeaderSavInStackIOS,
 };
 
 const SavScenarioGroup: ScenarioGroup<keyof typeof scenarios> = {
