@@ -167,8 +167,9 @@ export interface StackScreenPropsBase {
    *
    * On iOS, `'default'` plays UIKit's own transition and every other preset
    * and custom animation plays as described. A pop by the back swipe plays
-   * UIKit's transition when the pop is `'default'` or `'none'`, and the
-   * screen's own pop otherwise.
+   * UIKit's transition when the pop is `'default'`. With `'none'` nothing
+   * moves during the swipe, and a release that completes it pops the screen
+   * at once. Otherwise the swipe drives the screen's own pop.
    *
    * @note
    * This is an implementation detail and may change. A value the native side
