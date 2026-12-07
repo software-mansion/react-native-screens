@@ -76,12 +76,12 @@
 - (BOOL)isUIKitTransitionRunning;
 
 /**
- * Whether the stack plays the pop of the two screens a back swipe would pop now itself, with or without animation.
+ * Whether the pop of the two screens a back swipe would pop now is a transition the stack plays itself.
  */
 - (BOOL)isSwipePopCustom;
 
 /**
- * Whether that pop is one the stack plays itself and it has no animation, see `isStatic` of the transition timeline.
+ * Whether that pop has no animation.
  */
 - (BOOL)isSwipePopStatic;
 

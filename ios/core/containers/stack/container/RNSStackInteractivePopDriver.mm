@@ -12,9 +12,7 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
 @implementation RNSStackInteractivePopDriver {
   __weak RNSStackNavigationController *_navigationController;
   UIPercentDrivenInteractiveTransition *_Nullable _transition;
-  // The top screen when a swipe on a pop without animation began. A change during the swipe applies at once, as no
-  // transition holds it back, so the release pops only this screen, unless the swipe began during the stack's own
-  // transition, such as a cancelled swipe's slide-back: the pop finishes it first and pops the screen it leaves on top.
+  // A stack change during a swipe without animation applies at once, so the release pops only if this is still on top.
   __weak UIViewController *_Nullable _screenPoppedOnRelease;
 }
 
@@ -72,10 +70,6 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
     return;
   }
   if (_navigationController.topViewController == screen) {
-    // `animated:YES` would play `RNSStackNoneAnimator`: on 26 and later it blurs the bar items, and on 27 it can show
-    // the old bar for one frame. Without animation the screens and the bar swap in one frame, as for a JS pop with
-    // `none` (undocumented, 18 and 27). The recognizer has left `Began`, so the pop takes the programmatic path in
-    // `popViewControllerAnimated:` and the screen leaves the stack model at once.
     [_navigationController popViewControllerAnimated:NO];
   }
 }

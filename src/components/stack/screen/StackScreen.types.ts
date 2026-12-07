@@ -166,9 +166,7 @@ export interface StackScreenPropsBase {
    * the value on the top screen takes effect for the next pop.
    *
    * On iOS, a pop by the back swipe plays UIKit's transition when the pop is
-   * `'default'`. With `'none'` nothing moves during the swipe, and a release
-   * that completes it pops the screen at once. Otherwise the swipe drives the
-   * screen's own pop.
+   * `'default'`, and the screen's own pop otherwise.
    *
    * @note
    * A value the native side cannot use logs a warning and falls back to
