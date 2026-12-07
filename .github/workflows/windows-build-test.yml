@@ -19,7 +19,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-2022
+    runs-on: windows-2025-vs2026
     timeout-minutes: 60
     concurrency:
       group: windows-${{ github.ref }}
@@ -57,10 +57,10 @@ jobs:
       - name: Unpack library files
         run: tar -xzf (Get-ChildItem -Path .\*.tgz)
 
-      - name: Determine latest react-native version supported by react-native-windows
+      - name: Determine react-native version used by react-native-windows
         id: determine-rn-version
         run: |
-          $rnVersion = (npm view react-native-windows peerDependencies.react-native).TrimStart('^')
+          $rnVersion = npm view react-native-windows devDependencies.react-native
           echo "rn=$rnVersion" >> $env:GITHUB_OUTPUT
 
       - name: Create Example app
