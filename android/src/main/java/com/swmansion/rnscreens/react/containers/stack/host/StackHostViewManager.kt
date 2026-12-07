@@ -85,7 +85,7 @@ internal class StackHostViewManager :
         // iOS only.
     }
 
-    // iOS only
+    // iOS only.
     override fun setLayoutDirection(
         view: StackHost,
         value: String?,
