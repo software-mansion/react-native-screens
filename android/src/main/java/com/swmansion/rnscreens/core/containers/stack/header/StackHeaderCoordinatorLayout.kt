@@ -25,7 +25,6 @@ import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderCo
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderConfigurationProviding
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderDelegate
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderInvalidationFlags
-import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderLayoutMode
 import com.swmansion.rnscreens.core.containers.stack.host.StackUpdateBatchStateProviding
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import java.lang.ref.WeakReference
@@ -101,7 +100,7 @@ internal class StackHeaderCoordinatorLayout(
         AppBarLayout.OnOffsetChangedListener { appBar, verticalOffset ->
             evaluateCollapseState(appBar, verticalOffset)
             inlineAppBarRemainingScrollRange =
-                if (currentProvider?.layoutMode == StackHeaderLayoutMode.INLINE) {
+                if (currentProvider?.layoutMode?.isInline() == true) {
                     appBar.totalScrollRange + verticalOffset
                 } else {
                     0
@@ -417,7 +416,7 @@ internal class StackHeaderCoordinatorLayout(
      */
     private fun windowInsetsForContent(insets: WindowInsets): WindowInsets {
         val appBar = appBarLayout
-        if (appBar == null || currentProvider?.layoutMode != StackHeaderLayoutMode.INLINE) {
+        if (appBar == null || currentProvider?.layoutMode?.isInline() != true) {
             return insets
         }
 
