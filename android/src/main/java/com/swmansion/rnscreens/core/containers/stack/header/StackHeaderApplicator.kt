@@ -33,7 +33,6 @@ import com.swmansion.rnscreens.core.common.text.TextAppearanceDefaults
 import com.swmansion.rnscreens.core.containers.stack.header.appbar.StackHeaderAppBarLayout
 import com.swmansion.rnscreens.core.containers.stack.header.appbar.StackHeaderContentScrimDrawable
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderConfigurationProviding
-import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderLayoutMode
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderType
 import com.swmansion.rnscreens.core.utils.detachFromCurrentParent
 import com.swmansion.rnscreens.core.utils.dpToPx
@@ -62,7 +61,7 @@ internal class StackHeaderApplicator(
                 config.collapsedTitleGravityMode,
             )
 
-        if (config.layoutMode == StackHeaderLayoutMode.OVERLAY) {
+        if (config.layoutMode.isOverlay()) {
             coordinatorLayout.removeContentBehavior()
             coordinatorLayout.addView(appBar)
         } else {

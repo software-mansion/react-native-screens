@@ -21,7 +21,6 @@ import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderCo
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderConfigurationProviding
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderDelegate
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderInvalidationFlags
-import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderLayoutMode
 import com.swmansion.rnscreens.core.containers.stack.host.StackUpdateBatchStateProviding
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import java.lang.ref.WeakReference
@@ -247,7 +246,7 @@ internal class StackHeaderCoordinatorLayout(
                 // with the inline layout mode.
                 applicator.applyLiftOnScroll(
                     appBar,
-                    enabled = provider.liftOnScroll && provider.layoutMode == StackHeaderLayoutMode.INLINE,
+                    enabled = provider.liftOnScroll && provider.layoutMode.isInline(),
                     targetScrollView = item.findContentScrollView(),
                 )
             }
