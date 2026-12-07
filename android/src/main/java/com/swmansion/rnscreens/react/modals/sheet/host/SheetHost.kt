@@ -114,7 +114,7 @@ class SheetHost(
             density = resources.displayMetrics.density,
             frameWidth = width,
             frameHeight = height,
-            immediate = true,
+            isImmediate = true,
         )
     }
 

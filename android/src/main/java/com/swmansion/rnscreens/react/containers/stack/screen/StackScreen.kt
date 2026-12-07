@@ -86,6 +86,7 @@ internal class StackScreen(
         shadowStateProxy.updateStateIfNeeded(
             density = resources.displayMetrics.density,
             contentOffsetY = y,
+            isImmediate = true,
         )
     }
 
@@ -100,6 +101,7 @@ internal class StackScreen(
             density = resources.displayMetrics.density,
             frameWidth = r - l,
             frameHeight = b - t,
+            isImmediate = true,
         )
     }
 
