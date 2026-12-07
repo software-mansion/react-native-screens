@@ -10,6 +10,8 @@ import com.facebook.react.uimanager.ViewManagerDelegate
 import com.facebook.react.viewmanagers.RNSTabsHostAndroidManagerDelegate
 import com.facebook.react.viewmanagers.RNSTabsHostAndroidManagerInterface
 import com.swmansion.rnscreens.core.common.colorscheme.ColorScheme
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemGravity
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemIconGravity
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsActionOrigin
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsNavigationStateUpdateRequest
 import com.swmansion.rnscreens.react.containers.tabs.host.event.TabsHostTabSelectedEvent
@@ -142,6 +144,33 @@ class TabsHostViewManager :
             "dark" -> view.colorScheme = ColorScheme.DARK
             else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid color scheme: $value.")
         }
+    }
+
+    override fun setTabBarItemIconGravity(
+        view: TabsHost,
+        value: String?,
+    ) {
+        view.tabBarItemIconGravity =
+            when (value) {
+                null, "auto" -> null
+                "top" -> TabsItemIconGravity.TOP
+                "start" -> TabsItemIconGravity.START
+                else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid tab bar item icon gravity: $value.")
+            }
+    }
+
+    override fun setTabBarItemGravity(
+        view: TabsHost,
+        value: String?,
+    ) {
+        view.tabBarItemGravity =
+            when (value) {
+                null, "auto" -> null
+                "topCenter" -> TabsItemGravity.TOP_CENTER
+                "center" -> TabsItemGravity.CENTER
+                "startCenter" -> TabsItemGravity.START_CENTER
+                else -> throw JSApplicationIllegalArgumentException("[RNScreens] Invalid tab bar item gravity: $value.")
+            }
     }
 
     companion object {

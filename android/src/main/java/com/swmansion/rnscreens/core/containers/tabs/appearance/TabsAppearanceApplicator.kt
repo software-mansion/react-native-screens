@@ -11,6 +11,7 @@ import android.view.MenuItem
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.google.android.material.R
+import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.navigation.NavigationBarView
 import com.swmansion.rnscreens.core.common.text.FontResolver
 import com.swmansion.rnscreens.core.common.text.TextAppearanceDefaults
@@ -30,6 +31,54 @@ internal class TabsAppearanceApplicator(
         val iconBoxPx = dpToPxRounded(iconBoxDp, density)
         if (bottomNavigationView.itemIconSize != iconBoxPx) {
             bottomNavigationView.itemIconSize = iconBoxPx
+        }
+    }
+
+    /**
+     * @return whether the bar's layout changed. The setters update every item view in place:
+     * NavigationBarMenuView.updateMenuView rebuilds item views only when the menu structure differs
+     * and starts a transition only when the selected item changed.
+     */
+    internal fun applyItemLayout(layout: TabsItemLayout): Boolean {
+        val appliedLayout = TabsItemLayout.current(bottomNavigationView)
+        if (layout == appliedLayout) {
+            return false
+        }
+        bottomNavigationView.itemIconGravity = layout.iconGravity.materialValue
+        bottomNavigationView.itemGravity = layout.itemGravity.materialValue
+        if (layout.iconGravity != appliedLayout.iconGravity) {
+            applyBadgeFixedEdge(layout.iconGravity)
+        }
+        return true
+    }
+
+    // Material passes the fixed edge to a badge only in NavigationBarItemView.setBadge, as it expects
+    // the activity to be recreated on a configuration change. Without this, an existing badge keeps
+    // the edge of the previous icon gravity and lands off the icon. The mapping is the one of
+    // NavigationBarItemView.updateItemIconGravity (Material 1.14.0); the badge re-anchors when the
+    // item lays out.
+    private fun applyBadgeFixedEdge(iconGravity: TabsItemIconGravity) {
+        val fixedEdge =
+            when (iconGravity) {
+                TabsItemIconGravity.TOP -> BadgeDrawable.BADGE_FIXED_EDGE_START
+                TabsItemIconGravity.START -> BadgeDrawable.BADGE_FIXED_EDGE_END
+            }
+        val menu = bottomNavigationView.menu
+        for (index in 0 until menu.size()) {
+            bottomNavigationView.getBadge(menu.getItem(index).itemId)?.setBadgeFixedEdge(fixedEdge)
+        }
+    }
+
+    // The spacing between icon and label in the start icon gravity. Material writes these margins as left and
+    // right (NavigationBarItemView.setExpandedLabelGroupMargins, Material 1.14.0), and not again when the
+    // direction resolves, so an item built in that gravity on an RTL bar has the spacing on the other side of
+    // the label. The expanded label group has no margin params before the first switch to the start gravity.
+    @SuppressLint("RestrictedApi")
+    internal fun applyIconLabelMargins() {
+        // As in setExpandedLabelGroupMargins: no spacing without an icon.
+        val spacingPx = if (bottomNavigationView.itemIconSize > 0) bottomNavigationView.iconLabelHorizontalSpacing else 0
+        for (itemView in bottomNavigationView.itemViews) {
+            itemView.expandedLabelGroup.setRelativeMargins(spacingPx, 0)
         }
     }
 
