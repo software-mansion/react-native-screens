@@ -1,8 +1,7 @@
 #import "RNSStackAnimationPresetConfig.h"
 #import "RNSAssert.h"
 
-// One entry per `RNSStackAnimationPresetName`. The strings are the preset names of the `animation` prop: keep them in
-// sync with `StackScreenAnimationPresetName` in `src/components/stack/screen/animation/types.ts`.
+// One entry per `RNSStackAnimationPresetName`; the strings are the preset names of the `animation` prop.
 static const struct {
   RNSStackAnimationPresetName name;
   const char *string;

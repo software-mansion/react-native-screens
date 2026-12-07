@@ -6,8 +6,8 @@
 
 - (NSTimeInterval)transitionDuration:(nullable id<UIViewControllerContextTransitioning>)transitionContext
 {
-  // On iOS 18 UIKit crossfades the navigation bar items for this long while the transition is open (undocumented,
-  // measured on 18.6). 1 ms is shorter than any frame.
+  // On iOS 18 UIKit crossfades the navigation bar items for this long while the transition is open. 1 ms is shorter
+  // than any frame.
   return 0.001;
 }
 
@@ -28,9 +28,8 @@
   toView.frame = [transitionContext finalFrameForViewController:toController];
   [transitionContext.containerView addSubview:toView];
 
-  // On iOS 18 UIKit animates the navigation bar items right after `animateTransition:`, with its own 0.35 s slide when
-  // the transition has already completed (undocumented, measured on 18.6). Animating a hidden view keeps the
-  // transition open without changing anything on screen.
+  // On iOS 18 UIKit slides the navigation bar items for 0.35 s if the transition completes inside
+  // `animateTransition:`, so it must stay open for its duration.
   UIView *hiddenView = [UIView new];
   hiddenView.hidden = YES;
   [transitionContext.containerView addSubview:hiddenView];

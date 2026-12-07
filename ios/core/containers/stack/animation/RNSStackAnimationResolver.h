@@ -11,10 +11,8 @@ NS_ASSUME_NONNULL_BEGIN
 @interface RNSStackAnimationResolver : NSObject
 
 /**
- * The transition a stack plays when `outgoing` leaves the top for `incoming`; nil as in
- * `+[RNSStackAnimationPresets transitionTimelineForConfig:kind:]`. A push plays the incoming screen's push transition,
- * a pop the outgoing screen's pop transition. The config is read on every call, so a change of the `animation` prop
- * applies to the next transition.
+ * A push plays the incoming screen's push transition, a pop the outgoing screen's pop transition, from the config at
+ * the call; nil as in `+[RNSStackAnimationPresets transitionTimelineForConfig:kind:]`.
  */
 + (nullable RNSStackAnimationTransitionTimeline *)
     transitionTimelineForKind:(RNSStackAnimationTransitionKind)kind
