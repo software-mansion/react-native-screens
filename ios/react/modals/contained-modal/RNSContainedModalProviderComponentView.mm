@@ -1,9 +1,9 @@
 #import "RNSContainedModalProviderComponentView.h"
 #import "RNSContainedModalPresentationContextController.h"
 #import "RNSContainedModalPresentationContextWrapperView.h"
+#import "RNSContainerHelpers.h"
 
 #import <React/RCTConversions.h>
-#import <React/UIView+React.h>
 #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
 #import <react/renderer/components/rnscreens/Props.h>
 
@@ -35,7 +35,7 @@ namespace react = facebook::react;
 // the Stack and Tabs hosts do: a window exit is usually the parent going off
 // screen (a covering push, a tab switch, a dismissed sheet), and only a child
 // that stays attached gets UIKit's appearance forwarding - and with it the
-// modal it presents. The context wrapper view detaches when it is deallocated.
+// modal it presents. Detached in `invalidate`.
 - (void)didMoveToWindow
 {
   [super didMoveToWindow];
@@ -43,22 +43,10 @@ namespace react = facebook::react;
   if (self.window == nil) {
     return;
   }
-  UIViewController *parentViewController = [self closestParentViewController];
+  UIViewController *parentViewController = [RNSContainerHelpers findParentViewControllerCandidateFromView:self];
   if (parentViewController != nil) {
     [_contextWrapperView attachContextControllerToParentViewController:parentViewController];
   }
-}
-
-- (nullable UIViewController *)closestParentViewController
-{
-  UIView *parentView = (UIView *)self.reactSuperview;
-  while (parentView != nil) {
-    if (parentView.reactViewController != nil) {
-      return parentView.reactViewController;
-    }
-    parentView = (UIView *)parentView.reactSuperview;
-  }
-  return nil;
 }
 
 #pragma mark - RNSContainedModalPresentationContextProviding
@@ -68,9 +56,9 @@ namespace react = facebook::react;
   return _containerId;
 }
 
-- (nonnull UIViewController *)contextViewController
+- (nonnull UIViewController *)presentationContextViewController
 {
-  return _contextWrapperView.contextViewController;
+  return _contextWrapperView.presentationContextViewController;
 }
 
 #if DEBUG
@@ -90,6 +78,11 @@ namespace react = facebook::react;
 + (BOOL)shouldBeRecycled
 {
   return NO;
+}
+
+- (void)invalidate
+{
+  [_contextWrapperView detachContextControllerFromParentViewController];
 }
 
 - (void)mountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index

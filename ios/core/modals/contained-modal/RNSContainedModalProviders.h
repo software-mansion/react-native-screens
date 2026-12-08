@@ -15,9 +15,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * The matched provider's context view controller to present from (see
- * `RNSContainedModalPresentationContextWrapperView.contextViewController`). Matching a modal to
- * its provider is the host's concern; core only receives the resolved
- * controller through this accessor.
+ * `RNSContainedModalPresentationContextWrapperView.presentationContextViewController`).
+ * Matching a modal to its provider is the host's concern; core only receives
+ * the resolved controller through this accessor.
  */
 - (nullable UIViewController *)presentationSourceViewController;
 

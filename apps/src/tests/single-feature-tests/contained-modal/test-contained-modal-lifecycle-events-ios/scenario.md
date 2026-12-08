@@ -22,9 +22,9 @@ Verify the lifecycle events of a contained modal:
 presented, and `onWillDisappear` and `onDidDisappear` must fire when it is
 dismissed programmatically. Also verify that pushing a stack screen over the
 open modal and popping it produces both full pairs, and that opening a modal
-while another one
-occupies the shared provider is rejected (`onPresentationRejected`) at once,
-for both the over-content and the replacing-content variant.
+while another one occupies the shared provider is rejected
+(`onPresentationRejected`) at once, for both the over-content and the
+replacing-content variant.
 
 ## Note
 

@@ -1,5 +1,4 @@
 #import "RNSContainedModalPresentationContextWrapperView.h"
-#import "RNSContainedModalPresentationContextController.h"
 #import "RNSLog.h"
 
 @implementation RNSContainedModalPresentationContextWrapperView
@@ -8,23 +7,21 @@
 {
   if (self = [super initWithFrame:frame]) {
     self.backgroundColor = [UIColor clearColor];
-    // Tracks whatever the owner embeds it in between explicit layout passes.
-    self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
 
-    _contextViewController = [[RNSContainedModalPresentationContextController alloc] init];
+    _presentationContextViewController = [[RNSContainedModalPresentationContextController alloc] init];
     self.contextView.frame = self.bounds;
     // Added once and never removed or re-added here: UIKit takes the view out
     // for the time of a replacing presentation and puts it back itself.
-    [self insertSubview:self.contextView atIndex:0];
+    [self addSubview:self.contextView];
   }
   return self;
 }
 
 - (void)dealloc
 {
-  // The parent keeps its children alive; without this an unmounted provider's
-  // context controller (and any modal it presents) would stay in the parent
-  // until the parent itself goes away.
+  // Fallback for owners that do not detach explicitly: the parent keeps its
+  // children alive, so an unmounted provider's context controller (and any
+  // modal it presents) would stay in the parent until the parent goes away.
   [self detachContextControllerFromParentViewController];
 }
 
@@ -36,30 +33,30 @@
 
 - (UIView *)contextView
 {
-  return _contextViewController.view;
+  return _presentationContextViewController.view;
 }
 
 #pragma mark - Context controller containment
 
 - (void)attachContextControllerToParentViewController:(UIViewController *)parentViewController
 {
-  if (_contextViewController.parentViewController == parentViewController) {
+  if (_presentationContextViewController.parentViewController == parentViewController) {
     return;
   }
   [self detachContextControllerFromParentViewController];
 
-  [parentViewController addChildViewController:_contextViewController];
-  [_contextViewController didMoveToParentViewController:parentViewController];
+  [parentViewController addChildViewController:_presentationContextViewController];
+  [_presentationContextViewController didMoveToParentViewController:parentViewController];
 }
 
 - (void)detachContextControllerFromParentViewController
 {
-  if (_contextViewController.parentViewController == nil) {
+  if (_presentationContextViewController.parentViewController == nil) {
     return;
   }
 
-  [_contextViewController willMoveToParentViewController:nil];
-  [_contextViewController removeFromParentViewController];
+  [_presentationContextViewController willMoveToParentViewController:nil];
+  [_presentationContextViewController removeFromParentViewController];
 }
 
 #if DEBUG

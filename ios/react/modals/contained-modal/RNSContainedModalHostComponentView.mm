@@ -193,7 +193,7 @@ namespace react = facebook::react;
 
 - (nullable UIViewController *)presentationSourceViewController
 {
-  return [self resolveProviderView].contextViewController;
+  return [self resolveProviderView].presentationContextViewController;
 }
 
 #pragma mark - RCTComponentViewProtocol

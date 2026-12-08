@@ -7,7 +7,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * The view a contained modal is presented in. It owns the context controller
- * and keeps that controller's view as its own subview, filling it.
+ * and keeps that controller's view as its own subview, filling it. The owner
+ * sets this view's frame.
  *
  * UIKit adds the modal's presentation container to the superview of the context
  * view (observed, not documented), and the container takes every touch inside
@@ -18,7 +19,8 @@ NS_ASSUME_NONNULL_BEGIN
 @interface RNSContainedModalPresentationContextWrapperView : UIView
 
 /// The context controller (`definesPresentationContext == YES`) to present from.
-@property (nonatomic, strong, readonly) RNSContainedModalPresentationContextController *contextViewController;
+@property (nonatomic, strong, readonly)
+    RNSContainedModalPresentationContextController *presentationContextViewController;
 
 /// The context controller's view, which holds the provider's content.
 @property (nonatomic, readonly) UIView *contextView;
