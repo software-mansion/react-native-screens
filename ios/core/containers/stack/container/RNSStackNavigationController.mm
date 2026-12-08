@@ -98,7 +98,7 @@
   return [_stateManager isJsRequestBaseProvenanceStale:baseProvenance];
 }
 
-- (void)setPendingNavigationStateUpdateRequest:(RNSStackNavigationStateUpdateRequest *)request
+- (void)submitNavigationStateUpdateRequest:(RNSStackNavigationStateUpdateRequest *)request
 {
   _pendingNavigationStateUpdateRequest = request;
 }
