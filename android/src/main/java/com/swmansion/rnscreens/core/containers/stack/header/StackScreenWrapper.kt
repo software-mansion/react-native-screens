@@ -2,7 +2,7 @@ package com.swmansion.rnscreens.core.containers.stack.header
 
 import android.content.Context
 import android.widget.FrameLayout
-import com.swmansion.rnscreens.core.common.safearea.WindowInsetsFrame
+import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
 
 /**
  * Holds the screen in [StackHeaderCoordinatorLayout].
@@ -14,4 +14,4 @@ import com.swmansion.rnscreens.core.common.safearea.WindowInsetsFrame
 internal class StackScreenWrapper(
     context: Context,
 ) : FrameLayout(context),
-    WindowInsetsFrame
+    WindowInsetsBoundary
