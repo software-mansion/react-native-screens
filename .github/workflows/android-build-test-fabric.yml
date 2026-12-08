@@ -3,16 +3,18 @@ on:
   pull_request:
     branches:
       - main
-    paths:
+    paths: &paths
       - 'android/**'
       - 'common/**'
       - 'src/fabric/**'
       - 'FabricExample/**'
       - 'package.json'
+      - '.nvmrc'
       - '.github/workflows/android-build-test-fabric.yml'
   push:
     branches:
       - main
+    paths: *paths
   workflow_dispatch:
 jobs:
   build:

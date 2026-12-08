@@ -1,13 +1,11 @@
 import { device, expect, element, by } from 'detox';
-import { describeIfiOS, selectIssueTestScreen } from '../e2e-utils';
-import isVersionEqualOrHigherThan from '../helpers/isVersionEqualOrHigherThan';
-
-const { getIOSVersionNumber } = require('../../../scripts/e2e/ios-devices.js');
+import { selectIssueTestScreen } from '@e2e/app/test-screen-navigation';
+import { tapBarBackButton } from '@e2e/framework/back-button';
+import { describeIfIOS, isIOSVersionAtLeast } from '@e2e/framework/platform';
 
 // On iOS 26+ cancel button does not contain any text.
 function getSearchBarCloseButton() {
-  const iosVersion = getIOSVersionNumber();
-  if (isVersionEqualOrHigherThan(iosVersion, '26.0')) {
+  if (isIOSVersionAtLeast('26.0')) {
     return element(by.label('Close').and(by.traits(['button'])));
   } else {
     return element(by.text('Cancel text'));
@@ -15,7 +13,7 @@ function getSearchBarCloseButton() {
 }
 
 // PR related to iOS search bar
-describeIfiOS('Test758', () => {
+describeIfIOS('Test758', () => {
   beforeAll(async () => {
     await device.reloadReactNative();
   });
@@ -62,7 +60,7 @@ describeIfiOS('Test758', () => {
   });
 
   it('search bar query should still be present after coming back from another screen', async () => {
-    await element(by.text('First')).tap();
+    await tapBarBackButton();
     await expect(element(by.text('th'))).toBeVisible();
   });
 

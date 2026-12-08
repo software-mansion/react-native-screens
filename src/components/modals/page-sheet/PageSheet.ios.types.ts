@@ -1,0 +1,42 @@
+import type { SheetBackgroundEffect } from '../sheet';
+
+/**
+ * Material the system renders behind the page sheet's content.
+ *
+ * @remarks
+ * Accepts any {@link SheetBackgroundEffect} value.
+ */
+export type PageSheetBackgroundEffect = SheetBackgroundEffect;
+
+/**
+ * iOS-specific props for {@link PageSheet}.
+ */
+export interface PageSheetPropsIOS {
+  /**
+   * Determines whether the sheet stays attached to the bottom edge of the
+   * screen in a compact-height environment, such as iPhone in landscape.
+   *
+   * @remarks
+   * When `false`, the sheet fills the screen in a compact-height environment.
+   * When `true`, it stays attached to the bottom edge and is as wide as the
+   * safe area. It has no effect in a regular-height environment.
+   *
+   * @defaultValue `false`
+   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersedgeattachedincompactheight | UISheetPresentationController.prefersEdgeAttachedInCompactHeight}
+   * @platform ios
+   */
+  prefersEdgeAttachedInCompactHeight?: boolean | undefined;
+
+  /**
+   * Material the system renders behind the sheet's content.
+   *
+   * @remarks
+   * The material is drawn behind the native container, so an opaque
+   * `nativeContainerStyle.backgroundColor` covers it.
+   *
+   * @defaultValue `'automatic'`
+   * @see {@link https://developer.apple.com/documentation/uikit/uipresentationcontroller/backgroundeffect | UIPresentationController.backgroundEffect}
+   * @platform ios >= 26.1
+   */
+  backgroundEffect?: PageSheetBackgroundEffect | undefined;
+}

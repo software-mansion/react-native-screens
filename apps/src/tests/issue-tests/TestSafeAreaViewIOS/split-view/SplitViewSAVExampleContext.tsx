@@ -4,8 +4,8 @@ import { ContentType } from '../shared';
 export interface ColumnConfig {
   safeAreaTopEdge: boolean;
   safeAreaBottomEdge: boolean;
-  safeAreaLeftEdge: boolean;
-  safeAreaRightEdge: boolean;
+  safeAreaStartEdge: boolean;
+  safeAreaEndEdge: boolean;
   content: ContentType;
 }
 

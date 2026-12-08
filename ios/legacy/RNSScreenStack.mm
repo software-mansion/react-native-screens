@@ -12,6 +12,7 @@
 #import <react/renderer/components/rnscreens/RCTComponentViewHelpers.h>
 #import "RCTSurfaceTouchHandler+RNSUtility.h"
 #import "RNSDefines.h"
+#import "RNSNavigationBar.h"
 #import "RNSPercentDrivenInteractiveTransition.h"
 #import "RNSScreen.h"
 #import "RNSScreenStackAnimator.h"
@@ -23,6 +24,10 @@
 #import "UIScrollView+RNScreens.h"
 #import "UIView+RNSUtility.h"
 #import "integrations/RNSDismissibleModalProtocol.h"
+
+#if TARGET_OS_TV
+#import <React/RCTTVRemoteHandler.h>
+#endif // TARGET_OS_TV
 
 namespace react = facebook::react;
 
@@ -36,9 +41,36 @@ namespace react = facebook::react;
 @property (nonatomic) BOOL updatingModals;
 @property (nonatomic) BOOL scheduleModalsUpdate;
 
+#if TARGET_OS_TV
+@property (nonatomic, assign) BOOL disableDefaultMenuAction;
+@property (nonatomic, assign) BOOL observingTVMenuKeyNotifications;
+#endif // TARGET_OS_TV
+
 @end
 
-@implementation RNSNavigationController
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
+@interface RNSNavigationController () <RNSNavigationBarLayoutDelegate>
+@end
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
+
+@implementation RNSNavigationController {
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
+  CGRect _lastNavigationBarFrame;
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
+}
+
+- (instancetype)init
+{
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
+  self = [super initWithNavigationBarClass:RNSNavigationBar.class toolbarClass:nil];
+  if (self != nil && [self.navigationBar isKindOfClass:RNSNavigationBar.class]) {
+    static_cast<RNSNavigationBar *>(self.navigationBar).layoutDelegate = self;
+  }
+#else // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
+  self = [super init];
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
+  return self;
+}
 
 #if !TARGET_OS_TV
 - (UIViewController *)childViewControllerForStatusBarStyle
@@ -59,22 +91,31 @@ namespace react = facebook::react;
 - (void)viewDidLayoutSubviews
 {
   [super viewDidLayoutSubviews];
+
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  if (@available(iOS 26.0, *)) {
+    [self requestLayoutIfNavigationBarFrameChanged];
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+
   if ([self.topViewController isKindOfClass:[RNSScreen class]]) {
     RNSScreen *screenController = (RNSScreen *)self.topViewController;
-    BOOL isNotDismissingModal = screenController.presentedViewController == nil ||
-        (screenController.presentedViewController != nil &&
-         ![screenController.presentedViewController isBeingDismissed]);
-    BOOL isPresentingSearchController =
-        [screenController.presentedViewController isKindOfClass:UISearchController.class];
-
-    // Calculate header height during simple transition from one screen to another.
-    // If RNSScreen includes a navigation controller of type RNSNavigationController, it should not calculate
-    // header height, as it could have nested stack.
-    if (![screenController hasNestedStack] && (isPresentingSearchController || isNotDismissingModal)) {
-      [screenController calculateAndNotifyHeaderHeightChangeIsModal:NO];
-    }
-
+    [self notifyHeaderHeightChangeToScreen:screenController];
     [self maybeUpdateHeaderLayoutInfoInShadowTree:screenController];
+  }
+}
+
+- (void)notifyHeaderHeightChangeToScreen:(RNSScreen *)screenController
+{
+  BOOL isNotDismissingModal = screenController.presentedViewController == nil ||
+      (screenController.presentedViewController != nil && ![screenController.presentedViewController isBeingDismissed]);
+  BOOL isPresentingSearchController = [screenController.presentedViewController isKindOfClass:UISearchController.class];
+
+  // Calculate header height during simple transition from one screen to another.
+  // If RNSScreen includes a navigation controller of type RNSNavigationController, it should not calculate
+  // header height, as it could have nested stack.
+  if (![screenController hasNestedStack] && (isPresentingSearchController || isNotDismissingModal)) {
+    [screenController calculateAndNotifyHeaderHeightChangeIsModal:NO];
   }
 }
 
@@ -116,7 +157,61 @@ namespace react = facebook::react;
 
   [headerConfig updateHeaderStateInShadowTreeInContextOfNavigationBar:self.navigationBar];
 }
-#endif
+
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+- (void)requestLayoutIfNavigationBarFrameChanged API_AVAILABLE(ios(26.0))
+{
+  // UIKit positions the navigation bar during layout of our view, but on iOS 26+ it does so after it has computed
+  // the safe area insets of the top view controller. The insets are therefore derived from the previous frame of
+  // the bar and they are not corrected until the next layout pass, which nobody requests.
+  // Since on iOS 26+ the screen is always laid out under the navigation bar, anything that relies on the insets
+  // (`SafeAreaView` rendered by `ScreenStackItem`, content inset adjustment of a scroll view) is misplaced by
+  // the distance the bar has travelled.
+  //
+  // When the frame of the bar has changed, we request another layout pass, in which UIKit computes the insets with
+  // the bar already in place. It runs in the same frame. The frame of the bar does not depend on the insets of
+  // the top view controller, so the bar is not moved in the additional pass and we do not request yet another one.
+  const CGRect navigationBarFrame = self.navigationBar.frame;
+  if (!CGRectEqualToRect(navigationBarFrame, _lastNavigationBarFrame)) {
+    _lastNavigationBarFrame = navigationBarFrame;
+    [self.view setNeedsLayout];
+  }
+}
+
+#pragma mark - RNSNavigationBarLayoutDelegate
+
+- (void)navigationBarDidLayoutSubviews:(UINavigationBar *)navigationBar
+{
+  // On iOS 26+ UIKit can position the content of the navigation bar after `viewDidLayoutSubviews`, in a layout pass
+  // that follows layout of the bar itself (e.g. title view on rotation of iPhone Duo), or without any layout pass of
+  // our view at all (bar minimization on iOS 27). None of our views receives a callback when it is moved this way,
+  // therefore we request layout of the header subviews. They are laid out later in the same layout pass, after their
+  // ancestors, and update their position in the shadow tree then.
+  // See https://github.com/software-mansion/react-native-screens-labs/issues/1841
+  if (@available(iOS 26.0, *)) {
+    if (![self.topViewController isKindOfClass:[RNSScreen class]]) {
+      return;
+    }
+
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+    // The bar minimization (iOS 27+) changes the visible height of the bar without changing its frame and without
+    // layout of our view, so this is the only place where we can follow it.
+    if (@available(iOS 27.0, *)) {
+      [self notifyHeaderHeightChangeToScreen:static_cast<RNSScreen *>(self.topViewController)];
+    }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+
+    auto headerConfig = static_cast<RNSScreen *>(self.topViewController).screenView.findHeaderConfig;
+    if (headerConfig == nil || !headerConfig.shouldHeaderBeVisible) {
+      return;
+    }
+
+    [headerConfig setNeedsLayoutForHeaderSubviewsInNavigationBar:navigationBar];
+  }
+}
+
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+#endif // !TARGET_OS_TV
 
 - (void)willMoveToParentViewController:(UIViewController *)parent
 {
@@ -140,9 +235,9 @@ namespace react = facebook::react;
 - (bool)onRepeatedTabSelectionOfTabScreenController:(RNSTabsScreenViewController *)tabScreenController
 {
   if ([[self viewControllers] count] > 1 &&
-      tabScreenController.tabScreenComponentView.shouldUseRepeatedTabSelectionPopToRootSpecialEffect) {
+      tabScreenController.configProvider.shouldUseRepeatedTabSelectionPopToRootSpecialEffect) {
     return [[self popToRootViewControllerAnimated:true] count] > 0;
-  } else if (tabScreenController.tabScreenComponentView.shouldUseRepeatedTabSelectionScrollToTopSpecialEffect) {
+  } else if (tabScreenController.configProvider.shouldUseRepeatedTabSelectionScrollToTopSpecialEffect) {
     UIScrollView *scrollView =
         [RNSScrollViewFinder findScrollViewInFirstDescendantChainFrom:[[self topViewController] view]];
     return [scrollView rnscreens_scrollToTop];
@@ -173,6 +268,10 @@ namespace react = facebook::react;
   BOOL _invalidated;
   BOOL _isFullWidthSwipingWithPanGesture; // used only for content swipe with RNSPanGestureRecognizer
   RNSPercentDrivenInteractiveTransition *_interactionController;
+  // Destination of a native pop that we cancel because a popped screen prevents its native dismissal.
+  // Set in `navigationController:interactionControllerForAnimationController:` and cleared when the scheduled cancel
+  // is sent. The cancelled transition itself may still be running after that.
+  __weak UIViewController *_destinationOfCancelledPop;
   __weak RNSScreenStackManager *_manager;
   BOOL _updateScheduled;
 }
@@ -250,6 +349,16 @@ namespace react = facebook::react;
     // so we don't trigger the method
     return;
   }
+  if (viewController == _destinationOfCancelledPop) {
+    // This pop is about to be cancelled (see `navigationController:interactionControllerForAnimationController:`),
+    // so its destination is never shown. Applying the destination's header config here would hide the navigation bar
+    // (if that screen has no header) inside a transition that is then cancelled.
+    // UIKit implementation details (observed on iOS 18.6 and 26.5, not documented behaviour): UIKit does not fully
+    // undo that hide. The bar can stay hidden, depending on whether this method is called for the screen that stays
+    // before or after UIKit rolls the hide back, and on iOS 26 that screen's bar loses its Liquid Glass.
+    // See https://github.com/software-mansion/react-native-screens/issues/5158
+    return;
+  }
   auto *screenView = static_cast<RNSScreenView *>(viewController.view);
   [RNSScreenStackHeaderConfig willShowViewController:viewController
                                             animated:animated
@@ -283,7 +392,80 @@ RNS_IGNORE_SUPER_CALL_END
   [super didMoveToWindow];
   // for handling nested stacks
   [self maybeAddToParentAndUpdateContainer];
+#if TARGET_OS_TV
+  if (self.window != nil) {
+    [self registerForTVMenuKeyNotificationsIfNeeded];
+    [self syncTVMenuKeyHandling];
+  } else {
+    [self unregisterForTVMenuKeyNotificationsIfNeeded];
+  }
+#endif // TARGET_OS_TV
 }
+
+#if TARGET_OS_TV
+
+- (void)registerForTVMenuKeyNotificationsIfNeeded
+{
+  if (_observingTVMenuKeyNotifications) {
+    return;
+  }
+  _observingTVMenuKeyNotifications = YES;
+  NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+  [center addObserver:self
+             selector:@selector(handleTVMenuKeyNotification:)
+                 name:RCTTVEnableMenuKeyNotification
+               object:nil];
+  [center addObserver:self
+             selector:@selector(handleTVMenuKeyNotification:)
+                 name:RCTTVDisableMenuKeyNotification
+               object:nil];
+}
+
+- (void)unregisterForTVMenuKeyNotificationsIfNeeded
+{
+  if (!_observingTVMenuKeyNotifications) {
+    return;
+  }
+  _observingTVMenuKeyNotifications = NO;
+  NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+  [center removeObserver:self name:RCTTVEnableMenuKeyNotification object:nil];
+  [center removeObserver:self name:RCTTVDisableMenuKeyNotification object:nil];
+}
+
+- (void)handleTVMenuKeyNotification:(NSNotification *)notification
+{
+  [self syncTVMenuKeyHandling];
+}
+
+- (BOOL)shouldDisableUIKitMenuBackGesture
+{
+  return _disableDefaultMenuAction && [RCTTVRemoteHandler useMenuKey];
+}
+
+- (nullable UITapGestureRecognizer *)uiKitMenuBackGestureRecognizer
+{
+  for (UIGestureRecognizer *recognizer in _controller.view.gestureRecognizers) {
+    if (![recognizer isKindOfClass:UITapGestureRecognizer.class]) {
+      continue;
+    }
+    UITapGestureRecognizer *tapRecognizer = (UITapGestureRecognizer *)recognizer;
+    if ([tapRecognizer.allowedPressTypes containsObject:@(UIPressTypeMenu)]) {
+      return tapRecognizer;
+    }
+  }
+  return nil;
+}
+
+- (void)syncTVMenuKeyHandling
+{
+  UITapGestureRecognizer *menuBackGesture = [self uiKitMenuBackGestureRecognizer];
+  if (menuBackGesture == nil) {
+    return;
+  }
+  menuBackGesture.enabled = ![self shouldDisableUIKitMenuBackGesture];
+}
+
+#endif // TARGET_OS_TV
 
 - (void)maybeAddToParentAndUpdateContainer
 {
@@ -988,9 +1170,23 @@ RNS_IGNORE_SUPER_CALL_END
     BOOL shouldCancelDismiss = [self shouldCancelDismissFromView:fromView toView:toView];
     if (shouldCancelDismiss) {
       _interactionController = [RNSPercentDrivenInteractiveTransition new];
+      _destinationOfCancelledPop =
+          [_controller.transitionCoordinator viewControllerForKey:UITransitionContextToViewControllerKey];
+      if (@available(iOS 26.0, *)) {
+        // Not affected.
+      } else if (@available(iOS 18.0, *)) {
+        // A back-button tap leaves the button's un-highlight (its label and chevron fading back from alpha 0.2) waiting
+        // for the next layout pass. On iOS 18, UIKit runs that pass inside the navigation bar transition of this pop
+        // and records the fade as part of the interactive transition, so cancelling the pop sets the alpha back to 0.2
+        // for good. Lay the bar out now, before that transition starts. UIKit implementation details, observed on
+        // iOS 18.6; iOS 17.5 and 26.5 are not affected.
+        // See https://github.com/software-mansion/react-native-screens/pull/5162
+        [_controller.navigationBar layoutIfNeeded];
+      }
       dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.01 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self->_interactionController cancelInteractiveTransition];
         self->_interactionController = nil;
+        self->_destinationOfCancelledPop = nil;
         int fromIndex = (int)[self->_reactSubviews indexOfObject:fromView];
         int toIndex = (int)[self->_reactSubviews indexOfObject:toView];
         int indexDiff = fromIndex - toIndex;
@@ -1025,6 +1221,15 @@ RNS_IGNORE_SUPER_CALL_END
   [_controller.view setNeedsLayout];
 }
 #endif
+
+#if TARGET_OS_TV
+- (void)navigationController:(UINavigationController *)navigationController
+       didShowViewController:(UIViewController *)viewController
+                    animated:(BOOL)animated
+{
+  [self syncTVMenuKeyHandling];
+}
+#endif // TARGET_OS_TV
 
 - (void)markChildUpdated
 {
@@ -1308,6 +1513,13 @@ RNS_IGNORE_SUPER_CALL_END
     _controller.view.backgroundColor = _nativeContainerBackgroundColor;
   }
 
+#if TARGET_OS_TV
+  if (newScreenProps.disableDefaultMenuAction != oldScreenProps.disableDefaultMenuAction) {
+    _disableDefaultMenuAction = newScreenProps.disableDefaultMenuAction;
+    [self syncTVMenuKeyHandling];
+  }
+#endif // TARGET_OS_TV
+
   [super updateProps:props oldProps:oldProps];
 }
 
@@ -1404,6 +1616,9 @@ RNS_IGNORE_SUPER_CALL_END
 - (void)prepareForRecycle
 {
   [super prepareForRecycle];
+#if TARGET_OS_TV
+  [self unregisterForTVMenuKeyNotificationsIfNeeded];
+#endif // TARGET_OS_TV
   _reactSubviews = [NSMutableArray new];
 
   for (UIViewController *controller in _presentedModals) {
@@ -1412,7 +1627,12 @@ RNS_IGNORE_SUPER_CALL_END
 
   [_presentedModals removeAllObjects];
   [_controller willMoveToParentViewController:nil];
+  [_controller.view removeFromSuperview];
   [_controller removeFromParentViewController];
+#if !TARGET_OS_TV
+  // UINavigationController hides its toolbar by default. Restore that state before reuse.
+  [_controller setToolbarHidden:YES animated:NO];
+#endif // !TARGET_OS_TV
   [_controller setViewControllers:@[ [UIViewController new] ]];
 }
 

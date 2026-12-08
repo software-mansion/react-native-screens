@@ -49,22 +49,22 @@ export default function ConfigColumnTab({
         }
       />
       <SettingsSwitch
-        label="safeAreaLeftEdge"
-        value={columnConfig.safeAreaLeftEdge}
+        label="safeAreaStartEdge"
+        value={columnConfig.safeAreaStartEdge}
         onValueChange={value =>
           setConfig({
             ...config,
-            [columnConfigKey]: { ...columnConfig, safeAreaLeftEdge: value },
+            [columnConfigKey]: { ...columnConfig, safeAreaStartEdge: value },
           })
         }
       />
       <SettingsSwitch
-        label="safeAreaRightEdge"
-        value={columnConfig.safeAreaRightEdge}
+        label="safeAreaEndEdge"
+        value={columnConfig.safeAreaEndEdge}
         onValueChange={value =>
           setConfig({
             ...config,
-            [columnConfigKey]: { ...columnConfig, safeAreaRightEdge: value },
+            [columnConfigKey]: { ...columnConfig, safeAreaEndEdge: value },
           })
         }
       />

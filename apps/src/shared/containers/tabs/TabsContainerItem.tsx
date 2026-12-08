@@ -58,7 +58,7 @@ function getContent(
   );
 
   const anySAVEdgeSet = Object.values(safeAreaConfigurationWithDefault).some(
-    edge => edge === true,
+    edge => edge !== 'off',
   );
 
   if (anySAVEdgeSet) {
@@ -75,7 +75,7 @@ function getSafeAreaViewEdges(
 
   switch (Platform.OS) {
     case 'android':
-      defaultEdges = { bottom: true };
+      defaultEdges = { bottom: 'additive' };
       break;
     default:
       defaultEdges = {};

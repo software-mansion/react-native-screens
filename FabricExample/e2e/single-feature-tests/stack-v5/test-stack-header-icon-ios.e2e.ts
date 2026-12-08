@@ -1,33 +1,38 @@
 import { device, expect, element, by } from 'detox';
-import { describeIfiOS, selectSingleFeatureTestsScreen } from '../../e2e-utils';
+import { selectSingleFeatureTestsScreen } from '@e2e/app/test-screen-navigation';
+import {
+  menuRowIcon,
+  openHeaderItemMenu,
+} from '@e2e/framework/context-menu-ios';
+import {
+  barButtonIcon,
+  expectBarButtonIconShown,
+  headerTitle,
+} from '@e2e/framework/header-items-ios';
 import {
   CLASS_NAME_UI_CONTEXT_MENU_CELL_CONTENT_VIEW,
   CLASS_NAME_UI_CONTEXT_MENU_SUBMENU_TITLE_VIEW,
-  CLASS_NAME_UI_LABEL,
-  CLASS_NAME_UI_MODERN_BAR_BUTTON,
-} from '../../native-class-names';
+} from '@e2e/framework/native-classes-ios';
+import { describeIfIOS } from '@e2e/framework/platform';
 
 // Number of rows in the header item menu that render an icon:
 // Toggle 1, Toggle 2, Toggle 3 and Submenu.
 const MENU_ROW_COUNT = 4;
 
-// The icon of the header bar button item, addressed by its icon id (SF Symbol
-// name or asset path).
-const barButtonIcon = (iconId: string) =>
-  element(by.id(iconId).withAncestor(by.type(CLASS_NAME_UI_MODERN_BAR_BUTTON)));
-
-// `imageSource` and `templateSource` ids are the bundled paths of the `require`d
-// asset files — renaming or moving those assets requires updating them here.
+// `imageSource` and `templateSource` ids are the asset catalog names of the
+// `require`d asset files. Their prefix depends on the Metro config, so match
+// the end only (Detox matches the whole id, hence `.*`). Renaming or moving
+// those assets requires updating them here.
 const ICON_IDS = {
   sfSymbol: 'star.fill',
   xcasset: 'custom-icon-fill',
-  imageSource: 'assets/_apps/assets/search_black.png',
-  templateSource: 'assets/_apps/assets/variableIcons/icon@3x.png',
+  imageSource: /.*_search_black/,
+  templateSource: /.*_variableicons_icon/,
 } as const;
 
 // The icon of a single menu row, addressed by its icon id and its position in
 // the menu.
-const menuRowIcon = (iconId: string, index: number) =>
+const menuRowIconAt = (iconId: string | RegExp, index: number) =>
   element(
     by
       .id(iconId)
@@ -36,40 +41,26 @@ const menuRowIcon = (iconId: string, index: number) =>
 
 // Asserts that every menu row renders the icon carrying `iconId`.
 const expectAllMenuRowIconsToBeVisible = async (
-  iconId: string,
+  iconId: string | RegExp,
   rowCount: number = MENU_ROW_COUNT,
 ) => {
   for (let index = 0; index < rowCount; index++) {
-    await expect(menuRowIcon(iconId, index)).toBeVisible();
+    await expect(menuRowIconAt(iconId, index)).toBeVisible();
   }
 };
 
 // Titles of the rows inside the nested submenu.
 const SUBMENU_ROWS = ['Sub Toggle 1', 'Sub Toggle 2', 'Sub Toggle 3'] as const;
 
-// The icon of a single submenu row, addressed by its icon id and the row's own
-// title rather than by position: the parent menu's cells use the same class and
-// stay in the hierarchy while the submenu is open, so an index-based matcher
-// would happily match a parent row instead.
-const submenuRowIcon = (iconId: string, rowTitle: string) =>
-  element(
-    by
-      .id(iconId)
-      .withAncestor(
-        by
-          .type(CLASS_NAME_UI_CONTEXT_MENU_CELL_CONTENT_VIEW)
-          .and(by.label(rowTitle)),
-      ),
-  );
-
-// Asserts that every submenu row renders the icon carrying `iconId`.
-const expectAllSubmenuRowIconsToBeVisible = async (iconId: string) => {
+// Asserts every submenu row renders `iconId`. Addressed by title, not index:
+// the parent menu's cells stay attached while the submenu is open.
+const expectAllSubmenuRowIconsToBeVisible = async (iconId: string | RegExp) => {
   for (const rowTitle of SUBMENU_ROWS) {
-    await expect(submenuRowIcon(iconId, rowTitle)).toBeVisible();
+    await expect(menuRowIcon(iconId, rowTitle)).toBeVisible();
   }
 };
 
-describeIfiOS('Stack Header Icon (iOS)', () => {
+describeIfIOS('Stack Header Icon (iOS)', () => {
   beforeAll(async () => {
     await device.reloadReactNative();
     await selectSingleFeatureTestsScreen(
@@ -79,10 +70,8 @@ describeIfiOS('Stack Header Icon (iOS)', () => {
   });
 
   it('should display the header with a star sfSymbol icon on the trailing item', async () => {
-    await expect(
-      element(by.type(CLASS_NAME_UI_LABEL).and(by.text('Header Icons'))),
-    ).toExist();
-    await expect(barButtonIcon(ICON_IDS.sfSymbol)).toBeVisible();
+    await expect(element(headerTitle('Header Icons'))).toExist();
+    await expectBarButtonIconShown(ICON_IDS.sfSymbol);
   });
 
   describe('cycling the bar button item icon', () => {
@@ -92,34 +81,34 @@ describeIfiOS('Stack Header Icon (iOS)', () => {
         element(by.id('current-item-icon').and(by.text('xcasset'))),
       ).toBeVisible();
       await expect(barButtonIcon(ICON_IDS.sfSymbol)).not.toExist();
-      await expect(barButtonIcon(ICON_IDS.xcasset)).toBeVisible();
+      await expectBarButtonIconShown(ICON_IDS.xcasset);
 
       await element(by.id('cycle-item-icon-button')).tap();
       await expect(
         element(by.id('current-item-icon').and(by.text('imageSource'))),
       ).toBeVisible();
-      await expect(barButtonIcon(ICON_IDS.imageSource)).toBeVisible();
+      await expectBarButtonIconShown(ICON_IDS.imageSource);
       await expect(barButtonIcon(ICON_IDS.xcasset)).not.toExist();
 
       await element(by.id('cycle-item-icon-button')).tap();
       await expect(
         element(by.id('current-item-icon').and(by.text('templateSource'))),
       ).toBeVisible();
-      await expect(barButtonIcon(ICON_IDS.templateSource)).toBeVisible();
+      await expectBarButtonIconShown(ICON_IDS.templateSource);
       await expect(barButtonIcon(ICON_IDS.imageSource)).not.toExist();
 
       await element(by.id('cycle-item-icon-button')).tap();
       await expect(
         element(by.id('current-item-icon').and(by.text('sfSymbol'))),
       ).toBeVisible();
-      await expect(barButtonIcon(ICON_IDS.sfSymbol)).toBeVisible();
+      await expectBarButtonIconShown(ICON_IDS.sfSymbol);
       await expect(barButtonIcon(ICON_IDS.templateSource)).not.toExist();
     });
   });
 
   describe('the header item menu', () => {
     it('should open the menu on long press and show its items with the star icon', async () => {
-      await element(by.label('Actions')).atIndex(0).longPress();
+      await openHeaderItemMenu('Actions', { gesture: 'longPress' });
 
       await expect(element(by.text('Toggle 1'))).toBeVisible();
       await expect(element(by.text('Toggle 2'))).toBeVisible();

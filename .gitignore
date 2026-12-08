@@ -69,11 +69,30 @@ android/.settings
 
 # e2e
 *Example/artifacts
+# Argent tests live in FabricExample/.argent/e2e/. A root .argent/ comes from a
+# session with project_root left at the repo root, and CI never runs what lands
+# there.
+/.argent/
+# Argent also keeps local files in the project .argent/ (secrets.env,
+# flags.json); only the tests are tracked.
+/FabricExample/.argent/*
+!/FabricExample/.argent/e2e/
 
-# AI assistant configuration (local only)
+# AI assistant configuration
+# Everything is local by default. Shared skills and agents are opted in one by
+# one below, so personal setups never show up in `git status`.
+# See "AI tooling" in guides/CONTRIBUTING.md.
 /CLAUDE.local.md
-/.claude/
-/.agents
+/.claude/*
+!/.claude/agents/
+/.claude/agents/*
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/README.md
+# Shared agents (`!/.claude/agents/<name>.md`) and skills
+# (`!/.agents/skills/<name>/`) go below.
+!/.agents/skills/add-shared-agent-tooling/
 
 # General rule for files explicitly marked as local
 *.local.*

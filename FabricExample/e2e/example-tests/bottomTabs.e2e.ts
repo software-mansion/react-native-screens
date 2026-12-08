@@ -1,5 +1,12 @@
 import { device, expect, element, by } from 'detox';
-import { CLASS_NAME_UI_BUTTON_BAR_BUTTON } from '../native-class-names';
+import { tapBarBackButton } from '@e2e/framework/back-button';
+
+// Skipped on Android until software-mansion/react-freeze#44 is fixed: with two
+// frozen screens (the one under the focused screen of a stack and a blurred
+// tab), react-freeze on React 19 makes React re-render and commit in a loop,
+// so the JS thread never goes idle and Detox times out. It shows up on slow
+// (CI) emulators only.
+const itUnlessAndroid = device.getPlatform() === 'android' ? it.skip : it;
 
 describe('Bottom tabs and native stack', () => {
   beforeEach(async () => {
@@ -32,7 +39,7 @@ describe('Bottom tabs and native stack', () => {
       element(by.id('bottom-tabs-A-more-details-button')),
     ).toHaveLabel('More details 1');
     if (device.getPlatform() === 'ios') {
-      await element(by.type(CLASS_NAME_UI_BUTTON_BAR_BUTTON)).tap();
+      await tapBarBackButton();
     } else {
       await device.pressBack();
     }
@@ -69,7 +76,7 @@ describe('Bottom tabs and native stack', () => {
     ).toHaveLabel('More details 0');
   });
 
-  it('should keep stack state on tab change', async () => {
+  itUnlessAndroid('should keep stack state on tab change', async () => {
     await element(by.id('root-screen-example-BottomTabsAndStack')).tap();
 
     await element(by.id('bottom-tabs-A-more-details-button')).tap();
@@ -83,13 +90,9 @@ describe('Bottom tabs and native stack', () => {
       element(by.id('bottom-tabs-B-more-details-button')),
     ).toHaveLabel('More details 0');
 
-    // TODO(kkafar): For some reason tapping the button here hangs test runner.
-    // The app itself stays fully responsive & in valid state (the expectation
-    // defined below should succeed).
-    // This happens on new architecture only. Maybe its runner / detox bug on new arch.
-    //await element(by.id('bottom-tabs-A-tab')).tap();
-    //await expect(
-    //  element(by.id('bottom-tabs-A-more-details-button')),
-    //).toHaveLabel('More details 2');
+    await element(by.id('bottom-tabs-A-tab')).tap();
+    await expect(
+      element(by.id('bottom-tabs-A-more-details-button')),
+    ).toHaveLabel('More details 2');
   });
 });

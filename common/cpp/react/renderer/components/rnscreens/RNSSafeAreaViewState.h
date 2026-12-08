@@ -4,7 +4,6 @@
 #pragma once
 
 #include <react/renderer/components/rnscreens/Props.h>
-#include <react/renderer/graphics/RectangleEdges.h>
 #include <vector>
 
 #ifdef ANDROID
@@ -16,6 +15,13 @@
 namespace facebook {
 namespace react {
 
+struct RNSSafeAreaViewInsets {
+  float top{0};
+  float bottom{0};
+  float start{0};
+  float end{0};
+};
+
 /*
  * State for <RNSSafeAreaView> component.
  */
@@ -24,24 +30,27 @@ class JSI_EXPORT RNSSafeAreaViewState final {
   using Shared = std::shared_ptr<const RNSSafeAreaViewState>;
 
   RNSSafeAreaViewState() {};
-  RNSSafeAreaViewState(EdgeInsets insets_) : insets(insets_) {};
+  RNSSafeAreaViewState(RNSSafeAreaViewInsets insets_, bool isRTL_)
+      : insets(insets_), isRTL(isRTL_) {};
 
 #ifdef ANDROID
   RNSSafeAreaViewState(
       RNSSafeAreaViewState const &previousState,
       folly::dynamic data)
-      : insets(edgeInsetsFromDynamic(data["insets"])) {};
+      : insets(insetsFromDynamic(data["insets"])),
+        isRTL(data["isRTL"].getBool()) {};
 #endif
 
-  EdgeInsets insets{};
+  RNSSafeAreaViewInsets insets{};
+  bool isRTL{false};
 
 #ifdef ANDROID
-  inline EdgeInsets edgeInsetsFromDynamic(const folly::dynamic &value) {
-    return EdgeInsets{
-        .left = (float)value["left"].getDouble(),
+  inline RNSSafeAreaViewInsets insetsFromDynamic(const folly::dynamic &value) {
+    return RNSSafeAreaViewInsets{
         .top = (float)value["top"].getDouble(),
-        .right = (float)value["right"].getDouble(),
         .bottom = (float)value["bottom"].getDouble(),
+        .start = (float)value["start"].getDouble(),
+        .end = (float)value["end"].getDouble(),
     };
   }
   folly::dynamic getDynamic() const;
