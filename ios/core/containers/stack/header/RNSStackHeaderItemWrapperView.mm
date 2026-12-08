@@ -53,14 +53,19 @@
   }
 }
 
+/**
+ The navigation bar this item belongs to. Outside of it (iPhone Duo vertical bar: SwiftUI moves the item by setting
+ the wrapper's bounds, without a layout callback) it is the bar of the navigation controller hosting the item.
+ */
 - (nullable UINavigationBar *)findNavigationBar
 {
-  UIView *current = self.superview;
-  while (current != nil) {
-    if ([current isKindOfClass:UINavigationBar.class]) {
-      return (UINavigationBar *)current;
+  for (UIResponder *responder = self.superview; responder != nil; responder = responder.nextResponder) {
+    if ([responder isKindOfClass:UINavigationBar.class]) {
+      return (UINavigationBar *)responder;
     }
-    current = current.superview;
+    if ([responder isKindOfClass:UINavigationController.class]) {
+      return ((UINavigationController *)responder).navigationBar;
+    }
   }
   return nil;
 }
