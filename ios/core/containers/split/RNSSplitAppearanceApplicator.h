@@ -31,6 +31,17 @@ NS_ASSUME_NONNULL_BEGIN
              splitHostController:(RNSSplitHostController *)splitHostController
            appearanceCoordinator:(RNSSplitAppearanceCoordinator *)appearanceCoordinator;
 
+/**
+ * @brief Overrides the layout direction trait of the Split with the one exposed by the provider.
+ *
+ * Below iOS 17 the override is set through the parent view controller, so the controller must have one.
+ *
+ * @param provider The provider of the appearance configuration.
+ * @param splitHostController The controller associated with the SplitView component which receives the override.
+ */
+- (void)updateLayoutDirectionFor:(id<RNSSplitHostAppearanceProvider>)provider
+                  withController:(RNSSplitHostController *)splitHostController;
+
 @end
 
 NS_ASSUME_NONNULL_END

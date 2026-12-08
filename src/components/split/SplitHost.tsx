@@ -40,7 +40,12 @@ const isValidDisplayModeForSplitBehavior = (
   );
 };
 
-function SplitHost({ ref, onDisplayModeWillChange, ...props }: SplitHostProps) {
+function SplitHost({
+  ref,
+  onDisplayModeWillChange,
+  direction,
+  ...props
+}: SplitHostProps) {
   const { preferredDisplayMode, preferredSplitBehavior } = props;
   const nativeRef = React.useRef<NativeRef>(null);
 
@@ -108,6 +113,7 @@ function SplitHost({ ref, onDisplayModeWillChange, ...props }: SplitHostProps) {
       // This enables us to fully recreate the Split when necessary, ensuring the correct column configuration is always applied.
       key={`columns-${columns.length}-inspectors-${inspectors.length}`}
       {...props}
+      layoutDirection={direction}
       // The native spec types the display modes as strings, see the TODO there.
       onDisplayModeWillChange={
         onDisplayModeWillChange as NativeProps['onDisplayModeWillChange']

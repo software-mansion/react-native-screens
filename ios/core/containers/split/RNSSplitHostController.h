@@ -66,6 +66,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)setNeedsOrientationUpdate;
 
+- (void)setNeedsLayoutDirectionUpdate;
+
 #pragma mark - Updating
 
 - (void)updateChildViewControllersIfNeeded;

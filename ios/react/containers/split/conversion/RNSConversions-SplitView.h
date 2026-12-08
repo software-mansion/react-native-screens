@@ -46,6 +46,10 @@ RNSOrientation RNSOrientationFromRNSSplitHostOrientation(
 UIUserInterfaceStyle UIUserInterfaceStyleFromHostProp(
     react::RNSSplitHostColorScheme colorScheme);
 
+UITraitEnvironmentLayoutDirection
+UITraitEnvironmentLayoutDirectionFromSplitHostCppEquivalent(
+    react::RNSSplitHostLayoutDirection layoutDirection);
+
 #pragma mark SplitScreen props
 
 RNSSplitScreenColumnType RNSSplitScreenColumnTypeFromScreenProp(
