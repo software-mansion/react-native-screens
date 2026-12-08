@@ -12,7 +12,9 @@ lists. TVOSExample does not use deep links.
 
 - A link works both as the launch URL and while the app is running.
 - A link received while the app runs replaces the root and remounts it.
-  Opening the same link again starts the screen from a clean state.
+  Opening the same link again remounts the screen, including screens it
+  presented, such as a modal or a form sheet. App-wide settings, such as RTL
+  or the device orientation, stay as they were.
 - An unknown key or name, or a URL in another format, shows a "Cannot open
   deep link" screen (`testID` `deep-link-error`) with the reason. Open
   another link or relaunch the app without a URL to leave it.
