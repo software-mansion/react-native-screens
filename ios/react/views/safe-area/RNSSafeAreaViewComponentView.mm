@@ -76,13 +76,27 @@ namespace react = facebook::react;
   [self updateStateIfNeeded];
 }
 
+// UIKit can call this while React Native sets `center` and then `bounds`, when this view has the
+// new center and the old size. Thus the insets are read in the layout pass.
+- (void)safeAreaInsetsDidChange
+{
+  [super safeAreaInsetsDidChange];
+  [self setNeedsLayout];
+}
+
+- (void)layoutSubviews
+{
+  [super layoutSubviews];
+  [self updateStateIfNeeded];
+}
+
 - (void)updateStateIfNeeded
 {
   if (_providerView == nil) {
     return;
   }
 
-  UIEdgeInsets safeAreaInsets = _providerView.providerSafeAreaInsets;
+  const UIEdgeInsets safeAreaInsets = self.safeAreaInsets;
 
   if (UIEdgeInsetsEqualToEdgeInsets(safeAreaInsets, _currentSafeAreaInsets)) {
     return;
