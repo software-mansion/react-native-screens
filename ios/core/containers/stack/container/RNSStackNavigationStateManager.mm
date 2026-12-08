@@ -33,9 +33,8 @@
 @end
 
 @implementation RNSStackNavigationStateManager {
-  /// The items the container may put in the stack, whether they are in the stack or not. Their order carries no
-  /// meaning.
-  NSMutableOrderedSet<RNSStackScreenController *> *_Nonnull _items;
+  /// The items the container may put in the stack, whether they are in the stack or not.
+  NSMutableSet<RNSStackScreenController *> *_Nonnull _items;
   /// Provenance of the state created by the last transition of an origin other than JS, or
   /// `RNSStackNavigationStateInitialProvenance` if there has been none.
   int _lastNonJsTransitionProvenance;
@@ -44,7 +43,7 @@
 - (instancetype)init
 {
   if (self = [super init]) {
-    _items = [NSMutableOrderedSet orderedSet];
+    _items = [NSMutableSet set];
     _stack = @[];
     _navigationState = nil;
     _lastNonJsTransitionProvenance = RNSStackNavigationStateInitialProvenance;
