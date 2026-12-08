@@ -50,6 +50,12 @@ typedef struct {
   RNSTabsNavigationState *_Nonnull currentNavState;
 } OnMoreTabSelectedPayload;
 
+/** Payload for the `onTabBarLayout` event emitted when the tab bar height changes. */
+typedef struct {
+  /** Height of the tab bar, including the bottom safe area inset. */
+  double height;
+} OnTabBarLayoutPayload;
+
 @interface RNSTabsHostEventEmitter : NSObject
 
 /** Emits `onTabSelected` event to JS. Returns YES if the event was dispatched successfully. */
@@ -63,6 +69,9 @@ typedef struct {
 
 /** Emits `onMoreTabSelected` event to JS. Returns YES if the event was dispatched successfully. */
 - (BOOL)emitOnMoreTabSelected:(OnMoreTabSelectedPayload)payload;
+
+/** Emits `onTabBarLayout` event to JS. Returns YES if the event was dispatched successfully. */
+- (BOOL)emitOnTabBarLayout:(OnTabBarLayoutPayload)payload;
 
 @end
 
