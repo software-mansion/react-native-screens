@@ -14,6 +14,7 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   UIPercentDrivenInteractiveTransition *_Nullable _transition;
   // A stack change during a swipe without animation applies at once, so the release pops only if this is still on top.
   __weak UIViewController *_Nullable _screenPoppedOnRelease;
+  CGFloat _fractionAtBegan;
 }
 
 - (instancetype)initWithNavigationController:(RNSStackNavigationController *)navigationController
@@ -29,6 +30,12 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   switch (recognizer.state) {
     case UIGestureRecognizerStateBegan: {
       _screenPoppedOnRelease = nil;
+      _fractionAtBegan = 0;
+      if (_transition != nil && [_navigationController isCancelledSwipePopCustom]) {
+        [self continueCancelledTransition];
+        break;
+      }
+      _transition = nil;
       if ([_navigationController isSwipePopStatic]) {
         _screenPoppedOnRelease = _navigationController.topViewController;
         break;
@@ -38,15 +45,17 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
       // A pop UIKit refused or played on its own leaves nothing to drive.
       if (!_navigationController.transitionCoordinator.isInteractive) {
         _transition = nil;
+      } else {
+        [self keepTransitionUntilItEnds];
       }
       break;
     }
     case UIGestureRecognizerStateChanged:
-      [_transition updateInteractiveTransition:[self fractionOfWidth:recognizer.translationTowardsPop]];
+      [_transition updateInteractiveTransition:[self fractionForDistanceSinceBegan:recognizer.translationTowardsPop]];
       break;
     case UIGestureRecognizerStateEnded: {
       // The release rule counts the recognizer's travel, not the translation the screen follows.
-      CGFloat fraction = [self fractionOfWidth:recognizer.travelTowardsPop];
+      CGFloat fraction = [self fractionForDistanceSinceBegan:recognizer.travelTowardsPop];
       CGFloat velocity = recognizer.velocityTowardsPop;
       BOOL finish = [self shouldFinishAtFraction:fraction velocity:velocity];
       [self popScreenHeldUntilReleaseIfFinishing:finish];
@@ -62,6 +71,27 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   }
 }
 
+// A pop that a later swipe starts can store its transition before this completion runs.
+- (void)keepTransitionUntilItEnds
+{
+  __weak UIPercentDrivenInteractiveTransition *transition = _transition;
+  __weak auto weakSelf = self;
+  [_navigationController.transitionCoordinator
+      animateAlongsideTransition:nil
+                      completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                        auto strongSelf = weakSelf;
+                        if (strongSelf != nil && strongSelf->_transition == transition) {
+                          strongSelf->_transition = nil;
+                        }
+                      }];
+}
+
+- (void)continueCancelledTransition
+{
+  [_transition pauseInteractiveTransition];
+  _fractionAtBegan = _transition.percentComplete;
+}
+
 - (void)popScreenHeldUntilReleaseIfFinishing:(BOOL)finish
 {
   UIViewController *screen = _screenPoppedOnRelease;
@@ -74,9 +104,9 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
   }
 }
 
-- (CGFloat)fractionOfWidth:(CGFloat)distance
+- (CGFloat)fractionForDistanceSinceBegan:(CGFloat)distance
 {
-  return MIN(MAX(distance / [self width], 0), 1);
+  return MIN(MAX(_fractionAtBegan + distance / [self width], 0), 1);
 }
 
 - (CGFloat)width
@@ -97,7 +127,6 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
 - (void)settleFinishing:(BOOL)finish velocity:(CGFloat)velocity
 {
   UIPercentDrivenInteractiveTransition *transition = _transition;
-  _transition = nil;
   if (transition == nil) {
     return;
   }

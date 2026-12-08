@@ -11,8 +11,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * Target of the stack's own pop recognizers, edge and content. Pops the top screen when the swipe begins, drives that
- * pop's transition with the finger and settles it on release, one transition per swipe. A pop without animation
- * happens on release.
+ * pop's transition with the finger and settles it on release. A swipe during the slide-back after a short release
+ * continues that transition. A pop without animation happens on release.
  */
 @interface RNSStackInteractivePopDriver : NSObject
 

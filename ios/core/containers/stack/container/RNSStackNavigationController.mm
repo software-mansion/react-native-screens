@@ -412,6 +412,7 @@
     UIViewController *popped = [super popViewControllerAnimated:animated];
     if (popped != nil) {
       [self removeFromStackModelWhenSwipeCommits:static_cast<RNSStackScreenController *>(popped)];
+      [self updateNavigationBarVisibilityWhenSwipeContinuesPop];
     }
     return popped;
   }
@@ -466,10 +467,25 @@
   }
   __weak auto weakSelf = self;
   [coordinator notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> context) {
-    if (!context.isCancelled) {
+    // Also runs when a swipe continues the cancelled pop.
+    if (!context.isInteractive && !context.isCancelled) {
       [weakSelf removeFromStackModelUnlessFirst:screenController];
     }
   }];
+}
+
+- (void)updateNavigationBarVisibilityWhenSwipeContinuesPop
+{
+  __weak auto weakSelf = self;
+  [self.transitionCoordinator
+      notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+        // After a continued pop finishes, UIKit flips the bar's hidden state back, as it remembers the first
+        // release's cancel of the bar animation. A completion registered when the swipe continues runs after that
+        // flip (UIKit does not document this order).
+        if (context.isInteractive) {
+          [weakSelf updateNavigationBarVisibilityWhenTransitionEnds];
+        }
+      }];
 }
 
 - (void)removeFromStackModelUnlessFirst:(nonnull RNSStackScreenController *)screenController
@@ -556,6 +572,37 @@
   return self.transitionCoordinator != nil && _navigationControllerDelegate.transitionAnimator == nil;
 }
 
+- (nullable UIViewController *)screenOfCancelledSwipePop
+{
+  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  if (!coordinator.initiallyInteractive || coordinator.isInteractive || !coordinator.isCancelled) {
+    return nil;
+  }
+  // A nested stack gets its parent's coordinator while the parent transitions.
+  if ([coordinator viewControllerForKey:UITransitionContextToViewControllerKey] != self.topViewController) {
+    return nil;
+  }
+  return [coordinator viewControllerForKey:UITransitionContextFromViewControllerKey];
+}
+
+- (BOOL)isCancelledSwipePopCustom
+{
+  return _navigationControllerDelegate.transitionAnimator != nil && [self screenOfCancelledSwipePop] != nil;
+}
+
+- (void)updateNavigationBarVisibilityWhenTransitionEnds
+{
+  __weak auto weakSelf = self;
+  [self.transitionCoordinator animateAlongsideTransition:nil
+                                              completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                                                UIViewController *top = weakSelf.topViewController;
+                                                if ([top isKindOfClass:RNSStackScreenController.class]) {
+                                                  [static_cast<RNSStackScreenController *>(top).headerCoordinator
+                                                      updateNavigationBarVisibilityAnimated:NO];
+                                                }
+                                              }];
+}
+
 - (BOOL)isSwipePopCustom
 {
   return [self swipePopTransitionTimeline] != nil;
@@ -568,8 +615,7 @@
 
 - (nullable RNSStackAnimationTransitionTimeline *)swipePopTransitionTimeline
 {
-  // UIKit's list ends with the pair a swipe pops, also while a push or a programmatic pop runs (undocumented). During
-  // a cancelled swipe's slide-back the list lacks the swiped screen, so a second swipe is judged on the pair below.
+  // UIKit's list ends with the pair a swipe pops, also while a push or a programmatic pop runs (undocumented).
   NSArray<UIViewController *> *shown = self.viewControllers;
   if (shown.count < 2) {
     return nil;
