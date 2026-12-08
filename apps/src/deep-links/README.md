@@ -2,7 +2,7 @@
 
 FabricExample registers the `fabricexample` URL scheme on iOS and Android. A
 link opens one test screen as the app root, skipping the examples and scenario
-lists.
+lists. TVOSExample does not use deep links.
 
 - `fabricexample://scenario/<key>` opens the single-feature or
   component-integration scenario whose `scenarioDescription.key` is `<key>`.
@@ -18,9 +18,11 @@ lists.
   **Open examples list** button.
 - A launch without a URL behaves as before.
 - A JS reload (dev reload, or a setting that restarts the app such as RTL)
-  after a launch by link opens the launch link again, not the examples list:
-  React Native keeps returning it from `Linking.getInitialURL()`. Relaunch
-  the app without a URL to get back to the list.
+  opens the launch link again, as React Native keeps returning it from
+  `Linking.getInitialURL()`. After a launch without a URL it opens the
+  examples list, even if a link was opened while the app ran. To test a screen
+  that restarts the app, launch the app with its link. Relaunch the app
+  without a URL to get back to the list.
 
 The linked screen is the app root, not pushed onto a stack, as when its
 component is imported as `Example` in `apps/App.tsx`, so scenarios that must be

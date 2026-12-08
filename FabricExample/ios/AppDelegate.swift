@@ -53,8 +53,7 @@
 
     // A URL the app was launched with through the app delegate instead of the scene's
     // connection options. Detox does this for `launchApp({url})`. `SceneDelegate` passes it
-    // to React Native as the launch URL. Static, because Detox replaces
-    // `UIApplication.shared.delegate` with its own proxy object.
+    // to React Native as the launch URL.
     static private var launchURL: URL?
 
     // Returns the launch URL once: only the first scene was launched with it, a scene
