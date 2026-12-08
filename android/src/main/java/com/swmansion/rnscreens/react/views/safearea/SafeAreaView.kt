@@ -18,10 +18,8 @@ import com.facebook.react.views.view.ReactViewGroup
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.InsetType
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
-import com.swmansion.rnscreens.core.common.safearea.PositionInAncestor
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.WindowInsetsFrame
-import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
@@ -52,7 +50,7 @@ class SafeAreaView(
     private var shadowStateInsets: EdgeInsets = EdgeInsets.ZERO
 
     // What shadowStateInsets was last calculated from.
-    private var lastInsetsInputs: InsetsInputs? = null
+    private var lastSafeAreaGeometry: SafeAreaGeometry? = null
 
     private var needsInsetsUpdate = false
     private var stateWrapper: StateWrapper? = null
@@ -217,20 +215,19 @@ class SafeAreaView(
             return
         }
 
-        val inputs = readInsetsInputs()
-        if (inputs == lastInsetsInputs && !needsInsetsUpdate) {
+        val geometry = readSafeAreaGeometry()
+        if (geometry == lastSafeAreaGeometry && !needsInsetsUpdate) {
             return
         }
-        lastInsetsInputs = inputs
+        lastSafeAreaGeometry = geometry
 
-        val interfaceInsets =
-            inputs.positionInProvider?.let { providerInterfaceInsets.overlapping(it) } ?: providerInterfaceInsets
+        val interfaceInsets = geometry.overlappingInterfaceInsets()
         if (interfaceInsets != overlappingInterfaceInsets) {
             overlappingInterfaceInsets = interfaceInsets
             notifyInterfaceInsetsChangeListeners()
         }
 
-        val systemInsets = overlappingSystemInsets(inputs)
+        val systemInsets = geometry.overlappingSystemInsets()
         val insets =
             EdgeInsets.max(
                 if (insetType.containsInterface()) interfaceInsets else EdgeInsets.ZERO,
@@ -244,23 +241,14 @@ class SafeAreaView(
         }
     }
 
-    private fun readInsetsInputs() =
-        InsetsInputs(
+    private fun readSafeAreaGeometry() =
+        SafeAreaGeometry(
             providerInterfaceInsets,
             windowSystemInsets,
             positionInProvider = (provider.get() as? View)?.let { positionIn(it) },
             positionInFrame = windowInsetsFrame.get()?.let { positionIn(it) },
             positionInRoot = positionIn(rootView),
         )
-
-    private fun overlappingSystemInsets(inputs: InsetsInputs): EdgeInsets {
-        val insetsFromWindow =
-            inputs.positionInRoot?.let { windowSystemInsets.overlapping(it) } ?: windowSystemInsets
-        val positionInFrame = inputs.positionInFrame ?: return insetsFromWindow
-
-        // The frame can end outside the window. Then the insets are measured from its edges.
-        return EdgeInsets.min(insetsFromWindow, windowSystemInsets.overlapping(positionInFrame))
-    }
 
     private fun findAncestorWindowInsetsFrame(): View? {
         var ancestor = parent
@@ -330,14 +318,6 @@ class SafeAreaView(
         updateInsetsIfNeeded()
         return true
     }
-
-    private data class InsetsInputs(
-        val providerInterfaceInsets: EdgeInsets,
-        val windowSystemInsets: EdgeInsets,
-        val positionInProvider: PositionInAncestor?,
-        val positionInFrame: PositionInAncestor?,
-        val positionInRoot: PositionInAncestor?,
-    )
 
     companion object {
         const val TAG = "SafeAreaView"
