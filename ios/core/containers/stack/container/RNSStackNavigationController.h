@@ -76,6 +76,17 @@
 - (BOOL)isUIKitTransitionRunning;
 
 /**
+ * The screen whose back swipe was released short and is sliding back, or nil. UIKit's `viewControllers` lacks it
+ * until the slide-back ends.
+ */
+- (nullable UIViewController *)screenOfCancelledSwipePop;
+
+/**
+ * Whether that slide-back runs and the stack plays it itself.
+ */
+- (BOOL)isCancelledSwipePopCustom;
+
+/**
  * Whether the pop of the two screens a back swipe would pop now is a transition the stack plays itself.
  */
 - (BOOL)isSwipePopCustom;

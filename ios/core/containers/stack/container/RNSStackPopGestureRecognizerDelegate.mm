@@ -45,22 +45,19 @@
 - (BOOL)isPopAllowedWithGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
 {
   RNSStackNavigationController *navigationController = _navigationController;
+  // A swipe during a cancelled swipe's slide-back continues that pop, so it is judged on the swiped screen.
+  UIViewController *cancelledScreen = [navigationController screenOfCancelledSwipePop];
   // Read from UIKit, not from the stack model: a push queued behind a running transition makes the
   // model longer than the stack the recognizer pops. Unlike UIKit's delegate, allows a swipe with the
   // bar hidden.
-  if (navigationController.viewControllers.count <= 1) {
+  if (navigationController.viewControllers.count + (cancelledScreen != nil ? 1 : 0) <= 1) {
     return NO;
   }
   // Read for every swipe, so a prop change applies to the next one. The top screen comes from UIKit for the reason
   // above.
-  id<RNSStackContainerItemConfigProviding> topConfig = [self topScreenConfigProvider];
-  if (topConfig != nil) {
-    if (!topConfig.backGestureEnabled) {
-      return NO;
-    }
-    if (!topConfig.fullScreenBackGestureEnabled && [self isContentPopGestureRecognizer:gestureRecognizer]) {
-      return NO;
-    }
+  if (![self isPopAllowedByScreen:cancelledScreen ?: navigationController.topViewController
+            withGestureRecognizer:gestureRecognizer]) {
+    return NO;
   }
   // While UIKit plays its own transition the swipe stays UIKit's (undocumented): from iOS 26 only UIKit's recognizer
   // continues a cancelled swipe, and UIKit finishes the transition inside the swipe's pop call, where a waiting change
@@ -71,6 +68,13 @@
     }
     // Below iOS 26 the pop a swipe issues now is queued and never follows the finger, and an early release leaves the
     // app unresponsive.
+    return NO;
+  }
+  if ([navigationController isCancelledSwipePopCustom]) {
+    // Below iOS 26 UIKit takes no touch during its own slide-back.
+    if (@available(iOS 26.0, *)) {
+      return [self isCustomTransitionPopGestureRecognizer:gestureRecognizer];
+    }
     return NO;
   }
   // The stack's recognizers drive the pop of a screen whose transition the stack plays itself, and UIKit's play
@@ -91,13 +95,20 @@
   return NO;
 }
 
-// Nil when the top is not a stack screen or its view is gone; the gate then allows the swipe.
-- (nullable id<RNSStackContainerItemConfigProviding>)topScreenConfigProvider
+// A screen that is not a stack screen, or whose view is gone, allows the swipe.
+- (BOOL)isPopAllowedByScreen:(nullable UIViewController *)screen
+       withGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
 {
-  UIViewController *top = _navigationController.topViewController;
-  return [top isKindOfClass:RNSStackScreenController.class]
-      ? static_cast<RNSStackScreenController *>(top).configProvider
+  id<RNSStackContainerItemConfigProviding> config = [screen isKindOfClass:RNSStackScreenController.class]
+      ? static_cast<RNSStackScreenController *>(screen).configProvider
       : nil;
+  if (config == nil) {
+    return YES;
+  }
+  if (!config.backGestureEnabled) {
+    return NO;
+  }
+  return config.fullScreenBackGestureEnabled || ![self isContentPopGestureRecognizer:gestureRecognizer];
 }
 
 - (BOOL)isEdgePopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
