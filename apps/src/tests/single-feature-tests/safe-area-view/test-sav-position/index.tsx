@@ -130,7 +130,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
   },
 ];
 
-function TestSavPositionAndroid() {
+function TestSavPosition() {
   const [container, setContainer] = useState<Container>('none');
   const toggleContainer = () =>
     setContainer(current => (current === 'none' ? 'Tabs' : 'none'));
@@ -146,7 +146,7 @@ function TestSavPositionAndroid() {
   );
 }
 
-export default createScenario(TestSavPositionAndroid, scenarioDescription);
+export default createScenario(TestSavPosition, scenarioDescription);
 
 const styles = StyleSheet.create({
   container: {

@@ -5,20 +5,20 @@ import type { ScenarioGroup } from '@apps/tests/shared/helpers';
 import TestSavEdges from './test-sav-edges';
 import TestSavNested from './test-sav-nested';
 import TestSavLateMountAndroid from './test-sav-late-mount-android';
-import TestSavPositionAndroid from './test-sav-position-android';
+import TestSavPosition from './test-sav-position';
 
 // Scenario entry-point components — each scenario's default export re-exported
 // under a name for direct rendering (e.g. from App.tsx or e2e harnesses).
 export { default as TestSavEdges } from './test-sav-edges';
 export { default as TestSavNested } from './test-sav-nested';
 export { default as TestSavLateMountAndroid } from './test-sav-late-mount-android';
-export { default as TestSavPositionAndroid } from './test-sav-position-android';
+export { default as TestSavPosition } from './test-sav-position';
 
 const scenarios = {
   TestSavEdges,
   TestSavNested,
   TestSavLateMountAndroid,
-  TestSavPositionAndroid,
+  TestSavPosition,
 };
 
 const SafeAreaViewScenarioGroup: ScenarioGroup<keyof typeof scenarios> = {
