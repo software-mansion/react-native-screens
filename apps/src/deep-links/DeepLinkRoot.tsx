@@ -1,12 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  Button,
-  Linking,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { Linking, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { GestureDetectorProvider } from 'react-native-screens/gesture-handler';
 import { DarkColors, LightColors } from '@apps/shared/styling';
@@ -32,13 +25,7 @@ function DeepLinkScreen({
 }
 
 // Makes a typo in a link visible: FabricExample hides LogBox warnings.
-function DeepLinkError({
-  message,
-  onOpenList,
-}: {
-  message: string;
-  onOpenList: () => void;
-}) {
+function DeepLinkError({ message }: { message: string }) {
   const colors = useColorScheme() === 'dark' ? DarkColors : LightColors;
   return (
     <View
@@ -50,11 +37,6 @@ function DeepLinkError({
       <Text style={{ color: colors.text }} testID="deep-link-error-message">
         {message}
       </Text>
-      <Button
-        title="Open examples list"
-        onPress={onOpenList}
-        testID="deep-link-error-open-examples-list"
-      />
     </View>
   );
 }
@@ -119,18 +101,7 @@ export function DeepLinkRoot({
     case 'screen':
       return <DeepLinkScreen key={id} component={resolution.component} />;
     case 'error':
-      return (
-        <DeepLinkError
-          message={resolution.message}
-          onOpenList={() =>
-            setState({
-              status: 'resolved',
-              resolution: { type: 'examples-list' },
-              id: nextId.current++,
-            })
-          }
-        />
-      );
+      return <DeepLinkError message={resolution.message} />;
     case 'examples-list':
       return <Fallback key={id} />;
   }

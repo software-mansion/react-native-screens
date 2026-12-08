@@ -4,13 +4,13 @@ import { describeIfAndroid } from '@e2e/framework/platform';
 const EXAMPLES_HEADER_ID = 'root-screen-examples-header';
 const ERROR_ID = 'deep-link-error';
 const ERROR_MESSAGE_ID = 'deep-link-error-message';
-const ERROR_OPEN_LIST_ID = 'deep-link-error-open-examples-list';
 
-// A cross-platform scenario and an issue test, each with a testID on its first screen.
+// A cross-platform scenario and issue test, each with a testID on its first screen
+// that no other test screen uses.
 const SCENARIO_URL = 'fabricexample://scenario/test-tabs-lifecycle-events';
 const SCENARIO_CONTENT_ID = 'tabContent-TabA';
-const ISSUE_URL = 'fabricexample://issue/Test4090';
-const ISSUE_CONTENT_ID = 'home-open-form-sheet';
+const ISSUE_URL = 'fabricexample://issue/Test432';
+const ISSUE_CONTENT_ID = 'home-button-go-to-info';
 
 describe('Deep links', () => {
   it('should open a scenario from the launch link', async () => {
@@ -32,11 +32,6 @@ describe('Deep links', () => {
     await expect(element(by.id(ERROR_MESSAGE_ID))).toHaveText(
       'No issue named "NoSuchTest".',
     );
-  });
-
-  it('should open the examples list from the error screen', async () => {
-    await element(by.id(ERROR_OPEN_LIST_ID)).tap();
-    await expect(element(by.id(EXAMPLES_HEADER_ID))).toBeVisible();
   });
 });
 

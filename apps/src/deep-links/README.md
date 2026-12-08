@@ -14,8 +14,8 @@ lists. TVOSExample does not use deep links.
 - A link received while the app runs replaces the root and remounts it.
   Opening the same link again starts the screen from a clean state.
 - An unknown key or name, or a URL in another format, shows a "Cannot open
-  deep link" screen (`testID` `deep-link-error`) with the reason and an
-  **Open examples list** button.
+  deep link" screen (`testID` `deep-link-error`) with the reason. Open
+  another link or relaunch the app without a URL to leave it.
 - A launch without a URL behaves as before.
 - A JS reload (dev reload, or a setting that restarts the app such as RTL)
   opens the launch link again, as React Native keeps returning it from
