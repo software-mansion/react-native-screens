@@ -156,6 +156,7 @@ second, then lift the finger.
          directly to its left.
 
 5. Tap "Remove Item 3", toggle "Item 1 on the leading side", "Large custom views"
-   and "Reversed order" off, then toggle "Custom view" of Item 1 and Item 2 off.
+   and "Reversed order" off, toggle "Custom view" of Item 1 and Item 2 off, then
+   set "Title" of Item 1 to `foo`.
 
    - [ ] The header shows the items "Foo 2" and "Foo 1".
