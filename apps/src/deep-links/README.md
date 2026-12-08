@@ -63,9 +63,9 @@ A raw `tool:` step ends the `launch:` pin of runner-tree reads (they go back
 to auto-detecting the frontmost app), so gate the first interaction on an
 element of the target screen.
 
-On iOS, the first custom-scheme link opened on a simulator can show an
-"Open in “FabricExample”?" system prompt. Tap **Open** once; the simulator
-remembers the answer, including across app reinstalls.
+On iOS, a link opened on a running simulator (Argent `open-url`, `simctl
+openurl`) can show an "Open in “FabricExample”?" system prompt; tap **Open**.
+Detox launch links (`launchApp({ url })`) do not show it.
 
 ## Detox
 
