@@ -58,7 +58,7 @@
   _popGestureRecognizerDelegate = [[RNSStackPopGestureRecognizerDelegate alloc] initWithNavigationController:self];
 #endif // !TARGET_OS_TV
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
-  if (@available(iOS 17.0, *)) {
+  if (@available(iOS 17.0, tvOS 17.0, *)) {
     [self registerForTraitChanges:@[ UITraitLayoutDirection.class ]
                        withAction:@selector(updateViewSemanticContentAttribute)];
   }
@@ -118,7 +118,7 @@
 {
   _layoutDirection = layoutDirection;
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
-  if (@available(iOS 17.0, *)) {
+  if (@available(iOS 17.0, tvOS 17.0, *)) {
     // Assigning `Unspecified` installs an override that views resolve against the app direction, not the parent's;
     // removing it restores inheritance. See https://developer.apple.com/videos/play/wwdc2023/10057/.
     if (layoutDirection == UITraitEnvironmentLayoutDirectionUnspecified) {
@@ -149,7 +149,7 @@
   [super traitCollectionDidChange:previousTraitCollection];
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
   // From iOS 17 the trait change registration in `initState` covers this.
-  if (@available(iOS 17.0, *)) {
+  if (@available(iOS 17.0, tvOS 17.0, *)) {
     return;
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
