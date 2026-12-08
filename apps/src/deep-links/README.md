@@ -2,13 +2,18 @@
 
 FabricExample registers the `fabricexample` URL scheme on iOS and Android. A
 link opens one test screen as the app root, skipping the examples and scenario
-lists. TVOSExample does not use deep links.
+lists. TVOSExample does not use deep links. The code lives in `apps/`, next to
+the test registry it looks the screens up in.
+
+Links:
 
 - `fabricexample://scenario/<key>` opens the single-feature or
   component-integration scenario whose `scenarioDescription.key` is `<key>`.
 - `fabricexample://issue/<name>` opens the issue test exported as `<name>`
   from `apps/src/tests/issue-tests`, e.g. `Test42`.
 - `fabricexample://` opens the examples list.
+
+Behaviour:
 
 - A link works both as the launch URL and while the app is running.
 - A link received while the app runs replaces the root and remounts it.
@@ -40,6 +45,9 @@ the Screens light or dark theme.
 Use the scheme in lowercase. iOS also opens the app for `FabricExample://`,
 and the app accepts it, but Android matches the scheme case-sensitively and
 does not. Scenario keys and issue test names are case-sensitive.
+
+On Android, a link opens from `adb`, Detox and Argent, but not from a web page
+in a browser.
 
 ## Argent
 

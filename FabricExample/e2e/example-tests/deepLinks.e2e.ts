@@ -46,5 +46,6 @@ describeIfAndroid('Deep links: link opened while the app runs', () => {
     await expect(element(by.id(EXAMPLES_HEADER_ID))).toBeVisible();
     await device.openURL({ url: ISSUE_URL });
     await expect(element(by.id(ISSUE_CONTENT_ID))).toBeVisible();
+    await expect(element(by.id(EXAMPLES_HEADER_ID))).not.toExist();
   });
 });

@@ -4,7 +4,6 @@ import type { Scenario } from '../tests/shared/helpers';
 
 const DEEP_LINK_SCHEME = 'fabricexample';
 
-// iOS opens the app for `FabricExample://` too, so the scheme ignores case.
 const SCHEME_PREFIX = `${DEEP_LINK_SCHEME}://`;
 const PATH_REGEX = /^(?<kind>scenario|issue)\/(?<name>[^/?#]+)\/?(?:[?#].*)?$/;
 
@@ -37,6 +36,7 @@ export function resolveDeepLink(
     return { type: 'examples-list' };
   }
 
+  // iOS opens the app for `FabricExample://` too, so the scheme ignores case.
   const hasScheme =
     url.slice(0, SCHEME_PREFIX.length).toLowerCase() === SCHEME_PREFIX;
   const path = url.slice(SCHEME_PREFIX.length);
