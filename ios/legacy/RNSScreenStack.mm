@@ -758,6 +758,33 @@ RNS_IGNORE_SUPER_CALL_END
   finish();
 }
 
+// UIKit cancels a navigation transition that is not interactive when an
+// interface rotation starts before the transition has locked the
+// orientation, e.g. an app-wide orientation lock that the outgoing screen
+// releases as it unmounts. After a cancelled replace or pop the controller
+// keeps the screen React removed, and nothing reports it, so the stack stays
+// apart from the React children until some later update happens to arrive.
+// Sync again once the cancelled transition is over. A cancelled push needs
+// none of this: UIKit takes the incoming screen off the stack and it is
+// reported dismissed, so React drops it too.
+- (void)updateContainerIfTransitionCancelled
+{
+  id<UIViewControllerTransitionCoordinator> coordinator = _controller.transitionCoordinator;
+  if (coordinator == nil) {
+    return;
+  }
+  __weak RNSScreenStackView *weakSelf = self;
+  [coordinator animateAlongsideTransition:nil
+                               completion:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+                                 if (!context.isCancelled) {
+                                   return;
+                                 }
+                                 dispatch_async(dispatch_get_main_queue(), ^{
+                                   [weakSelf updateContainer];
+                                 });
+                               }];
+}
+
 - (void)setPushViewControllers:(NSArray<UIViewController *> *)controllers
 {
   // when there is no change we return immediately
@@ -818,6 +845,7 @@ RNS_IGNORE_SUPER_CALL_END
         // either, so we need to turn off animations, when the view is not yet mounted, but it will appear after the
         // transition of previous replacement.
         [_controller setViewControllers:controllers animated:previousTop.view.window != nil];
+        [self updateContainerIfTransitionCancelled];
       } else {
         // last top controller is no longer on stack
         // in this case we set the controllers stack to the new list with
@@ -835,6 +863,7 @@ RNS_IGNORE_SUPER_CALL_END
 
         [_controller setViewControllers:newControllers animated:NO];
         [_controller popViewControllerAnimated:YES];
+        [self updateContainerIfTransitionCancelled];
       }
     } else if (![_controller.viewControllers containsObject:top]) {
       // new top controller is not on the stack
