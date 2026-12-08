@@ -20,22 +20,18 @@ const KEY_SUFFIXES = [
 
 type KeySuffix = (typeof KEY_SUFFIXES)[number];
 
-const SPACING_KEYS = {
-  padding: new Set<string>(KEY_SUFFIXES.map(suffix => 'padding' + suffix)),
-  margin: new Set<string>(KEY_SUFFIXES.map(suffix => 'margin' + suffix)),
-};
+const PADDING_KEYS = new Set<string>(
+  KEY_SUFFIXES.map(suffix => 'padding' + suffix),
+);
 
 /**
- * Flattens a style and rewrites its padding (or margin) to the keys the native
- * side reads: `Top`, `Bottom`, `Start`, `End`, `Left`, `Right` and
- * `Horizontal`, with the precedence React Native gives to the keys.
+ * Flattens a style and rewrites its padding to the keys the native side reads:
+ * `Top`, `Bottom`, `Start`, `End`, `Left`, `Right` and `Horizontal`, with the
+ * precedence React Native gives to the keys.
  */
-export function resolveSpacingPerEdge(
-  style: StyleProp<ViewStyle>,
-  property: 'padding' | 'margin',
-): ViewStyle {
+export function resolvePaddingPerEdge(style: StyleProp<ViewStyle>): ViewStyle {
   const source = (StyleSheet.flatten(style) ?? {}) as Record<string, unknown>;
-  const value = (suffix: KeySuffix) => source[property + suffix] ?? undefined;
+  const value = (suffix: KeySuffix) => source['padding' + suffix] ?? undefined;
 
   const all = value('');
   const vertical = value('Block') ?? value('Vertical') ?? all;
@@ -43,19 +39,18 @@ export function resolveSpacingPerEdge(
 
   const result: Record<string, unknown> = {};
   for (const [key, keyValue] of Object.entries(source)) {
-    if (!SPACING_KEYS[property].has(key)) {
+    if (!PADDING_KEYS.has(key)) {
       result[key] = keyValue;
     }
   }
 
-  result[property + 'Top'] = value('Top') ?? value('BlockStart') ?? vertical;
-  result[property + 'Bottom'] =
-    value('Bottom') ?? value('BlockEnd') ?? vertical;
-  result[property + 'Start'] = value('InlineStart') ?? value('Start');
-  result[property + 'End'] = value('InlineEnd') ?? value('End');
-  result[property + 'Left'] = value('Left');
-  result[property + 'Right'] = value('Right');
-  result[property + 'Horizontal'] = horizontal;
+  result.paddingTop = value('Top') ?? value('BlockStart') ?? vertical;
+  result.paddingBottom = value('Bottom') ?? value('BlockEnd') ?? vertical;
+  result.paddingStart = value('InlineStart') ?? value('Start');
+  result.paddingEnd = value('InlineEnd') ?? value('End');
+  result.paddingLeft = value('Left');
+  result.paddingRight = value('Right');
+  result.paddingHorizontal = horizontal;
 
   return result as ViewStyle;
 }
