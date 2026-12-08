@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.legacy.stack.views
 
+import android.view.View
 import com.swmansion.rnscreens.legacy.ScreenStack
 import java.util.Collections
 
@@ -43,5 +44,31 @@ internal class ReverseOrder : ChildrenDrawingOrderStrategyBase() {
         }
 
         drawingOperations.reverse()
+    }
+}
+
+/**
+ * Draws the disappearing children below all other children. The order of the other children
+ * does not change.
+ *
+ * `ViewGroup` draws the disappearing children (removed views with a running animation) after all
+ * other children, in the reverse order of their removal. This strategy moves them to the start
+ * of the list and draws them in the order of their removal.
+ */
+internal class DrawDisappearingFirst(
+    private val disappearingChildren: List<View>,
+) : ChildrenDrawingOrderStrategyBase() {
+    override fun apply(drawingOperations: MutableList<ScreenStack.DrawingOp>) {
+        if (!isEnabled()) {
+            return
+        }
+
+        val disappearingCount = drawingOperations.takeLastWhile { it.child in disappearingChildren }.size
+        if (disappearingCount == 0) {
+            return
+        }
+
+        drawingOperations.reverse()
+        drawingOperations.subList(disappearingCount, drawingOperations.size).reverse()
     }
 }
