@@ -773,19 +773,26 @@ RNS_IGNORE_SUPER_CALL_END
         // Check if the presenting controller has presented modals that need to be dismissed
         UIViewController *modalPresentedByController = presentingController.presentedViewController;
         if (modalPresentedByController != nil && [_presentedModals containsObject:modalPresentedByController]) {
-          if (modalPresentedByController.isBeingDismissed) {
-            [[modalPresentedByController transitionCoordinator]
-                animateAlongsideTransition:nil
-                                completion:^(id<UIViewControllerTransitionCoordinatorContext> _) {
-                                  finish();
-                                }];
-            return;
-          }
           // The presenting controller has presented one of our modals
           // We need to dismiss it before presenting new ones
           const BOOL modalPrefersAnimation =
               static_cast<RNSScreen *>(modalPresentedByController).screenView.stackAnimation !=
               RNSScreenStackAnimationNone;
+          if (modalPresentedByController.isBeingDismissed) {
+            [[modalPresentedByController transitionCoordinator]
+                animateAlongsideTransition:nil
+                                completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                                  // A cancelled interactive dismissal leaves the modal presented
+                                  if (context.isCancelled &&
+                                      modalPresentedByController.presentingViewController != nil) {
+                                    [presentingController dismissViewControllerAnimated:modalPrefersAnimation
+                                                                             completion:finish];
+                                    return;
+                                  }
+                                  finish();
+                                }];
+            return;
+          }
           [presentingController dismissViewControllerAnimated:modalPrefersAnimation completion:finish];
           return;
         }
