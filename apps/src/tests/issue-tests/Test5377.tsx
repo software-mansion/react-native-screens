@@ -32,6 +32,27 @@ function StackInTab() {
   const headerConfig = useMemo<ScreenStackHeaderConfigProps>(
     () => ({
       title: 'Axis behavior',
+      // Mixed with the custom items, as react-navigation's `unstable_header*Items` do.
+      headerLeftBarButtonItems: [
+        {
+          type: 'button',
+          index: 1,
+          title: 'Left',
+          icon: { type: 'sfSymbol', name: 'star' },
+          axisBehavior,
+          onPress: () => {},
+        },
+      ],
+      headerRightBarButtonItems: [
+        {
+          type: 'button',
+          index: 1,
+          title: 'Right',
+          icon: { type: 'sfSymbol', name: 'heart' },
+          axisBehavior,
+          onPress: () => {},
+        },
+      ],
       children: (
         <>
           <ScreenStackHeaderLeftView axisBehavior={axisBehavior}>
