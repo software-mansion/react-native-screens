@@ -15,6 +15,9 @@ lists. TVOSExample does not use deep links.
   Opening the same link again remounts the screen, including screens it
   presented, such as a modal or a form sheet. App-wide settings, such as RTL
   or the device orientation, stay as they were.
+- On iPad with several windows, a link opened while the app runs replaces the
+  screen in every window: React Native sends it to all of them. A launch link
+  opens only in the first window.
 - An unknown key or name, or a URL in another format, shows a "Cannot open
   deep link" screen (`testID` `deep-link-error`) with the reason. Open
   another link or relaunch the app without a URL to leave it.
