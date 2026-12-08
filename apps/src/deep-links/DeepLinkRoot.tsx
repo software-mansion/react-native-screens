@@ -50,7 +50,11 @@ function DeepLinkError({
       <Text style={{ color: colors.text }} testID="deep-link-error-message">
         {message}
       </Text>
-      <Button title="Open examples list" onPress={onOpenList} />
+      <Button
+        title="Open examples list"
+        onPress={onOpenList}
+        testID="deep-link-error-open-examples-list"
+      />
     </View>
   );
 }

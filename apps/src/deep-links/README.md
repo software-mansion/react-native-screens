@@ -77,6 +77,8 @@ default build) React Native accepts URLs from the scene delegate only, so the
 link never reaches JS. Relaunch with `launchApp({ newInstance: true, url })`
 instead.
 
+`FabricExample/e2e/example-tests/deepLinks.e2e.ts` covers these cases.
+
 ## By hand
 
 ```sh
