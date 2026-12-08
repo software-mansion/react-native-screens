@@ -244,8 +244,7 @@ export interface TabsScreenPropsAndroid {
    * Specifies the icon for the tab bar item.
    *
    * @remarks
-   * The `type` field selects the kind of the icon, see
-   * {@link TabsScreenIconAndroid}.
+   * The `type` field selects the kind of the icon.
    *
    * If no {@link TabsScreenPropsAndroid.selectedIcon | selectedIcon} is
    * provided, this icon will also be used as the selected state icon.

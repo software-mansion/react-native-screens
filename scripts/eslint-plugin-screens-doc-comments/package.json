@@ -1,0 +1,8 @@
+{
+  "name": "@swmansion/eslint-plugin-screens-doc-comments",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Checks the doc comments of the public API against RFC-1947 and RFC-1960.",
+  "type": "module",
+  "main": "index.ts"
+}

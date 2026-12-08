@@ -4028,6 +4028,12 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@swmansion/eslint-plugin-screens-doc-comments@link:./scripts/eslint-plugin-screens-doc-comments::locator=react-native-screens%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@swmansion/eslint-plugin-screens-doc-comments@link:./scripts/eslint-plugin-screens-doc-comments::locator=react-native-screens%40workspace%3A."
+  languageName: node
+  linkType: soft
+
 "@szmarczak/http-timer@npm:^5.0.1":
   version: 5.0.1
   resolution: "@szmarczak/http-timer@npm:5.0.1"
@@ -4552,7 +4558,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/utils@npm:6.21.0":
+"@typescript-eslint/utils@npm:6.21.0, @typescript-eslint/utils@npm:^6.5.0":
   version: 6.21.0
   resolution: "@typescript-eslint/utils@npm:6.21.0"
   dependencies:
@@ -13636,15 +13642,18 @@ __metadata:
     "@react-native/typescript-config": "npm:0.89.0-rc.0"
     "@react-navigation/native": "npm:^5.8.0"
     "@react-navigation/stack": "npm:^5.10.0"
+    "@swmansion/eslint-plugin-screens-doc-comments": "link:./scripts/eslint-plugin-screens-doc-comments"
     "@types/jest": "npm:^29.5.13"
     "@types/react": "npm:^19.2.0"
     "@types/react-test-renderer": "npm:^19.1.0"
     "@types/shelljs": "npm:^0"
     "@typescript-eslint/eslint-plugin": "npm:^6.5.0"
     "@typescript-eslint/parser": "npm:^6.5.0"
+    "@typescript-eslint/utils": "npm:^6.5.0"
     eslint: "npm:^8.56.0"
     eslint-config-prettier: "npm:^8.10.0"
     eslint-config-standard: "npm:^17.1.0"
+    eslint-plugin-eslint-comments: "npm:^3.2.0"
     eslint-plugin-ft-flow: "npm:^3.0.11"
     eslint-plugin-import: "npm:^2.28.1"
     eslint-plugin-jest: "npm:^27.9.0"

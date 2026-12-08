@@ -304,10 +304,9 @@ export interface TabsScreenPropsIOS {
    * Specifies the icon for the tab bar item.
    *
    * @remarks
-   * The `type` field selects the kind of the icon, see
-   * {@link TabsScreenIconIOS}. For an `'sfSymbol'` icon, if no system symbol
-   * matches the name, a custom symbol with that name from the app's asset
-   * catalog is used.
+   * The `type` field selects the kind of the icon. For an `'sfSymbol'` icon, if
+   * no system symbol matches the name, a custom symbol with that name from the
+   * app's asset catalog is used.
    *
    * If no {@link TabsScreenPropsIOS.selectedIcon | selectedIcon} is provided,
    * this icon will also be used as the selected state icon.
