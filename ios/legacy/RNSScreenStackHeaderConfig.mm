@@ -22,6 +22,7 @@
 #import "RNSConvert.h"
 #import "RNSDefines.h"
 #import "RNSScreen.h"
+#import "RNSScreenStackHeaderTitleContainerView.h"
 #import "RNSSearchBar.h"
 #import "UINavigationBar+RNSUtility.h"
 
@@ -766,7 +767,7 @@ RNS_IGNORE_SUPER_CALL_END
       }
       case RNSScreenStackHeaderSubviewTypeCenter:
       case RNSScreenStackHeaderSubviewTypeTitle: {
-        navitem.titleView = subview;
+        navitem.titleView = [subview titleViewForNavigationItem];
         break;
       }
       case RNSScreenStackHeaderSubviewTypeSearchBar: {
@@ -830,6 +831,12 @@ RNS_IGNORE_SUPER_CALL_END
                                                 withCurrentItems:navitem.leftBarButtonItems];
   navitem.rightBarButtonItems = [config barButtonItemsFromConfigs:config.headerRightBarButtonItems
                                                  withCurrentItems:navitem.rightBarButtonItems];
+
+  // Items of the navigation bar might have changed, so the space for a custom title has to be measured again. This has
+  // to be done after all of the items are set.
+  if ([navitem.titleView isKindOfClass:RNSScreenStackHeaderTitleContainerView.class]) {
+    [(RNSScreenStackHeaderTitleContainerView *)navitem.titleView setNeedsSlotMeasurement];
+  }
 
   // Setting navigation bar visibility is split to mitigate iOS 26 bug with bar button items
   // (setting nav bar visibility should be done after `navitem.*BarButtonItems`).
@@ -1117,7 +1124,13 @@ RNS_IGNORE_SUPER_CALL_END
       }
       case RNSScreenStackHeaderSubviewTypeCenter:
       case RNSScreenStackHeaderSubviewTypeTitle:
-        navitem.titleView = snapshot;
+        // The title is inside a container (see `RNSScreenStackHeaderTitleContainerView`), which keeps it in the space
+        // available for it, so we snapshot the container.
+        if (navitem.titleView != nil && childComponentView.superview == navitem.titleView) {
+          navitem.titleView = [navitem.titleView snapshotViewAfterScreenUpdates:NO];
+        } else {
+          navitem.titleView = snapshot;
+        }
         break;
       case RNSScreenStackHeaderSubviewTypeRight: {
         for (UIBarButtonItem *item in navitem.rightBarButtonItems) {
