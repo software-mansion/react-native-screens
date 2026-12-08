@@ -161,7 +161,7 @@ function buildHeaderConfig(
   trailingItemsReversed: boolean,
   menu1Leading: boolean,
 ): StackHeaderConfigProps {
-  const trailingItems: NonNullable<
+  const headerItems: NonNullable<
     StackHeaderConfigProps['ios']
   >['trailingItems'] = Array.from({ length: trailingItemsCount }).map(
     (_, i): StackHeaderItemIOS => ({
@@ -255,7 +255,7 @@ function buildHeaderConfig(
   );
 
   if (trailingItemsReversed) {
-    trailingItems.reverse();
+    headerItems.reverse();
   }
 
   // Leading and trailing items are separate lists, so moving "Menu 1" between them creates a new item view.
@@ -265,8 +265,8 @@ function buildHeaderConfig(
   return {
     title: 'Header Menu',
     ios: {
-      leadingItems: trailingItems.filter(isMovedItem),
-      trailingItems: trailingItems.filter(item => !isMovedItem(item)),
+      leadingItems: headerItems.filter(isMovedItem),
+      trailingItems: headerItems.filter(item => !isMovedItem(item)),
       titleMenu: {
         type: 'menu',
         id: 'title-menu',

@@ -133,8 +133,8 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   if ([childComponentView isKindOfClass:RNSStackHeaderItemComponentView.class]) {
     RNSStackHeaderItemComponentView *item = (RNSStackHeaderItemComponentView *)childComponentView;
     item.invalidationDelegate = self;
-    // A new view starts from the initial toggle state, also when it takes the id of an item removed in this transaction
-    // (e.g. an item moved between leading and trailing items). A view that is only moved keeps its state.
+    // The set compares views by pointer. React keeps the view of an item reordered within leading or trailing items,
+    // but creates a new one, which starts from the initial toggle state, when the item moves between them.
     if (![_childrenUnmountedInTransaction containsObject:item]) {
       [self.headerCoordinator resetTrackerForItemWithId:item.itemId];
     }

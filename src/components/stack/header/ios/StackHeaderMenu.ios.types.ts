@@ -80,7 +80,8 @@ export interface StackHeaderMenuItemIOS {
    * header item is removed and added again, which includes moving it between
    * `leadingItems` and `trailingItems`. A change of either `menu` or
    * `menuRepresentation` of a header item resets both of them. Everything
-   * else keeps it, e.g. navigating away and back or reordering header items.
+   * else keeps it, e.g. navigating away and back or reordering header items
+   * within `leadingItems` or `trailingItems`.
    * A reset does not trigger `onSelectionChange`.
    *
    * @defaultValue `false`
