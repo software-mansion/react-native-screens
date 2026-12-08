@@ -267,6 +267,9 @@ namespace react = facebook::react;
   NSMutableArray<RNSScreenView *> *_reactSubviews;
   BOOL _invalidated;
   BOOL _isFullWidthSwipingWithPanGesture; // used only for content swipe with RNSPanGestureRecognizer
+  // The screen that the swipe handled in `handleSwipe:` pops. Kept for the whole swipe, because once the pop starts,
+  // the navigation controller's top view controller is already the screen below.
+  __weak RNSScreenView *_screenPoppedBySwipe;
   RNSPercentDrivenInteractiveTransition *_interactionController;
   // Destination of a native pop that we cancel because a popped screen prevents its native dismissal.
   // Set in `navigationController:interactionControllerForAnimationController:` and cleared when the scheduled cancel
@@ -965,12 +968,40 @@ RNS_IGNORE_SUPER_CALL_END
   [[self rnscreens_findTouchHandlerInAncestorChain] rnscreens_cancelTouches];
 }
 
+// The screen that a back swipe starting now would pop.
+- (RNSScreenView *)topScreenForBackGesture
+{
+  RNSScreenView *topScreen = _reactSubviews.lastObject;
+
+  for (RNSScreenView *s in _reactSubviews.reverseObjectEnumerator) {
+    // Skip preloaded screens (state=RNSActivityStateInactive) that are on top and not yet navigated to
+    // The "real" top screen is the one with state=RNSActivityStateOnTop
+    if (s.activityState == RNSActivityStateOnTop) {
+      topScreen = s;
+      break;
+    }
+  }
+
+  // The swipe pops UIKit's top view controller, so that is the screen to ask. After a native pop,
+  // `_reactSubviews` keeps the popped screen until JS commits its removal, and a quick second swipe
+  // in that gap would otherwise be checked against the popped screen and pop the one below it,
+  // even when that one has `gestureEnabled: false`. A modal on top is presented rather than pushed,
+  // so it is not the top view controller: keep it, and the delegate refuses the swipe.
+  UIViewController *nativeTop = _controller.topViewController;
+  if (![topScreen isModal] && [nativeTop isKindOfClass:[RNSScreen class]] &&
+      ((RNSScreen *)nativeTop).screenView != nil) {
+    topScreen = ((RNSScreen *)nativeTop).screenView;
+  }
+
+  return topScreen;
+}
+
 - (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer
 {
   if (_disableSwipeBack) {
     return NO;
   }
-  RNSScreenView *topScreen = _reactSubviews.lastObject;
+  RNSScreenView *topScreen = [self topScreenForBackGesture];
 
   BOOL customAnimationOnSwipePropSetAndSelectedAnimationIsCustom =
       topScreen.customAnimationOnSwipe && [RNSScreenStackAnimator isCustomAnimation:topScreen.stackAnimation];
@@ -1067,7 +1098,10 @@ RNS_IGNORE_SUPER_CALL_END
 
 - (void)handleSwipe:(UIPanGestureRecognizer *)gestureRecognizer
 {
-  RNSScreenView *topScreen = _reactSubviews.lastObject;
+  if (gestureRecognizer.state == UIGestureRecognizerStateBegan) {
+    _screenPoppedBySwipe = [self topScreenForBackGesture];
+  }
+  RNSScreenView *topScreen = _screenPoppedBySwipe;
   float translation;
   float velocity;
   float distance;
@@ -1287,16 +1321,7 @@ RNS_IGNORE_SUPER_CALL_END
 // Be careful when adding another type of gesture recognizer.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceivePressOrTouchEvent:(NSObject *)event
 {
-  RNSScreenView *topScreen = _reactSubviews.lastObject;
-
-  for (RNSScreenView *s in _reactSubviews.reverseObjectEnumerator) {
-    // Skip preloaded screens (state=RNSActivityStateInactive) that are on top and not yet navigated to
-    // The "real" top screen is the one with state=RNSActivityStateOnTop
-    if (s.activityState == RNSActivityStateOnTop) {
-      topScreen = s;
-      break;
-    }
-  }
+  RNSScreenView *topScreen = [self topScreenForBackGesture];
 
   if (![topScreen isKindOfClass:[RNSScreenView class]] || !topScreen.gestureEnabled ||
       _controller.viewControllers.count < 2 || [topScreen isModal]) {
