@@ -25,13 +25,12 @@ function TestStackV4HeaderBarSafeAreaAdjustment() {
   return (
     <ScreenStack style={styles.container}>
       <Screen key="scroll" activityState={2} isNativeStack>
-        {/* SafeAreaView applies the top inset as a margin, so the area above
-            the yellow background is the inset it currently applies. */}
-        <SafeAreaView
-          mode="margin"
-          edges={{ top: 'additive' }}
-          style={styles.safeArea}>
-          <ScrollView contentInsetAdjustmentBehavior="never">
+        {/* SafeAreaView pads its top by the inset, so the area above the
+            yellow scroll view is the inset it currently applies. */}
+        <SafeAreaView edges={{ top: 'additive' }}>
+          <ScrollView
+            contentInsetAdjustmentBehavior="never"
+            style={styles.scrollView}>
             <SettingsPicker<HeaderSafeAreaAdjustment>
               label="safeAreaAdjustment"
               value={safeAreaAdjustment}
@@ -69,8 +68,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  safeArea: {
-    flex: 1,
+  scrollView: {
     backgroundColor: Colors.YellowLight100,
   },
   firstPicker: {
