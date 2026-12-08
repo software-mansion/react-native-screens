@@ -38,26 +38,14 @@
 # it), then bump the submodule pin here.
 requires: { platform: android }
 steps:
-  - echo: Restart FabricExample (in-memory tabs config resets); expect the root examples list
+  - echo: Restart FabricExample (in-memory tabs config resets); wait for the examples list, so the app is subscribed to links
   - launch: { android: com.fabricexample }
   - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
-  - await: { idle: true }
 
-  - echo: On the root examples list; scroll down to Single Feature Tests and open it
-  - scroll-to: { target: { id: root-screen-single-feature-tests }, direction: down }
-  - tap: { id: root-screen-single-feature-tests }
-  - await: { visible: { id: single-feature-tests-Tabs }, timeout: 10000 }
-  - await: { idle: true }
-
-  - echo: On the Single Feature Tests list; open the Tabs group
-  - tap: { id: single-feature-tests-Tabs }
-  - await: { visible: { id: test-tabs-simple-nav }, timeout: 10000 }
-  - await: { idle: true }
-
-  - echo: On the Tabs scenarios list; scroll down to Tab Bar Item Icon and open it
-  - scroll-to: { target: { id: test-tabs-item-icon }, direction: down }
-  - tap: { id: test-tabs-item-icon }
-  - await: { visible: { text: Drawable Resource }, timeout: 10000 }
+  - echo: Open Tab Bar Item Icon by deep link (apps/src/deep-links/README.md)
+  - tool: open-url
+    args: { url: 'fabricexample://scenario/test-tabs-item-icon' }
+  - await: { visible: { text: Drawable Resource }, timeout: 15000 }
   - await: { idle: true }
 
   # --- Default color settings 1: default selection and system colors ---
