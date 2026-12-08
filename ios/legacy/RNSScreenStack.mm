@@ -783,7 +783,10 @@ RNS_IGNORE_SUPER_CALL_END
           }
           // The presenting controller has presented one of our modals
           // We need to dismiss it before presenting new ones
-          [presentingController dismissViewControllerAnimated:YES completion:finish];
+          const BOOL modalPrefersAnimation =
+              static_cast<RNSScreen *>(modalPresentedByController).screenView.stackAnimation !=
+              RNSScreenStackAnimationNone;
+          [presentingController dismissViewControllerAnimated:modalPrefersAnimation completion:finish];
           return;
         }
       }
