@@ -15,7 +15,7 @@ internal class StackNavigationStateManager {
      * The items the container may put in the stack, whether they are in the stack or not. Their order carries no
      * meaning.
      */
-    private val items: MutableSet<StackContainerItem> = linkedSetOf()
+    private val items: MutableSet<StackContainerItem> = hashSetOf()
 
     fun addItem(item: StackContainerItem): Boolean = items.add(item)
 
