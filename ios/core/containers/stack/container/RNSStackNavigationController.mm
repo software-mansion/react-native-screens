@@ -412,7 +412,9 @@
     UIViewController *popped = [super popViewControllerAnimated:animated];
     if (popped != nil) {
       [self removeFromStackModelWhenSwipeCommits:static_cast<RNSStackScreenController *>(popped)];
+#if !TARGET_OS_TV
       [self updateNavigationBarVisibilityWhenSwipeContinuesPop];
+#endif // !TARGET_OS_TV
     }
     return popped;
   }
@@ -472,20 +474,6 @@
       [weakSelf removeFromStackModelUnlessFirst:screenController];
     }
   }];
-}
-
-- (void)updateNavigationBarVisibilityWhenSwipeContinuesPop
-{
-  __weak auto weakSelf = self;
-  [self.transitionCoordinator
-      notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> context) {
-        // After a continued pop finishes, UIKit flips the bar's hidden state back, as it remembers the first
-        // release's cancel of the bar animation. A completion registered when the swipe continues runs after that
-        // flip (UIKit does not document this order).
-        if (context.isInteractive) {
-          [weakSelf updateNavigationBarVisibilityWhenTransitionEnds];
-        }
-      }];
 }
 
 - (void)removeFromStackModelUnlessFirst:(nonnull RNSStackScreenController *)screenController
@@ -588,6 +576,20 @@
 - (BOOL)isCancelledSwipePopCustom
 {
   return _navigationControllerDelegate.transitionAnimator != nil && [self screenOfCancelledSwipePop] != nil;
+}
+
+- (void)updateNavigationBarVisibilityWhenSwipeContinuesPop
+{
+  __weak auto weakSelf = self;
+  [self.transitionCoordinator
+      notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+        // After a continued pop finishes, UIKit flips the bar's hidden state back, as it remembers the first
+        // release's cancel of the bar animation. A completion registered when the swipe continues runs after that
+        // flip (UIKit does not document this order).
+        if (context.isInteractive) {
+          [weakSelf updateNavigationBarVisibilityWhenTransitionEnds];
+        }
+      }];
 }
 
 - (void)updateNavigationBarVisibilityWhenTransitionEnds
