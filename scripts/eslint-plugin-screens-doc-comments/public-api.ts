@@ -9,11 +9,28 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-interface PublicApi {
+import {
+  isProperty,
+  memberOwner,
+  namedTypeOf,
+  propertyType,
+  resolveAlias,
+} from './ts-helpers.ts';
+
+export interface PublicApi {
   // A name maps to its symbols; more than one means two entries export
   // different declarations under that name.
   exports: Map<string, Set<ts.Symbol>>;
   declarations: Set<ts.Declaration>;
+  // The declarations behind the namespace keys, e.g. `TabsHost` in
+  // `Host: TabsHost`. TypeDoc would show their comments as the component's.
+  implementations: Set<ts.Declaration>;
+  namespaces: Set<ts.Declaration>;
+  // The namespace keys and the standalone components, e.g. `SafeAreaView`.
+  components: Set<ts.Declaration>;
+  // Maps a props type to its components, e.g. `TabsHostProps` to `Tabs.Host`.
+  componentsByPropsType: Map<ts.Symbol, Set<string>>;
+  props: Set<ts.Declaration>;
 }
 
 interface Manifest {
@@ -79,6 +96,13 @@ function isInScope(symbol: ts.Symbol, root: string): boolean {
   });
 }
 
+// Matches a constant with an object literal, e.g.
+// `export const Tabs = { Host: TabsHost, … }`.
+const isNamespaceObject = (declaration: ts.Declaration) =>
+  ts.isVariableDeclaration(declaration) &&
+  declaration.initializer !== undefined &&
+  ts.isObjectLiteralExpression(declaration.initializer);
+
 // The members the API reference lists, as the generator's `membersOf` reads
 // them: those of an interface, of an object type alias, of a namespace object
 // and of a property's inline object type. A property typed with a named type
@@ -95,18 +119,62 @@ function membersOf(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol[] {
   ) {
     return checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(symbol));
   }
-  const isInlineObjectProperty =
-    (ts.isPropertySignature(declaration) ||
-      ts.isPropertyDeclaration(declaration)) &&
-    declaration.type !== undefined &&
-    ts.isTypeLiteralNode(declaration.type);
-  const isNamespaceObject =
-    ts.isVariableDeclaration(declaration) &&
-    declaration.initializer !== undefined &&
-    ts.isObjectLiteralExpression(declaration.initializer);
-  return isInlineObjectProperty || isNamespaceObject
-    ? checker.getPropertiesOfType(checker.getTypeOfSymbol(symbol))
+  if (isNamespaceObject(declaration)) {
+    return checker.getPropertiesOfType(checker.getTypeOfSymbol(symbol));
+  }
+  const type = isProperty(declaration) ? propertyType(declaration) : undefined;
+  return type && ts.isTypeLiteralNode(type)
+    ? checker.getPropertiesOfType(checker.getTypeFromTypeNode(type))
     : [];
+}
+
+// Returns e.g. `TabsHost` for the key `Host: TabsHost`. The value can also be
+// a key of another object, as in `Column: SplitScreen.Column`.
+function keyValue(
+  checker: ts.TypeChecker,
+  declaration: ts.Declaration,
+): ts.Symbol | undefined {
+  let symbol: ts.Symbol | undefined;
+  if (ts.isShorthandPropertyAssignment(declaration)) {
+    symbol = checker.getShorthandAssignmentValueSymbol(declaration);
+  } else if (
+    ts.isPropertyAssignment(declaration) &&
+    (ts.isIdentifier(declaration.initializer) ||
+      ts.isPropertyAccessExpression(declaration.initializer))
+  ) {
+    symbol = checker.getSymbolAtLocation(declaration.initializer);
+  }
+  symbol = resolveAlias(checker, symbol);
+  const value = symbol?.valueDeclaration;
+  return value &&
+    (ts.isPropertyAssignment(value) || ts.isShorthandPropertyAssignment(value))
+    ? keyValue(checker, value)
+    : symbol;
+}
+
+function signaturesOf(
+  checker: ts.TypeChecker,
+  value: ts.Symbol,
+): ts.Signature[] {
+  const type = checker.getTypeOfSymbol(value);
+  return (type.isUnion() ? type.types : [type]).flatMap(part => [
+    ...part.getCallSignatures(),
+    ...part.getConstructSignatures(),
+  ]);
+}
+
+// Finds our types also when they are wrapped, e.g. `Readonly<XProps>`,
+// `PropsWithChildren<XProps>` or `XProps & { … }`.
+function propsTypesIn(type: ts.Type, root: string): ts.Symbol[] {
+  const named = [type.aliasSymbol, type.getSymbol()].find(
+    symbol => symbol && isInScope(symbol, root),
+  );
+  return named
+    ? [named]
+    : [
+        ...(type.aliasTypeArguments ?? []),
+        ...(type.isUnionOrIntersection() ? type.types : []),
+      ].flatMap(part => propsTypesIn(part, root));
 }
 
 export function publicApi(program: ts.Program): PublicApi {
@@ -117,19 +185,73 @@ export function publicApi(program: ts.Program): PublicApi {
 
   const root = libraryRoot(program);
   const checker = program.getTypeChecker();
-  const api: PublicApi = { exports: new Map(), declarations: new Set() };
+  const api: PublicApi = {
+    exports: new Map(),
+    declarations: new Set(),
+    implementations: new Set(),
+    namespaces: new Set(),
+    components: new Set(),
+    componentsByPropsType: new Map(),
+    props: new Set(),
+  };
+  const propsTypes = new Set<ts.Symbol>();
 
   const addDeclarations = (symbol: ts.Symbol) => {
-    if (!isInScope(symbol, root)) {
+    // `export * as X from` is declared by a whole file, which has no doc
+    // comment.
+    const declarations = (symbol.declarations ?? []).filter(
+      declaration => !ts.isSourceFile(declaration),
+    );
+    if (
+      !isInScope(symbol, root) ||
+      declarations.every(declaration => api.declarations.has(declaration))
+    ) {
       return;
     }
-    for (const declaration of symbol.declarations ?? []) {
-      if (api.declarations.has(declaration)) {
-        return;
-      }
-      api.declarations.add(declaration);
-    }
+    declarations.forEach(declaration => api.declarations.add(declaration));
     membersOf(checker, symbol).forEach(addDeclarations);
+  };
+
+  // Props also come from the bases of a props type (`TabsHostPropsBase`) and
+  // from the types of its `ios` and `android` keys.
+  const addPropsTypes = (symbol: ts.Symbol | undefined) => {
+    if (!symbol || !isInScope(symbol, root) || propsTypes.has(symbol)) {
+      return;
+    }
+    propsTypes.add(symbol);
+    const bases = (symbol.declarations ?? [])
+      .filter(ts.isInterfaceDeclaration)
+      .flatMap(declaration => declaration.heritageClauses ?? [])
+      .flatMap(clause => clause.types);
+    for (const { expression } of bases) {
+      addPropsTypes(
+        resolveAlias(checker, checker.getSymbolAtLocation(expression)),
+      );
+    }
+    for (const key of membersOf(checker, symbol)) {
+      const declaration = key.declarations?.[0];
+      if (declaration && (key.name === 'ios' || key.name === 'android')) {
+        addPropsTypes(namedTypeOf(checker, declaration));
+      }
+    }
+  };
+
+  const addComponent = (
+    declaration: ts.Declaration,
+    name: string,
+    value: ts.Symbol,
+  ) => {
+    api.components.add(declaration);
+    const ownPropsTypes = signaturesOf(checker, value)
+      .flatMap(signature => signature.parameters.slice(0, 1))
+      .flatMap(props => propsTypesIn(checker.getTypeOfSymbol(props), root));
+    for (const propsType of ownPropsTypes) {
+      addPropsTypes(propsType);
+      api.componentsByPropsType.set(
+        propsType,
+        (api.componentsByPropsType.get(propsType) ?? new Set()).add(name),
+      );
+    }
   };
 
   for (const entry of entryModules(root)) {
@@ -140,10 +262,7 @@ export function publicApi(program: ts.Program): PublicApi {
       throw new Error(`The package entry ${entry} is not a module`);
     }
     for (const exported of checker.getExportsOfModule(moduleSymbol)) {
-      const symbol =
-        exported.flags & ts.SymbolFlags.Alias
-          ? checker.getAliasedSymbol(exported)
-          : exported;
+      const symbol = resolveAlias(checker, exported);
       if (!isInScope(symbol, root)) {
         continue;
       }
@@ -154,6 +273,45 @@ export function publicApi(program: ts.Program): PublicApi {
       addDeclarations(symbol);
     }
   }
+
+  for (const [name, symbols] of api.exports) {
+    for (const symbol of symbols) {
+      const declaration = symbol.declarations?.[0];
+      if (!declaration || !(symbol.flags & ts.SymbolFlags.Value)) {
+        continue;
+      }
+      if (!isNamespaceObject(declaration)) {
+        // As in JSX, a component starts with a capital letter. Other values,
+        // e.g. hooks, are not components.
+        if (/^[A-Z]/.test(name) && signaturesOf(checker, symbol).length > 0) {
+          addComponent(declaration, name, symbol);
+        }
+        continue;
+      }
+      api.namespaces.add(declaration);
+      for (const key of membersOf(checker, symbol)) {
+        const keyDeclaration = key.declarations?.[0];
+        if (keyDeclaration) {
+          const value = keyValue(checker, keyDeclaration);
+          value?.declarations?.forEach(implementation =>
+            api.implementations.add(implementation),
+          );
+          // `Host: memo(TabsHost)` has no value symbol, but the key itself has
+          // the type of the component.
+          addComponent(keyDeclaration, `${name}.${key.name}`, value ?? key);
+        }
+      }
+    }
+  }
+
+  for (const declaration of api.declarations) {
+    const owner = memberOwner(declaration);
+    const ownerSymbol = owner && checker.getSymbolAtLocation(owner.name);
+    if (ownerSymbol && propsTypes.has(ownerSymbol)) {
+      api.props.add(declaration);
+    }
+  }
+
   apiByProgram.set(program, api);
   return api;
 }
