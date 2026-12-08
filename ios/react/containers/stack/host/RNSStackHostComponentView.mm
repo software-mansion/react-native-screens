@@ -174,7 +174,7 @@ namespace react = facebook::react;
   _didReceiveNavStateRequest = YES;
 
   [_stackNavigationController
-      setPendingNavigationStateUpdateRequest:
+      submitNavigationStateUpdateRequest:
           [RNSStackNavigationStateUpdateRequest
               requestWithStack:rnscreens::conversion::RNSNSStringArrayFromStdStringVector(request.stack)
                 baseProvenance:request.baseProvenance

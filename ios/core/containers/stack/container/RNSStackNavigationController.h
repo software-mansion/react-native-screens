@@ -101,7 +101,7 @@ NS_ASSUME_NONNULL_BEGIN
  * Stores a request to evaluate in the next `commitTransaction`, after the children of the same transaction are
  * mounted. Replaces a request that hasn't been evaluated yet.
  */
-- (void)setPendingNavigationStateUpdateRequest:(RNSStackNavigationStateUpdateRequest *)request;
+- (void)submitNavigationStateUpdateRequest:(RNSStackNavigationStateUpdateRequest *)request;
 
 /**
  * Whether a JS request based on `baseProvenance` is stale, i.e. a transition of an origin other than JS has happened
