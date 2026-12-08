@@ -21,6 +21,7 @@ import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListe
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.WindowInsetsFrame
 import com.swmansion.rnscreens.core.common.safearea.overlapping
+import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
 
@@ -211,9 +212,9 @@ class SafeAreaView(
             return
         }
 
-        val providerView = provider.get() as? View
+        val positionInProvider = (provider.get() as? View)?.let { positionIn(it) }
         val interfaceInsets =
-            providerView?.let { providerInterfaceInsets.overlapping(this, it) } ?: providerInterfaceInsets
+            positionInProvider?.let { providerInterfaceInsets.overlapping(it) } ?: providerInterfaceInsets
         if (interfaceInsets != overlappingInterfaceInsets) {
             overlappingInterfaceInsets = interfaceInsets
             notifyInterfaceInsetsChangeListeners()
@@ -234,11 +235,12 @@ class SafeAreaView(
     }
 
     private fun overlappingSystemInsets(): EdgeInsets {
-        val insetsFromWindow = windowSystemInsets.overlapping(this, rootView)
-        val frame = windowInsetsFrame.get() ?: return insetsFromWindow
+        val insetsFromWindow =
+            positionIn(rootView)?.let { windowSystemInsets.overlapping(it) } ?: windowSystemInsets
+        val positionInFrame = windowInsetsFrame.get()?.let { positionIn(it) } ?: return insetsFromWindow
 
         // The frame can end outside the window. Then the insets are measured from its edges.
-        return EdgeInsets.min(insetsFromWindow, windowSystemInsets.overlapping(this, frame))
+        return EdgeInsets.min(insetsFromWindow, windowSystemInsets.overlapping(positionInFrame))
     }
 
     private fun findAncestorWindowInsetsFrame(): View? {
