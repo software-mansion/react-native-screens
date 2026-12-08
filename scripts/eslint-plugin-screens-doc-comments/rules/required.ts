@@ -27,6 +27,8 @@ const messages = {
     'The summary of `{{name}}` must be `Props for {@link {{component}}}.`.',
   noTypeParam: '`{{name}}` has no `@typeParam` describing `{{parameter}}`.',
   noParam: '`{{name}}` has no `@param` describing `{{parameter}}`.',
+  destructuredParam:
+    '`{{name}}` has a destructured parameter `{{parameter}}`; give it a name and describe it with `@param`.',
   unknownParam: '`@param {{parameter}}` names no parameter of `{{name}}`.',
   repeatedParam:
     '`{{name}}` has more than one `@param {{parameter}}`; merge this one into the first.',
@@ -218,11 +220,11 @@ export const required = ESLintUtils.RuleCreator.withoutDocs({
     ) {
       const params = nameTags(found.doc, '@param');
       for (const { name } of signature.parameters) {
-        if (
-          ts.isIdentifier(name) &&
-          name.text !== 'this' &&
-          !describes(params, name.text)
-        ) {
+        if (!ts.isIdentifier(name)) {
+          // TypeDoc cannot always match `@param` with it, e.g. in a type alias.
+          const parameter = name.getText().replace(/\s+/g, ' ');
+          report(found, 'destructuredParam', { parameter });
+        } else if (name.text !== 'this' && !describes(params, name.text)) {
           report(found, 'noParam', { parameter: name.text });
         }
       }

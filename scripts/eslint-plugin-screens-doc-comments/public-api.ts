@@ -198,9 +198,15 @@ export function publicApi(program: ts.Program): PublicApi {
 
   const addDeclarations = (symbol: ts.Symbol) => {
     // `export * as X from` is declared by a whole file, which has no doc
-    // comment.
+    // comment. The implementation of an overloaded function cannot be called,
+    // only the overloads can.
     const declarations = (symbol.declarations ?? []).filter(
-      declaration => !ts.isSourceFile(declaration),
+      declaration =>
+        !ts.isSourceFile(declaration) &&
+        !(
+          ts.isFunctionDeclaration(declaration) &&
+          checker.isImplementationOfOverload(declaration)
+        ),
     );
     if (
       !isInScope(symbol, root) ||
