@@ -4,6 +4,7 @@ import {
   Platform,
   type StyleProp,
   StyleSheet,
+  View,
   type ViewStyle,
 } from 'react-native';
 import warnOnce from 'warn-once';
@@ -166,9 +167,8 @@ function ScreenStackItem(
           stackPresentation={stackPresentationWithDefault}>
           {shouldUseSafeAreaView ? (
             <SafeAreaView
-              mode="margin"
               edges={getSafeAreaEdges(headerConfig, unstable_safeAreaEdges)}>
-              {children}
+              <View style={styles.container}>{children}</View>
             </SafeAreaView>
           ) : (
             children
