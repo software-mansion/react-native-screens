@@ -9,6 +9,7 @@ on:
       - 'src/fabric/**'
       - 'FabricExample/**'
       - 'package.json'
+      - '.nvmrc'
       - '.github/workflows/android-build-test-fabric.yml'
   push:
     branches:

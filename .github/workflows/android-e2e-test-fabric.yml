@@ -15,6 +15,7 @@ on:
       - 'scripts/e2e/**'
       - '.github/actions/argent-server/**'
       - '.github/actions/install-node-deps/**'
+      - '.nvmrc'
       - '.github/actions/setup-android-avd/**'
       - 'react-native-screens-testing'
   push:
@@ -24,6 +25,7 @@ on:
       - '.github/workflows/android-e2e-test-fabric.yml'
       - '.github/actions/argent-server/**'
       - '.github/actions/install-node-deps/**'
+      - '.nvmrc'
       - '.github/actions/setup-android-avd/**'
       - 'react-native-screens-testing'
       - 'package.json'
@@ -72,6 +74,7 @@ jobs:
             detox:
               - '.github/workflows/android-e2e-test-fabric.yml'
               - '.github/actions/install-node-deps/**'
+              - '.nvmrc'
               - '.github/actions/setup-android-avd/**'
               - 'FabricExample/.detoxrc.js'
               - 'FabricExample/e2e/**'
@@ -81,6 +84,7 @@ jobs:
             argent:
               - '.github/workflows/android-e2e-test-fabric.yml'
               - '.github/actions/install-node-deps/**'
+              - '.nvmrc'
               - '.github/actions/argent-server/**'
               - '.github/actions/setup-android-avd/**'
               - 'FabricExample/.argent/**'

@@ -15,6 +15,7 @@ on:
       - 'scripts/e2e/**'
       - '.github/actions/argent-server/**'
       - '.github/actions/install-node-deps/**'
+      - '.nvmrc'
       - 'react-native-screens-testing'
   push:
     branches:
@@ -23,6 +24,7 @@ on:
       - '.github/workflows/ios-e2e-test-fabric.yml'
       - '.github/actions/argent-server/**'
       - '.github/actions/install-node-deps/**'
+      - '.nvmrc'
       - 'react-native-screens-testing'
       - 'RNScreens.podspec'
       - 'package.json'
@@ -71,6 +73,7 @@ jobs:
             detox:
               - '.github/workflows/ios-e2e-test-fabric.yml'
               - '.github/actions/install-node-deps/**'
+              - '.nvmrc'
               - 'FabricExample/.detoxrc.js'
               - 'FabricExample/e2e/**'
               - 'scripts/e2e/*.js'
@@ -79,6 +82,7 @@ jobs:
             argent:
               - '.github/workflows/ios-e2e-test-fabric.yml'
               - '.github/actions/install-node-deps/**'
+              - '.nvmrc'
               - '.github/actions/argent-server/**'
               - 'FabricExample/.argent/**'
               - 'react-native-screens-testing'

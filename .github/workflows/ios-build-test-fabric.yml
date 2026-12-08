@@ -8,6 +8,7 @@ on:
       - '.github/workflows/ios-build-test-fabric.yml'
       - 'RNScreens.podspec'
       - 'package.json'
+      - '.nvmrc'
       - 'react-native.config.js'
       - 'ios/**'
       - 'common/**'
