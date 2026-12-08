@@ -37,18 +37,6 @@ inline EdgeValues paddingValues(const yoga::Style &style) {
   };
 }
 
-inline EdgeValues marginValues(const yoga::Style &style) {
-  return {
-      .top = style.margin(Edge::Top),
-      .bottom = style.margin(Edge::Bottom),
-      .start = style.margin(Edge::Start),
-      .end = style.margin(Edge::End),
-      .left = style.margin(Edge::Left),
-      .right = style.margin(Edge::Right),
-      .horizontal = style.margin(Edge::Horizontal),
-  };
-}
-
 inline Style::Length firstDefined(Style::Length first, Style::Length second) {
   return first.isDefined() ? first : second;
 }
@@ -94,11 +82,9 @@ void RNSSafeAreaViewShadowNode::adjustLayoutWithState() {
           getState());
   auto insets = state->getData().insets;
   auto edges = props.edges;
-  const bool isPadding = props.mode == RNSSafeAreaViewMode::Padding;
   const bool isRTL = state->getData().isRTL;
 
-  auto values = isPadding ? paddingValues(props.yogaStyle)
-                          : marginValues(props.yogaStyle);
+  auto values = paddingValues(props.yogaStyle);
 
   // In RTL React Native moves `Left` / `Right` of a style to `Start` / `End`
   // before the layout, unless the app turned that off. The same is done here,
@@ -123,21 +109,12 @@ void RNSSafeAreaViewShadowNode::adjustLayoutWithState() {
 
   yoga::Style adjustedStyle = yogaNode_.style();
 
-  if (isPadding) {
-    adjustedStyle.setPadding(Edge::Top, top);
-    adjustedStyle.setPadding(Edge::Bottom, bottom);
-    adjustedStyle.setPadding(Edge::Start, start);
-    adjustedStyle.setPadding(Edge::End, end);
-    adjustedStyle.setPadding(Edge::Left, values.left);
-    adjustedStyle.setPadding(Edge::Right, values.right);
-  } else {
-    adjustedStyle.setMargin(Edge::Top, top);
-    adjustedStyle.setMargin(Edge::Bottom, bottom);
-    adjustedStyle.setMargin(Edge::Start, start);
-    adjustedStyle.setMargin(Edge::End, end);
-    adjustedStyle.setMargin(Edge::Left, values.left);
-    adjustedStyle.setMargin(Edge::Right, values.right);
-  }
+  adjustedStyle.setPadding(Edge::Top, top);
+  adjustedStyle.setPadding(Edge::Bottom, bottom);
+  adjustedStyle.setPadding(Edge::Start, start);
+  adjustedStyle.setPadding(Edge::End, end);
+  adjustedStyle.setPadding(Edge::Left, values.left);
+  adjustedStyle.setPadding(Edge::Right, values.right);
 
   if (adjustedStyle != yogaNode_.style()) {
     yogaNode_.setStyle(adjustedStyle);
