@@ -28,6 +28,18 @@
   _trackers[itemId] = [RNSStackHeaderMenuToggleStateTracker new];
 }
 
+- (RNSStackHeaderMenuTrackerRegistry *)filterTrackersForItemIds:(NSArray<NSString *> *)itemIds
+{
+  RNSStackHeaderMenuTrackerRegistry *filtered = [RNSStackHeaderMenuTrackerRegistry new];
+  for (NSString *itemId in itemIds) {
+    RNSStackHeaderMenuToggleStateTracker *tracker = _trackers[itemId];
+    if (tracker != nil) {
+      filtered->_trackers[itemId] = tracker;
+    }
+  }
+  return filtered;
+}
+
 - (void)clear
 {
   [_trackers removeAllObjects];

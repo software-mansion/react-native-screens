@@ -36,6 +36,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)resetTrackerForItemWithId:(nullable NSString *)itemId;
 
+/**
+ * Drops the toggle state of the items that are no longer in the header. To be called once the whole
+ * mounting transaction is applied: React moves an item by removing its view and inserting it again,
+ * and the state of such item must be kept.
+ */
+- (void)removeTrackersOfRemovedItems;
+
 - (void)reapplyTitleMenu;
 
 - (void)resetTitleMenuTracker;

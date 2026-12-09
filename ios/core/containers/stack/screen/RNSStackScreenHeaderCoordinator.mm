@@ -71,7 +71,6 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   [_leadingBarButtonItems removeAllObjects];
   [_trailingBarButtonItems removeAllObjects];
   [_barButtonItemsByItemId removeAllObjects];
-  [_trackerRegistry clear];
 
   UIView *titleView = nil;
   UIView *subtitleView = nil;
@@ -242,6 +241,12 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   if (itemId != nil) {
     [_trackerRegistry resetTrackerForItemId:itemId];
   }
+}
+
+- (void)removeTrackersOfRemovedItems
+{
+  NSArray<NSString *> *presentIds = [_barButtonItemsByItemId.allKeys arrayByAddingObject:RNSTitleMenuTrackerItemId];
+  _trackerRegistry = [_trackerRegistry filterTrackersForItemIds:presentIds];
 }
 
 - (void)reapplyTitleMenu
