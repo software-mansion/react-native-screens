@@ -47,6 +47,7 @@ steps:
   - echo: Open Tab Bar Item Icon by deep link (apps/src/deep-links/README.md)
   - tool: open-url
     args: { url: 'fabricexample://scenario/test-tabs-item-icon' }
+  - script: { path: ../scripts/accept-ios-link-prompt.mjs, timeout: 20000 }
   - await: { visible: { text: Template Image (Host Tint) }, timeout: 15000 }
   - await: { idle: true }
 
