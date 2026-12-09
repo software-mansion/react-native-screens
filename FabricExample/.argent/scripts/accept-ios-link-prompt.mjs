@@ -12,16 +12,29 @@
 // No-op on other platforms. Returns once the examples list is gone: the link
 // has then reached the app, so no prompt is coming. Fails when the list is
 // still there and `describe` could not read system prompts.
+//
+// Needs Argent 0.36.0 or later: older runners do not pass the device to
+// `script:` steps, so the script fails rather than skip the check.
 import { execFileSync } from 'node:child_process';
 
+const platform = process.env.ARGENT_DEVICE_PLATFORM;
 const udid = process.env.ARGENT_DEVICE_ID;
-if (process.env.ARGENT_DEVICE_PLATFORM !== 'ios' || !udid) {
+if (!platform || (platform === 'ios' && !udid)) {
+  console.error(
+    'ARGENT_DEVICE_PLATFORM and ARGENT_DEVICE_ID are not set, so this script ' +
+      'cannot check for the iOS link prompt. Run the test with Argent 0.36.0 ' +
+      'or later.',
+  );
+  process.exit(1);
+}
+if (platform !== 'ios') {
   process.exit(0);
 }
 
 const BUDGET_MS = 3000;
 const PROMPT = /AXGroup "Open in .FabricExample.\?"/;
-const OPEN_BUTTON = /AXButton "Open" \(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)/;
+// One or more spaces before the frame: the `describe` format has varied.
+const OPEN_BUTTON = /AXButton "Open"\s+\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)/;
 const EXAMPLES_LIST = /React Native Screens Examples/;
 // The `describe` source that reads system prompts.
 const ACCESSIBILITY_SOURCE = 'ax-service';

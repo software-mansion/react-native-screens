@@ -92,6 +92,8 @@ if the link does not reach the app; reboot it with `boot-device` and
 `force: true`. CI boots its simulator through Argent
 (`scripts/e2e/boot-argent-ios-simulator.sh`). To reproduce the prompt locally,
 erase the simulator (`xcrun simctl erase`), then boot it with `boot-device`.
+The script needs Argent 0.36.0 or later (`argent --version`), which passes the
+device to `script:` steps; with an older one it fails and says so.
 Detox launch links (`launchApp({ url })`) do not show it.
 
 ## Detox

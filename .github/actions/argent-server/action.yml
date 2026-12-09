@@ -5,9 +5,12 @@ description: >-
 
 inputs:
   argent-version:
+    # 0.36.0 or later: FabricExample/.argent/scripts/accept-ios-link-prompt.mjs
+    # reads ARGENT_DEVICE_ID and ARGENT_DEVICE_PLATFORM, which older runners do
+    # not pass to `script:` steps.
     description: Version of @swmansion/argent to install.
     required: false
-    default: '0.34.0'
+    default: '0.37.1'
   port:
     description: Port to serve the tool-server on.
     required: false
