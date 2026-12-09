@@ -65,6 +65,22 @@ function installIosPods(config, { runTask, runCommand }) {
   });
 }
 
+function migrateIosToSpm(config, { runTask, runCommand }) {
+  const { paths } = config;
+
+  runTask('Migrating iOS app to Swift Package Manager', paths.log, () => {
+    // The template's .xcodeproj ships with CocoaPods integration, so
+    // `--deintegrate` (runs `pod deintegrate`) is required. `--yes` skips the
+    // confirmation prompt, as stdin is not interactive here.
+    runCommand(
+      'npx',
+      ['react-native', 'spm', 'add', '--deintegrate', '--yes'],
+      paths.app,
+      paths.log,
+    );
+  });
+}
+
 function buildAndroidRunArgs(config) {
   const args = ['run', 'android', '--mode', config.variant];
   if (config['android-device']) {
@@ -106,7 +122,11 @@ function buildAndRun(config, utils) {
   }
 
   if (runIos) {
-    installIosPods(config, utils);
+    if (config['ios-deps'] === 'spm') {
+      migrateIosToSpm(config, utils);
+    } else {
+      installIosPods(config, utils);
+    }
 
     runTask(`Building & running iOS (${capitalizedVariant})`, paths.log, () => {
       runCommand('yarn', buildIosRunArgs(config), paths.app, paths.log);
