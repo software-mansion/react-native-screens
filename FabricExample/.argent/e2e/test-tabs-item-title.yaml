@@ -4,9 +4,10 @@
 # Source of truth: apps/src/tests/single-feature-tests/tabs/test-tabs-item-title/index.tsx
 # Scenario:        apps/src/tests/single-feature-tests/tabs/test-tabs-item-title/scenario.md
 #
-# Covers scenario steps 1, 2, 4, 5, 6, 7 on iPhone and Android. Step 3 (Android: keyboard
+# Covers scenario steps 1, 2, 4, 5, 6, 13 on iPhone and Android. Step 3 (Android: keyboard
 # Tab-key focus turns the focused title yellow) is MANUAL — it needs a hardware keyboard focus
-# traversal the runner cannot drive deterministically. The iOS 18 known issues (no truncation,
+# traversal the runner cannot drive deterministically. Steps 7-12 (Android: the "Font props"
+# presets) are MANUAL. The iOS 18 known issues (no truncation,
 # normal-state color not applied on iOS 26) are platform-version facts: baselines are keyed by
 # device class, so each CI device class freezes its own expected rendering.
 #
@@ -22,7 +23,7 @@
 #     test-tabs-item-title-{long-title,color,font}-tab-bar-band; only the tab bar in frame, so
 #     emulator system UI changes stay out of the crop). Tab content is proven by the text `await`s
 #     instead.
-#   - "Reproduced exactly on re-selection" (steps 4, 6) and "no artifact after cycling" (step 7)
+#   - "Reproduced exactly on re-selection" (steps 4, 6) and "no artifact after cycling" (step 13)
 #     are proven by re-using the SAME snapshot name: the second capture must match the first
 #     baseline within maxMismatch 0.01 (the tolerance every snapshot step sets).
 #
@@ -142,8 +143,10 @@ steps:
     steps:
       - snapshot: { name: font-selected, cropOn: { id: test-tabs-item-title-font-tab-bar-band }, maxMismatch: 0.01 }
 
-  # --- Scenario step 7: stability — cycle forward, then back ---
-  - echo: "Scenario step 7 — stability: cycle long-title → Color → Font, then Font → Color → long-title; no crash/freeze, styling applies on each selection"
+  - echo: 'MANUAL (scenario steps 7-12, Android only): each "Font props" preset restyles all three tab titles'
+
+  # --- Scenario step 13: stability — cycle forward, then back ---
+  - echo: "Scenario step 13 — stability: cycle long-title → Color → Font, then Font → Color → long-title; no crash/freeze, styling applies on each selection"
   - tap: { text: A Very Long Tab Title That Should Truncate }
   - await: { visible: { text: Long Title }, timeout: 10000 }
   - await: { idle: true }
