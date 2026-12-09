@@ -32,7 +32,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * Owns the navigation state of a stack container: the items available to the container, the screens in the stack, the
- * provenance of the state and the provenance of the last transition of an origin other than JS.
+ * provenance of the state and what staleness needs to know about the history of transitions.
  *
  * It never touches UIKit and never notifies anyone: the container makes the UIKit calls and reports what `commitStack:`
  * returns to its observers. The container keeps no copy of this state.
@@ -86,9 +86,9 @@ NS_ASSUME_NONNULL_BEGIN
                                            withOrigin:(RNSStackActionOrigin)origin;
 
 /**
- * See `-[RNSStackNavigationController isJsRequestBaseProvenanceStale:]`.
+ * See `-[RNSStackNavigationController isBaseProvenance:staleForOrigin:]`.
  */
-- (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance;
+- (BOOL)isBaseProvenance:(int)baseProvenance staleForOrigin:(RNSStackActionOrigin)origin;
 
 /**
  * Evaluates a request against the current state, without changing it. The checks run in this order:
@@ -98,7 +98,8 @@ NS_ASSUME_NONNULL_BEGIN
  *    duplicate keys, has a key of no available item, or changes the relative order of the screens that stay in the
  *    stack;
  * 2. `repeated`: the requested stack equals the current one;
- * 3. `stale`: only when `rejectStale` is YES, see `isJsRequestBaseProvenanceStale:`.
+ * 3. `stale`: only when `rejectStale` is YES, see `isBaseProvenance:staleForOrigin:`. The origin is the request's
+ *    `actionOrigin`; no origin is treated specially.
  *
  * Before the first commit there is no state to be repeated or stale, and any base provenance is accepted: the first
  * request defines the initial stack.
