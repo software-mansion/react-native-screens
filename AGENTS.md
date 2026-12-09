@@ -30,7 +30,7 @@ such as stack, tabs, split.
   - `./FabricExample/e2e/` - Detox specs (`*.e2e.ts`).
   - `./FabricExample/.argent/e2e/` - Argent tests (`*.yaml`), flat. Record them with
     `project_root` set to `FabricExample`, so Argent saves them there. Open the screen
-    under test by deep link, with the steps from `apps/src/deep-links/README.md`, including
+    under test by deep link, with the steps from `guides/DEEP_LINKS.md`, including
     its iOS link-prompt `script:` step.
   - `./FabricExample/.argent/scripts/` - scripts for Argent `script:` steps.
 

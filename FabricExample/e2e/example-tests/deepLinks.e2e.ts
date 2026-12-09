@@ -36,7 +36,7 @@ describe('Deep links', () => {
 });
 
 // On iOS, `device.openURL` does not reach JS under the scene lifecycle, see
-// apps/src/deep-links/README.md.
+// guides/DEEP_LINKS.md.
 describeIfAndroid('Deep links: link opened while the app runs', () => {
   beforeAll(async () => {
     await device.launchApp({ newInstance: true });

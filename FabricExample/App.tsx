@@ -18,7 +18,7 @@ featureFlags.stable.debugLogging = true;
 LogBox.ignoreAllLogs();
 
 // Opens the screen a `fabricexample://` link points to, see
-// apps/src/deep-links/README.md.
+// guides/DEEP_LINKS.md.
 export default function FabricExampleApp() {
   return <DeepLinkRoot fallback={App} />;
 }

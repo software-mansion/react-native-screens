@@ -27,7 +27,7 @@ export type DeepLinkResolution =
 
 /**
  * Maps a FabricExample deep link to what the app shows. The link format is
- * described in README.md.
+ * described in guides/DEEP_LINKS.md.
  */
 export function resolveDeepLink(
   url: string | null | undefined,

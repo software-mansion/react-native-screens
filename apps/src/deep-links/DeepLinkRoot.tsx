@@ -3,13 +3,14 @@ import { Linking, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { GestureDetectorProvider } from 'react-native-screens/gesture-handler';
 import { DarkColors, LightColors } from '@apps/shared/styling';
-import { type DeepLinkResolution, resolveDeepLink } from './resolveDeepLink';
+import { type DeepLinkResolution, resolveDeepLink } from './resolve-deep-link';
 
 type LinkState =
   | { status: 'pending' }
   | { status: 'resolved'; resolution: DeepLinkResolution; id: number };
 
-// The app root, not a stack screen, so split scenarios work. See README.md.
+// The app root, not a stack screen, so split scenarios work. See
+// guides/DEEP_LINKS.md.
 function DeepLinkScreen({
   component: Component,
 }: {
@@ -43,7 +44,8 @@ function DeepLinkError({ message }: { message: string }) {
 
 /**
  * Renders the screen a `fabricexample://` deep link points to, or `fallback`
- * (the examples list). See README.md for the link format and behaviour.
+ * (the examples list). See guides/DEEP_LINKS.md for the link format and
+ * behaviour.
  */
 export function DeepLinkRoot({
   fallback: Fallback,

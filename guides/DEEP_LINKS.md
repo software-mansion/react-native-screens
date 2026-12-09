@@ -2,8 +2,8 @@
 
 FabricExample registers the `fabricexample` URL scheme on iOS and Android. A
 link opens one test screen as the app root, skipping the examples and scenario
-lists. TVOSExample does not use deep links. The code lives in `apps/`, next to
-the test registry it looks the screens up in.
+lists. TVOSExample does not use deep links. The code lives in
+`apps/src/deep-links/`, next to the test registry it looks the screens up in.
 
 Links:
 
