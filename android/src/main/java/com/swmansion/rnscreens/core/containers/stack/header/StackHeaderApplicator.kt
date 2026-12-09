@@ -208,7 +208,7 @@ internal class StackHeaderApplicator(
     ) {
         // Defaults are resolved from wrappedContext, not the widget's own context: MaterialToolbar
         // wraps its context (materialThemeOverlay) in a ContextThemeWrapper whose theme is a
-        // one-time copy, so it never sees later setTheme calls on wrappedContext (color scheme
+        // one-time copy, so it never sees later theme changes on wrappedContext (color scheme
         // changes).
         when (appBar) {
             is StackHeaderAppBarLayout.Small -> {
@@ -358,7 +358,7 @@ internal class StackHeaderApplicator(
         val baseDrawable =
             config.backButtonIcon
                 ?.let { getResizedDrawable(toolbar, it) }
-                ?: resolveDefaultBackButtonIcon(toolbar)
+                ?: resolveDefaultBackButtonIcon()
 
         val tintList =
             buildTintList(
@@ -386,7 +386,7 @@ internal class StackHeaderApplicator(
         val baseDrawable =
             config.overflowIcon
                 ?.let { getResizedDrawable(toolbar, it) }
-                ?: resolveDefaultOverflowIcon(toolbar)
+                ?: resolveDefaultOverflowIcon()
 
         val tintList =
             buildTintList(
@@ -583,21 +583,13 @@ internal class StackHeaderApplicator(
         }
     }
 
-    // Default icon drawables must load through the toolbar's snapshot context, not
-    // wrappedContext: on Android 14+ the framework's themed resource cache returns stale
-    // entries for a Theme mutated in place by setTheme (ThemeKey dedup + shallow clone),
-    // freezing the icon tint after a color scheme change. The toolbar wrapper's theme is
-    // created fresh on every rebuild, so its cache entries always match the current palette.
-    // Plain attribute resolution (e.g. text appearance defaults) doesn't hit that cache and
-    // stays on the live wrappedContext.
-    private fun resolveDefaultBackButtonIcon(toolbar: MaterialToolbar): Drawable? =
-        resolveDrawableAttr(toolbar.context, androidx.appcompat.R.attr.homeAsUpIndicator)
+    private fun resolveDefaultBackButtonIcon(): Drawable? = resolveDrawableAttr(wrappedContext, androidx.appcompat.R.attr.homeAsUpIndicator)
 
     // Mirrors how the toolbar's own overflow button obtains its icon: an AppCompatImageView built
     // with actionOverflowButtonStyle resolves the theme's srcCompat and applies AppCompat's
     // colorControlNormal auto-tint.
-    private fun resolveDefaultOverflowIcon(toolbar: MaterialToolbar): Drawable? =
-        AppCompatImageView(toolbar.context, null, androidx.appcompat.R.attr.actionOverflowButtonStyle).drawable
+    private fun resolveDefaultOverflowIcon(): Drawable? =
+        AppCompatImageView(wrappedContext, null, androidx.appcompat.R.attr.actionOverflowButtonStyle).drawable
 
     private fun buildTintList(
         normal: Int?,
