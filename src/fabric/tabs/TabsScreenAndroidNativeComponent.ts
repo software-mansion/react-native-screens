@@ -48,7 +48,6 @@ export type Appearance = {
   normal?: ItemStateAppearance | undefined;
   selected?: ItemStateAppearance | undefined;
   focused?: ItemStateAppearance | undefined;
-  disabled?: ItemStateAppearance | undefined;
 
   // Per-tab icon size (dp); 0/unset = system default.
   tabBarItemIconSize?: CT.Float | undefined;

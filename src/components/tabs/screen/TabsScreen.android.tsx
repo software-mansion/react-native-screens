@@ -83,7 +83,6 @@ function mapAppearanceToNativeProps(
     normal,
     selected,
     focused,
-    disabled,
     tabBarItemActiveIndicatorColor,
     tabBarItemTitleFontWeight,
     tabBarItemBadgeBackgroundColor,
@@ -98,7 +97,6 @@ function mapAppearanceToNativeProps(
     normal: mapItemStateAppearanceToNativeProp(normal),
     selected: mapItemStateAppearanceToNativeProp(selected),
     focused: mapItemStateAppearanceToNativeProp(focused),
-    disabled: mapItemStateAppearanceToNativeProp(disabled),
     tabBarItemActiveIndicatorColor: processColor(
       tabBarItemActiveIndicatorColor,
     ),

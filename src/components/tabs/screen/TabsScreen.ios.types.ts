@@ -51,8 +51,7 @@ export type TabsScreenSystemItem =
  *
  * @remarks
  * Allows to customize the appearance depending on the tab bar item layout
- * (stacked, inline, compact inline) and state (normal, selected, focused,
- * disabled).
+ * (stacked, inline, compact inline) and state (normal, selected, focused).
  */
 export interface TabsScreenAppearanceIOS {
   /**
@@ -129,8 +128,8 @@ export interface TabsScreenAppearanceIOS {
  */
 export interface TabsScreenItemAppearanceIOS {
   /**
-   * Defines appearance for all tab bar items which are in their enabled,
-   * unselected and unfocused state.
+   * Defines appearance for all tab bar items which are in their unselected and
+   * unfocused state.
    *
    * @remarks
    * The appearance is determined by the configuration of the currently
@@ -159,17 +158,6 @@ export interface TabsScreenItemAppearanceIOS {
    * @platform ios
    */
   focused?: TabsScreenItemStateAppearanceIOS | undefined;
-  /**
-   * Defines appearance for tab bar items when they are disabled.
-   *
-   * @remarks
-   * The appearance is determined by the configuration of the currently
-   * selected tab.
-   *
-   * @info
-   * Disabling a tab is not supported in v5, so this appearance is not shown.
-   */
-  disabled?: TabsScreenItemStateAppearanceIOS | undefined;
 }
 
 /**
