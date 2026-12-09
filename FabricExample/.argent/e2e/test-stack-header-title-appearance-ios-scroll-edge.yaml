@@ -1,0 +1,116 @@
+# QA e2e test — Stack v5 · iOS header title scrollEdgeAppearance
+# (title and subtitle color, fontSize, fontFamily, fontWeight, fontStyle)
+#
+# Source of truth: apps/src/tests/single-feature-tests/stack-v5/test-stack-header-title-appearance-ios/index.tsx
+# Scenario:        apps/src/tests/single-feature-tests/stack-v5/test-stack-header-title-appearance-ios/scenario.md
+#
+# Covers scenario step 7 on iPhone. Steps 2-6 set the starting state with their presets and the
+# largeTitleEnabled toggle; their snapshots are in test-stack-header-title-appearance-ios-standard
+# and test-stack-header-title-appearance-ios-large-title. The scenario is split into three tests
+# (-standard, -large-title, -scroll-edge): one test covering steps 1-7 ran for over 6 minutes on
+# CI and its run request timed out.
+#
+# Setup replays the largeTitleEnabled on/off cycle of steps 4 and 7 rather than skipping it: after
+# it, the bar keeps the height it had with the large title expanded, and the step 7 top snapshot
+# captures that state, as a manual run of the scenario does.
+#
+# Setup: each step's appearance options are applied with the screen's preset of that step
+# (Step 2, 3, 5, 6, 7). The readout lines under the presets list every non-default option of
+# standardAppearance and scrollEdgeAppearance, so one text check proves the preset applied and
+# nothing else changed.
+#
+# Evidence model: every outcome is typography and color, so each checked header state is a
+# `snapshot` cropped on the UINavigationBar. Its accessibility identifier is the header title
+# ("Title"), which the screen sets as a constant. "Top" states: the list is swiped to its start;
+# "scrolled" states: swiped far enough that the bar shows its standard (not scroll edge) look.
+#
+# Toggle taps: on iOS 27 a tap on a toggle is sometimes dropped, occasionally twice in a row.
+# Each largeTitleEnabled tap is followed by up to two guarded retries, each after an idle wait,
+# when the toggle's label still shows the old value. The positive check after them still runs,
+# so a retry that flips the toggle back fails the test instead of passing it.
+#
+# Runner:  argent e2e run FabricExample/.argent/e2e/test-stack-header-title-appearance-ios-scroll-edge.yaml --platform ios
+#          (from the repository root; run `yarn submodules:testing` first to fetch the baselines)
+#
+# Baselines must come from the CI device class: iPhone 17 simulator, iOS 27.0 (1206x2622).
+# Reseed on it with `--update-baselines`, open every PNG, commit them in the
+# react-native-screens-testing submodule (__baselines__ is a symlink into it), then bump the
+# submodule pin here.
+requires: { platform: ios }
+steps:
+  - echo: Restart FabricExample (in-memory header config resets); wait for the examples list, so the app is subscribed to links
+  - launch: { ios: org.reactjs.native.example.FabricExample }
+  - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
+
+  - echo: Open Stack Header Title Appearance (iOS) by deep link (guides/DEEP_LINKS.md)
+  - tool: open-url
+    args: { url: 'fabricexample://scenario/test-stack-header-title-appearance-ios' }
+  - script: { path: ../scripts/accept-ios-link-prompt.mjs, timeout: 20000 }
+  - await: { visible: { id: test-stack-header-title-appearance-ios-preset-step-2 }, timeout: 15000 }
+  - await: { idle: true }
+
+  - echo: Setup — scenario steps 2-3 (presets Step 2, Step 3)
+  - tap: { id: test-stack-header-title-appearance-ios-preset-step-2 }
+  - await: { visible: { id: test-stack-header-title-appearance-ios-standard-readout, text: { matches: '^standardAppearance: title color: red$' } }, timeout: 5000 }
+  - tap: { id: test-stack-header-title-appearance-ios-preset-step-3 }
+  - await: { visible: { id: test-stack-header-title-appearance-ios-standard-readout, text: { matches: '^standardAppearance: title color: red, title fontSize: 30, title fontFamily: Times New Roman, title fontWeight: 900, title fontStyle: italic, subtitle color: blue, subtitle fontSize: 12, subtitle fontFamily: Courier New, subtitle fontWeight: 400, subtitle fontStyle: normal$' } }, timeout: 5000 }
+
+  - echo: Setup — scenario step 4, set largeTitleEnabled; the large title appears after the list scrolls
+  - await: { idle: true }
+  - tap: { id: test-stack-header-title-appearance-ios-large-title-enabled }
+  - await: { idle: true }
+  - when: { visible: { text: { matches: '^largeTitleEnabled: false$' } } } # iOS 27 sometimes drops a tap on a toggle (see header); retry
+    steps:
+      - tap: { id: test-stack-header-title-appearance-ios-large-title-enabled }
+  - await: { idle: true }
+  - when: { visible: { text: { matches: '^largeTitleEnabled: false$' } } } # second retry: the drop can repeat
+    steps:
+      - tap: { id: test-stack-header-title-appearance-ios-large-title-enabled }
+  - await: { visible: { text: { matches: '^largeTitleEnabled: true$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: down }
+  - await: { idle: true }
+
+  - echo: Setup — scenario steps 5-6 (presets Step 5, Step 6)
+  - scroll-to: { target: { id: test-stack-header-title-appearance-ios-preset-step-5 }, direction: up }
+  - tap: { id: test-stack-header-title-appearance-ios-preset-step-5 }
+  - tap: { id: test-stack-header-title-appearance-ios-preset-step-6 }
+  - await: { visible: { id: test-stack-header-title-appearance-ios-standard-readout, text: { matches: '^standardAppearance: title color: red, title fontSize: 30, title fontFamily: Times New Roman, title fontWeight: 900, title fontStyle: italic, largeTitle color: platform, largeTitle fontSize: 12, largeTitle fontFamily: Courier New, largeTitle fontWeight: 400, largeTitle fontStyle: normal, subtitle color: blue, subtitle fontSize: 12, subtitle fontFamily: Courier New, subtitle fontWeight: 400, subtitle fontStyle: normal$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: down }
+  - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: down }
+  - await: { idle: true }
+
+  # --- Scenario step 7: scroll edge appearance ---
+  - echo: Scenario step 7 — unset largeTitleEnabled
+  - scroll-to: { target: { id: test-stack-header-title-appearance-ios-large-title-enabled }, direction: up }
+  - await: { idle: true }
+  - tap: { id: test-stack-header-title-appearance-ios-large-title-enabled }
+  - await: { idle: true }
+  - when: { visible: { text: { matches: '^largeTitleEnabled: true$' } } } # iOS 27 sometimes drops a tap on a toggle (see header); retry
+    steps:
+      - tap: { id: test-stack-header-title-appearance-ios-large-title-enabled }
+  - await: { idle: true }
+  - when: { visible: { text: { matches: '^largeTitleEnabled: true$' } } } # second retry: the drop can repeat
+    steps:
+      - tap: { id: test-stack-header-title-appearance-ios-large-title-enabled }
+  - await: { visible: { text: { matches: '^largeTitleEnabled: false$' } }, timeout: 5000 }
+  - await: { idle: true }
+
+  - echo: Scenario step 7 — enable scrollEdgeAppearance with the step 3 title and subtitle options swapped (preset Step 7)
+  - scroll-to: { target: { id: test-stack-header-title-appearance-ios-preset-step-7 }, direction: up }
+  - tap: { id: test-stack-header-title-appearance-ios-preset-step-7 }
+  - await: { visible: { id: test-stack-header-title-appearance-ios-scroll-edge-readout, text: { matches: '^scrollEdgeAppearance: title color: blue, title fontSize: 12, title fontFamily: Courier New, title fontWeight: 400, title fontStyle: normal, subtitle fontSize: 30, subtitle fontFamily: Times New Roman, subtitle fontWeight: 900, subtitle fontStyle: italic$' } }, timeout: 5000 }
+
+  - echo: Top — scroll edge look (blue / 12 / Courier New title, large italic subtitle)
+  - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: down }
+  - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: scroll-edge-top, cropOn: { id: Title }, maxMismatch: 0.01 }
+  - echo: Scrolled — back to the standardAppearance look (both sections expanded, so the list is at its longest)
+  - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: up }
+  - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: up }
+  - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: up }
+  - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: up }
+  - await: { idle: true }
+  - snapshot: { name: scroll-edge-scrolled, cropOn: { id: Title }, maxMismatch: 0.01 }
+  - echo: End state — in-memory config; the next run starts clean via launch
