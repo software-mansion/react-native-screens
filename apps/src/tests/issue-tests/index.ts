@@ -260,4 +260,5 @@ export { default as TestScreenStack } from './TestScreenStack';
 export { default as TestSplit } from './TestSplit';
 export { default as TestSafeAreaViewIOS } from './TestSafeAreaViewIOS';
 export { default as TestStackNesting } from './TestStackNesting';
+export { default as TestVerticalBarInteractivePop } from './TestVerticalBarInteractivePop'; // [E2E skipped]: needs an iPhone Duo
 export { default as TestScreenFooterKeyboardInsets } from './TestScreenFooterKeyboardInsets';

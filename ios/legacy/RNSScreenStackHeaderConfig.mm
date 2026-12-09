@@ -604,6 +604,53 @@ RNS_IGNORE_SUPER_CALL_END
 }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(18_0) && !TARGET_OS_TV && !TARGET_OS_VISION
 
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+// When the bar items are in the vertical bar (iPhone Duo), hiding the navigation bar during an interactive transition
+// is not animated along with the gesture: the items, the back button included, disappear at once. Defer hiding the bar
+// until the interaction ends, and clear the title meanwhile, so that it is not shown in the bar during the gesture.
+// Returns YES when hiding the bar is deferred.
++ (BOOL)deferHidingNavigationBarInVerticalBarUntilInteractionEnds:(UIViewController *)vc
+                                                         animated:(BOOL)animated
+                                                        wasHidden:(BOOL)wasHidden
+                                                       shouldHide:(BOOL)shouldHide
+{
+  if (@available(iOS 27.1, *)) {
+    UINavigationController *navctr = (UINavigationController *)vc.parentViewController;
+    id<UIViewControllerTransitionCoordinator> coordinator = navctr.transitionCoordinator;
+    if (!animated || wasHidden || !shouldHide || !coordinator.isInteractive ||
+        navctr.navigationBar.traitCollection.verticalBarEdge == UIVerticalBarEdgeUnspecified) {
+      return NO;
+    }
+
+    // Header config updates call this method repeatedly while the transition is in progress. Register the handler only
+    // once per transition, so that a later call cannot capture the title that has already been cleared.
+    static char handlerRegisteredKey;
+    if (objc_getAssociatedObject(coordinator, &handlerRegisteredKey) != nil) {
+      return YES;
+    }
+    objc_setAssociatedObject(coordinator, &handlerRegisteredKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+
+    UINavigationItem *navitem = vc.navigationItem;
+    NSString *titleBeforeTransition = navitem.title;
+    navitem.title = @"";
+
+    [coordinator
+        notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+          if (context.isCancelled) {
+            navitem.title = titleBeforeTransition;
+            return;
+          }
+          // The header config might have changed during the gesture.
+          RNSScreenStackHeaderConfig *config =
+              [vc isKindOfClass:[RNSScreen class]] ? [((RNSScreen *)vc).screenView findHeaderConfig] : nil;
+          [self updateViewController:vc withConfig:config animated:YES];
+        }];
+    return YES;
+  }
+  return NO;
+}
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
 - (UIBarMinimizationBehavior)resolvedMinimizationBehavior
 {
@@ -635,6 +682,15 @@ RNS_IGNORE_SUPER_CALL_END
 
   BOOL wasHidden = navctr.navigationBarHidden;
   BOOL shouldHide = config == nil || !config.shouldHeaderBeVisible;
+
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+  if ([self deferHidingNavigationBarInVerticalBarUntilInteractionEnds:vc
+                                                             animated:animated
+                                                            wasHidden:wasHidden
+                                                           shouldHide:shouldHide]) {
+    return;
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
 
   if (!shouldHide && !config.translucent && ![self screensExtendUnderOpaqueNavigationBar]) {
     // When nav bar is not translucent we change edgesForExtendedLayout to avoid system laying out
