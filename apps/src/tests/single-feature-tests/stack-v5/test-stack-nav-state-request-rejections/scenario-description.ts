@@ -8,8 +8,11 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['android', 'ios'],
   devices: ['iphone', 'android-phone'],
   osVersions: {
-    iphone: { createdOn: [], testOn: ['iOS 27.2'] },
-    'android-phone': { createdOn: [], testOn: ['API Level 36'] },
+    iphone: { createdOn: ['iOS 26.5'], testOn: ['iOS 27.2'] },
+    'android-phone': {
+      createdOn: ['API Level 36'],
+      testOn: ['API Level 36'],
+    },
   },
   e2eCoverage: 'tbd',
   e2eCoverageDetails:
