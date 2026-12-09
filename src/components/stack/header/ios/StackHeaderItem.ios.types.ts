@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import type { ColorValue } from 'react-native';
-import type { PlatformIconIOS } from '../../../shared/types';
+import type { PlatformIconIOS, SymbolEffectIOS } from '../../../shared/types';
 import type {
   StackHeaderItemVariantIOS,
   StackHeaderItemVisibilityPriorityIOS,
@@ -23,6 +23,7 @@ export type StackHeaderItemProps = {
   paddingRemoved?: boolean | undefined;
   title?: string | undefined;
   icon?: PlatformIconIOS | undefined;
+  symbolEffect?: SymbolEffectIOS | undefined;
   render?: (() => ReactElement) | undefined;
   menu?: StackHeaderMenuIOS | undefined;
   menuRepresentation?: StackHeaderMenuIOS | undefined;

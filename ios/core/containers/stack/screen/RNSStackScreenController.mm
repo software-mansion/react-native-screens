@@ -55,12 +55,14 @@
 - (void)viewDidAppear:(BOOL)animated
 {
   [super viewDidAppear:animated];
+  [self.headerCoordinator screenDidAppear];
   [_delegate viewControllerViewDidAppear:self];
 }
 
 - (void)viewWillDisappear:(BOOL)animated
 {
   [super viewWillDisappear:animated];
+  [self.headerCoordinator screenWillDisappear];
   [_delegate viewControllerViewWillDisappear:self];
 }
 

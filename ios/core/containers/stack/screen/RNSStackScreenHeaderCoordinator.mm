@@ -35,6 +35,10 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   // Keyed by the child view of the header config, so that a child keeps its bar button item across rebuilds and an
   // unchanged item is not replaced (on iOS 26+ a replaced item fades out and in).
   NSMapTable<id, UIBarButtonItem *> *_Nonnull _barButtonItemsByChild;
+  // Indefinite symbol effects added to the bar button items. Keyed weakly, so that a newly built bar button item starts
+  // without an entry and the map does not keep a dropped one alive.
+  NSMapTable<UIBarButtonItem *, RNSSymbolEffectData *> *_Nonnull _appliedSymbolEffects;
+  BOOL _isScreenShown;
 }
 
 - (instancetype)initWithScreenController:(RNSStackScreenController *)controller
@@ -45,6 +49,7 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
     _leadingBarButtonItems = [NSMutableArray new];
     _trailingBarButtonItems = [NSMutableArray new];
     _barButtonItemsByChild = [NSMapTable strongToStrongObjectsMapTable];
+    _appliedSymbolEffects = [NSMapTable weakToStrongObjectsMapTable];
   }
   return self;
 }
@@ -81,6 +86,8 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   UIView *subtitleView = nil;
   UIView *largeSubtitleView = nil;
 
+  NSMutableArray<id<RNSStackHeaderItemDataProviding>> *inlineItems = [NSMutableArray new];
+
   for (UIView *child in _configDataProvider.children) {
     if ([child conformsToProtocol:@protocol(RNSStackHeaderItemDataProviding)]) {
       id<RNSStackHeaderItemDataProviding> item = (id<RNSStackHeaderItemDataProviding>)child;
@@ -92,9 +99,11 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
       switch (item.placement) {
         case RNSHeaderItemPlacementLeading:
           [_leadingBarButtonItems addObject:[self barButtonItemForItem:item reusingFrom:previousBarButtonItems]];
+          [inlineItems addObject:item];
           break;
         case RNSHeaderItemPlacementTrailing:
           [_trailingBarButtonItems addObject:[self barButtonItemForItem:item reusingFrom:previousBarButtonItems]];
+          [inlineItems addObject:item];
           break;
         case RNSHeaderItemPlacementTitle:
           if (item.customView != nil) {
@@ -151,6 +160,8 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
 #if !TARGET_OS_TV
   [self updateBackButtonMenuEnabled];
 #endif // !TARGET_OS_TV
+
+  [self applySymbolEffectsToInstalledItems:inlineItems];
 }
 
 - (void)applyConfigProperties
@@ -216,6 +227,7 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
 
   // A label that changed its width moves the other items.
   [self reportItemFrames];
+  [self applySymbolEffectOfItem:item toBarButtonItem:barButtonItem];
   return YES;
 }
 
@@ -408,6 +420,57 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
                                  menuInvalidatedCallback:^{
                                    [weakSelf reapplyMenuRepresentationForItemWithId:itemId];
                                  }];
+}
+
+- (void)triggerSymbolEffect:(RNSSymbolEffectData *)effectData forItemWithId:(NSString *)itemId
+{
+  if (effectData == nil || itemId == nil) {
+    return;
+  }
+
+  id<RNSStackHeaderItemDataProviding> item = [self findItemWithId:itemId];
+  UIBarButtonItem *barButtonItem = item != nil ? [_barButtonItemsByChild objectForKey:item] : nil;
+  if (barButtonItem == nil) {
+    RNSLogW(@"[RNScreens] triggerItemSymbolEffect: item with id \"%@\" not found", itemId);
+    return;
+  }
+
+  if (barButtonItem.customView != nil) {
+    RNSLogW(@"[RNScreens] triggerItemSymbolEffect: item \"%@\" is a custom item", itemId);
+    return;
+  }
+
+  if (!barButtonItem.image.isSymbolImage) {
+    RNSLogW(@"[RNScreens] triggerItemSymbolEffect: the icon of item \"%@\" is not a symbol", itemId);
+    return;
+  }
+
+  if (effectData.effectType == RNSSymbolEffectTypeScale) {
+    RNSLogW(@"[RNScreens] triggerItemSymbolEffect: \"scale\" has no one-shot variant, use the symbolEffect prop");
+    return;
+  }
+
+  if (!_isScreenShown) {
+    // The bar button items of a covered screen are not in the navigation bar, see `applySymbolEffectOfItem:`.
+    RNSLogW(@"[RNScreens] triggerItemSymbolEffect: the screen of item \"%@\" is not shown", itemId);
+    return;
+  }
+
+  RNSSymbolEffectData *appliedEffect = [_appliedSymbolEffects objectForKey:barButtonItem];
+  if (appliedEffect != nil && appliedEffect.effectType == effectData.effectType) {
+    // UIKit keeps one effect per type: a one-shot effect would replace the indefinite one and end it for good.
+    RNSLogW(@"[RNScreens] triggerItemSymbolEffect: item \"%@\" already runs a symbolEffect of this kind", itemId);
+    return;
+  }
+
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
+  if (@available(iOS 17.0, tvOS 17.0, *)) {
+    NSSymbolEffect *effect = [effectData symbolEffect];
+    if (effect != nil) {
+      [barButtonItem addSymbolEffect:effect options:[effectData discreteSymbolEffectOptions] animated:YES];
+    }
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
 }
 
 - (nullable id<RNSStackHeaderItemDataProviding>)findItemWithId:(NSString *)itemId
@@ -611,6 +674,11 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
 
+  // A running symbol effect keeps the colors of the old style, e.g. a black symbol on a prominent item (iOS 27.3).
+  if (barButtonItem.style != item.style && [_appliedSymbolEffects objectForKey:barButtonItem] != nil) {
+    return NO;
+  }
+
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
   if (@available(iOS 27.0, *)) {
     // UIKit ignores a new priority on an item that is already in the bar.
@@ -717,6 +785,87 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   }
 
   return barButtonItem;
+}
+
+- (void)screenDidAppear
+{
+  _isScreenShown = YES;
+  // UIKit drops the symbol effects of items that leave the navigation bar (iOS 27.3), so they are all added again.
+  // Adding an effect of a type the item still runs replaces it.
+  [_appliedSymbolEffects removeAllObjects];
+
+  NSMutableArray<id<RNSStackHeaderItemDataProviding>> *items = [NSMutableArray new];
+  for (UIView *child in _configDataProvider.children) {
+    if ([child conformsToProtocol:@protocol(RNSStackHeaderItemDataProviding)]) {
+      [items addObject:(id<RNSStackHeaderItemDataProviding>)child];
+    }
+  }
+  [self applySymbolEffectsToInstalledItems:items];
+}
+
+- (void)screenWillDisappear
+{
+  _isScreenShown = NO;
+}
+
+/**
+ Applies the indefinite symbol effects of the given items to their barButtonItems.
+ Meant for barButtonItems that have just been set on the navigation item. A kept barButtonItem that already runs
+ the requested effect is left as it is.
+ */
+- (void)applySymbolEffectsToInstalledItems:(NSArray<id<RNSStackHeaderItemDataProviding>> *)items
+{
+  // Items of a screen that is being pushed are not in the navigation bar yet. `screenDidAppear` applies the effects.
+  if (!_isScreenShown) {
+    return;
+  }
+
+  for (id<RNSStackHeaderItemDataProviding> item in items) {
+    UIBarButtonItem *barButtonItem = [_barButtonItemsByChild objectForKey:item];
+    if (item.symbolEffect != nil && barButtonItem != nil) {
+      [self applySymbolEffectOfItem:item toBarButtonItem:barButtonItem];
+    }
+  }
+}
+
+/**
+ Syncs the indefinite symbol effect of the barButtonItem with the item's config. Effects are only removed while the
+ screen is not shown: an effect added before UIKit creates the view of the barButtonItem renders the symbol in the
+ tint color instead of the default color of bar items (iOS 27.2, 27.3). `screenDidAppear` adds them.
+ */
+- (void)applySymbolEffectOfItem:(id<RNSStackHeaderItemDataProviding>)item
+                toBarButtonItem:(UIBarButtonItem *)barButtonItem
+{
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
+  if (@available(iOS 17.0, tvOS 17.0, *)) {
+    RNSSymbolEffectData *appliedEffect = [_appliedSymbolEffects objectForKey:barButtonItem];
+    RNSSymbolEffectData *requestedEffect = item.symbolEffect;
+    if (!barButtonItem.image.isSymbolImage || ![requestedEffect isAvailable]) {
+      // Not a symbol (the item warns about it), or the effect needs a newer OS (the mapper warns about it).
+      requestedEffect = nil;
+    }
+
+    if (appliedEffect == requestedEffect || [appliedEffect isEqualToSymbolEffectData:requestedEffect]) {
+      return;
+    }
+
+    if (appliedEffect != nil) {
+      // When only the options of the effect change, the effect is restarted without the outro animation.
+      BOOL animated = requestedEffect == nil || requestedEffect.effectType != appliedEffect.effectType;
+      [barButtonItem removeSymbolEffectOfType:[appliedEffect symbolEffect]
+                                      options:[NSSymbolEffectOptions options]
+                                     animated:animated];
+      [_appliedSymbolEffects removeObjectForKey:barButtonItem];
+    }
+
+    if (requestedEffect != nil && _isScreenShown) {
+      [barButtonItem addSymbolEffect:[requestedEffect symbolEffect]
+                             options:[requestedEffect indefiniteSymbolEffectOptions]
+                            animated:YES];
+      [_appliedSymbolEffects setObject:requestedEffect forKey:barButtonItem];
+    }
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
 }
 
 @end

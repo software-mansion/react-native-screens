@@ -14,6 +14,7 @@
 #import "RNSStackNavigationController.h"
 #import "RNSStackScreenComponentView.h"
 #import "RNSStackScreenController.h"
+#import "RNSSymbolEffectMapper.h"
 
 #import <React/RCTConversions.h>
 #import <React/RCTLog.h>
@@ -381,6 +382,22 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
       // TODO: handle overflow menu
       break;
   }
+}
+
+- (void)triggerItemSymbolEffect:(NSString *)itemId options:(const NSArray *)options
+{
+  NSDictionary *dict = [self extractOptionsDict:options];
+  if (itemId == nil || dict == nil) {
+    return;
+  }
+
+  RNSSymbolEffectData *effectData = [RNSSymbolEffectMapper symbolEffectFromDictionary:dict];
+  if (effectData == nil) {
+    RCTLogWarn(@"[RNScreens] triggerItemSymbolEffect: unknown effect \"%@\"", dict[@"type"]);
+    return;
+  }
+
+  [self.headerCoordinator triggerSymbolEffect:effectData forItemWithId:itemId];
 }
 
 - (nullable NSDictionary *)extractOptionsDict:(const NSArray *)options

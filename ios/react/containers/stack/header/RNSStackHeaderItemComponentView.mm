@@ -8,6 +8,7 @@
 #import "RNSStackHeaderMenuCoordinator.h"
 #import "RNSStackHeaderMenuData.h"
 #import "RNSStackHeaderMenuMapper.h"
+#import "RNSSymbolEffectMapper.h"
 
 #import <React/RCTConversions.h>
 #import <React/RCTLog.h>
@@ -16,6 +17,23 @@
 #import <react/renderer/components/rnscreens/RNSStackHeaderItemComponentDescriptor.h>
 
 namespace react = facebook::react;
+
+// An image source is never a symbol; an xcasset icon is one when it is a custom symbol.
+static BOOL RNSIsSymbolIcon(RNSStackHeaderIconData *_Nullable icon)
+{
+  if (icon == nil) {
+    return NO;
+  }
+  switch (icon.iconType) {
+    case RNSStackHeaderIconTypeSfSymbol:
+      return YES;
+    case RNSStackHeaderIconTypeXcasset:
+      return [UIImage imageNamed:icon.resourceName].isSymbolImage;
+    case RNSStackHeaderIconTypeImageSource:
+    case RNSStackHeaderIconTypeTemplateSource:
+      return NO;
+  }
+}
 
 @implementation RNSStackHeaderItemComponentView {
   BOOL _didSetHeaderItemPlacement;
@@ -48,6 +66,7 @@ namespace react = facebook::react;
   _identifier = nil;
   [self setTitleProp:nil];
   [self setIconProp:nil];
+  _symbolEffect = nil;
   [self setMenuProp:nil];
   [self setMenuRepresentationProp:nil];
   _placement = RNSHeaderItemPlacementTrailing;
@@ -247,6 +266,17 @@ RNS_IGNORE_SUPER_CALL_END
     [self setIconProp:[RNSStackHeaderIconMapper
                           iconFromDictionary:rnscreens::conversion::RNSConvertFollyDynamicToId(newItemProps.icon)]];
     needsUpdate = YES;
+  }
+
+  if (oldItemProps.symbolEffect != newItemProps.symbolEffect) {
+    _symbolEffect = [RNSSymbolEffectMapper
+        symbolEffectFromDictionary:rnscreens::conversion::RNSConvertFollyDynamicToId(newItemProps.symbolEffect)];
+    needsUpdate = YES;
+  }
+
+  if ((oldItemProps.symbolEffect != newItemProps.symbolEffect || oldItemProps.icon != newItemProps.icon) &&
+      _symbolEffect != nil && !RNSIsSymbolIcon(_icon)) {
+    RCTLogWarn(@"[RNScreens] symbolEffect of header item \"%@\" is ignored: its icon is not a symbol", _itemId);
   }
 
   if (oldItemProps.menu != newItemProps.menu) {

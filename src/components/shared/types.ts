@@ -328,3 +328,79 @@ export type PlatformIconSymbolRenderingModeIOS =
  * - `'original'` — the icon keeps its own colors.
  */
 export type PlatformIconTintingAndroid = 'default' | 'tinted' | 'original';
+
+/**
+ * Kind of a {@link SymbolEffectIOS | symbol effect}.
+ *
+ * @remarks
+ * The following kinds are supported:
+ * - `'bounce'` – a transitory scaling of the symbol
+ *   ({@link https://developer.apple.com/documentation/symbols/bouncesymboleffect | BounceSymbolEffect}).
+ * - `'pulse'` – fades the opacity of the symbol or of some of its layers
+ *   ({@link https://developer.apple.com/documentation/symbols/pulsesymboleffect | PulseSymbolEffect}).
+ * - `'variableColor'` – cycles the opacity of the variable layers of the
+ *   symbol; it has no effect on symbols without variable layers
+ *   ({@link https://developer.apple.com/documentation/symbols/variablecolorsymboleffect | VariableColorSymbolEffect}).
+ * - `'scale'` – scales the symbol up for as long as the effect is active. It
+ *   changes the state of the symbol instead of playing an animation, so it has
+ *   no one-shot variant
+ *   ({@link https://developer.apple.com/documentation/symbols/scalesymboleffect | ScaleSymbolEffect}).
+ * - `'breathe'` – smoothly scales the symbol up and down; iOS 18 and higher
+ *   ({@link https://developer.apple.com/documentation/symbols/breathesymboleffect | BreatheSymbolEffect}).
+ * - `'wiggle'` – moves the symbol back and forth; iOS 18 and higher
+ *   ({@link https://developer.apple.com/documentation/symbols/wigglesymboleffect | WiggleSymbolEffect}).
+ * - `'rotate'` – rotates parts of the symbol around its anchor point; iOS 18
+ *   and higher
+ *   ({@link https://developer.apple.com/documentation/symbols/rotatesymboleffect | RotateSymbolEffect}).
+ *
+ * A kind that the OS does not support is ignored.
+ */
+export type SymbolEffectTypeIOS =
+  | 'bounce'
+  | 'pulse'
+  | 'variableColor'
+  | 'scale'
+  | 'breathe'
+  | 'wiggle'
+  | 'rotate';
+
+/**
+ * Animation of an SF Symbol displayed by a native element on iOS, such as a
+ * header item.
+ *
+ * @remarks
+ * Symbol effects require iOS 17. They are ignored on lower versions.
+ *
+ * Options specific to a kind may be added later, which will turn this type
+ * into a union with `type` as the discriminant. To add fields of your own,
+ * use an intersection type (`SymbolEffectIOS & { ... }`) instead of an
+ * interface that extends this one.
+ *
+ * @see {@link https://developer.apple.com/documentation/symbols | Symbols}
+ */
+export interface SymbolEffectIOS {
+  /**
+   * Kind of the effect.
+   */
+  type: SymbolEffectTypeIOS;
+  /**
+   * Playback speed multiplier of the effect.
+   *
+   * @remarks
+   * Defaults to `1`. Values that are not greater than `0` are ignored.
+   */
+  speed?: number | undefined;
+}
+
+/**
+ * {@link SymbolEffectIOS | Symbol effect} that can be played once.
+ *
+ * @remarks
+ * Every kind except `'scale'` has a one-shot variant.
+ */
+export interface DiscreteSymbolEffectIOS extends SymbolEffectIOS {
+  /**
+   * Kind of the effect.
+   */
+  type: Exclude<SymbolEffectTypeIOS, 'scale'>;
+}

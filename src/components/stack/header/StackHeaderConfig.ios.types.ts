@@ -1,5 +1,9 @@
 import type { ColorValue, TextStyle } from 'react-native';
-import type { PlatformIconIOS } from '../../shared/types';
+import type {
+  DiscreteSymbolEffectIOS,
+  PlatformIconIOS,
+  SymbolEffectIOS,
+} from '../../shared/types';
 import type {
   StackHeaderElementFactory,
   StackHeaderPressHandler,
@@ -190,6 +194,32 @@ export interface StackHeaderSupportsIdentifierIOS {
 }
 
 /**
+ * Field of a header item that animates its SF Symbol icon.
+ */
+export interface StackHeaderSupportsSymbolEffectIOS {
+  /**
+   * Indefinite symbol effect applied to the item's icon.
+   *
+   * @remarks
+   * The effect starts when the prop is set and keeps running for as long as
+   * it is present; remove the prop to stop it. It is applied to the existing
+   * native item, so changing it does not interrupt the other animations of
+   * the item. On iOS 18 and higher the effect repeats continuously, if the
+   * symbol supports it; otherwise it repeats periodically.
+   *
+   * The effect starts once the screen is shown and starts again each time the
+   * screen is shown after navigation.
+   *
+   * Only applies when {@link StackHeaderButtonItemIOS.icon | icon} is a
+   * symbol: an SF Symbol, or a custom symbol from an `xcasset`. For one-shot effects (e.g. press feedback) use
+   * {@link StackHeaderConfigCommandsIOS.triggerItemSymbolEffect | triggerItemSymbolEffect}.
+   *
+   * @platform ios >= 17
+   */
+  symbolEffect?: SymbolEffectIOS | undefined;
+}
+
+/**
  * Visual variant (style) of a header item.
  *
  * @remarks
@@ -208,7 +238,8 @@ export interface StackHeaderButtonItemIOS
     StackHeaderSupportsMenuIOS,
     StackHeaderSupportsIdentifierIOS,
     StackHeaderSupportsInlineVisualModificationsIOS,
-    StackHeaderSupportsVisibilityPriorityIOS {
+    StackHeaderSupportsVisibilityPriorityIOS,
+    StackHeaderSupportsSymbolEffectIOS {
   /**
    * Marks this object as a button item definition.
    *
@@ -948,5 +979,29 @@ export interface StackHeaderConfigCommandsIOS {
   setMenuOptions: (
     menuElementId: string,
     options: StackHeaderMenuOptionsIOS,
+  ) => void;
+  /**
+   * Plays a one-shot symbol effect on a header item's SF Symbol icon.
+   *
+   * @remarks
+   * Use it for event-driven feedback, e.g. a bounce inside the item's `onPress`
+   * or a wiggle when a notification arrives. The item's
+   * {@link StackHeaderButtonItemIOS.icon | icon} must be a symbol: an SF
+   * Symbol, or a custom symbol from an `xcasset`.
+   * For ongoing, state-driven animations use the declarative
+   * {@link StackHeaderSupportsSymbolEffectIOS.symbolEffect | symbolEffect} prop
+   * instead.
+   *
+   * The effect is ignored when the item's `symbolEffect` is of the same kind,
+   * as playing it would end the indefinite effect, and when the screen of the
+   * item is not shown.
+   *
+   * @param itemId - The ID of the header item.
+   * @param effect - The effect to play.
+   * @platform ios >= 17
+   */
+  triggerItemSymbolEffect: (
+    itemId: string,
+    effect: DiscreteSymbolEffectIOS,
   ) => void;
 }
