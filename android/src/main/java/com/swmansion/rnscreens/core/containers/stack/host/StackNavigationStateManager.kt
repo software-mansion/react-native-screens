@@ -5,7 +5,7 @@ import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenFragment
 
 /**
  * Owns the navigation state of a [StackContainer]: the items available to the container, the screens in the stack, the
- * provenance of the state and the provenance of the last transition of an origin other than JS.
+ * provenance of the state and the series of transitions of the same origin that led to it.
  *
  * It never touches FragmentManager and never notifies anyone: the container runs the fragment operations and reports
  * what [commitStack] returns to its observers. The container keeps no copy of this state.
@@ -45,10 +45,16 @@ internal class StackNavigationStateManager {
         private set
 
     /**
-     * Provenance of the state created by the last transition of an origin other than
-     * [StackActionOrigin.PROGRAMMATIC_JS], or `null` if there has been none.
+     * Origin of the current series: the transitions of one origin committed since the last transition of another
+     * origin. `null` until the first commit.
      */
-    private var lastNonJsTransitionProvenance: Int? = null
+    private var seriesOrigin: StackActionOrigin? = null
+
+    /**
+     * Provenance of the state the current series started from, i.e. the provenance before its first transition.
+     * [StackNavigationState.INITIAL_PROVENANCE] when the series started with the first commit.
+     */
+    private var seriesStartProvenance: Int = StackNavigationState.INITIAL_PROVENANCE
 
     /**
      * Commits a transition: [stack] becomes the stack and the provenance grows by one. The provenance of the first
@@ -65,7 +71,13 @@ internal class StackNavigationStateManager {
     ): StackNavigationState {
         check(stack.isNotEmpty()) { "[RNScreens] Attempt to commit an empty stack" }
 
-        val provenance = if (navigationState.isEmpty()) FIRST_PROVENANCE else navigationState.provenance + 1
+        val previousProvenance = navigationState.provenance
+        val provenance = if (navigationState.isEmpty()) FIRST_PROVENANCE else previousProvenance + 1
+
+        if (actionOrigin != seriesOrigin) {
+            seriesOrigin = actionOrigin
+            seriesStartProvenance = previousProvenance
+        }
 
         this.stack = stack
         navigationState =
@@ -73,20 +85,29 @@ internal class StackNavigationStateManager {
                 this.stack.map { checkNotNull(it.item.itemKey) { "[RNScreens] Screen in the stack must have a screen key" } },
                 provenance,
             )
-        if (actionOrigin != StackActionOrigin.PROGRAMMATIC_JS) {
-            lastNonJsTransitionProvenance = provenance
-        }
         return navigationState
     }
 
     /**
-     * Whether a JS request based on [baseProvenance] is stale: a transition of an origin other than JS happened
-     * after the state with that provenance.
+     * The provenance that a request of [actionOrigin] has to be based on, at least, not to be stale: the provenance
+     * of the last state created by a transition of another origin.
+     *
+     * The requester knows about the transitions of its own origin, even if it has not been told about them yet, so
+     * those do not invalidate its base. Every transition of another origin happened without its knowledge, so they
+     * do. Within the current series that is the state the series started from, for a request of the series' origin,
+     * and the current state for a request of any other origin.
      */
-    fun isJsRequestBaseProvenanceStale(baseProvenance: Int): Boolean {
-        val lastNonJsTransitionProvenance = lastNonJsTransitionProvenance ?: return false
-        return baseProvenance < lastNonJsTransitionProvenance
-    }
+    private fun invalidatingProvenanceForOrigin(actionOrigin: StackActionOrigin): Int =
+        if (actionOrigin == seriesOrigin) seriesStartProvenance else navigationState.provenance
+
+    /**
+     * Whether a request of [actionOrigin] based on [baseProvenance] is stale: a transition of another origin was
+     * committed after the state with that provenance. Nothing is stale before the first commit.
+     */
+    fun isBaseProvenanceStaleForOrigin(
+        baseProvenance: Int,
+        actionOrigin: StackActionOrigin,
+    ): Boolean = navigationState.isNotEmpty() && baseProvenance < invalidatingProvenanceForOrigin(actionOrigin)
 
     /**
      * Decides whether [request] can be applied to the current state.
@@ -107,10 +128,6 @@ internal class StackNavigationStateManager {
         request: StackNavigationStateRequest,
         rejectStale: Boolean,
     ): StackNavigationStateRequestRejection? {
-        require(request.actionOrigin == StackActionOrigin.PROGRAMMATIC_JS) {
-            "[RNScreens] Only JS navigation state requests are supported"
-        }
-
         findInvalidTargetViolation(request.stack)?.let { return it }
 
         if (navigationState.isEmpty()) {
@@ -125,10 +142,10 @@ internal class StackNavigationStateManager {
             return StackNavigationStateRequestRejection.Repeated
         }
 
-        if (rejectStale && isJsRequestBaseProvenanceStale(request.baseProvenance)) {
+        if (rejectStale && isBaseProvenanceStaleForOrigin(request.baseProvenance, request.actionOrigin)) {
             return StackNavigationStateRequestRejection.Stale(
                 request.baseProvenance,
-                checkNotNull(lastNonJsTransitionProvenance),
+                invalidatingProvenanceForOrigin(request.actionOrigin),
             )
         }
 
