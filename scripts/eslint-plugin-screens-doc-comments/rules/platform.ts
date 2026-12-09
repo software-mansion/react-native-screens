@@ -12,24 +12,12 @@ import type { PublicApi } from '../public-api.ts';
 import { displayName, ruleContext } from '../rule-context.ts';
 import { isProperty } from '../ts-helpers.ts';
 
-// Returns `undefined` for declarations that do not need `@platform`, e.g.
-// types.
-function platformKind(
-  api: PublicApi,
-  declaration: ts.Declaration,
-): string | undefined {
-  if (api.components.has(declaration)) {
-    return 'component';
-  }
-  if (api.props.has(declaration)) {
-    return 'prop';
-  }
-  return isProperty(declaration) ||
-    ts.isMethodSignature(declaration) ||
-    ts.isMethodDeclaration(declaration)
-    ? 'field or command'
-    : undefined;
-}
+// Other declarations (types, namespaces, hooks) take no `@platform`.
+const takesPlatform = (api: PublicApi, declaration: ts.Declaration) =>
+  api.components.has(declaration) ||
+  isProperty(declaration) ||
+  ts.isMethodSignature(declaration) ||
+  ts.isMethodDeclaration(declaration);
 
 export const platform = ESLintUtils.RuleCreator.withoutDocs({
   defaultOptions: [],
@@ -41,7 +29,8 @@ export const platform = ESLintUtils.RuleCreator.withoutDocs({
     },
     schema: [],
     messages: {
-      noPlatform: '`{{name}}` is a {{kind}} and has no `@platform`.',
+      noPlatform:
+        '`{{name}}` has no `@platform`; components, props, fields and commands need one.',
     },
   },
 
@@ -51,12 +40,14 @@ export const platform = ESLintUtils.RuleCreator.withoutDocs({
     return {
       Program() {
         for (const { declaration, doc } of publicComments()) {
-          const kind = platformKind(api, declaration);
-          if (kind && !doc.blockTag('@platform')?.content) {
+          if (
+            takesPlatform(api, declaration) &&
+            !doc.blockTag('@platform')?.content
+          ) {
             context.report({
               loc: locOf(declaration),
               messageId: 'noPlatform',
-              data: { name: displayName(declaration), kind },
+              data: { name: displayName(declaration) },
             });
           }
         }
