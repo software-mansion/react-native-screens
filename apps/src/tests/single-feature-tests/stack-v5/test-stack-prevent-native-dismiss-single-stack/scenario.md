@@ -22,8 +22,9 @@
 Verify the `preventNativeDismiss` route option on the
 v5 `StackContainer`. When **Enabled**, native dismissal (the Android
 system/hardware back button, the native header back-button chevron, and the
-system gesture-back / edge swipe) is blocked and `onNativeDismissPrevented`
-fires (a green toast is shown); the screen stays put. When **Disabled**,
+system gesture-back / edge swipe) is blocked and the stack host's
+`onNativeDismissPrevented` fires (a green toast is shown); the screen stays
+put. When **Disabled**,
 those same native gestures pop the stack normally. The on-screen **Pop**
 button is JS-driven and always pops regardless of the flag. The stack starts
 on **Home** and pushes **A** (`preventNativeDismiss` disabled) and **B**
@@ -50,6 +51,10 @@ directly to work around issue #1459.
   which is why Android is tested via the direct launch.
 
 - iOS does not yet support `preventNativeDismiss` for stack v5 - it is unimplemented.
+- `onNativeDismissPrevented` is an event of the stack host (RFC-1941), not of
+  the screen: the `StackContainer` gets it with the keys of the screens that
+  prevented the dismissal. Only **B** prevents in this scenario, so the toast
+  does not name the route.
 - Each screen shows an `Key` number - counter that
   increments once per mounted screen instance. Do **not** expect specific numbers;
   only the **relationships** matter - every push produces a strictly new (higher) `Key`,
