@@ -79,12 +79,14 @@ provenance, buttons that send requests, and the last events.
 - [ ] Expected: no event. Development builds log a warning that the change was
       ignored.
 
-8. Press **Remount the host with an invalid first request**.
+8. In the **First request** bar below the stack, press **Remount the host with
+   an invalid first request**.
 
-- [ ] Expected: `rejected (invalid)` with requested stack `[]`, current stack
-      `[]` and provenance `-1`. No screen is shown.
+- [ ] Expected: **Last event** shows `rejected (invalid)` with requested stack
+      `[]`, current stack `[]` and provenance `-1`. The stack shows no screen;
+      only the bar is left.
 
-9. Press **Request the initial stack from scratch**.
+9. In the same bar, press **Request the initial stack from scratch**.
 
 - [ ] Expected: `changed: [A, B], provenance <p>, programmaticJs`, and
       **Screen B** is shown again.
