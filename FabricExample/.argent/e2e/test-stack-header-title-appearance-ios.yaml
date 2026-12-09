@@ -37,26 +37,14 @@
 # submodule pin here.
 requires: { platform: ios }
 steps:
-  - echo: Restart FabricExample (in-memory header config resets); expect the root examples list
+  - echo: Restart FabricExample (in-memory header config resets); wait for the examples list, so the app is subscribed to links
   - launch: { ios: org.reactjs.native.example.FabricExample }
   - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
-  - await: { idle: true }
 
-  - echo: On the root examples list; scroll down to Single Feature Tests and open it
-  - scroll-to: { target: { id: root-screen-single-feature-tests }, direction: down }
-  - tap: { id: root-screen-single-feature-tests }
-  - await: { visible: { id: single-feature-tests-StackV5 }, timeout: 10000 }
-  - await: { idle: true }
-
-  - echo: On the Single Feature Tests list; open the Stack v5 group
-  - tap: { id: single-feature-tests-StackV5 }
-  - await: { visible: { text: { matches: '^Stack v5$' } }, timeout: 10000 }
-  - await: { idle: true }
-
-  - echo: On the Stack v5 scenarios list; scroll down to Stack Header Title Appearance (iOS) and open it
-  - scroll-to: { target: { id: test-stack-header-title-appearance-ios }, direction: down }
-  - tap: { id: test-stack-header-title-appearance-ios }
-  - await: { visible: { id: test-stack-header-title-appearance-ios-standard-switch }, timeout: 10000 }
+  - echo: Open Stack Header Title Appearance (iOS) by deep link (apps/src/deep-links/README.md)
+  - tool: open-url
+    args: { url: 'fabricexample://scenario/test-stack-header-title-appearance-ios' }
+  - await: { visible: { id: test-stack-header-title-appearance-ios-standard-switch }, timeout: 15000 }
   - await: { idle: true }
 
   # --- Scenario step 1: baseline ---
