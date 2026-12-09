@@ -18,8 +18,8 @@
 ## Description
 
 Tests `SafeAreaView` on a Stack v5 screen with a header.
-The `SafeAreaView` (top and bottom edges enabled) has a red border around
-its whole area.
+The view inside the `SafeAreaView` (all four edges enabled) has a red border
+around its whole area.
 
 ## Steps
 
