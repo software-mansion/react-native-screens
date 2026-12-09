@@ -135,7 +135,10 @@ internal class StackNavigationStateManager {
         }
 
         if (!isKnownBaseProvenance(request.baseProvenance)) {
-            return StackNavigationStateRequestRejection.UnknownBaseProvenance(request.baseProvenance)
+            return StackNavigationStateRequestRejection.UnknownBaseProvenance(
+                request.baseProvenance,
+                navigationState.provenance,
+            )
         }
 
         if (request.stack == navigationState.stack) {
