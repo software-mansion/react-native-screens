@@ -16,7 +16,7 @@ NS_ASSUME_NONNULL_BEGIN
  * UITabBarItemAppearance objects (`itemAppearanceProps`),
  *   - entries that correspond to other props from UITabBarItemAppearance (UIBarAppearance) object, e.g.
  * `backgroundColor`,
- * - `itemAppearanceProps` can contain `normal`, `selected`, `disabled`, `focused` keys that map to dictionaries
+ * - `itemAppearanceProps` can contain `normal`, `selected`, `focused` keys that map to dictionaries
  * corresponding to UIKit's UITabBarItemStateAppearance objects (`itemStateAppearanceProps`),
  * - `itemStateAppearanceProps` can contain entries that correspond to props from UITabBarItemStateAppearance object,
  * e.g. `tabBarItemIconColor`.

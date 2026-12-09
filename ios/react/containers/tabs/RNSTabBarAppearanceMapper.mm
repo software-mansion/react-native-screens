@@ -59,11 +59,6 @@
     [self configureTabBarItemStateAppearance:tabBarItemAppearance.focused
                 fromItemStateAppearanceProps:itemAppearanceProps[@"focused"]];
   }
-
-  if ([itemAppearanceProps[@"disabled"] isKindOfClass:[NSDictionary class]]) {
-    [self configureTabBarItemStateAppearance:tabBarItemAppearance.disabled
-                fromItemStateAppearanceProps:itemAppearanceProps[@"disabled"]];
-  }
 }
 
 + (void)configureTabBarItemStateAppearance:(nonnull UITabBarItemStateAppearance *)tabBarItemStateAppearance

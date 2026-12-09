@@ -72,8 +72,8 @@ export interface TabsScreenAppearanceAndroid {
    */
   tabBarItemLabelVisibilityMode?: TabBarItemLabelVisibilityMode | undefined;
   /**
-   * Defines the colors for all tab bar items which are in their enabled,
-   * unselected and unfocused state.
+   * Defines the colors for all tab bar items which are in their unselected and
+   * unfocused state.
    *
    * @remarks
    * The color scheme is determined by the configuration of the currently
@@ -107,19 +107,6 @@ export interface TabsScreenAppearanceAndroid {
    * @platform android
    */
   focused?: TabsScreenItemStateAppearanceAndroid | undefined;
-  /**
-   * Defines the colors for tab bar items when they are disabled.
-   *
-   * @remarks
-   * The color scheme is determined by the configuration of the currently
-   * selected tab.
-   *
-   * Maps to Android `state_enabled=false`.
-   *
-   * @info
-   * Disabling a tab is not supported in v5, so this appearance is not shown.
-   */
-  disabled?: TabsScreenItemStateAppearanceAndroid | undefined;
   /**
    * Specifies the icon size of this tab's item in dp.
    *
@@ -232,8 +219,7 @@ export interface TabsScreenPropsAndroid {
    * Allows to customize the appearance depending on the tab bar item state
    * ({@link TabsScreenAppearanceAndroid.normal | normal},
    * {@link TabsScreenAppearanceAndroid.selected | selected},
-   * {@link TabsScreenAppearanceAndroid.focused | focused},
-   * {@link TabsScreenAppearanceAndroid.disabled | disabled}). The tab bar uses
+   * {@link TabsScreenAppearanceAndroid.focused | focused}). The tab bar uses
    * the configuration of the currently selected tab screen, except for the
    * fields that apply to this tab only.
    *
