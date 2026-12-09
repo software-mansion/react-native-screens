@@ -35,7 +35,6 @@ type ScenarioContextPayload = {
   setRejectStale: (value: boolean) => void;
   request: (stack: string[], baseProvenance: number) => void;
   repeatRequestIdWithOtherStack: () => void;
-  remountWithInvalidFirstRequest: () => void;
 };
 
 const ScenarioContext = React.createContext<ScenarioContextPayload | null>(
@@ -59,7 +58,6 @@ function ControlPanel({ screenKey }: { screenKey: string }) {
     setRejectStale,
     request,
     repeatRequestIdWithOtherStack,
-    remountWithInvalidFirstRequest,
   } = useScenarioContext();
 
   const stack = confirmedState?.stack ?? [];
@@ -119,16 +117,6 @@ function ControlPanel({ screenKey }: { screenKey: string }) {
         onPress={repeatRequestIdWithOtherStack}
       />
 
-      <Text style={styles.subheading}>First request</Text>
-      <Button
-        title="Remount the host with an invalid first request"
-        onPress={remountWithInvalidFirstRequest}
-      />
-      <Button
-        title="Request the initial stack from scratch"
-        onPress={() => request(INITIAL_STACK, Provenance.INITIAL)}
-      />
-
       <Text style={styles.subheading}>Events (newest first)</Text>
       {log.map((entry, index) => (
         <Text key={`${index}-${entry}`} style={styles.log}>
@@ -136,6 +124,37 @@ function ControlPanel({ screenKey }: { screenKey: string }) {
         </Text>
       ))}
     </ScrollView>
+  );
+}
+
+/**
+ * Rendered outside the host, so it stays usable when the host shows no screen,
+ * e.g. after an invalid first request.
+ */
+function FirstRequestBar({
+  lastEvent,
+  onRemountWithInvalidFirstRequest,
+  onRequestInitialStack,
+}: {
+  lastEvent: string | undefined;
+  onRemountWithInvalidFirstRequest: () => void;
+  onRequestInitialStack: () => void;
+}) {
+  return (
+    <View style={styles.bar}>
+      <Text style={styles.subheading}>First request</Text>
+      <Button
+        title="Remount the host with an invalid first request"
+        onPress={onRemountWithInvalidFirstRequest}
+      />
+      <Button
+        title="Request the initial stack from scratch"
+        onPress={onRequestInitialStack}
+      />
+      <Text testID="last-event" style={styles.log}>
+        Last event: {lastEvent ?? 'none'}
+      </Text>
+    </View>
   );
 }
 
@@ -237,29 +256,53 @@ function TestStackNavStateRequestRejections() {
     setRejectStale,
     request,
     repeatRequestIdWithOtherStack,
-    remountWithInvalidFirstRequest,
   };
 
   return (
     <ScenarioContext.Provider value={contextPayload}>
-      <Stack.Host
-        key={hostKey}
-        navStateRequest={navStateRequest}
-        rejectStaleNavStateUpdates={rejectStale}
-        onNavStateChanged={onNavStateChanged}
-        onNavStateRequestRejected={onNavStateRequestRejected}>
-        {RENDERED_SCREEN_KEYS.map(screenKey => (
-          <Stack.Screen key={screenKey} screenKey={screenKey}>
-            <ControlPanel screenKey={screenKey} />
-            <Stack.HeaderConfig title={`Screen ${screenKey}`} />
-          </Stack.Screen>
-        ))}
-      </Stack.Host>
+      <View style={styles.root}>
+        <View style={styles.hostContainer}>
+          <Stack.Host
+            key={hostKey}
+            navStateRequest={navStateRequest}
+            rejectStaleNavStateUpdates={rejectStale}
+            onNavStateChanged={onNavStateChanged}
+            onNavStateRequestRejected={onNavStateRequestRejected}>
+            {RENDERED_SCREEN_KEYS.map(screenKey => (
+              <Stack.Screen key={screenKey} screenKey={screenKey}>
+                <ControlPanel screenKey={screenKey} />
+                <Stack.HeaderConfig title={`Screen ${screenKey}`} />
+              </Stack.Screen>
+            ))}
+          </Stack.Host>
+        </View>
+        <FirstRequestBar
+          lastEvent={log[0]}
+          onRemountWithInvalidFirstRequest={remountWithInvalidFirstRequest}
+          onRequestInitialStack={() =>
+            request(INITIAL_STACK, Provenance.INITIAL)
+          }
+        />
+      </View>
     </ScenarioContext.Provider>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  hostContainer: {
+    flex: 1,
+  },
+  bar: {
+    padding: 12,
+    paddingBottom: 32,
+    gap: 4,
+    backgroundColor: Colors.cardBackground,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'gray',
+  },
   container: {
     flex: 1,
     backgroundColor: Colors.cardBackground,
