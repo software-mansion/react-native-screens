@@ -1,12 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Button,
   PlatformColor,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   type ColorValue,
+  type ScrollViewInstance,
   type TextStyle,
 } from 'react-native';
 import { scenarioDescription } from './scenario-description';
@@ -33,7 +41,8 @@ const SAME_TEXT = 'Same';
 // Target of the Argent test
 // (FabricExample/.argent/e2e/test-stack-header-title-appearance-android.yaml),
 // which anchors its scroll swipes on the scroll view, taps the presets by
-// testID and checks the appearance readout below them.
+// testID, checks the appearance readout below them and taps the scroll-to-top
+// target before each full-screen small-header snapshot.
 const TEST_ID = 'test-stack-header-title-appearance-android';
 
 // A PlatformColor resolved by the OS — distinct from the literal red/blue below.
@@ -492,98 +501,126 @@ function ConfigScreen() {
 
   const isSmall = config.type === 'small';
 
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const scrollToTop = useCallback(() => {
+    scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+  }, []);
+
   return (
-    <ScrollViewMarker style={styles.scrollViewMarker}>
-      <ScrollView
-        testID={`${TEST_ID}-scroll-view`}
-        nestedScrollEnabled
-        style={styles.scroll}
-        contentContainerStyle={styles.content}>
-        <Text style={styles.heading}>Presets</Text>
-        <View style={styles.presetRow}>
-          {PRESETS.map(preset => (
-            <View key={preset.label} style={styles.presetItem}>
-              <Button
-                testID={presetTestID(preset.label)}
-                title={preset.label}
-                onPress={() => setConfig(prev => preset.apply(prev))}
+    <View style={styles.screen}>
+      <ScrollViewMarker style={styles.scrollViewMarker}>
+        <ScrollView
+          ref={scrollViewRef}
+          testID={`${TEST_ID}-scroll-view`}
+          nestedScrollEnabled
+          style={styles.scroll}
+          contentContainerStyle={styles.content}>
+          <Text style={styles.heading}>Presets</Text>
+          <View style={styles.presetRow}>
+            {PRESETS.map(preset => (
+              <View key={preset.label} style={styles.presetItem}>
+                <Button
+                  testID={presetTestID(preset.label)}
+                  title={preset.label}
+                  onPress={() => setConfig(prev => preset.apply(prev))}
+                />
+              </View>
+            ))}
+          </View>
+          <Text testID={`${TEST_ID}-appearance-readout`} style={styles.readout}>
+            {describeAppearance(config)}
+          </Text>
+
+          <Text style={styles.heading}>General</Text>
+          <SettingsPicker<StackHeaderTypeAndroid>
+            label="type"
+            value={config.type}
+            onValueChange={v => setConfig(prev => ({ ...prev, type: v }))}
+            items={HEADER_TYPES}
+          />
+          <SettingsPicker<TextOption>
+            label="title"
+            value={config.title}
+            onValueChange={v => setConfig(prev => ({ ...prev, title: v }))}
+            items={TEXT_OPTIONS}
+          />
+          <SettingsPicker<TextOption>
+            label="subtitle"
+            value={config.subtitle}
+            onValueChange={v => setConfig(prev => ({ ...prev, subtitle: v }))}
+            items={TEXT_OPTIONS}
+          />
+
+          <Text style={styles.heading}>Appearance</Text>
+          {isSmall ? (
+            <>
+              <AppearanceControls
+                label="title"
+                value={config.appearance.title}
+                onChange={next => updateSlot('title', next)}
               />
-            </View>
-          ))}
-        </View>
-        <Text testID={`${TEST_ID}-appearance-readout`} style={styles.readout}>
-          {describeAppearance(config)}
-        </Text>
+              <AppearanceControls
+                label="subtitle"
+                value={config.appearance.subtitle}
+                onChange={next => updateSlot('subtitle', next)}
+              />
+            </>
+          ) : (
+            <>
+              <AppearanceControls
+                label="expandedTitle"
+                value={config.appearance.expandedTitle}
+                onChange={next => updateSlot('expandedTitle', next)}
+              />
+              <AppearanceControls
+                label="collapsedTitle"
+                value={config.appearance.collapsedTitle}
+                onChange={next => updateSlot('collapsedTitle', next)}
+              />
+              <AppearanceControls
+                label="expandedSubtitle"
+                value={config.appearance.expandedSubtitle}
+                onChange={next => updateSlot('expandedSubtitle', next)}
+              />
+              <AppearanceControls
+                label="collapsedSubtitle"
+                value={config.appearance.collapsedSubtitle}
+                onChange={next => updateSlot('collapsedSubtitle', next)}
+              />
+            </>
+          )}
 
-        <Text style={styles.heading}>General</Text>
-        <SettingsPicker<StackHeaderTypeAndroid>
-          label="type"
-          value={config.type}
-          onValueChange={v => setConfig(prev => ({ ...prev, type: v }))}
-          items={HEADER_TYPES}
-        />
-        <SettingsPicker<TextOption>
-          label="title"
-          value={config.title}
-          onValueChange={v => setConfig(prev => ({ ...prev, title: v }))}
-          items={TEXT_OPTIONS}
-        />
-        <SettingsPicker<TextOption>
-          label="subtitle"
-          value={config.subtitle}
-          onValueChange={v => setConfig(prev => ({ ...prev, subtitle: v }))}
-          items={TEXT_OPTIONS}
-        />
-
-        <Text style={styles.heading}>Appearance</Text>
-        {isSmall ? (
-          <>
-            <AppearanceControls
-              label="title"
-              value={config.appearance.title}
-              onChange={next => updateSlot('title', next)}
-            />
-            <AppearanceControls
-              label="subtitle"
-              value={config.appearance.subtitle}
-              onChange={next => updateSlot('subtitle', next)}
-            />
-          </>
-        ) : (
-          <>
-            <AppearanceControls
-              label="expandedTitle"
-              value={config.appearance.expandedTitle}
-              onChange={next => updateSlot('expandedTitle', next)}
-            />
-            <AppearanceControls
-              label="collapsedTitle"
-              value={config.appearance.collapsedTitle}
-              onChange={next => updateSlot('collapsedTitle', next)}
-            />
-            <AppearanceControls
-              label="expandedSubtitle"
-              value={config.appearance.expandedSubtitle}
-              onChange={next => updateSlot('expandedSubtitle', next)}
-            />
-            <AppearanceControls
-              label="collapsedSubtitle"
-              value={config.appearance.collapsedSubtitle}
-              onChange={next => updateSlot('collapsedSubtitle', next)}
-            />
-          </>
-        )}
-
-        <Text style={styles.heading}>ScrollView content</Text>
-        <LongText size="xl" />
-      </ScrollView>
-    </ScrollViewMarker>
+          <Text style={styles.heading}>ScrollView content</Text>
+          <LongText size="xl" />
+        </ScrollView>
+      </ScrollViewMarker>
+      {/* Invisible target in the left margin: the Argent test taps it to put the
+          list exactly at its top before a full-screen small-header snapshot. A
+          fling stops a few pixels short now and then, and Android then tints
+          the header and status bar as scrolled. */}
+      <Pressable
+        testID={`${TEST_ID}-scroll-to-top`}
+        accessibilityLabel="Scroll to top"
+        onPress={scrollToTop}
+        style={styles.scrollToTop}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
   scrollViewMarker: {
     flex: 1,
+  },
+  scrollToTop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 12,
+    height: 48,
   },
   scroll: {
     backgroundColor: Colors.cardBackground,
