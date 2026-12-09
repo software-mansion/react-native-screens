@@ -18,9 +18,10 @@
 
 ## Description
 
-Tests that a `SafeAreaView` with none of our containers above it applies the
-insets of the platform. The view is in a React Native `Modal`, which shows its
-content outside the screen that opens it.
+Tests that a `SafeAreaView` with no safe area provider above it applies the
+insets of the platform. The view is in a `FullScreenModalReplacingContent`
+(iOS only) and in a `PageSheet`. They show their content outside the screen
+that opens them and they are not safe area providers.
 
 The `SafeAreaView` has the top and the bottom edge enabled. It is yellow and
 its content is white. The content shows a green readout with the insets the
@@ -30,34 +31,38 @@ label "content bottom" at its bottom edge.
 ## Note
 
 - The insets depend on the device, so the steps name them instead of giving
-  numbers: `T` and `B` are the `top` and `bottom` values of step 2. On Android
-  with a 24 dp status bar and 3-button navigation `T` is 24 and `B` is 48. On
-  an iPhone 17 `T` is 62 and `B` is 34.
+  numbers: `T` and `B` are the `top` and `bottom` values of step 2. On an
+  iPhone 17 `T` is 62 and `B` is 34.
+- Android: the page sheet lies between the status bar and the navigation bar,
+  so no inset overlaps the view.
 
 ## Steps
 
 1. Navigate to **Single Feature Tests → SafeAreaView → SafeAreaView with no
    provider above it**.
 
-   - [ ] The screen shows the button **Open a full screen modal**.
-   - [ ] iOS: the screen also shows the button **Open a page sheet modal**.
+   - [ ] The screen shows the button **Open a page sheet modal**.
+   - [ ] iOS: the screen also shows the button **Open a full screen modal**.
 
-2. Tap **Open a full screen modal**.
+2. iOS: tap **Open a full screen modal**.
 
    - [ ] The readout shows `applied: top T bottom B`, both larger than 0.
-   - [ ] The white content ends at the status bar and at the navigation bar
-         (iOS: the home indicator). The area behind the status bar is yellow.
+   - [ ] The white content ends at the status bar and at the home indicator.
+         The area behind the status bar is yellow.
 
-3. Tap **Close the modal**.
-
-   - [ ] The modal closes.
-
-4. iOS: tap **Open a page sheet modal**.
-
-   - [ ] The readout shows `applied: top 0 bottom B`.
-   - [ ] The white content starts at the top edge of the sheet. The strip at
-         the home indicator is yellow.
-
-5. iOS: tap **Close the modal**.
+3. iOS: tap **Close the modal**.
 
    - [ ] The modal closes.
+
+4. Tap **Open a page sheet modal**.
+
+   - [ ] iOS: the readout shows `applied: top 0 bottom B`. The white content
+         starts at the top edge of the sheet. The strip at the home indicator
+         is yellow.
+   - [ ] Android: the readout shows `applied: top 0 bottom 0`. The white
+         content starts below the status bar and ends above the navigation
+         bar. No yellow is visible.
+
+5. Tap **Close the modal**.
+
+   - [ ] The sheet closes.
