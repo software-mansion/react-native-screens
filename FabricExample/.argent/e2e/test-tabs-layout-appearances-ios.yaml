@@ -44,7 +44,7 @@ steps:
   - launch: org.reactjs.native.example.FabricExample
   - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
 
-  - echo: Open Tab Bar Layout Appearances (iOS) by deep link (apps/src/deep-links/README.md)
+  - echo: Open Tab Bar Layout Appearances (iOS) by deep link (guides/DEEP_LINKS.md)
   - tool: open-url
     args: { url: 'fabricexample://scenario/test-tabs-layout-appearances-ios' }
   - script: { path: ../scripts/accept-ios-link-prompt.mjs, timeout: 20000 }
