@@ -116,7 +116,6 @@ internal class TabsAppearanceApplicator(
 
     private val states =
         arrayOf(
-            intArrayOf(-android.R.attr.state_enabled), // disabled
             intArrayOf(android.R.attr.state_selected), // selected
             intArrayOf(android.R.attr.state_focused), // focused
             intArrayOf(), // normal
@@ -135,10 +134,6 @@ internal class TabsAppearanceApplicator(
 
         // Font color
         // Defaults from spec: https://m3.material.io/components/navigation-bar/specs
-        val fontDisabledColor =
-            tabBarAppearance?.disabled?.tabBarItemTitleFontColor
-                ?: resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
-
         val fontFocusedColor =
             tabBarAppearance?.focused?.tabBarItemTitleFontColor
                 ?: resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
@@ -151,14 +146,10 @@ internal class TabsAppearanceApplicator(
             tabBarAppearance?.normal?.tabBarItemTitleFontColor
                 ?: resolveColorAttr(context, R.attr.colorSecondary)
 
-        val fontColors = intArrayOf(fontDisabledColor, fontSelectedColor, fontFocusedColor, fontNormalColor)
+        val fontColors = intArrayOf(fontSelectedColor, fontFocusedColor, fontNormalColor)
         bottomNavigationView.itemTextColor = ColorStateList(states, fontColors)
 
         // Icon color
-        val iconDisabledColor =
-            tabBarAppearance?.disabled?.tabBarItemIconColor
-                ?: resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
-
         val iconFocusedColor =
             tabBarAppearance?.focused?.tabBarItemIconColor
                 ?: resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
@@ -171,7 +162,7 @@ internal class TabsAppearanceApplicator(
             tabBarAppearance?.normal?.tabBarItemIconColor
                 ?: resolveColorAttr(context, R.attr.colorOnSurfaceVariant)
 
-        val iconColors = intArrayOf(iconDisabledColor, iconSelectedColor, iconFocusedColor, iconNormalColor)
+        val iconColors = intArrayOf(iconSelectedColor, iconFocusedColor, iconNormalColor)
         bottomNavigationView.itemIconTintList = ColorStateList(states, iconColors)
 
         // LabelVisibilityMode

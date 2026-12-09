@@ -112,14 +112,13 @@ function mapItemAppearanceToNativeProp(
 ): ItemAppearance | undefined {
   if (!itemAppearance) return undefined;
 
-  const { normal, selected, focused, disabled } = itemAppearance;
+  const { normal, selected, focused } = itemAppearance;
 
   return {
     ...itemAppearance,
     normal: mapItemStateAppearanceToNativeProp(normal),
     selected: mapItemStateAppearanceToNativeProp(selected),
     focused: mapItemStateAppearanceToNativeProp(focused),
-    disabled: mapItemStateAppearanceToNativeProp(disabled),
   };
 }
 

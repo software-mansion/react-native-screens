@@ -198,6 +198,7 @@ export { default as Test4090 } from './Test4090';
 export { default as Test4107 } from './Test4107';
 export { default as Test4132 } from './Test4132';
 export { default as Test4155 } from './Test4155';
+export { default as Test4156 } from './Test4156';
 export { default as Test4161 } from './Test4161';
 export { default as Test4220 } from './Test4220';
 export { default as Test4240 } from './Test4240';
@@ -237,6 +238,7 @@ export { default as Test5112 } from './Test5112';
 export { default as Test5127 } from './Test5127';
 export { default as Test5143 } from './Test5143';
 export { default as Test5158 } from './Test5158';
+export { default as Test5377 } from './Test5377'; // [E2E skipped]: needs an iPhone Duo
 export { default as TestScreenAnimation } from './TestScreenAnimation';
 // The following test was meant to demo the "go back" gesture using Reanimated
 // but the associated PR in react-navigation is currently put on hold

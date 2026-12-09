@@ -1,19 +1,21 @@
 #import "RNSContainedModalProviderComponentView.h"
 #import "RNSContainedModalPresentationContextController.h"
+#import "RNSContainedModalPresentationContextWrapperView.h"
+#import "RNSContainerHelpers.h"
 
 #import <React/RCTConversions.h>
-#import <React/UIView+React.h>
 #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
 #import <react/renderer/components/rnscreens/Props.h>
 
 namespace react = facebook::react;
 
 @implementation RNSContainedModalProviderComponentView {
-  // The provider is double-wrapped: this component view (outer) tightly wraps
-  // the context controller's view (inner), which carries the presentation
-  // context and the provider's React children (see
-  // RNSContainedModalPresentationContextController.h).
-  RNSContainedModalPresentationContextController *_Nonnull _contextController;
+  // Holds the view the React children are mounted into and the modals are
+  // presented in (see RNSContainedModalPresentationContextWrapperView.h). It is added once
+  // and never removed. RCTViewComponentView may move its subviews into a
+  // private container (`overflow: hidden` with `boxShadow` or `outline`); the
+  // wrapper then moves as a whole, with the children and the modal inside.
+  RNSContainedModalPresentationContextWrapperView *_Nonnull _contextWrapperView;
   NSString *_Nullable _containerId;
 }
 
@@ -23,76 +25,28 @@ namespace react = facebook::react;
     static const auto defaultProps = std::make_shared<const react::RNSContainedModalProviderProps>();
     _props = defaultProps;
 
-    _contextController = [[RNSContainedModalPresentationContextController alloc] init];
+    _contextWrapperView = [[RNSContainedModalPresentationContextWrapperView alloc] initWithFrame:self.bounds];
+    [self addSubview:_contextWrapperView];
   }
   return self;
 }
 
-- (void)layoutSubviews
-{
-  [super layoutSubviews];
-  _contextController.view.frame = self.bounds;
-}
-
+// Attach (or re-parent) on window entry and never detach on window exit, as
+// the Stack and Tabs hosts do: a window exit is usually the parent going off
+// screen (a covering push, a tab switch, a dismissed sheet), and only a child
+// that stays attached gets UIKit's appearance forwarding - and with it the
+// modal it presents. Detached in `invalidate`.
 - (void)didMoveToWindow
 {
   [super didMoveToWindow];
 
-  if (self.window != nil) {
-    [self reactAddControllerToClosestParent:_contextController];
-  } else {
-    [self reactRemoveControllerFromParent:_contextController];
-  }
-}
-
-- (void)reactAddControllerToClosestParent:(UIViewController *)controller
-{
-  if (controller.parentViewController != nil) {
+  if (self.window == nil) {
     return;
   }
-
-  UIView *parentView = (UIView *)self.reactSuperview;
-  while (parentView != nil) {
-    if (parentView.reactViewController != nil) {
-      [parentView.reactViewController addChildViewController:controller];
-      // Wrapper invariant (RNSContainedModalPresentationContextController.h): the context
-      // view must be a direct, exactly-filling subview. Insert at the BOTTOM -
-      // during a suspension UIKit's container stays behind as a wrapper
-      // subview, and re-attaching this transparent full-bounds view above it
-      // would swallow every touch meant for the restored modal.
-      if (![self isContextViewRemovedByReplacingPresentation:controller]) {
-        controller.view.frame = self.bounds;
-        [self insertSubview:controller.view atIndex:0];
-      }
-      [controller didMoveToParentViewController:parentView.reactViewController];
-      break;
-    }
-    parentView = (UIView *)parentView.reactSuperview;
+  UIViewController *parentViewController = [RNSContainerHelpers findParentViewControllerCandidateFromView:self];
+  if (parentViewController != nil) {
+    [_contextWrapperView attachContextControllerToParentViewController:parentViewController];
   }
-}
-
-// A replacing presentation (`UIModalPresentationCurrentContext`) takes the
-// context view out of the hierarchy for the presentation's whole lifetime,
-// suspensions included, and puts it back itself when the modal is dismissed.
-// Re-inserting the view on a window re-entry (a restore after a covering
-// stack screen was popped) would show the replaced content under the modal
-// again.
-- (BOOL)isContextViewRemovedByReplacingPresentation:(UIViewController *)controller
-{
-  UIViewController *presentedViewController = controller.presentedViewController;
-  return presentedViewController != nil && presentedViewController.presentingViewController == controller &&
-      presentedViewController.modalPresentationStyle == UIModalPresentationCurrentContext;
-}
-
-- (void)reactRemoveControllerFromParent:(UIViewController *)controller
-{
-  if (controller.parentViewController == nil) {
-    return;
-  }
-
-  [controller willMoveToParentViewController:nil];
-  [controller.view removeFromSuperview];
-  [controller removeFromParentViewController];
 }
 
 #pragma mark - RNSContainedModalPresentationContextProviding
@@ -102,10 +56,17 @@ namespace react = facebook::react;
   return _containerId;
 }
 
-- (nonnull UIViewController *)contextViewController
+- (nonnull UIViewController *)presentationContextViewController
 {
-  return _contextController;
+  return _contextWrapperView.presentationContextViewController;
 }
+
+#if DEBUG
+- (void)validateContainmentOfPresentedView:(nullable UIView *)presentedView
+{
+  [_contextWrapperView validateContainmentOfPresentedView:presentedView];
+}
+#endif
 
 #pragma mark - RCTComponentViewProtocol
 
@@ -119,9 +80,14 @@ namespace react = facebook::react;
   return NO;
 }
 
+- (void)invalidate
+{
+  [_contextWrapperView detachContextControllerFromParentViewController];
+}
+
 - (void)mountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
 {
-  [_contextController.view insertSubview:childComponentView atIndex:index];
+  [_contextWrapperView.contextView insertSubview:childComponentView atIndex:index];
 }
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
@@ -139,6 +105,15 @@ namespace react = facebook::react;
   }
 
   [super updateProps:props oldProps:oldProps];
+}
+
+- (void)updateLayoutMetrics:(const react::LayoutMetrics &)layoutMetrics
+           oldLayoutMetrics:(const react::LayoutMetrics &)oldLayoutMetrics
+{
+  [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  // Also right inside RCTViewComponentView's private container, which fills
+  // this view.
+  _contextWrapperView.frame = self.bounds;
 }
 
 #pragma mark - Dynamic frameworks support

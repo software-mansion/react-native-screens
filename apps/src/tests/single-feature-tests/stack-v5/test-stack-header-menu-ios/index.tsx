@@ -24,6 +24,7 @@ import { scenarioDescription } from './scenario-description';
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import { SettingsPicker, ToastProvider, useToast } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
+import { StackNavigationButtons } from '@apps/tests/shared/components/stack-v5/StackNavigationButtons';
 
 const ACTION_IDS = [
   'subitem-1-1',
@@ -38,6 +39,7 @@ const ACTION_IDS = [
   'repr-radio-0-3',
   'title-action-1',
   'title-action-2',
+  'title-toggle',
 ] as const;
 type ActionId = (typeof ACTION_IDS)[number];
 
@@ -104,6 +106,15 @@ function TestStackHeaderMenuIOS() {
             name: 'Home',
             element: <ConfigScreen />,
           },
+          {
+            name: 'Details',
+            element: <DetailsScreen />,
+            options: {
+              headerConfig: {
+                title: 'Details',
+              },
+            },
+          },
         ]}
       />
     </ToastProvider>
@@ -147,8 +158,10 @@ function buildHeaderConfig(
   showToast: (text: string) => void,
   keepsMenuPresented: boolean,
   representationEnabled: boolean,
+  trailingItemsReversed: boolean,
+  menu1Leading: boolean,
 ): StackHeaderConfigProps {
-  const trailingItems: NonNullable<
+  const headerItems: NonNullable<
     StackHeaderConfigProps['ios']
   >['trailingItems'] = Array.from({ length: trailingItemsCount }).map(
     (_, i): StackHeaderItemIOS => ({
@@ -241,13 +254,24 @@ function buildHeaderConfig(
     }),
   );
 
+  if (trailingItemsReversed) {
+    headerItems.reverse();
+  }
+
+  // Leading and trailing items are separate lists, so moving "Menu 1" between them creates a new item view.
+  const isMovedItem = (item: { id: string }) =>
+    menu1Leading && item.id === 'trailing-1';
+
   return {
     title: 'Header Menu',
     ios: {
-      trailingItems,
+      leadingItems: headerItems.filter(isMovedItem),
+      trailingItems: headerItems.filter(item => !isMovedItem(item)),
       titleMenu: {
         type: 'menu',
         id: 'title-menu',
+        onSelectionChange: selection =>
+          showToast('Title selected "' + selection.join('", "') + '"'),
         children: [
           {
             id: 'title-action-1',
@@ -263,6 +287,12 @@ function buildHeaderConfig(
             title: 'Title Action 2',
             onPress: () => showToast('Clicked "Title Action 2"'),
           },
+          {
+            id: 'title-toggle',
+            type: 'menuItem',
+            itemType: 'toggle',
+            title: 'Title Toggle',
+          },
         ],
       },
     },
@@ -277,6 +307,8 @@ function ConfigScreen() {
   );
   const [keepsMenuPresented, setKeepsMenuPresented] = useState(false);
   const [representationEnabled, setRepresentationEnabled] = useState(false);
+  const [trailingItemsReversed, setTrailingItemsReversed] = useState(false);
+  const [menu1Leading, setMenu1Leading] = useState(false);
 
   const showToast = useCallback(
     (text: string) => {
@@ -295,8 +327,17 @@ function ConfigScreen() {
         showToast,
         keepsMenuPresented,
         representationEnabled,
+        trailingItemsReversed,
+        menu1Leading,
       ),
-    [trailingItemsCount, showToast, keepsMenuPresented, representationEnabled],
+    [
+      trailingItemsCount,
+      showToast,
+      keepsMenuPresented,
+      representationEnabled,
+      trailingItemsReversed,
+      menu1Leading,
+    ],
   );
 
   useLayoutEffect(() => {
@@ -343,9 +384,18 @@ function ConfigScreen() {
     <ScrollView
       testID="header-menu-scrollview"
       contentInsetAdjustmentBehavior="automatic">
+      <StackNavigationButtons routeNames={['Details']} isPopEnabled={false} />
       <Button
         title={`Toggle trailing items count (${trailingItemsCount}/4)`}
         onPress={() => setTrailingItemsCount(count => (count + 1) % 5)}
+      />
+      <Button
+        title={`trailingItemsReversed: ${trailingItemsReversed}`}
+        onPress={() => setTrailingItemsReversed(prev => !prev)}
+      />
+      <Button
+        title={`Menu 1 on the leading side: ${menu1Leading}`}
+        onPress={() => setMenu1Leading(prev => !prev)}
       />
       <Button
         title={`keepsMenuPresented: ${keepsMenuPresented}`}
@@ -420,6 +470,14 @@ function ConfigScreen() {
       />
 
       <LongText />
+    </ScrollView>
+  );
+}
+
+function DetailsScreen() {
+  return (
+    <ScrollView contentInsetAdjustmentBehavior="automatic">
+      <StackNavigationButtons routeNames={[]} isPopEnabled />
     </ScrollView>
   );
 }

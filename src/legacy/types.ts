@@ -1247,6 +1247,16 @@ export interface SearchBarProps {
  */
 export type HeaderBarButtonItemVisibilityPriority = 'low' | 'standard' | 'high';
 
+/**
+ * Controls whether a header item can move into the vertical bar on iPhone Duo.
+ *
+ * @see {@link https://developer.apple.com/documentation/uikit/uibarbuttonitem/axisbehavior-swift.property | UIBarButtonItem.axisBehavior}
+ */
+export type HeaderBarButtonItemAxisBehavior =
+  | 'automatic'
+  | 'horizontalOnly'
+  | 'verticalPreferred';
+
 export interface ScreenStackHeaderSubviewProps {
   /**
    * A boolean value indicating whether the background this item may share with other items in the bar should be hidden.
@@ -1265,6 +1275,27 @@ export interface ScreenStackHeaderSubviewProps {
    * Read more: https://developer.apple.com/documentation/uikit/uibarbuttonitemvisibilitypriority
    */
   visibilityPriority?: HeaderBarButtonItemVisibilityPriority | undefined;
+  /**
+   * Controls whether the item can move into the vertical bar on iPhone Duo.
+   * Only applicable to type="right" and type="left" subviews.
+   *
+   * @remarks
+   * When the open iPhone Duo display shows both a horizontal and a vertical
+   * bar, the system can move an item into the vertical bar.
+   *
+   * The following values are supported:
+   * - `'automatic'` - the system decides from the item's content. An item
+   *   with a custom view stays in the horizontal bar.
+   * - `'horizontalOnly'` - the item stays in the horizontal bar and is hidden
+   *   when no horizontal bar is present.
+   * - `'verticalPreferred'` - the item prefers the vertical bar when both bars
+   *   are present.
+   *
+   * @defaultValue `'automatic'`
+   * @see {@link https://developer.apple.com/documentation/uikit/uibarbuttonitem/axisbehavior-swift.property | UIBarButtonItem.axisBehavior}
+   * @platform ios >= 27.1
+   */
+  axisBehavior?: HeaderBarButtonItemAxisBehavior | undefined;
 }
 
 interface SharedHeaderBarButtonItem {
@@ -1351,11 +1382,7 @@ interface SharedHeaderBarButtonItem {
    * @see {@link https://developer.apple.com/documentation/uikit/uibarbuttonitem/axisbehavior-swift.property | UIBarButtonItem.axisBehavior}
    * @platform ios >= 27.1
    */
-  axisBehavior?:
-    | 'automatic'
-    | 'horizontalOnly'
-    | 'verticalPreferred'
-    | undefined;
+  axisBehavior?: HeaderBarButtonItemAxisBehavior | undefined;
   /**
    * An identifier used to match items across transitions in a navigation bar or toolbar.
    * Only available from iOS 26.0 and later.

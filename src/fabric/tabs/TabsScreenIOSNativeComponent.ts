@@ -47,7 +47,6 @@ export type ItemAppearance = {
   normal?: ItemStateAppearance | undefined;
   selected?: ItemStateAppearance | undefined;
   focused?: ItemStateAppearance | undefined;
-  disabled?: ItemStateAppearance | undefined;
 };
 
 export type Appearance = {

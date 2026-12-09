@@ -17,6 +17,7 @@
 
 #import <React/RCTConversions.h>
 #import <React/RCTLog.h>
+#import <React/RCTMountingTransactionObserving.h>
 #import <react/renderer/components/rnscreens/Props.h>
 #import <react/renderer/components/rnscreens/RCTComponentViewHelpers.h>
 #import <react/renderer/components/rnscreens/RNSStackHeaderConfigComponentDescriptor.h>
@@ -34,7 +35,8 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
             RNSStackHeaderItemSpacerComponentView.class);
 }
 
-@interface RNSStackHeaderConfigComponentView () <RCTRNSStackHeaderConfigIOSViewProtocol>
+@interface RNSStackHeaderConfigComponentView () <RCTRNSStackHeaderConfigIOSViewProtocol,
+                                                 RCTMountingTransactionObserving>
 @end
 
 @implementation RNSStackHeaderConfigComponentView {
@@ -42,6 +44,8 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   RNSStackHeaderConfigShadowStateProxy *_Nonnull _shadowStateProxy;
   RNSStackHeaderConfigEventEmitter *_Nonnull _reactEventEmitter;
   NSMutableArray<id> *_children;
+  // Children unmounted in the current mounting transaction. React moves a child by unmounting and mounting it again.
+  NSMutableSet<UIView *> *_childrenUnmountedInTransaction;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame
@@ -50,6 +54,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
     static const auto defaultProps = std::make_shared<const react::RNSStackHeaderConfigIOSProps>();
     _props = defaultProps;
     _children = [NSMutableArray new];
+    _childrenUnmountedInTransaction = [NSMutableSet new];
     _shadowStateProxy = [[RNSStackHeaderConfigShadowStateProxy alloc] initWithHeaderConfigView:self];
     _reactEventEmitter = [RNSStackHeaderConfigEventEmitter new];
     _imageLoader = [RNSImageLoader new];
@@ -126,7 +131,13 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   [_children insertObject:childComponentView atIndex:index];
 
   if ([childComponentView isKindOfClass:RNSStackHeaderItemComponentView.class]) {
-    ((RNSStackHeaderItemComponentView *)childComponentView).invalidationDelegate = self;
+    RNSStackHeaderItemComponentView *item = (RNSStackHeaderItemComponentView *)childComponentView;
+    item.invalidationDelegate = self;
+    // The set compares views by pointer. React keeps the view of an item reordered within leading or trailing items,
+    // but creates a new one, which starts from the initial toggle state, when the item moves between them.
+    if (![_childrenUnmountedInTransaction containsObject:item]) {
+      [self.headerCoordinator resetTrackerForItemWithId:item.itemId];
+    }
   } else if ([childComponentView isKindOfClass:RNSStackHeaderItemSpacerComponentView.class]) {
     ((RNSStackHeaderItemSpacerComponentView *)childComponentView).invalidationDelegate = self;
   }
@@ -145,7 +156,20 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   }
 
   [_children removeObjectAtIndex:index];
+  [_childrenUnmountedInTransaction addObject:childComponentView];
   [self.headerCoordinator rebuild];
+}
+
+#pragma mark - RCTMountingTransactionObserving
+
+- (void)mountingTransactionDidMount:(const facebook::react::MountingTransaction &)transaction
+               withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
+{
+  if (_childrenUnmountedInTransaction.count > 0) {
+    [_childrenUnmountedInTransaction removeAllObjects];
+    // Not on unmount: a moved item is unmounted and mounted again in one transaction, and is back in the header now.
+    [self.headerCoordinator removeTrackersOfRemovedItems];
+  }
 }
 
 #pragma mark - RNSStackHeaderItemInvalidationDelegate
