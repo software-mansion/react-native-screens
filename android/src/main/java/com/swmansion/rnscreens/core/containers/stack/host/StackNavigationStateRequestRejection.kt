@@ -60,12 +60,12 @@ internal sealed interface StackNavigationStateRequestRejection {
     }
 
     /**
-     * [baseProvenance] is older than [lastNonJsTransitionProvenance], the provenance of the last transition of an
-     * origin other than JS.
+     * [baseProvenance] is older than [invalidatingProvenance], the provenance of the last state created by a
+     * transition of an origin other than the request's.
      */
     data class Stale(
         val baseProvenance: Int,
-        val lastNonJsTransitionProvenance: Int,
+        val invalidatingProvenance: Int,
     ) : StackNavigationStateRequestRejection {
         override val reason = StackNavigationStateRejectionReason.STALE
     }
