@@ -11,6 +11,7 @@ import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.common.annotations.UnstableReactNativeAPI
 import com.facebook.react.uimanager.StateWrapper
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.view.ReactViewGroup
@@ -22,19 +23,26 @@ import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
 
 @SuppressLint("ViewConstructor") // Should never be recreated
+@OptIn(UnstableReactNativeAPI::class)
 class SafeAreaView(
     private val reactContext: ThemedReactContext,
 ) : ReactViewGroup(reactContext),
     OnApplyWindowInsetsListener,
     ViewTreeObserver.OnPreDrawListener,
-    OnInterfaceInsetsChangeListener {
+    OnInterfaceInsetsChangeListener,
+    SafeAreaProvider {
     private var provider = WeakReference<SafeAreaProvider>(null)
+    private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
     private var currentInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
     private var currentSystemInsets: EdgeInsets = EdgeInsets.ZERO
     private var needsInsetsUpdate = false
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
     private var insetType: InsetType = InsetType.ALL
+    private var resolvedLayoutDirection = LAYOUT_DIRECTION_LTR
+
+    private val isRtl: Boolean
+        get() = resolvedLayoutDirection == LAYOUT_DIRECTION_RTL
 
     fun getStateWrapper(): StateWrapper? = stateWrapper
 
@@ -48,6 +56,10 @@ class SafeAreaView(
 
     override fun onAttachedToWindow() {
         viewTreeObserver.addOnPreDrawListener(this)
+
+        // The initial props are set before the view is attached, so the requests from
+        // the prop setters cause no dispatch of the insets.
+        requestApplyInsets()
 
         val newProvider = findAncestorProvider()
         if (newProvider == null) {
@@ -71,6 +83,18 @@ class SafeAreaView(
         super.onDetachedFromWindow()
     }
 
+    override fun onRtlPropertiesChanged(layoutDirection: Int) {
+        super.onRtlPropertiesChanged(layoutDirection)
+
+        if (layoutDirection != resolvedLayoutDirection) {
+            resolvedLayoutDirection = layoutDirection
+
+            requestApplyInsets()
+            needsInsetsUpdate = true
+            notifyInterfaceInsetsChangeListeners()
+        }
+    }
+
     private fun findAncestorProvider(): SafeAreaProvider? {
         var providerCandidate = this.parent
 
@@ -92,7 +116,37 @@ class SafeAreaView(
             if (insetType.containsInterface()) {
                 needsInsetsUpdate = true
             }
+            notifyInterfaceInsetsChangeListeners()
         }
+    }
+
+    override fun addOnInterfaceInsetsChangeListener(listener: OnInterfaceInsetsChangeListener) {
+        interfaceInsetsChangeListeners.add(listener)
+    }
+
+    override fun removeOnInterfaceInsetsChangeListener(listener: OnInterfaceInsetsChangeListener) {
+        interfaceInsetsChangeListeners.remove(listener)
+    }
+
+    override fun getInterfaceInsets(): EdgeInsets {
+        if (!insetType.containsInterface()) {
+            return currentInterfaceInsets
+        }
+
+        val isLeftSelected = (if (isRtl) edges?.end else edges?.start) ?: false
+        val isRightSelected = (if (isRtl) edges?.start else edges?.end) ?: false
+
+        return EdgeInsets(
+            if (isLeftSelected) 0.0f else currentInterfaceInsets.left,
+            if (edges?.top ?: false) 0.0f else currentInterfaceInsets.top,
+            if (isRightSelected) 0.0f else currentInterfaceInsets.right,
+            if (edges?.bottom ?: false) 0.0f else currentInterfaceInsets.bottom,
+        )
+    }
+
+    private fun notifyInterfaceInsetsChangeListeners() {
+        val interfaceInsets = getInterfaceInsets()
+        interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(interfaceInsets) }
     }
 
     override fun onApplyWindowInsets(
@@ -100,10 +154,12 @@ class SafeAreaView(
         insets: WindowInsetsCompat,
     ): WindowInsetsCompat {
         val newSystemInsets =
-            insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            EdgeInsets.fromInsets(
+                insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()),
+            )
 
         if (newSystemInsets != currentSystemInsets) {
-            currentSystemInsets = EdgeInsets.fromInsets(newSystemInsets)
+            currentSystemInsets = newSystemInsets
 
             if (insetType.containsSystem()) {
                 needsInsetsUpdate = true
@@ -151,13 +207,11 @@ class SafeAreaView(
         return consumedInsets
     }
 
-    private fun updateInsetsIfNeeded(): Boolean {
+    private fun updateInsetsIfNeeded() {
         if (needsInsetsUpdate) {
             needsInsetsUpdate = false
             updateInsets()
-            return true
         }
-        return false
     }
 
     private fun updateInsets() {
@@ -170,25 +224,33 @@ class SafeAreaView(
         val stateWrapper = getStateWrapper()
         if (stateWrapper != null) {
             val insets = Arguments.createMap()
-            insets.putDouble("left", pxToDp(safeAreaInsets.left).toDouble())
+            val startInset = if (isRtl) safeAreaInsets.right else safeAreaInsets.left
+            val endInset = if (isRtl) safeAreaInsets.left else safeAreaInsets.right
+
             insets.putDouble("top", pxToDp(safeAreaInsets.top).toDouble())
-            insets.putDouble("right", pxToDp(safeAreaInsets.right).toDouble())
             insets.putDouble("bottom", pxToDp(safeAreaInsets.bottom).toDouble())
+            insets.putDouble("start", pxToDp(startInset).toDouble())
+            insets.putDouble("end", pxToDp(endInset).toDouble())
 
             val newState = Arguments.createMap()
             newState.putMap("insets", insets)
+            newState.putBoolean("isRTL", isRtl)
 
-            stateWrapper.updateState(newState)
+            stateWrapper.updateState(newState, StateWrapper.UpdateMode.unstable_Immediate)
         }
     }
 
-    private fun getConsumedInsetsFromSelectedEdges(insets: Insets): Insets =
-        Insets.of(
-            if (edges?.left ?: false) 0 else insets.left,
+    private fun getConsumedInsetsFromSelectedEdges(insets: Insets): Insets {
+        val isLeftSelected = (if (isRtl) edges?.end else edges?.start) ?: false
+        val isRightSelected = (if (isRtl) edges?.start else edges?.end) ?: false
+
+        return Insets.of(
+            if (isLeftSelected) 0 else insets.left,
             if (edges?.top ?: false) 0 else insets.top,
-            if (edges?.right ?: false) 0 else insets.right,
+            if (isRightSelected) 0 else insets.right,
             if (edges?.bottom ?: false) 0 else insets.bottom,
         )
+    }
 
     fun setEdges(edges: SafeAreaViewEdges) {
         this.edges = edges
@@ -198,6 +260,7 @@ class SafeAreaView(
         // immediately after requestApplyInsets. We just set the flag to true to make sure the
         // update is eventually executed.
         needsInsetsUpdate = true
+        notifyInterfaceInsetsChangeListeners()
     }
 
     fun setInsetType(insetType: InsetType) {
@@ -208,14 +271,12 @@ class SafeAreaView(
         // immediately after requestApplyInsets. We just set the flag to true to make sure the
         // update is eventually executed, even if we set insetType to `INTERFACE`.
         needsInsetsUpdate = true
+        notifyInterfaceInsetsChangeListeners()
     }
 
     override fun onPreDraw(): Boolean {
-        val didUpdate = updateInsetsIfNeeded()
-        if (didUpdate) {
-            requestLayout()
-        }
-        return !didUpdate
+        updateInsetsIfNeeded()
+        return true
     }
 
     companion object {

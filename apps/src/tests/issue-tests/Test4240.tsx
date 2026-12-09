@@ -65,7 +65,7 @@ function MyStack() {
 
 function TabContentWrapper() {
   return (
-    <SafeAreaView edges={{ bottom: true }} style={styles.wrapper}>
+    <SafeAreaView edges={{ bottom: 'additive' }} style={styles.wrapper}>
       <MyStack />
     </SafeAreaView>
   );

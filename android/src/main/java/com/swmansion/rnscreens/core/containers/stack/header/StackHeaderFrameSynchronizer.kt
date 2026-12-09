@@ -15,11 +15,12 @@ internal object StackHeaderFrameSynchronizer {
         provider: StackHeaderConfigurationProviding,
         delegate: StackHeaderDelegate,
     ) {
-        // When config is transparent, the StackScreen is static so we need to offset the header
-        // config by the offset of the AppBarLayout (which is 0 or is negative). When config is
-        // opaque, the Screen always moves with the config, that's why we need to offset the
+        // With the overlay layout mode the StackScreen is static, so we need to offset the header
+        // config by the offset of the AppBarLayout (which is 0 or is negative). With the inline
+        // layout mode the Screen always moves with the config, that's why we need to offset the
         // header config by the negative value of AppBarLayout's height.
-        val configOffset = if (provider.transparent) appBar.top else appBar.top - appBar.bottom
+        val configOffset =
+            if (provider.layoutMode.isOverlay()) appBar.top else appBar.top - appBar.bottom
 
         delegate.onHeaderFrameChanged(
             appBar.width,

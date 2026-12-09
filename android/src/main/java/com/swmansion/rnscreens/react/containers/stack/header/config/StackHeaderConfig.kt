@@ -10,6 +10,7 @@ import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderCo
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderConfigurationProviding
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderDelegate
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderInvalidationFlags
+import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderLayoutMode
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderType
 import com.swmansion.rnscreens.core.containers.stack.header.subview.OnStackHeaderSubviewChangeListener
 import com.swmansion.rnscreens.core.containers.stack.header.subview.StackHeaderSubviewType
@@ -54,6 +55,12 @@ internal class StackHeaderConfig(
     override var type: StackHeaderType by invalidatingProperty(StackHeaderType.SMALL, StackHeaderInvalidationFlags.STRUCTURE)
         internal set
 
+    override var layoutMode: StackHeaderLayoutMode by invalidatingProperty(
+        StackHeaderLayoutMode.INLINE,
+        StackHeaderInvalidationFlags.STRUCTURE,
+    )
+        internal set
+
     override var title: String by invalidatingProperty("", StackHeaderInvalidationFlags.TITLE)
         internal set
 
@@ -65,9 +72,6 @@ internal class StackHeaderConfig(
         internal set
 
     override var hidden: Boolean by invalidatingProperty(false, StackHeaderInvalidationFlags.STRUCTURE)
-        internal set
-
-    override var transparent: Boolean by invalidatingProperty(false, StackHeaderInvalidationFlags.STRUCTURE)
         internal set
 
     override var backButtonHidden: Boolean by invalidatingProperty(false, StackHeaderInvalidationFlags.BACK_BUTTON)

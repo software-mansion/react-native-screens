@@ -72,6 +72,18 @@ export interface StackHeaderMenuItemIOS {
    * {@link StackHeaderMenuIOS.singleSelection | singleSelection} hierarchy, at
    * most one item can set this to `true`.
    *
+   * The initial state does not trigger
+   * {@link StackHeaderMenuIOS.onSelectionChange | onSelectionChange} at mount
+   * time.
+   *
+   * The selection returns to this value when the menu changes or when the
+   * header item is removed and added again, which includes moving it between
+   * `leadingItems` and `trailingItems`. A change of either `menu` or
+   * `menuRepresentation` of a header item resets both of them. Everything
+   * else keeps it, e.g. navigating away and back or reordering header items
+   * within `leadingItems` or `trailingItems`.
+   * A reset does not trigger `onSelectionChange`.
+   *
    * @defaultValue `false`
    * @platform ios
    */

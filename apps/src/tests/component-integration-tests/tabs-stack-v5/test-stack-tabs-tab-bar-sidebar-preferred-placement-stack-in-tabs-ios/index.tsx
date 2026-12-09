@@ -61,7 +61,7 @@ function ConfigScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1 }}
-      edges={{ left: true, right: true, bottom: true }}>
+      edges={{ start: 'additive', end: 'additive', bottom: 'additive' }}>
       <ScrollView contentInsetAdjustmentBehavior="automatic">
         <SettingsPicker<TabBarSidebarPreferredPlacement>
           testID="tab-bar-sidebar-preferred-placement-picker"
@@ -94,7 +94,7 @@ function DetailsScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1 }}
-      edges={{ left: true, right: true, bottom: true }}>
+      edges={{ start: 'additive', end: 'additive', bottom: 'additive' }}>
       <CenteredLayoutView>
         <Text>{routeKey}</Text>
         <Button title="Push screen" onPress={() => push('Details')} />

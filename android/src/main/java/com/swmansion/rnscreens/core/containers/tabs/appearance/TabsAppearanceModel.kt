@@ -7,7 +7,6 @@ data class TabsAppearance(
     val normal: ItemStateAppearance? = null,
     val selected: ItemStateAppearance? = null,
     val focused: ItemStateAppearance? = null,
-    val disabled: ItemStateAppearance? = null,
     val tabBarItemIconSize: Float? = null,
     val tabBarItemActiveIndicatorColor: Int? = null,
     val tabBarItemActiveIndicatorEnabled: Boolean? = null,

@@ -14,8 +14,8 @@ import { SafeAreaView } from 'react-native-screens/experimental';
 const defaultColumnConfig: ColumnConfig = {
   safeAreaTopEdge: true,
   safeAreaBottomEdge: true,
-  safeAreaLeftEdge: true,
-  safeAreaRightEdge: true,
+  safeAreaStartEdge: true,
+  safeAreaEndEdge: true,
   content: 'regularView',
 };
 
@@ -35,10 +35,10 @@ export default function SplitViewSAVExample({
   const renderColumnContent = (columnConfig: ColumnConfig) => (
     <SafeAreaView
       edges={{
-        top: columnConfig.safeAreaTopEdge,
-        bottom: columnConfig.safeAreaBottomEdge,
-        left: columnConfig.safeAreaLeftEdge,
-        right: columnConfig.safeAreaRightEdge,
+        top: columnConfig.safeAreaTopEdge ? 'additive' : 'off',
+        bottom: columnConfig.safeAreaBottomEdge ? 'additive' : 'off',
+        start: columnConfig.safeAreaStartEdge ? 'additive' : 'off',
+        end: columnConfig.safeAreaEndEdge ? 'additive' : 'off',
       }}>
       {mapContentStringToComponent(columnConfig.content)}
     </SafeAreaView>

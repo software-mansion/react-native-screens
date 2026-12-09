@@ -9,6 +9,11 @@ import type {
 
 export type HeaderSubviewVisibilityPriority = 'low' | 'standard' | 'high';
 
+export type HeaderSubviewAxisBehavior =
+  | 'automatic'
+  | 'horizontalOnly'
+  | 'verticalPreferred';
+
 export type HeaderSubviewTypes =
   | 'back'
   | 'right'
@@ -24,6 +29,7 @@ export interface NativeProps extends ViewProps {
     HeaderSubviewVisibilityPriority,
     'standard'
   >;
+  axisBehavior?: CT.WithDefault<HeaderSubviewAxisBehavior, 'automatic'>;
   synchronousShadowStateUpdatesEnabled?: CT.WithDefault<boolean, true>;
 }
 

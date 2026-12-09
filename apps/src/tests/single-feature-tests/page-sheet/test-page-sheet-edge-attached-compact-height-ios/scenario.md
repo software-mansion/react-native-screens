@@ -17,10 +17,11 @@
 
 ## Description
 
-Verify the `prefersEdgeAttachedInCompactHeight` prop of `PageSheet`. On iPhone
-in landscape, the sheet fills the screen when the prop is off and stays attached
-to the bottom edge, as wide as the safe area, when it is on, also when the prop
-changes while the sheet is open. In portrait the prop has no visible effect.
+Verify the `ios.prefersEdgeAttachedInCompactHeight` prop of `PageSheet`. On
+iPhone in landscape, the sheet fills the screen when the prop is off and stays
+attached to the bottom edge, as wide as the safe area, when it is on, also when
+the prop changes while the sheet is open. In portrait the prop has no visible
+effect.
 
 ## Steps
 

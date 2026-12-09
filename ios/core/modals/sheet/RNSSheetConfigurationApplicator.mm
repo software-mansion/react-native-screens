@@ -40,7 +40,7 @@
   UISheetPresentationController *sheet = controller.sheetPresentationController;
   RNSAssert(
       sheet != nil,
-      @"[RNScreens] sheetPresentationController is nil. Ensure modalPresentationStyle is a sheet style (UIModalPresentationFormSheet or UIModalPresentationPageSheet).");
+      @"[RNScreens] sheetPresentationController is nil. Ensure modalPresentationStyle is a sheet style (UIModalPresentationFormSheet, UIModalPresentationPageSheet or UIModalPresentationAutomatic).");
 
   // Behavior data
 
@@ -56,6 +56,8 @@
 
   BOOL prefersScrollingExpands = behaviorProvider.prefersScrollingExpandsWhenScrolledToEdge;
   BOOL prefersEdgeAttachedInCompactHeight = behaviorProvider.prefersEdgeAttachedInCompactHeight;
+  BOOL widthFollowsPreferredContentSize = behaviorProvider.widthFollowsPreferredContentSizeWhenEdgeAttached;
+  CGSize preferredContentSize = behaviorProvider.preferredContentSize;
 
   // Appearance data
 
@@ -72,6 +74,8 @@
     sheet.detents = nativeDetents;
     sheet.prefersScrollingExpandsWhenScrolledToEdge = prefersScrollingExpands;
     sheet.prefersEdgeAttachedInCompactHeight = prefersEdgeAttachedInCompactHeight;
+    sheet.widthFollowsPreferredContentSizeWhenEdgeAttached = widthFollowsPreferredContentSize;
+    controller.preferredContentSize = preferredContentSize;
     if (initialDetentIdentifier != nil) {
       sheet.selectedDetentIdentifier = initialDetentIdentifier;
     }

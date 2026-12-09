@@ -13,9 +13,11 @@ import StackV4ScenarioGroup from './stack-v4';
 import ScrollViewMarkerScenarioGroup from './scroll-view-marker';
 import FormSheetScenarioGroup from './form-sheet';
 import PageSheetScenarioGroup from './page-sheet';
+import ModalScenarioGroup from './modal';
 import ContainedModalScenarioGroup from './contained-modal';
 import FullScreenModalScenarioGroup from './full-screen-modal';
 import ScrollToTopGuardScenarioGroup from './scroll-to-top-guard';
+import SafeAreaViewScenarioGroup from './safe-area-view';
 import { ScenarioButton } from '@apps/tests/shared/ScenarioButton';
 import ScenarioSelectionScreen from '@apps/tests/shared/ScenarioScreen';
 
@@ -26,9 +28,11 @@ export * from './stack-v4';
 export * from './scroll-view-marker';
 export * from './form-sheet';
 export * from './page-sheet';
+export * from './modal';
 export * from './contained-modal';
 export * from './full-screen-modal';
 export * from './scroll-to-top-guard';
+export * from './safe-area-view';
 
 export const COMPONENT_SCENARIOS = {
   Tabs: TabsScenarioGroup,
@@ -38,9 +42,11 @@ export const COMPONENT_SCENARIOS = {
   ScrollViewMarker: ScrollViewMarkerScenarioGroup,
   FormSheet: FormSheetScenarioGroup,
   PageSheet: PageSheetScenarioGroup,
+  Modal: ModalScenarioGroup,
   ContainedModal: ContainedModalScenarioGroup,
   FullScreenModal: FullScreenModalScenarioGroup,
   ScrollToTopGuard: ScrollToTopGuardScenarioGroup,
+  SafeAreaView: SafeAreaViewScenarioGroup,
 } as const;
 
 type ParamsList = { [k: keyof typeof COMPONENT_SCENARIOS]: undefined } & {

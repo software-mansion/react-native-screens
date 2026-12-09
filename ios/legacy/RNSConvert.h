@@ -37,6 +37,11 @@ namespace react = facebook::react;
     (react::RNSScreenStackHeaderSubviewVisibilityPriority)visibilityPriority API_AVAILABLE(ios(27.0));
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
 
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
++ (UIBarButtonItemAxisBehavior)UIBarButtonItemAxisBehaviorFromCppEquivalent:
+    (react::RNSScreenStackHeaderSubviewAxisBehavior)axisBehavior API_AVAILABLE(ios(27.1));
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+
 + (RNSScreenReplaceAnimation)RNSScreenReplaceAnimationFromCppEquivalent:
     (react::RNSScreenReplaceAnimation)replaceAnimation;
 

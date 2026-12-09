@@ -49,21 +49,6 @@ export interface StackHeaderConfigPropsBase {
    */
   hidden?: boolean | undefined;
   /**
-   * Specifies if the content should be rendered behind the header.
-   *
-   * @remarks
-   * When `true`, content is rendered behind the header instead of starting
-   * below it.
-   *
-   * - The header background color is not affected by this prop.
-   * - Setting this prop to `true` is not supported when header scrolling is
-   *   enabled.
-   *
-   * @defaultValue `false`
-   * @platform android
-   */
-  transparent?: boolean | undefined;
-  /**
    * Specifies if the back button should be hidden.
    *
    * @remarks

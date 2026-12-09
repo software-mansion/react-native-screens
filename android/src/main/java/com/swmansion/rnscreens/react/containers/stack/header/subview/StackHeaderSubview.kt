@@ -21,7 +21,7 @@ class StackHeaderSubview(
 
     // region Properties
 
-    override var type: StackHeaderSubviewType = StackHeaderSubviewType.CENTER
+    override var type: StackHeaderSubviewType = StackHeaderSubviewType.LEADING
         internal set
 
     override var collapseMode: StackHeaderSubviewCollapseMode by Delegates.observable(

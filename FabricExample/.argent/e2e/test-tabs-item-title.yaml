@@ -24,7 +24,7 @@
 #     instead.
 #   - "Reproduced exactly on re-selection" (steps 4, 6) and "no artifact after cycling" (step 7)
 #     are proven by re-using the SAME snapshot name: the second capture must match the first
-#     baseline within maxMismatch 1.0.
+#     baseline within maxMismatch 0.01 (the tolerance every snapshot step sets).
 #
 # Selectors: tab bar items are tapped by their exact title text — exact text outranks the
 # substring matches in the tab content ("Title Color", "Font and Position", the hint quoting the
@@ -35,8 +35,8 @@
 # The next action always gates on the destination tab's content text, and each snapshot sits behind
 # a 700 ms `wait`.
 #
-# Runner:  argent flow run test-tabs-item-title --platform ios        # or --platform android
-#          (run `yarn submodules:testing` first to fetch the baselines)
+# Runner:  argent e2e run FabricExample/.argent/e2e/test-tabs-item-title.yaml --platform ios   # or android
+#          (from the repository root; run `yarn submodules:testing` first to fetch the baselines)
 #
 # Baselines are keyed by platform and screen size and must come from a device matching CI:
 #   - iOS: iPhone 17 simulator, iOS 27.0 (1206x2622).

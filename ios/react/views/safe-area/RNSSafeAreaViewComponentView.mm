@@ -2,7 +2,6 @@
 // https://github.com/AppAndFlow/react-native-safe-area-context/tree/v5.6.1
 
 #import "RNSSafeAreaViewComponentView.h"
-#import <React/RCTConversions.h>
 #import "RNSSafeAreaProviding.h"
 #import "RNSSafeAreaViewNotifications.h"
 
@@ -18,6 +17,7 @@ namespace react = facebook::react;
 @implementation RNSSafeAreaViewComponentView {
   facebook::react::RNSSafeAreaViewShadowNode::ConcreteState::Shared _state;
   UIEdgeInsets _currentSafeAreaInsets;
+  UIEdgeInsets _lastDispatchedSafeAreaInsets;
   __weak UIView<RNSSafeAreaProviding> *_Nullable _providerView;
 }
 
@@ -90,6 +90,7 @@ namespace react = facebook::react;
 
   _currentSafeAreaInsets = safeAreaInsets;
   [self updateState];
+  [self dispatchSafeAreaDidChangeNotificationIfNeeded];
 }
 
 - (void)updateState
@@ -100,8 +101,55 @@ namespace react = facebook::react;
     return;
   }
 
-  auto newData = facebook::react::RNSSafeAreaViewState{RCTEdgeInsetsFromUIEdgeInsets(_currentSafeAreaInsets)};
+  const BOOL isRTL = _layoutMetrics.layoutDirection == react::LayoutDirection::RightToLeft;
+  const CGFloat startInset = isRTL ? _currentSafeAreaInsets.right : _currentSafeAreaInsets.left;
+  const CGFloat endInset = isRTL ? _currentSafeAreaInsets.left : _currentSafeAreaInsets.right;
+
+  auto newData = react::RNSSafeAreaViewState{react::RNSSafeAreaViewInsets{
+                                                 .top = static_cast<float>(_currentSafeAreaInsets.top),
+                                                 .bottom = static_cast<float>(_currentSafeAreaInsets.bottom),
+                                                 .start = static_cast<float>(startInset),
+                                                 .end = static_cast<float>(endInset),
+                                             },
+                                             static_cast<bool>(isRTL)};
   _state->updateState(std::move(newData), facebook::react::EventQueue::UpdateMode::unstable_Immediate);
+}
+
+#pragma mark - RNSSafeAreaProviding
+
+- (UIEdgeInsets)providerSafeAreaInsets
+{
+  const auto &edges = static_cast<const react::RNSSafeAreaViewProps &>(*_props).edges;
+  const BOOL isTopApplied = edges.top != react::RNSSafeAreaViewTop::Off;
+  const BOOL isBottomApplied = edges.bottom != react::RNSSafeAreaViewBottom::Off;
+  const BOOL isStartApplied = edges.start != react::RNSSafeAreaViewStart::Off;
+  const BOOL isEndApplied = edges.end != react::RNSSafeAreaViewEnd::Off;
+
+  const BOOL isRTL = _layoutMetrics.layoutDirection == react::LayoutDirection::RightToLeft;
+  const BOOL isLeftApplied = isRTL ? isEndApplied : isStartApplied;
+  const BOOL isRightApplied = isRTL ? isStartApplied : isEndApplied;
+
+  return UIEdgeInsetsMake(isTopApplied ? 0 : _currentSafeAreaInsets.top,
+                          isLeftApplied ? 0 : _currentSafeAreaInsets.left,
+                          isBottomApplied ? 0 : _currentSafeAreaInsets.bottom,
+                          isRightApplied ? 0 : _currentSafeAreaInsets.right);
+}
+
+- (void)dispatchSafeAreaDidChangeNotification
+{
+  [NSNotificationCenter.defaultCenter postNotificationName:RNSSafeAreaDidChange object:self userInfo:nil];
+}
+
+- (void)dispatchSafeAreaDidChangeNotificationIfNeeded
+{
+  UIEdgeInsets providerSafeAreaInsets = [self providerSafeAreaInsets];
+
+  if (UIEdgeInsetsEqualToEdgeInsets(providerSafeAreaInsets, _lastDispatchedSafeAreaInsets)) {
+    return;
+  }
+
+  _lastDispatchedSafeAreaInsets = providerSafeAreaInsets;
+  [self dispatchSafeAreaDidChangeNotification];
 }
 
 #pragma mark - RCTComponentViewProtocol
@@ -118,6 +166,17 @@ namespace react = facebook::react;
   _state = std::static_pointer_cast<RNSSafeAreaViewShadowNode::ConcreteState const>(state);
 }
 
+- (void)updateLayoutMetrics:(const react::LayoutMetrics &)layoutMetrics
+           oldLayoutMetrics:(const react::LayoutMetrics &)oldLayoutMetrics
+{
+  [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+
+  if (layoutMetrics.layoutDirection != oldLayoutMetrics.layoutDirection &&
+      (_currentSafeAreaInsets.left != 0 || _currentSafeAreaInsets.right != 0)) {
+    [self updateState];
+  }
+}
+
 - (void)finalizeUpdates:(RNComponentViewUpdateMask)updateMask
 {
   [super finalizeUpdates:updateMask];
@@ -125,6 +184,9 @@ namespace react = facebook::react;
   if (updateMask & RNComponentViewUpdateMaskProps) {
     [self updateStateIfNeeded];
   }
+
+  // The edges or the layout direction may have changed.
+  [self dispatchSafeAreaDidChangeNotificationIfNeeded];
 }
 
 - (void)prepareForRecycle
@@ -135,6 +197,7 @@ namespace react = facebook::react;
   _state.reset();
   _providerView = nil;
   _currentSafeAreaInsets = UIEdgeInsetsZero;
+  _lastDispatchedSafeAreaInsets = UIEdgeInsetsZero;
 }
 
 #pragma mark - Dynamic frameworks support

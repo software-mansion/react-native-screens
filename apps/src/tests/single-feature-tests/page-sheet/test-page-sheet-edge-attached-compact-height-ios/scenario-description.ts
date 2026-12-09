@@ -4,7 +4,7 @@ export const scenarioDescription: ScenarioDescription = {
   name: 'Edge Attached In Compact Height (iOS)',
   key: 'test-page-sheet-edge-attached-compact-height-ios',
   details:
-    'prefersEdgeAttachedInCompactHeight: in iPhone landscape the sheet fills the screen when off and stays attached to the bottom edge when on, also when changed while presented.',
+    'ios.prefersEdgeAttachedInCompactHeight: in iPhone landscape the sheet fills the screen when off and stays attached to the bottom edge when on, also when changed while presented.',
   platforms: ['ios'],
   devices: ['iphone'],
   osVersions: {

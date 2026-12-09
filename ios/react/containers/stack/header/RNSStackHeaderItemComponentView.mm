@@ -300,6 +300,13 @@ RNS_IGNORE_SUPER_CALL_END
 
   [super updateProps:props oldProps:oldProps];
 
+  if (menuDidChange) {
+    // Both menus share the toggle state tracker, which is reset below, so both go back to their props: what
+    // view commands changed in the menu whose prop stayed the same is discarded together with its toggle state.
+    _menu = _menuProp;
+    _menuRepresentation = _menuRepresentationProp;
+  }
+
   if (needsUpdate) {
     // rebuilds the item; needs to rebuilds the menu, but keeps its state
     [_invalidationDelegate headerItemDidInvalidateWithId:_itemId];

@@ -27,6 +27,16 @@ export type StackPlatformIconAndroid = PlatformIconAndroid;
 export type StackHeaderTypeAndroid = 'small' | 'medium' | 'large';
 
 /**
+ * How the header is laid out relative to the content of the screen.
+ *
+ * @remarks
+ * The following values are available:
+ * - `'inline'` — the content starts below the header,
+ * - `'overlay'` — the content is rendered behind the header.
+ */
+export type StackHeaderLayoutModeAndroid = 'inline' | 'overlay';
+
+/**
  * Horizontal alignment of the title and the subtitle of a `'medium'` or
  * `'large'` header.
  *
@@ -641,6 +651,18 @@ export interface StackHeaderConfigPropsAndroid {
    */
   type?: StackHeaderTypeAndroid | undefined;
   /**
+   * Specifies how the header is laid out relative to the content of the
+   * screen.
+   *
+   * @remarks
+   * - The header background color is not affected by this prop.
+   * - `'overlay'` is not supported when header scrolling is enabled.
+   *
+   * @defaultValue `'inline'`
+   * @platform android
+   */
+  layoutMode?: StackHeaderLayoutModeAndroid | undefined;
+  /**
    * Custom view rendered behind the header content.
    *
    * @platform android
@@ -839,9 +861,9 @@ export interface StackHeaderConfigPropsAndroid {
    *
    * Applies to the `'small'` header only.
    *
-   * Has no effect while the header is
-   * {@link StackHeaderConfigPropsBase.transparent | transparent} (there is no
-   * scrolling content behavior installed in that mode).
+   * Has no effect while
+   * {@link StackHeaderConfigPropsAndroid.layoutMode | layoutMode} is `'overlay'`
+   * (there is no scrolling content behavior installed in that mode).
    *
    * @info
    * For `'medium'` and `'large'` headers the Material `CollapsingToolbarLayout`

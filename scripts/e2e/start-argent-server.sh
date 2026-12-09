@@ -5,7 +5,7 @@
 #   scripts/e2e/start-argent-server.sh [port] [simulator-server log level]
 #
 # The server is started here and its log exported as ARGENT_SERVER_LOG, so
-# `flow run` reuses it instead of starting one in-process, which has to come up
+# `e2e run` reuses it instead of starting one in-process, which has to come up
 # within a fixed window a cold runner can miss - the first run downloads the
 # simulator-server binary.
 #

@@ -22,7 +22,13 @@ const ROUTE_CONFIGS: StackRouteConfig[] = [
 function SafeAreaViewScreen() {
   return (
     <SafeAreaView
-      edges={{ top: true, bottom: true, left: true, right: true }}
+      mode="margin"
+      edges={{
+        top: 'additive',
+        bottom: 'additive',
+        start: 'additive',
+        end: 'additive',
+      }}
       style={styles.safeArea}
     />
   );

@@ -11,12 +11,13 @@ namespace react {
 folly::dynamic RNSSafeAreaViewState::getDynamic() const {
   folly::dynamic insetsValue = folly::dynamic::object();
   insetsValue["top"] = insets.top;
-  insetsValue["left"] = insets.left;
   insetsValue["bottom"] = insets.bottom;
-  insetsValue["right"] = insets.right;
+  insetsValue["start"] = insets.start;
+  insetsValue["end"] = insets.end;
 
   folly::dynamic data = folly::dynamic::object();
   data["insets"] = insetsValue;
+  data["isRTL"] = isRTL;
 
   return data;
 }

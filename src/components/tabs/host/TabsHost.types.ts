@@ -262,8 +262,6 @@ export interface TabsHostPropsBase {
    * the update might get accepted or rejected.
    *
    * @see {@link TabsHostPropsBase.rejectStaleNavStateUpdates | rejectStaleNavStateUpdates}
-   * @see {@link TabsHostNavStateRequest} for description of the type model &
-   *   accepted values.
    * @platform android, ios
    */
   navStateRequest: TabsHostNavStateRequest;

@@ -125,7 +125,7 @@ function HomeScreen() {
   return (
     // Without a header there is nothing keeping the content below the status
     // bar, so the top inset has to take over while the header is gone.
-    <SafeAreaView edges={{ top: !hasHeader }}>
+    <SafeAreaView edges={{ top: !hasHeader ? 'additive' : 'off' }}>
       <ScrollViewMarker style={styles.scrollViewMarker}>
         <ScrollView
           nestedScrollEnabled
@@ -186,7 +186,7 @@ function DetailsScreen() {
 
   return (
     <View style={styles.bg}>
-      <SafeAreaView edges={{ top: hidden }}>
+      <SafeAreaView edges={{ top: hidden ? 'additive' : 'off' }}>
         <ScrollViewMarker style={styles.scrollViewMarker}>
           <ScrollView
             nestedScrollEnabled

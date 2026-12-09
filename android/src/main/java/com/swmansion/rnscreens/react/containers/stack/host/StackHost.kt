@@ -128,7 +128,7 @@ internal class StackHost(
         r: Int,
         b: Int,
     ) {
-        container.layout(l, t, r, b)
+        container.layout(0, 0, r - l, b - t)
     }
 
     // ReactViewGroup overrides requestLayout to a no-op therefore the request might not be
@@ -174,7 +174,7 @@ internal class StackHost(
                 MeasureSpec.makeMeasureSpec(measuredHeight, MeasureSpec.EXACTLY),
             )
         }
-        container.layout(left, top, right, bottom)
+        container.layout(0, 0, width, height)
     }
 
     override fun willMountItems(uiManager: UIManager) {

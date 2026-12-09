@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  I18nManager,
   Platform,
   type StyleProp,
   StyleSheet,
@@ -18,10 +19,7 @@ import Screen, { type ScreenInstance } from './Screen';
 import ScreenStack from './ScreenStack';
 import { RNSScreensRefContext } from '../contexts';
 import { FooterComponent } from './ScreenFooter';
-import type {
-  Edge,
-  SafeAreaViewProps,
-} from '../../components/safe-area/SafeAreaView.types';
+import type { SafeAreaViewProps } from '../../components/safe-area/SafeAreaView.types';
 import { SafeAreaView } from '../../components/safe-area/SafeAreaView';
 import { featureFlags } from '../../flags';
 import { isIOS26OrHigher } from '../../components/helpers/PlatformUtils';
@@ -60,7 +58,7 @@ type Props = Omit<
    *
    * @platform ios
    */
-  unstable_safeAreaEdges?: SafeAreaViewProps['edges'] | undefined;
+  unstable_safeAreaEdges?: PhysicalEdges | undefined;
 };
 
 function ScreenStackItem(
@@ -168,6 +166,7 @@ function ScreenStackItem(
           stackPresentation={stackPresentationWithDefault}>
           {shouldUseSafeAreaView ? (
             <SafeAreaView
+              mode="margin"
               edges={getSafeAreaEdges(headerConfig, unstable_safeAreaEdges)}>
               {children}
             </SafeAreaView>
@@ -318,7 +317,7 @@ function extractScreenStyles(style: StyleProp<ViewStyle>): SplitStyleResult {
 
 function getSafeAreaEdges(
   headerConfig: ScreenStackHeaderConfigProps | undefined,
-  edgesOverride: SafeAreaViewProps['edges'],
+  edgesOverride: PhysicalEdges | undefined,
 ): SafeAreaViewProps['edges'] {
   if (!isIOS26OrHigher) {
     return {};
@@ -328,7 +327,7 @@ function getSafeAreaEdges(
   // (see `+[RNSScreenStackHeaderConfig screensExtendUnderOpaqueNavigationBar]`), so by default the
   // content is inset from the top whenever the header is visible and opaque. Translucent and hidden
   // headers keep the content under the bar / status bar, as on other iOS versions.
-  const edges: Partial<Record<Edge, boolean>> =
+  const edges: Partial<Record<PhysicalEdge, boolean>> =
     headerConfig?.translucent || headerConfig?.hidden ? {} : { top: true };
 
   // Only edges explicitly set by the user override the defaults. `undefined` must not be copied,
@@ -342,10 +341,29 @@ function getSafeAreaEdges(
     }
   }
 
-  return edges;
+  const startEdge = I18nManager.isRTL ? 'right' : 'left';
+  const endEdge = I18nManager.isRTL ? 'left' : 'right';
+  return {
+    top: toEdgeMode(edges.top),
+    bottom: toEdgeMode(edges.bottom),
+    start: toEdgeMode(edges[startEdge]),
+    end: toEdgeMode(edges[endEdge]),
+  };
 }
 
-const SAFE_AREA_EDGES: readonly Edge[] = ['top', 'right', 'bottom', 'left'];
+function toEdgeMode(isInset: boolean | undefined) {
+  return isInset ? 'additive' : 'off';
+}
+
+type PhysicalEdge = 'top' | 'right' | 'bottom' | 'left';
+type PhysicalEdges = Readonly<Partial<Record<PhysicalEdge, boolean>>>;
+
+const SAFE_AREA_EDGES: readonly PhysicalEdge[] = [
+  'top',
+  'right',
+  'bottom',
+  'left',
+];
 
 const styles = StyleSheet.create({
   container: {

@@ -27,6 +27,9 @@ such as stack, tabs, split.
   subdirectories (`cpp/legacy/`, `common/cpp/.../rnscreens/legacy/`).
 - `./FabricExample/` - contains an example application, we use it to showcase the library
   capabilities and test the library. It is not published as part of the package.
+  - `./FabricExample/e2e/` - Detox specs (`*.e2e.ts`).
+  - `./FabricExample/.argent/e2e/` - Argent tests (`*.yaml`), flat. Record them with
+    `project_root` set to `FabricExample`, so Argent saves them there.
 
 - `./TVOSExample/` - tvOS example application, used to exercise the library on
   Apple TV. Like `FabricExample`, it consumes the shared sources from `./apps/`
@@ -51,8 +54,8 @@ such as stack, tabs, split.
   downstream library.
 - `yarn submodules:testing` — initializes the `react-native-screens-testing`
   git submodule, which holds the Argent screenshot baselines
-  (`.argent/flows/__baselines__` is a symlink into it). Only needed to run
-  Argent flows.
+  (`FabricExample/.argent/e2e/__baselines__` is a symlink into it). Only needed to run
+  Argent tests.
 
 ### Build the library
 
@@ -77,7 +80,8 @@ Library:
 yarn check-types
 ```
 
-Runs `tsc --noEmit` against the root `tsconfig.json` (covers `./src/`).
+Runs `tsc` against the root `tsconfig.json` (covers `./src/`) and against the
+one of our ESLint plugin, `./scripts/eslint-plugin-screens-doc-comments/`.
 
 > Type-checking the example apps directly (`FabricExample/`, `TVOSExample/`,
 > `apps/`) is intentionally not documented here yet. Each app's `tsconfig.json`

@@ -8,12 +8,14 @@ import SafeAreaViewNativeComponent, {
   NativeProps as SafeAreaViewNativeComponentProps,
 } from '../../fabric/safe-area/SafeAreaViewNativeComponent';
 import { StyleSheet } from 'react-native';
+import { resolveSpacingPerEdge } from './utils';
 
 /**
  * Component that handles the safe area.
  *
  * @remarks
- * The insets are applied as margins on the edges selected with
+ * The insets are applied as padding, or as margin with
+ * {@link SafeAreaViewProps.mode | mode}, on the edges selected with
  * {@link SafeAreaViewProps.edges | edges}. The view fills its parent
  * (`flex: 1`) unless its `style` says otherwise.
  *
@@ -21,11 +23,16 @@ import { StyleSheet } from 'react-native';
  * @experimental
  */
 export function SafeAreaView(props: SafeAreaViewProps) {
+  const { style, edges, mode = 'padding', ...rest } = props;
+
+  const nativeStyle = resolveSpacingPerEdge(style, mode);
+
   return (
     <SafeAreaViewNativeComponent
-      {...props}
-      style={[styles.flex, props.style]}
-      edges={getNativeEdgesProp(props.edges)}
+      {...rest}
+      mode={mode}
+      style={[styles.flex, nativeStyle]}
+      edges={getNativeEdgesProp(edges)}
     />
   );
 }
@@ -34,11 +41,10 @@ function getNativeEdgesProp(
   edges: SafeAreaViewProps['edges'],
 ): SafeAreaViewNativeComponentProps['edges'] {
   return {
-    top: false,
-    bottom: false,
-    left: false,
-    right: false,
-    ...edges,
+    top: edges?.top ?? 'off',
+    bottom: edges?.bottom ?? 'off',
+    start: edges?.start ?? 'off',
+    end: edges?.end ?? 'off',
   };
 }
 

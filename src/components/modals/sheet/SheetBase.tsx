@@ -16,17 +16,17 @@ import {
  * UIKit `modalPresentationStyle` the sheet host presents with. Pinned by each
  * public sheet component; never exposed on their props.
  */
-export type SheetPresentationStyle = 'formSheet' | 'pageSheet';
+export type SheetPresentationStyle = 'formSheet' | 'pageSheet' | 'automatic';
 
 export interface SheetBaseProps extends SheetProps {
   presentationStyle: SheetPresentationStyle;
 }
 
 /**
- * Shared implementation of the sheet modals (`FormSheet`, `PageSheet`), backed
- * by `UISheetPresentationController` on iOS and `BottomSheetDialog` on Android.
- * Resolves the public props to their native representation and mounts the
- * shared native host.
+ * Shared implementation of the sheet modals (`FormSheet`, `PageSheet`,
+ * `Modal`), backed by `UISheetPresentationController` on iOS and
+ * `BottomSheetDialog` on Android. Resolves the public props to their native
+ * representation and mounts the shared native host.
  */
 export function SheetBase(props: SheetBaseProps) {
   const { ios, ...baseProps } = props;
@@ -67,6 +67,14 @@ export function SheetBase(props: SheetBaseProps) {
       initialDetentIndex={resolvedInitialDetentIndex}
       largestUndimmedDetentIndex={resolvedUndimmedDetentIndex}
       preferredCornerRadius={nativeCornerRadius}
+      prefersEdgeAttachedInCompactHeight={
+        ios?.prefersEdgeAttachedInCompactHeight
+      }
+      preferredContentWidth={ios?.preferredContentSize?.width}
+      preferredContentHeight={ios?.preferredContentSize?.height}
+      widthFollowsPreferredContentSizeWhenEdgeAttached={
+        ios?.widthFollowsPreferredContentSizeWhenEdgeAttached
+      }
       nativeContainerBackgroundColor={
         StyleSheet.flatten(nativeContainerStyle)?.backgroundColor
       }
