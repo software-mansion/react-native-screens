@@ -7,6 +7,10 @@ export const scenarioDescription: ScenarioDescription = {
     'Sends hand-made navStateRequests to Stack.Host and checks how each one is evaluated: every rejection reason, the initial request and requestId handling.',
   platforms: ['android', 'ios'],
   devices: ['iphone', 'android-phone'],
+  osVersions: {
+    iphone: { createdOn: [], testOn: ['iOS 27.2'] },
+    'android-phone': { createdOn: [], testOn: ['API Level 36'] },
+  },
   e2eCoverage: 'tbd',
   e2eCoverageDetails:
     'Not automated yet. The scenario is used to check request evaluation by hand while the navigation-state API is built.',
