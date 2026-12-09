@@ -2,6 +2,7 @@ import React from 'react';
 import type { NativeSyntheticEvent } from 'react-native';
 import {
   Stack,
+  type StackNativeDismissPreventedEvent,
   type StackNavStateChangedEvent,
   type StackNavStateRequestRejectedEvent,
   type StackScreensReleasedEvent,
@@ -10,6 +11,7 @@ import type {
   NavigationAction,
   StackContainerProps,
   StackNavigationState,
+  StackPreventedRoute,
   StackRouteConfig,
 } from './StackContainer.types';
 import {
@@ -37,6 +39,7 @@ export function StackContainer<
     onNavStateChanged,
     onNavStateRequestRejected,
     onScreensReleased,
+    onNativeDismissPrevented,
     ...restProps
   } = props;
   useSanitizeRouteConfigs(routeConfigs);
@@ -105,6 +108,30 @@ export function StackContainer<
     [onScreensReleased],
   );
 
+  const routes = stackNavState.routes;
+  const onNativeDismissPreventedCallback = React.useCallback(
+    (event: NativeSyntheticEvent<StackNativeDismissPreventedEvent>) => {
+      console.log(
+        `[Stack] onNativeDismissPrevented: ${JSON.stringify(
+          event.nativeEvent,
+        )}`,
+      );
+      const preventedRoutes: StackPreventedRoute[] = [];
+      for (const routeKey of event.nativeEvent.preventedScreenKeys) {
+        const route = routes.find(r => r.routeKey === routeKey);
+        if (route) {
+          preventedRoutes.push({ routeKey, name: route.name });
+        } else {
+          console.warn(
+            `[Stack] onNativeDismissPrevented: no route with key "${routeKey}"`,
+          );
+        }
+      }
+      onNativeDismissPrevented?.(event, preventedRoutes);
+    },
+    [onNativeDismissPrevented, routes],
+  );
+
   // Children are a pool of screens: whether a screen is in the stack is
   // decided by the request only. They are rendered in the order the routes
   // were created, so no child ever moves; their order carries no meaning.
@@ -115,7 +142,8 @@ export function StackContainer<
       navStateRequest={stackNavState.request}
       onNavStateChanged={onNavStateChangedCallback}
       onNavStateRequestRejected={onNavStateRequestRejectedCallback}
-      onScreensReleased={onScreensReleasedCallback}>
+      onScreensReleased={onScreensReleasedCallback}
+      onNativeDismissPrevented={onNativeDismissPreventedCallback}>
       {stackNavState.routes.map(
         ({
           options: { headerConfig, headerConfigRef, ...options } = {},

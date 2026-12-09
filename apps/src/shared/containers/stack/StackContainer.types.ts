@@ -1,9 +1,11 @@
 import React from 'react';
+import type { NativeSyntheticEvent } from 'react-native';
 import {
   StackScreenProps,
   StackHeaderConfigProps,
   StackHeaderConfigRef,
   StackHostProps,
+  StackNativeDismissPreventedEvent,
   StackNavStateChangedEvent,
   StackNavStateRejectionReason,
   StackNavStateRequest,
@@ -58,10 +60,39 @@ export type StackRoute = Omit<StackRouteConfig, 'element'> & {
 
 /// StackContainer props
 
+/**
+ * A route whose screen prevented a native dismissal, as reported by
+ * `onNativeDismissPrevented` of the `StackContainer`.
+ */
+export type StackPreventedRoute = {
+  routeKey: string;
+  /** Name of the route config the route was created from. */
+  name: string;
+};
+
 export type StackContainerProps<
   TRouteConfigs extends readonly StackRouteConfig[] = StackRouteConfig[],
-> = Omit<StackHostProps, 'children' | 'ref' | 'navStateRequest'> & {
+> = Omit<
+  StackHostProps,
+  'children' | 'ref' | 'navStateRequest' | 'onNativeDismissPrevented'
+> & {
   routeConfigs: TRouteConfigs;
+  /**
+   * The host's `onNativeDismissPrevented`, called with the routes of the
+   * screens that prevented the dismissal, resolved from the event's
+   * `preventedScreenKeys`, as a second argument.
+   *
+   * @remarks
+   * A route enables the prevention with its `preventNativeDismiss` option.
+   * The event belongs to the host, not to a route: there is no per-route
+   * callback.
+   */
+  onNativeDismissPrevented?:
+    | ((
+        event: NativeSyntheticEvent<StackNativeDismissPreventedEvent>,
+        preventedRoutes: StackPreventedRoute[],
+      ) => void)
+    | undefined;
   /**
    * @summary
    * Names of the routes that make up the initial stack, from the bottom to
