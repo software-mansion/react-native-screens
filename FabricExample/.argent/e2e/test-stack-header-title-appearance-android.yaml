@@ -62,7 +62,7 @@ steps:
   - launch: { android: com.fabricexample }
   - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
 
-  - echo: Open Stack Header Title Appearance (Android) by deep link (apps/src/deep-links/README.md)
+  - echo: Open Stack Header Title Appearance (Android) by deep link (guides/DEEP_LINKS.md)
   - tool: open-url
     args: { url: 'fabricexample://scenario/test-stack-header-title-appearance-android' }
   - await: { visible: { id: test-stack-header-title-appearance-android-scroll-view }, timeout: 15000 }
