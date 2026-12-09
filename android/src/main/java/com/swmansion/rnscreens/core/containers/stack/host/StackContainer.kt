@@ -155,8 +155,7 @@ internal class StackContainer(
     }
 
     /**
-     * Applies an accepted request as one FragmentManager batch and commits it as a
-     * [StackActionOrigin.PROGRAMMATIC_JS] transition.
+     * Applies an accepted request as one FragmentManager batch and commits it as a transition of the request's origin.
      *
      * FragmentManager's back stack holds one record per screen above the root, named by its screen key; the root has
      * none. Each record adds its fragment, detaches the one below and makes itself the primary navigation fragment.
@@ -237,9 +236,9 @@ internal class StackContainer(
         // removed or a screen is inserted below it.
         nextStack.forEachIndexed { index, fragment -> fragment.canNavigateBack = index > 0 }
 
-        val navState = navigationStateManager.commitStack(nextStack, StackActionOrigin.PROGRAMMATIC_JS)
+        val navState = navigationStateManager.commitStack(nextStack, request.actionOrigin)
         writeTransitionContext(stackBefore)
-        notifyTransition(navState, StackActionOrigin.PROGRAMMATIC_JS)
+        notifyTransition(navState, request.actionOrigin)
 
         fragmentOpExecutor.executeOperations(fragmentManager, fragmentOps, flushSync = false)
         dumpStackModel()
