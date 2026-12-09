@@ -2,6 +2,7 @@ export type {
   StackRouteOptions,
   StackRouteConfig,
   StackContainerProps,
+  StackPreventedRoute,
 } from './StackContainer.types';
 
 export type { StackNavigationContextPayload } from './contexts/StackNavigationContext';
