@@ -41,7 +41,7 @@ namespace react = facebook::react;
 
   if (self.window != nil) {
     _providerView = [self findNearestAncestorProvider];
-    [self updateStateIfNeeded];
+    [self setNeedsLayout];
   } else {
     _providerView = nil;
   }
@@ -73,7 +73,7 @@ namespace react = facebook::react;
 
 - (void)safeAreaProviderInsetsDidChange:(NSNotification *)notification
 {
-  [self updateStateIfNeeded];
+  [self setNeedsLayout];
 }
 
 // UIKit can call this while React Native sets `center` and then `bounds`, when this view has the
@@ -196,7 +196,7 @@ namespace react = facebook::react;
   [super finalizeUpdates:updateMask];
 
   if (updateMask & RNComponentViewUpdateMaskProps) {
-    [self updateStateIfNeeded];
+    [self setNeedsLayout];
   }
 
   // The edges or the layout direction may have changed.
