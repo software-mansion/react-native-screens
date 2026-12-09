@@ -57,15 +57,17 @@ function signatureOf(
   ) {
     return declaration;
   }
+  let type: ts.TypeNode | undefined;
   if (ts.isVariableDeclaration(declaration)) {
     const { initializer } = declaration;
-    return initializer &&
+    if (
+      initializer &&
       (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer))
-      ? initializer
-      : undefined;
-  }
-  let type: ts.TypeNode | undefined;
-  if (isProperty(declaration)) {
+    ) {
+      return initializer;
+    }
+    type = withoutParens(declaration.type);
+  } else if (isProperty(declaration)) {
     type = propertyType(declaration);
   } else if (ts.isTypeAliasDeclaration(declaration)) {
     type = withoutParens(declaration.type);

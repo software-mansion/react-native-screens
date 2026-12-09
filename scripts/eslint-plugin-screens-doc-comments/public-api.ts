@@ -292,6 +292,11 @@ export function publicApi(program: ts.Program): PublicApi {
         // e.g. hooks, are not components.
         if (/^[A-Z]/.test(name) && signaturesOf(checker, symbol).length > 0) {
           addComponent(declaration, name, symbol);
+          // A component is described on its first overload, as its props are
+          // described on their type.
+          symbol.declarations
+            ?.slice(1)
+            .forEach(overload => api.declarations.delete(overload));
         }
         continue;
       }
