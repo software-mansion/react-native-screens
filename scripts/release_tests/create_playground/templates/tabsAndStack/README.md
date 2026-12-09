@@ -9,9 +9,13 @@ Tabs + Stack v5 from the main `react-native-screens` export.
 | **RNS** | 5.x                                                                                         |
 | **RN**  | Fabric required. Match the RNS ↔ RN matrix from the library README for the release you use. |
 
+The stack uses the navigation-state API (RFC-1941): `Stack.Host` holds the stack, set through
+`navStateRequest` and reported through `onNavStateChanged`.
+Use a version of the library that has this API.
+
 ## Imports
 
-- `Stack`, `Tabs` from `react-native-screens`
+- `Stack`, `Tabs`, `Provenance` from `react-native-screens`
 - `SafeAreaView` from `react-native-screens/experimental`
 
 ## Setup
