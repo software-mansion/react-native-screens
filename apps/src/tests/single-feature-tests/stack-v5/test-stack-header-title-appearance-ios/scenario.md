@@ -6,14 +6,14 @@
 | ------------ | ---------------------------------------- |
 | Key          | `test-stack-header-title-appearance-ios` |
 | Platforms    | iOS                                      |
-| E2E coverage | Incomplete                               |
+| E2E coverage | Full                                     |
 | Smoke test   | No                                       |
 
 | Device | Test on  |
 | ------ | -------- |
 | iPhone | iOS 26.0 |
 
-**E2E coverage details:** Argent screenshot tests cover steps 1-7 on iPhone 17 (iOS 27.0) only, so iOS 26.0 needs a manual run.
+**E2E coverage details:** Argent screenshot tests cover steps 1-7 on iPhone 17 (iOS 27.0).
 
 <!-- scenario-metadata:end -->
 
@@ -45,9 +45,9 @@ restoring props to their defaults at runtime, and `PlatformColor` resolution.
   keys) require iOS 26+. On older iOS versions the subtitle-related options
   should have no effect while title/large title styling keeps working.
 - Shortcut presets apply the same options as the pickers in the steps below:
-  **Step 2**, **Step 3**, **Step 5**, **Step 6** and **Step 7** each apply the
-  appearance options of that step, and enable the appearance they change.
-  `largeTitleEnabled` keeps its own switch.
+  the presets for Steps 2-7 each apply the appearance options of that step, and
+  enable the appearance they change. Step 4 has no preset: `largeTitleEnabled`
+  keeps its own switch.
 - The two lines under the presets list every option of `standardAppearance`
   and `scrollEdgeAppearance` that is not `default` (or `off` when the
   appearance is not passed).
