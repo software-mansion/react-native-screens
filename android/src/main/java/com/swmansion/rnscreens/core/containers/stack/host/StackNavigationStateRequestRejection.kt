@@ -44,10 +44,11 @@ internal sealed interface StackNavigationStateRequestRejection {
 
     /**
      * [baseProvenance] is neither [StackNavigationState.INITIAL_PROVENANCE] nor the provenance of a state of the
-     * container.
+     * container, whose current provenance is [currentProvenance].
      */
     data class UnknownBaseProvenance(
         val baseProvenance: Int,
+        val currentProvenance: Int,
     ) : StackNavigationStateRequestRejection {
         override val reason = StackNavigationStateRejectionReason.INVALID
     }
