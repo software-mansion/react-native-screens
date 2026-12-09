@@ -5,10 +5,13 @@
 // CI) asks for the first links it opens, so a test that skips the prompt hangs
 // on it, and so does the next test in the run. The prompt belongs to
 // SpringBoard, not to the app, so e2e selectors (`await`, `when`, `tap`) cannot
-// see it; `describe` reads the accessibility tree, which has it.
+// see it; `describe` reads the accessibility tree, which has it, but only on a
+// simulator booted by Argent (`boot-device`), which turns on the accessibility
+// settings first. Elsewhere `describe` falls back to the app's own views.
 //
-// No-op on other platforms. Returns early once the examples list is gone: the
-// link has then reached the app, so no prompt is coming.
+// No-op on other platforms. Returns once the examples list is gone: the link
+// has then reached the app, so no prompt is coming. Fails when the list is
+// still there and `describe` could not read system prompts.
 import { execFileSync } from 'node:child_process';
 
 const udid = process.env.ARGENT_DEVICE_ID;
@@ -20,6 +23,8 @@ const BUDGET_MS = 3000;
 const PROMPT = /AXGroup "Open in .FabricExample.\?"/;
 const OPEN_BUTTON = /AXButton "Open" \(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)/;
 const EXAMPLES_LIST = /React Native Screens Examples/;
+// The `describe` source that reads system prompts.
+const ACCESSIBILITY_SOURCE = 'ax-service';
 
 function argent(...args) {
   return execFileSync('argent', ['run', ...args, '--udid', udid, '--json'], {
@@ -27,9 +32,11 @@ function argent(...args) {
   });
 }
 
+let readsSystemPrompts = false;
 const deadline = Date.now() + BUDGET_MS;
 while (Date.now() < deadline) {
-  const { description = '' } = JSON.parse(argent('describe'));
+  const { description = '', source } = JSON.parse(argent('describe'));
+  readsSystemPrompts = source === ACCESSIBILITY_SOURCE;
   const button = PROMPT.test(description) && description.match(OPEN_BUTTON);
   if (button) {
     const [x, y, width, height] = button.slice(1).map(Number);
@@ -48,5 +55,15 @@ while (Date.now() < deadline) {
     process.exit(0);
   }
   await new Promise(resolve => setTimeout(resolve, 250));
+}
+
+if (!readsSystemPrompts) {
+  console.error(
+    'The link has not reached the app, and `describe` cannot see system ' +
+      'prompts on this simulator, so an "Open in “FabricExample”?" prompt ' +
+      'may be blocking it. Boot the simulator with Argent (`boot-device`, ' +
+      'with force=true if it is running) and run the test again.',
+  );
+  process.exit(1);
 }
 console.log('no iOS link prompt');

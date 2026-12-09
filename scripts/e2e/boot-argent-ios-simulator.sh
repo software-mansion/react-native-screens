@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Creates and boots a fresh iPhone 17 simulator for the Argent tests, never one
-# another job has used, and exports its UDID as SIMULATOR_UDID.
+# another job has used, and exports its UDID as SIMULATOR_UDID. Run it after the
+# Argent tool-server was started (.github/actions/argent-server).
 #
 #   scripts/e2e/boot-argent-ios-simulator.sh <runtime identifier>
 #
@@ -20,7 +21,11 @@ fi
 
 UDID=$(xcrun simctl create "Argent iPhone 17" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$RUNTIME")
 echo "Booting $UDID ($RUNTIME)"
-xcrun simctl boot "$UDID"
+# Argent boots it, not `simctl boot`: Argent turns on the simulator's
+# accessibility settings before boot. Without them its accessibility reads come
+# back empty, and the tests cannot see system prompts such as the one iOS shows
+# before it opens a deep link (FabricExample/.argent/scripts/accept-ios-link-prompt.mjs).
+argent run boot-device --udid "$UDID" > /dev/null
 xcrun simctl bootstatus "$UDID"
 
 if [ -n "${GITHUB_ENV:-}" ]; then

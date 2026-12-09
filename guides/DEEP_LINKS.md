@@ -82,8 +82,16 @@ locally (where the prompt was answered long ago) and hangs on CI, and the
 prompt left on screen also fails the next test in the run. Test selectors
 (`await`, `when`, `tap`) cannot see the prompt, because it is not part of the
 app, so keep the `script:` step after every `open-url`: it taps **Open** when
-the prompt shows up and does nothing otherwise (also on Android). To reproduce
-the prompt locally, run the test on a newly created or erased simulator.
+the prompt shows up and does nothing otherwise (also on Android).
+
+The script finds the prompt with Argent's `describe`, which sees system prompts
+only on a simulator that Argent booted (`boot-device`): Argent turns on the
+simulator's accessibility settings before the boot. On a simulator booted
+another way (Xcode, `simctl boot`), the script fails with a message saying so
+if the link does not reach the app; reboot it with `boot-device` and
+`force: true`. CI boots its simulator through Argent
+(`scripts/e2e/boot-argent-ios-simulator.sh`). To reproduce the prompt locally,
+erase the simulator (`xcrun simctl erase`), then boot it with `boot-device`.
 Detox launch links (`launchApp({ url })`) do not show it.
 
 ## Detox
