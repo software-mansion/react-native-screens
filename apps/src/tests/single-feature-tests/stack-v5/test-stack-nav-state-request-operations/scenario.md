@@ -11,8 +11,8 @@
 
 | Device        | Test on      |
 | ------------- | ------------ |
-| iPhone        | not recorded |
-| Android phone | not recorded |
+| iPhone        | iOS 27.2     |
+| Android phone | API Level 36 |
 
 **E2E coverage details:** Not automated yet. The scenario is used to check request application by hand while the navigation-state API is built.
 
