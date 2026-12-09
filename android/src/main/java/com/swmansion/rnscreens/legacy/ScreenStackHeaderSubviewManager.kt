@@ -54,6 +54,13 @@ class ScreenStackHeaderSubviewManager :
         Log.w("[RNScreens]", "visibilityPriority prop is not available on Android")
     }
 
+    override fun setAxisBehavior(
+        view: ScreenStackHeaderSubview,
+        axisBehavior: String?,
+    ) {
+        Log.w("[RNScreens]", "axisBehavior prop is not available on Android")
+    }
+
     // synchronousShadowStateUpdatesEnabled is not available on Android atm,
     // however we must override their setters
     override fun setSynchronousShadowStateUpdatesEnabled(
