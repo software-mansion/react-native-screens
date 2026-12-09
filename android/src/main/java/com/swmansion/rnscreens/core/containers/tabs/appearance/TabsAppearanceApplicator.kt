@@ -162,18 +162,32 @@ internal class TabsAppearanceApplicator(
 
         bottomNavigationView.labelVisibilityMode = visibilityMode
 
-        // Ripple color
-        bottomNavigationView.itemRippleColor =
-            tabBarAppearance?.tabBarItemRippleColor?.let(ColorStateList::valueOf)
-                ?: defaults.rippleColor
+        // Material's setters below have no equality check: each one rebuilds the ripple of every item
+        // view, which ends a running ripple, and lays every item view out again. Only the changed ones run.
+        val rippleColor = tabBarAppearance?.tabBarItemRippleColor?.let(ColorStateList::valueOf) ?: defaults.rippleColor
+        if (!bottomNavigationView.itemRippleColor.isSameAs(rippleColor)) {
+            bottomNavigationView.itemRippleColor = rippleColor
+        }
 
-        // Active Indicator
-        bottomNavigationView.isItemActiveIndicatorEnabled =
-            tabBarAppearance?.tabBarItemActiveIndicatorEnabled ?: true
-        bottomNavigationView.itemActiveIndicatorColor =
+        // True like Material's: NavigationBarView enables the indicator when the style names one, and
+        // TabsAppearanceDefaults requires the style to name one.
+        val isActiveIndicatorEnabled = tabBarAppearance?.tabBarItemActiveIndicatorEnabled ?: true
+        if (bottomNavigationView.isItemActiveIndicatorEnabled != isActiveIndicatorEnabled) {
+            bottomNavigationView.isItemActiveIndicatorEnabled = isActiveIndicatorEnabled
+        }
+        val activeIndicatorColor =
             tabBarAppearance?.tabBarItemActiveIndicatorColor?.let(ColorStateList::valueOf)
                 ?: defaults.activeIndicatorColor
+        if (!bottomNavigationView.itemActiveIndicatorColor.isSameAs(activeIndicatorColor)) {
+            bottomNavigationView.itemActiveIndicatorColor = activeIndicatorColor
+        }
     }
+
+    // ColorStateList has no equals. Non-stateful lists compare by value, stateful ones by identity:
+    // Resources returns the same instance for the style's list while the theme is unchanged, which it
+    // does not document, so a changed theme pushes again.
+    private fun ColorStateList?.isSameAs(other: ColorStateList?): Boolean =
+        this === other || (this != null && other != null && !isStateful && !other.isStateful && defaultColor == other.defaultColor)
 
     @SuppressLint("PrivateResource") // The label views have no public ids.
     internal fun updateFontStyles(
