@@ -64,15 +64,26 @@ steps:
   - tool: open-url
     args:
       url: fabricexample://scenario/test-stack-header-title-appearance-ios
+  - script: { path: ../scripts/accept-ios-link-prompt.mjs, timeout: 20000 }
   - await: { visible: { id: <a testID on the target screen> } }
 ```
+
+The `script:` path is relative to the test file, here a test in
+`FabricExample/.argent/e2e/`.
 
 A raw `tool:` step ends the `launch:` pin of runner-tree reads (they go back
 to auto-detecting the frontmost app), so gate the first interaction on an
 element of the target screen.
 
 On iOS, a link opened on a running simulator (Argent `open-url`, `simctl
-openurl`) can show an "Open in “FabricExample”?" system prompt; tap **Open**.
+openurl`) can show an "Open in “FabricExample”?" system prompt. A fresh
+simulator, as on CI, shows it for the first links it opens, so a test passes
+locally (where the prompt was answered long ago) and hangs on CI, and the
+prompt left on screen also fails the next test in the run. Test selectors
+(`await`, `when`, `tap`) cannot see the prompt, because it is not part of the
+app, so keep the `script:` step after every `open-url`: it taps **Open** when
+the prompt shows up and does nothing otherwise (also on Android). To reproduce
+the prompt locally, run the test on a newly created or erased simulator.
 Detox launch links (`launchApp({ url })`) do not show it.
 
 ## Detox

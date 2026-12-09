@@ -74,9 +74,11 @@ android/.settings
 # there.
 /.argent/
 # Argent also keeps local files in the project .argent/ (secrets.env,
-# flags.json); only the tests are tracked.
+# flags.json); only the tests and the scripts of their `script:` steps are
+# tracked.
 /FabricExample/.argent/*
 !/FabricExample/.argent/e2e/
+!/FabricExample/.argent/scripts/
 
 # AI assistant configuration
 # Everything is local by default. Shared skills and agents are opted in one by
