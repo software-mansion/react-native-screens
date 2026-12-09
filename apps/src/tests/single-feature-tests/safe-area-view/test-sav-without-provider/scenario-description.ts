@@ -4,8 +4,9 @@ export const scenarioDescription: ScenarioDescription = {
   name: 'SafeAreaView with no provider above it',
   key: 'test-sav-without-provider',
   details:
-    'Tests that a SafeAreaView with none of our containers above it, here ' +
-    'in a React Native Modal, applies the insets of the platform.',
+    'Tests that a SafeAreaView with no safe area provider above it, here in ' +
+    'a full screen modal and in a page sheet, applies the insets of the ' +
+    'platform.',
   platforms: ['ios', 'android'],
   devices: ['iphone', 'android-phone'],
   osVersions: {

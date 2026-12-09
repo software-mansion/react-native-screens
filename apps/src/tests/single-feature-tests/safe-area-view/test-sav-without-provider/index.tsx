@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import {
   Button,
-  Modal,
   Platform,
   StyleSheet,
   Text,
   View,
   type LayoutRectangle,
 } from 'react-native';
+import {
+  FullScreenModalReplacingContent,
+  PageSheet,
+} from 'react-native-screens';
 import { SafeAreaView } from 'react-native-screens/experimental';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { Colors } from '@apps/shared/styling';
-
-type Presentation = 'fullScreen' | 'pageSheet';
 
 function ModalContent({ onClose }: { onClose: () => void }) {
   const [safeAreaView, setSafeAreaView] = useState<LayoutRectangle>();
@@ -50,27 +51,33 @@ function ModalContent({ onClose }: { onClose: () => void }) {
 }
 
 function TestSavWithoutProvider() {
-  const [presentation, setPresentation] = useState<Presentation>();
-  const close = () => setPresentation(undefined);
+  const [isFullScreenModalOpen, setIsFullScreenModalOpen] = useState(false);
+  const [isPageSheetOpen, setIsPageSheetOpen] = useState(false);
 
   return (
     <View style={styles.container}>
-      <Button
-        title="Open a full screen modal"
-        onPress={() => setPresentation('fullScreen')}
-      />
       {Platform.OS === 'ios' && (
         <Button
-          title="Open a page sheet modal"
-          onPress={() => setPresentation('pageSheet')}
+          title="Open a full screen modal"
+          onPress={() => setIsFullScreenModalOpen(true)}
         />
       )}
-      <Modal
-        visible={presentation !== undefined}
-        presentationStyle={presentation}
-        onRequestClose={close}>
-        <ModalContent onClose={close} />
-      </Modal>
+      <Button
+        title="Open a page sheet modal"
+        onPress={() => setIsPageSheetOpen(true)}
+      />
+      {Platform.OS === 'ios' && (
+        <FullScreenModalReplacingContent
+          isOpen={isFullScreenModalOpen}
+          onNativeDismiss={() => setIsFullScreenModalOpen(false)}>
+          <ModalContent onClose={() => setIsFullScreenModalOpen(false)} />
+        </FullScreenModalReplacingContent>
+      )}
+      <PageSheet
+        isOpen={isPageSheetOpen}
+        onNativeDismiss={() => setIsPageSheetOpen(false)}>
+        <ModalContent onClose={() => setIsPageSheetOpen(false)} />
+      </PageSheet>
     </View>
   );
 }
