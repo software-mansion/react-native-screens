@@ -35,9 +35,12 @@
 @implementation RNSStackNavigationStateManager {
   /// The items the container may put in the stack, whether they are in the stack or not.
   NSMutableSet<RNSStackScreenController *> *_Nonnull _items;
-  /// Provenance of the state created by the last transition of an origin other than JS, or
-  /// `RNSStackNavigationStateInitialProvenance` if there has been none.
-  int _lastNonJsTransitionProvenance;
+  /// Staleness doesn't need the whole history of transitions, only the current *series*: the longest run of the latest
+  /// transitions that share one origin. `_seriesOrigin` is that origin, and `_seriesStartProvenance` the provenance of
+  /// the state the series started from, i.e. the one created by the last transition of another origin, or
+  /// `RNSStackNavigationStateInitialProvenance` if there has been none. Meaningless before the first commit.
+  RNSStackActionOrigin _seriesOrigin;
+  int _seriesStartProvenance;
 }
 
 - (instancetype)init
@@ -46,7 +49,8 @@
     _items = [NSMutableSet set];
     _stack = @[];
     _navigationState = nil;
-    _lastNonJsTransitionProvenance = RNSStackNavigationStateInitialProvenance;
+    _seriesOrigin = RNSStackActionOriginProgrammaticJs;
+    _seriesStartProvenance = RNSStackNavigationStateInitialProvenance;
   }
   return self;
 }
@@ -93,22 +97,41 @@
 {
   RNSAssert(stack.count > 0, @"[RNScreens] Attempt to commit an empty stack");
 
-  int provenance = _navigationState != nil ? _navigationState.provenance + 1 : 0;
+  int previousProvenance =
+      _navigationState != nil ? _navigationState.provenance : RNSStackNavigationStateInitialProvenance;
+  if (_navigationState == nil || origin != _seriesOrigin) {
+    _seriesOrigin = origin;
+    _seriesStartProvenance = previousProvenance;
+  }
 
   _stack = stack;
-  _navigationState = [RNSStackNavigationState stateWithStack:[self screenKeysOfStack:stack] provenance:provenance];
-  if (origin != RNSStackActionOriginProgrammaticJs) {
-    _lastNonJsTransitionProvenance = provenance;
-  }
+  _navigationState = [RNSStackNavigationState stateWithStack:[self screenKeysOfStack:stack]
+                                                  provenance:previousProvenance + 1];
 
   [self dumpState];
 
   return [[RNSStackNavigationStateUpdateContext alloc] initWithNavState:_navigationState actionOrigin:origin];
 }
 
-- (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance
+- (BOOL)isBaseProvenance:(int)baseProvenance staleForOrigin:(RNSStackActionOrigin)origin
 {
-  return baseProvenance < _lastNonJsTransitionProvenance;
+  return _navigationState != nil && baseProvenance < [self invalidatingProvenanceForOrigin:origin];
+}
+
+/**
+ * @returns the provenance of the latest state created by a transition of an origin other than `origin`, or
+ * `RNSStackNavigationStateInitialProvenance` if there is none. A request of `origin` is stale iff its base is older.
+ *
+ * If `origin` started the current series, every transition after the series start is its own, and the last foreign
+ * one created the state the series started from. Otherwise the last transition is foreign and created the current
+ * state.
+ */
+- (int)invalidatingProvenanceForOrigin:(RNSStackActionOrigin)origin
+{
+  if (_navigationState == nil) {
+    return RNSStackNavigationStateInitialProvenance;
+  }
+  return origin == _seriesOrigin ? _seriesStartProvenance : _navigationState.provenance;
 }
 
 - (RNSStackNavigationStateRequestEvaluation *)evaluateRequest:(RNSStackNavigationStateUpdateRequest *)request
@@ -124,10 +147,11 @@
     return [RNSStackNavigationStateRequestEvaluation rejectedWith:[RNSStackNavigationStateRequestRejection repeated]];
   }
 
-  if (rejectStale && _navigationState != nil && [self isJsRequestBaseProvenanceStale:request.baseProvenance]) {
+  if (rejectStale && [self isBaseProvenance:request.baseProvenance staleForOrigin:request.actionOrigin]) {
     return [RNSStackNavigationStateRequestEvaluation
-        rejectedWith:[RNSStackNavigationStateRequestRejection staleBaseProvenance:request.baseProvenance
-                                                    lastNonJsTransitionProvenance:_lastNonJsTransitionProvenance]];
+        rejectedWith:[RNSStackNavigationStateRequestRejection
+                            staleBaseProvenance:request.baseProvenance
+                         invalidatingProvenance:[self invalidatingProvenanceForOrigin:request.actionOrigin]]];
   }
 
   return [RNSStackNavigationStateRequestEvaluation acceptedWithTargetStack:targetStack];

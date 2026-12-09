@@ -3,12 +3,12 @@
 @implementation RNSStackNavigationStateRequestRejection
 
 - (instancetype)initWithKind:(RNSStackNavigationStateRequestRejectionKind)kind
-                        screenKey:(nullable NSString *)screenKey
-                     currentOrder:(nullable NSArray<NSString *> *)currentOrder
-                   requestedOrder:(nullable NSArray<NSString *> *)requestedOrder
-                   baseProvenance:(int)baseProvenance
-                currentProvenance:(int)currentProvenance
-    lastNonJsTransitionProvenance:(int)lastNonJsTransitionProvenance
+                   screenKey:(nullable NSString *)screenKey
+                currentOrder:(nullable NSArray<NSString *> *)currentOrder
+              requestedOrder:(nullable NSArray<NSString *> *)requestedOrder
+              baseProvenance:(int)baseProvenance
+           currentProvenance:(int)currentProvenance
+      invalidatingProvenance:(int)invalidatingProvenance
 {
   if (self = [super init]) {
     _kind = kind;
@@ -17,7 +17,7 @@
     _requestedOrder = [requestedOrder copy];
     _baseProvenance = baseProvenance;
     _currentProvenance = currentProvenance;
-    _lastNonJsTransitionProvenance = lastNonJsTransitionProvenance;
+    _invalidatingProvenance = invalidatingProvenance;
   }
   return self;
 }
@@ -30,7 +30,7 @@
                      requestedOrder:nil
                      baseProvenance:RNSStackNavigationStateInitialProvenance
                   currentProvenance:RNSStackNavigationStateInitialProvenance
-      lastNonJsTransitionProvenance:RNSStackNavigationStateInitialProvenance];
+             invalidatingProvenance:RNSStackNavigationStateInitialProvenance];
 }
 
 + (instancetype)unknownBaseProvenance:(int)baseProvenance currentProvenance:(int)currentProvenance
@@ -41,7 +41,7 @@
                      requestedOrder:nil
                      baseProvenance:baseProvenance
                   currentProvenance:currentProvenance
-      lastNonJsTransitionProvenance:RNSStackNavigationStateInitialProvenance];
+             invalidatingProvenance:RNSStackNavigationStateInitialProvenance];
 }
 
 + (instancetype)emptyStack
@@ -57,7 +57,7 @@
                      requestedOrder:nil
                      baseProvenance:RNSStackNavigationStateInitialProvenance
                   currentProvenance:RNSStackNavigationStateInitialProvenance
-      lastNonJsTransitionProvenance:RNSStackNavigationStateInitialProvenance];
+             invalidatingProvenance:RNSStackNavigationStateInitialProvenance];
 }
 
 + (instancetype)missingScreen:(NSString *)screenKey
@@ -68,7 +68,7 @@
                      requestedOrder:nil
                      baseProvenance:RNSStackNavigationStateInitialProvenance
                   currentProvenance:RNSStackNavigationStateInitialProvenance
-      lastNonJsTransitionProvenance:RNSStackNavigationStateInitialProvenance];
+             invalidatingProvenance:RNSStackNavigationStateInitialProvenance];
 }
 
 + (instancetype)reorderedScreensFrom:(NSArray<NSString *> *)currentOrder to:(NSArray<NSString *> *)requestedOrder
@@ -79,7 +79,7 @@
                      requestedOrder:requestedOrder
                      baseProvenance:RNSStackNavigationStateInitialProvenance
                   currentProvenance:RNSStackNavigationStateInitialProvenance
-      lastNonJsTransitionProvenance:RNSStackNavigationStateInitialProvenance];
+             invalidatingProvenance:RNSStackNavigationStateInitialProvenance];
 }
 
 + (instancetype)repeated
@@ -87,7 +87,7 @@
   return [self rejectionOfKind:RNSStackNavigationStateRequestRejectionKindRepeated];
 }
 
-+ (instancetype)staleBaseProvenance:(int)baseProvenance lastNonJsTransitionProvenance:(int)lastNonJsTransitionProvenance
++ (instancetype)staleBaseProvenance:(int)baseProvenance invalidatingProvenance:(int)invalidatingProvenance
 {
   return [[self alloc] initWithKind:RNSStackNavigationStateRequestRejectionKindStale
                           screenKey:nil
@@ -95,7 +95,7 @@
                      requestedOrder:nil
                      baseProvenance:baseProvenance
                   currentProvenance:RNSStackNavigationStateInitialProvenance
-      lastNonJsTransitionProvenance:lastNonJsTransitionProvenance];
+             invalidatingProvenance:invalidatingProvenance];
 }
 
 - (RNSStackNavigationStateRejectionReason)reason
@@ -134,9 +134,9 @@
     case RNSStackNavigationStateRequestRejectionKindRepeated:
       return @"Repeated";
     case RNSStackNavigationStateRequestRejectionKindStale:
-      return [NSString stringWithFormat:@"Stale(baseProvenance: %d, lastNonJsTransitionProvenance: %d)",
+      return [NSString stringWithFormat:@"Stale(baseProvenance: %d, invalidatingProvenance: %d)",
                                         _baseProvenance,
-                                        _lastNonJsTransitionProvenance];
+                                        _invalidatingProvenance];
   }
 }
 
