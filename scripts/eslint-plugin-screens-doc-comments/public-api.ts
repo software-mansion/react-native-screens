@@ -295,7 +295,8 @@ export function publicApi(program: ts.Program): PublicApi {
           // A component is described on its first overload, as its props are
           // described on their type.
           symbol.declarations
-            ?.slice(1)
+            ?.filter(ts.isFunctionDeclaration)
+            .slice(1)
             .forEach(overload => api.declarations.delete(overload));
         }
         continue;
