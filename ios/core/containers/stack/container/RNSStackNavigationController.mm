@@ -93,9 +93,9 @@
 
 #pragma mark - Internal API
 
-- (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance
+- (BOOL)isBaseProvenance:(int)baseProvenance staleForOrigin:(RNSStackActionOrigin)origin
 {
-  return [_stateManager isJsRequestBaseProvenanceStale:baseProvenance];
+  return [_stateManager isBaseProvenance:baseProvenance staleForOrigin:origin];
 }
 
 - (void)submitNavigationStateUpdateRequest:(RNSStackNavigationStateUpdateRequest *)request
@@ -278,7 +278,7 @@
         request.baseProvenance);
   }
 #endif // DEBUG
-  [self commitStack:stack withOrigin:RNSStackActionOriginProgrammaticJs];
+  [self commitStack:stack withOrigin:request.actionOrigin];
   [self setViewControllers:stack animated:NO];
 }
 

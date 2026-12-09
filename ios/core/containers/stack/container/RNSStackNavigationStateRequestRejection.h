@@ -35,7 +35,7 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRequestRejectionKind) {
    */
   RNSStackNavigationStateRequestRejectionKindRepeated,
   /**
-   * The base provenance is older than the last transition of an origin other than JS. Stale.
+   * A transition of an origin other than the request's has been committed after the base provenance. Stale.
    */
   RNSStackNavigationStateRequestRejectionKindStale,
 };
@@ -79,9 +79,9 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRequestRejectionKind) {
 @property (nonatomic, readonly) int currentProvenance;
 
 /**
- * `Stale`: the provenance of the state created by the last transition of an origin other than JS.
+ * `Stale`: the provenance of the latest state created by a transition of an origin other than the request's.
  */
-@property (nonatomic, readonly) int lastNonJsTransitionProvenance;
+@property (nonatomic, readonly) int invalidatingProvenance;
 
 - (instancetype)init NS_UNAVAILABLE;
 
@@ -91,8 +91,7 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRequestRejectionKind) {
 + (instancetype)missingScreen:(NSString *)screenKey;
 + (instancetype)reorderedScreensFrom:(NSArray<NSString *> *)currentOrder to:(NSArray<NSString *> *)requestedOrder;
 + (instancetype)repeated;
-+ (instancetype)staleBaseProvenance:(int)baseProvenance
-      lastNonJsTransitionProvenance:(int)lastNonJsTransitionProvenance;
++ (instancetype)staleBaseProvenance:(int)baseProvenance invalidatingProvenance:(int)invalidatingProvenance;
 
 @end
 
