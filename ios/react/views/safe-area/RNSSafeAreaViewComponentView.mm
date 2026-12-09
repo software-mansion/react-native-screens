@@ -92,7 +92,7 @@ namespace react = facebook::react;
 
 - (void)updateStateIfNeeded
 {
-  if (_providerView == nil) {
+  if (self.window == nil) {
     return;
   }
 
