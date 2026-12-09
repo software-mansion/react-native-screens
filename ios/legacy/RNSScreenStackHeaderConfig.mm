@@ -636,13 +636,13 @@ RNS_IGNORE_SUPER_CALL_END
 
     [coordinator
         notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
-          if (context.isCancelled) {
-            navitem.title = titleBeforeTransition;
-            return;
-          }
           // The header config might have changed during the gesture.
           RNSScreenStackHeaderConfig *config =
               [vc isKindOfClass:[RNSScreen class]] ? [((RNSScreen *)vc).screenView findHeaderConfig] : nil;
+          if (context.isCancelled) {
+            navitem.title = config != nil ? config.title : titleBeforeTransition;
+            return;
+          }
           [self updateViewController:vc withConfig:config animated:YES];
         }];
     return YES;
