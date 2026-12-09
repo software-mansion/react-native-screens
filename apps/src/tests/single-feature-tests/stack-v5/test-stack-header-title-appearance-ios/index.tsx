@@ -28,10 +28,11 @@ const SUBTITLE_TEXT = 'Subtitle';
 const LARGE_TITLE_TEXT = 'Large Title';
 const LARGE_SUBTITLE_TEXT = 'Large Subtitle';
 
-// Targets of the Argent test
-// (FabricExample/.argent/e2e/test-stack-header-title-appearance-ios.yaml).
-// Both appearance sections render pickers with the same option testIDs, so the
-// test scopes its taps to a section's container.
+// Targets of the Argent tests
+// (FabricExample/.argent/e2e/test-stack-header-title-appearance-ios-*.yaml),
+// which set the appearance with the presets, check the readouts below them and
+// swipe the scroll view. Both appearance sections render pickers with the same
+// option testIDs, so a tap on a picker must be scoped to its section's container.
 const TEST_ID = 'test-stack-header-title-appearance-ios';
 
 // A PlatformColor resolved by the OS — distinct from the literal red/blue below.
@@ -108,6 +109,107 @@ const DEFAULT_CONFIG: Config = {
   standard: makeDefaultAppearanceConfig(),
   scrollEdge: makeDefaultAppearanceConfig(),
 };
+
+const AXES = [
+  'color',
+  'fontSize',
+  'fontFamily',
+  'fontWeight',
+  'fontStyle',
+] as const;
+
+// Enables an appearance and merges the given options into its slots.
+function withSlots(
+  prev: Config,
+  appearance: AppearanceKey,
+  changes: Partial<Record<SlotKey, Partial<SlotAppearance>>>,
+): Config {
+  const slots = { ...prev[appearance].slots };
+  for (const slot of SLOTS) {
+    slots[slot] = { ...slots[slot], ...changes[slot] };
+  }
+  return { ...prev, [appearance]: { enabled: true, slots } };
+}
+
+// The title and subtitle options of scenario step 3. Step 7 swaps them.
+const STEP_3_TITLE: Partial<SlotAppearance> = {
+  fontSize: '30',
+  fontFamily: 'Times New Roman',
+  fontWeight: '900',
+  fontStyle: 'italic',
+};
+const STEP_3_SUBTITLE: SlotAppearance = {
+  color: 'blue',
+  fontSize: '12',
+  fontFamily: 'Courier New',
+  fontWeight: '400',
+  fontStyle: 'normal',
+};
+
+// Each applies the appearance options of one scenario step in a tap, so the
+// Argent tests skip long picker sequences. `largeTitleEnabled` keeps its switch.
+const PRESETS: {
+  step: number;
+  label: string;
+  apply: (prev: Config) => Config;
+}[] = [
+  {
+    step: 2,
+    label: 'Step 2: title red',
+    apply: prev => withSlots(prev, 'standard', { title: { color: 'red' } }),
+  },
+  {
+    step: 3,
+    label: 'Step 3: title & subtitle',
+    apply: prev =>
+      withSlots(prev, 'standard', {
+        title: STEP_3_TITLE,
+        subtitle: STEP_3_SUBTITLE,
+      }),
+  },
+  {
+    step: 5,
+    label: 'Step 5: large title = subtitle',
+    apply: prev =>
+      withSlots(prev, 'standard', {
+        largeTitle: prev.standard.slots.subtitle,
+      }),
+  },
+  {
+    step: 6,
+    label: 'Step 6: large title platform',
+    apply: prev =>
+      withSlots(prev, 'standard', { largeTitle: { color: 'platform' } }),
+  },
+  {
+    step: 7,
+    label: 'Step 7: scroll edge swapped',
+    apply: prev =>
+      withSlots(prev, 'scrollEdge', {
+        title: STEP_3_SUBTITLE,
+        subtitle: STEP_3_TITLE,
+      }),
+  },
+];
+
+// Every option of an appearance that is not at its default, e.g.
+// "standardAppearance: title color: red, title fontSize: 30", or "off" when the
+// appearance is not passed. The Argent tests check it after each preset.
+function describeAppearance(name: string, appearance: AppearanceConfig) {
+  if (!appearance.enabled) {
+    return `${name}: off`;
+  }
+  const parts: string[] = [];
+  for (const slot of SLOTS) {
+    for (const axis of AXES) {
+      const value = appearance.slots[slot][axis];
+      if (value !== 'default') {
+        parts.push(`${slot} ${axis}: ${value}`);
+      }
+    }
+  }
+  return `${name}: ${parts.length > 0 ? parts.join(', ') : 'default'}`;
+}
 
 function resolveColor(value: ColorOption): ColorValue | undefined {
   switch (value) {
@@ -334,6 +436,25 @@ function ConfigScreen() {
         }
       />
 
+      <Text style={styles.heading}>Presets</Text>
+      <View style={styles.presetRow}>
+        {PRESETS.map(preset => (
+          <View key={preset.step} style={styles.presetItem}>
+            <Button
+              testID={`${TEST_ID}-preset-step-${preset.step}`}
+              title={preset.label}
+              onPress={() => setConfig(prev => preset.apply(prev))}
+            />
+          </View>
+        ))}
+      </View>
+      <Text testID={`${TEST_ID}-standard-readout`} style={styles.readout}>
+        {describeAppearance('standardAppearance', config.standard)}
+      </Text>
+      <Text testID={`${TEST_ID}-scroll-edge-readout`} style={styles.readout}>
+        {describeAppearance('scrollEdgeAppearance', config.scrollEdge)}
+      </Text>
+
       <SettingsSwitch
         testID={`${TEST_ID}-large-title-enabled`}
         label="largeTitleEnabled"
@@ -389,6 +510,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  presetRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  presetItem: {
+    flexGrow: 1,
+  },
+  readout: {
+    fontSize: 13,
   },
 });
 

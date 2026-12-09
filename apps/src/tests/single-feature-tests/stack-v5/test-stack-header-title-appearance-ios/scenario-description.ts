@@ -12,6 +12,6 @@ export const scenarioDescription: ScenarioDescription = {
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
-    'Argent screenshot test covers steps 1-7 on iPhone 17 (iOS 27.0) only, so iOS 26.0 needs a manual run.',
+    'Argent screenshot tests cover steps 1-7 on iPhone 17 (iOS 27.0) only, so iOS 26.0 needs a manual run.',
   smokeTest: false,
 };
