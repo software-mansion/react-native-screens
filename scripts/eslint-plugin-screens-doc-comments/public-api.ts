@@ -97,7 +97,8 @@ function isInScope(symbol: ts.Symbol, root: string): boolean {
 }
 
 // Matches a constant with an object literal, e.g.
-// `export const Tabs = { Host: TabsHost, … }`.
+// `export const Tabs = { Host: TabsHost, … }`. Every such public constant is
+// taken for a namespace of components; the library exports no other kind.
 const isNamespaceObject = (declaration: ts.Declaration) =>
   ts.isVariableDeclaration(declaration) &&
   declaration.initializer !== undefined &&

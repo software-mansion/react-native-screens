@@ -53,6 +53,7 @@ const NEEDS_TEXT = new Set([
   '@returns',
   '@example',
   '@see',
+  '@deprecated',
   ...CALLOUTS,
 ]);
 const NO_TEXT = new Set(['@namespace', '@experimental']);

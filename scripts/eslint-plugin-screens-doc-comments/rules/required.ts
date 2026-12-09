@@ -4,8 +4,8 @@
  * 1. Every public declaration has a doc comment with a summary.
  * 2. The summary of a component's props type is `Props for {@link X}.`.
  * 3. Type parameters, parameters and return values other than `void` are
- *    described. `@param` and `@returns` are used only on functions and match
- *    their signature.
+ *    described, with a `-` after the name. `@param` and `@returns` are used
+ *    only on functions and match their signature, in its order.
  * 4. Namespaces of components, and nothing else, have `@namespace`.
  *
  * `@platform` is checked by the `platform` rules.
@@ -30,6 +30,10 @@ const messages = {
   destructuredParam:
     '`{{name}}` has a destructured parameter `{{parameter}}`; give it a name and describe it with `@param`.',
   unknownParam: '`@param {{parameter}}` names no parameter of `{{name}}`.',
+  paramOrder:
+    '`@param {{parameter}}` goes before `@param {{previous}}`, in the order of the signature.',
+  noHyphen:
+    '`{{tag}} {{parameter}}` needs a `-` between the name and the description.',
   repeatedParam:
     '`{{name}}` has more than one `@param {{parameter}}`; merge this one into the first.',
   notFunction:
@@ -84,6 +88,7 @@ interface NameTag {
   tag: BlockTag;
   name: string;
   isDescribed: boolean;
+  hasHyphen: boolean;
 }
 
 // Parses the tags the way TypeDoc does: a leading `{type}` is skipped, the name
@@ -94,11 +99,12 @@ function nameTags(doc: DocComment, tagName: '@param' | '@typeParam') {
     const text = tag.content.replace(/^\{[^}]*\}\s*/, '');
     const match =
       /^\[\s*([^\s\]=]+)\s*(?:=[^\]]*)?\]/.exec(text) ?? /^(\S*)/.exec(text);
-    const description = text.slice(match?.[0].length).replace(/^[\s-]*/, '');
+    const rest = text.slice(match?.[0].length);
     return {
       tag,
       name: match?.[1] ?? '',
-      isDescribed: description !== '',
+      isDescribed: rest.replace(/^[\s-]*/, '') !== '',
+      hasHyphen: /^\s*-/.test(rest),
     };
   });
 }
@@ -173,6 +179,20 @@ export const required = ESLintUtils.RuleCreator.withoutDocs({
       }
     }
 
+    function checkHyphens(found: Documented) {
+      for (const tagName of ['@typeParam', '@param'] as const) {
+        for (const { tag, name, isDescribed, hasHyphen } of nameTags(
+          found.doc,
+          tagName,
+        )) {
+          // `x-` is reported as naming no parameter, as no name has a `-`.
+          if (isDescribed && !hasHyphen && !name.includes('-')) {
+            report(found, 'noHyphen', { tag: tagName, parameter: name }, tag);
+          }
+        }
+      }
+    }
+
     function checkTypeParams(
       found: Documented,
       signature: ts.SignatureDeclaration | undefined,
@@ -203,12 +223,18 @@ export const required = ESLintUtils.RuleCreator.withoutDocs({
         return;
       }
       const seen = new Set<string>();
+      let latest: { name: string; index: number } | undefined;
       for (const { tag, name } of nameTags(found.doc, '@param')) {
+        const index = names.findIndex(({ text }) => text === name);
         const data = { parameter: name };
-        if (!names.some(({ text }) => text === name)) {
+        if (index === -1) {
           report(found, 'unknownParam', data, tag);
         } else if (seen.has(name)) {
           report(found, 'repeatedParam', data, tag);
+        } else if (latest && index < latest.index) {
+          report(found, 'paramOrder', { ...data, previous: latest.name }, tag);
+        } else {
+          latest = { name, index };
         }
         seen.add(name);
       }
@@ -269,6 +295,7 @@ export const required = ESLintUtils.RuleCreator.withoutDocs({
           }
           checkSummary(found);
           checkNamespace(found);
+          checkHyphens(found);
 
           const signature = signatureOf(declaration);
           if (signature) {
