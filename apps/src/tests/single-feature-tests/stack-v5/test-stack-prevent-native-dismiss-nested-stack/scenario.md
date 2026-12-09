@@ -22,8 +22,9 @@
 Verify how `preventNativeDismiss` behaves across a v5
 Stack nested inside another Stack. When a screen has the flag **Enabled**,
 native dismissal (the native header back-button chevron and the system
-gesture-back / edge swipe) is intercepted, `onNativeDismissPrevented` fires
-its own distinct toast, and the screen stays put — including at the **root**
+gesture-back / edge swipe) is intercepted, the stack host's
+`onNativeDismissPrevented` fires with that screen's key and a toast names the
+screen, and the screen stays put — including at the **root**
 of the nested stack, where interception blocks exiting back into the parent
 stack. When the flag is **Disabled**, native back pops normally: a non-root
 screen pops within its stack, and the nested root pops the whole nested
@@ -53,9 +54,15 @@ behavior and how Android is launched directly to work around issue #1459.
   which is why Android is tested via the direct launch.
 
 - iOS does not yet support `preventNativeDismiss` for stack v5 - it is unimplemented.
-- Each `preventNativeDismiss` screen fires its **own** toast text, so you can
-  tell which screen intercepted: `Native dismiss prevented - B`, `Native
-dismiss prevented - NestedHome`, `Native dismiss prevented - NestedB`.
+- `onNativeDismissPrevented` is an event of the stack host (RFC-1941), not of
+  the screen. It carries the keys of the screens that prevented the
+  dismissal (`preventedScreenKeys`). Each `StackContainer` (the outer one and
+  the nested one) shows a toast naming those routes, so you can tell which
+  screen intercepted: `Native dismiss prevented - B`,
+  `Native dismiss prevented - NestedHome`,
+  `Native dismiss prevented - NestedB`. The vetoing screen's own host reports
+  it: a veto by **NestedHome** comes from the nested host, not from the outer
+  host on behalf of the **NestedStack** route.
 - **NestedHome** is the nested stack's **root** and has **no header**, so it
   shows **no back chevron** — the only native dismissal trigger there is the
   system gesture-back. `A`, `B`, `NestedA`, and `NestedB` render a header and
@@ -74,8 +81,8 @@ dismiss prevented - NestedHome`, `Native dismiss prevented - NestedB`.
 - Both dismissal triggers resolve interception per stack container with the
   same rule: any screen the pop would natively dismiss - the container's top
   screen, or (for a screen hosting a nested stack) any screen of that nested
-  subtree, consulted deepest-first - can veto the pop, and the vetoing screen
-  fires `onNativeDismissPrevented`. The **header back chevron** asks the
+  subtree, consulted deepest-first - can veto the pop, and the vetoing
+  screen's host fires `onNativeDismissPrevented` with its key. The **header back chevron** asks the
   pressed header's own container. The **system back / gesture-back** goes
   through the activity's back dispatcher, where every stack container keeps a
   veto callback that is enabled only while its subtree has a vetoing screen.
