@@ -135,6 +135,7 @@ function ControlPanel({ screenKey }: { screenKey: string }) {
 
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       style={[styles.container, { backgroundColor: SCREEN_COLORS[screenKey] }]}
       contentContainerStyle={styles.content}>
       <Text style={styles.heading}>Screen {screenKey}</Text>
