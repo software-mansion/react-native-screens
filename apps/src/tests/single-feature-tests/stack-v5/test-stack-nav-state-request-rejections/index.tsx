@@ -64,7 +64,10 @@ function ControlPanel({ screenKey }: { screenKey: string }) {
   const provenance = confirmedState?.provenance ?? Provenance.INITIAL;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      contentInsetAdjustmentBehavior="automatic">
       <Text style={styles.heading}>Screen {screenKey}</Text>
       <Text testID="confirmed-state" style={styles.text}>
         Confirmed stack: [{stack.join(', ')}], provenance: {provenance}
