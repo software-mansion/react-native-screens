@@ -23,8 +23,17 @@ function TestStackPreventNativeDismissSingleStack() {
 function StackSetup() {
   const toast = useToast();
 
+  // The host reports a prevented dismissal, not the route. Only B prevents in
+  // this scenario, so the toast does not name the route.
   return (
     <StackContainer
+      onNativeDismissPrevented={() => {
+        console.info('Native dismiss prevented');
+        toast.push({
+          message: 'Native dismiss prevented',
+          backgroundColor: Colors.GreenLight60,
+        });
+      }}
       routeConfigs={[
         {
           name: 'Home',
@@ -44,13 +53,6 @@ function StackSetup() {
           element: <BScreen />,
           options: {
             preventNativeDismiss: true,
-            onNativeDismissPrevented: () => {
-              console.info('Native dismiss prevented');
-              toast.push({
-                message: 'Native dismiss prevented',
-                backgroundColor: Colors.GreenLight60,
-              });
-            },
             headerConfig: {
               title: 'B',
             },

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { Button, StyleSheet, Text, View } from 'react-native';
 import {
   StackContainer,
+  type StackContainerProps,
   useStackNavigationContext,
 } from '@apps/shared/containers/stack';
 import { CenteredLayoutView } from '@apps/shared/CenteredLayoutView';
@@ -20,11 +21,35 @@ function TestStackPreventNativeDismissNestedStack() {
   );
 }
 
-function StackSetup() {
+// The host reports a prevented dismissal with the keys of the screens that
+// prevented it. Each StackContainer below shows a toast naming its own
+// routes, so the toast tells which screen intercepted.
+function useNativeDismissPreventedToast(): NonNullable<
+  StackContainerProps['onNativeDismissPrevented']
+> {
   const toast = useToast();
+
+  return useCallback(
+    (_event, preventedRoutes) => {
+      const message = `Native dismiss prevented - ${preventedRoutes
+        .map(route => route.name)
+        .join(', ')}`;
+      console.info(message);
+      toast.push({
+        message,
+        backgroundColor: Colors.GreenLight60,
+      });
+    },
+    [toast],
+  );
+}
+
+function StackSetup() {
+  const onNativeDismissPrevented = useNativeDismissPreventedToast();
 
   return (
     <StackContainer
+      onNativeDismissPrevented={onNativeDismissPrevented}
       routeConfigs={[
         {
           name: 'Home',
@@ -44,13 +69,6 @@ function StackSetup() {
           element: <BScreen />,
           options: {
             preventNativeDismiss: true,
-            onNativeDismissPrevented: () => {
-              console.info('Native dismiss prevented - B');
-              toast.push({
-                message: 'Native dismiss prevented - B',
-                backgroundColor: Colors.GreenLight60,
-              });
-            },
             headerConfig: {
               title: 'B',
             },
@@ -109,10 +127,11 @@ function BScreen() {
 }
 
 function NestedStackScreen() {
-  const toast = useToast();
+  const onNativeDismissPrevented = useNativeDismissPreventedToast();
 
   return (
     <StackContainer
+      onNativeDismissPrevented={onNativeDismissPrevented}
       routeConfigs={[
         {
           name: 'NestedHome',
@@ -120,13 +139,6 @@ function NestedStackScreen() {
           options: {
             // This one will also prevent!
             preventNativeDismiss: true,
-            onNativeDismissPrevented: () => {
-              console.info('Native dismiss prevented - NestedHome');
-              toast.push({
-                message: 'Native dismiss prevented - NestedHome',
-                backgroundColor: Colors.GreenLight60,
-              });
-            },
           },
         },
         {
@@ -143,13 +155,6 @@ function NestedStackScreen() {
           element: <NestedBScreen />,
           options: {
             preventNativeDismiss: true,
-            onNativeDismissPrevented: () => {
-              console.info('Native dismiss prevented - NestedB');
-              toast.push({
-                message: 'Native dismiss prevented - NestedB',
-                backgroundColor: Colors.GreenLight60,
-              });
-            },
             headerConfig: {
               title: 'NestedB',
             },
