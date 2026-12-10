@@ -83,17 +83,17 @@ class SafeAreaView(
 
         windowInsetsBoundary = WeakReference(findAncestorWindowInsetsBoundary())
 
-        val newProvider = findAncestorSafeAreaProvider()
-        if (newProvider == null) {
-            super.onAttachedToWindow()
-            return
-        }
-
-        newProvider.addOnInterfaceInsetsChangeListener(this)
-        provider = WeakReference(newProvider)
-        providerInterfaceInsets = newProvider.getInterfaceInsets()
+        updateProvider()
 
         super.onAttachedToWindow()
+    }
+
+    private fun updateProvider() {
+        val newProvider = findAncestorSafeAreaProvider()
+
+        newProvider?.addOnInterfaceInsetsChangeListener(this)
+        provider = WeakReference(newProvider)
+        providerInterfaceInsets = newProvider?.getInterfaceInsets() ?: EdgeInsets.ZERO
     }
 
     override fun onDetachedFromWindow() {
