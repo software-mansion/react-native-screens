@@ -430,6 +430,9 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   NSArray<RNSStackScreenController *> *stack = evaluation.targetStack;
   if (![self canApplyStackChangeNowFrom:_stateManager.stack to:stack]) {
     _waitingNavigationStateUpdateRequest = request;
+    // An accepted request wins over a swipe the finger still holds. The cancelled swipe makes no transition, so the
+    // request is still valid when it is applied, once the cancel animation has ended.
+    [self cancelHeldSwipe];
     [self applyWaitingRequestWhenPossible];
     return;
   }
@@ -446,7 +449,8 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
  * - Never from inside a UIKit navigation call: UIKit may run the completions of a running transition there, and a call
  *   from one of them makes it run both transitions (observed UIKit behaviour, not documented by Apple).
  * - Never during an interactive transition, such as a back swipe, held, being cancelled or settling after release:
- *   UIKit then commits a swiped pop the finger cancels, or replays the call after the gesture.
+ *   UIKit then commits a swiped pop the finger cancels, or replays the call after the gesture. A swipe the finger still
+ *   holds is cancelled first, see `cancelHeldSwipe`.
  * - Never during a transition of an ancestor, such as the parent stack's pop of the screen that hosts this one: this
  *   stack's view is part of it, and UIKit reports unbalanced appearance transitions.
  * - During any other running transition of this stack, only a push of one screen or a pop to the screen directly
@@ -494,10 +498,66 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
 
 - (BOOL)isOwnTransition:(nonnull id<UIViewControllerTransitionCoordinator>)coordinator
 {
-  NSArray<UIViewController *> *viewControllers = self.viewControllers;
+  return [self isTransition:coordinator ofNavigationController:self];
+}
+
+- (BOOL)isTransition:(nonnull id<UIViewControllerTransitionCoordinator>)coordinator
+    ofNavigationController:(nonnull UINavigationController *)navigationController
+{
+  NSArray<UIViewController *> *viewControllers = navigationController.viewControllers;
   UIViewController *from = [coordinator viewControllerForKey:UITransitionContextFromViewControllerKey];
   UIViewController *to = [coordinator viewControllerForKey:UITransitionContextToViewControllerKey];
   return (from != nil && [viewControllers containsObject:from]) || (to != nil && [viewControllers containsObject:to]);
+}
+
+/**
+ * Cancels the back swipe of this stack, or of an ancestor stack, that moves this stack's view while the finger still
+ * holds it. Once the finger is lifted the swipe can't be cancelled, and the waiting request is applied when it ends.
+ *
+ * Disabling the pop recognizers cancels the transition synchronously, then UIKit plays the cancel animation; the
+ * gesture doesn't restart while the finger stays down. On iOS 26 and later most swipes run on the content pop
+ * recognizer, so both are toggled (verified for RFC-1941 on iOS 18.6, 26.5 and 27.0, not documented by Apple).
+ *
+ * An ancestor's other interactive transitions, such as a sheet's dismissal, can't be cancelled from code yet: the
+ * request waits for them to end.
+ */
+- (void)cancelHeldSwipe
+{
+  id<UIViewControllerTransitionCoordinator> coordinator = [self runningTransitionCoordinator];
+  if (coordinator == nil || !coordinator.isInteractive) {
+    return;
+  }
+  for (UIViewController *ancestor = self; ancestor != nil;
+       ancestor = ancestor.parentViewController ?: ancestor.presentingViewController) {
+    if ([ancestor isKindOfClass:UINavigationController.class] &&
+        [self isTransition:coordinator ofNavigationController:static_cast<UINavigationController *>(ancestor)]) {
+      [self cancelSwipeOfNavigationController:static_cast<UINavigationController *>(ancestor)];
+      return;
+    }
+  }
+}
+
+- (void)cancelSwipeOfNavigationController:(nonnull UINavigationController *)navigationController
+{
+#if !TARGET_OS_TV
+  NSMutableArray<UIGestureRecognizer *> *recognizers = [NSMutableArray array];
+  if (navigationController.interactivePopGestureRecognizer != nil) {
+    [recognizers addObject:navigationController.interactivePopGestureRecognizer];
+  }
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  if (@available(iOS 26.0, *)) {
+    if (navigationController.interactiveContentPopGestureRecognizer != nil) {
+      [recognizers addObject:navigationController.interactiveContentPopGestureRecognizer];
+    }
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  for (UIGestureRecognizer *recognizer in recognizers) {
+    if (recognizer.enabled) {
+      recognizer.enabled = NO;
+      recognizer.enabled = YES;
+    }
+  }
+#endif // !TARGET_OS_TV
 }
 
 /**
