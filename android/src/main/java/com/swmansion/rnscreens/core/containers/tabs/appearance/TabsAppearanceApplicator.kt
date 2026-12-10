@@ -10,6 +10,7 @@ import android.util.TypedValue
 import android.view.MenuItem
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.res.use
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.google.android.material.R
@@ -22,6 +23,7 @@ import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItem
 import com.swmansion.rnscreens.core.utils.dpToPx
 import com.swmansion.rnscreens.core.utils.pxToDp
 import com.swmansion.rnscreens.core.utils.resolveColorAttr
+import com.swmansion.rnscreens.core.utils.resolveStyleResAttr
 
 @SuppressLint("PrivateResource") // We want to use variables from material design for default values
 internal class TabsAppearanceApplicator(
@@ -179,10 +181,9 @@ internal class TabsAppearanceApplicator(
         bottomNavigationView.labelVisibilityMode = visibilityMode
 
         // Ripple color
-        val rippleColor =
-            tabBarAppearance?.tabBarItemRippleColor
-                ?: resolveColorAttr(context, R.attr.itemRippleColor)
-        bottomNavigationView.itemRippleColor = ColorStateList.valueOf(rippleColor)
+        bottomNavigationView.itemRippleColor =
+            tabBarAppearance?.tabBarItemRippleColor?.let(ColorStateList::valueOf)
+                ?: resolveDefaultRippleColor(context)
 
         // Active Indicator
         val activeIndicatorColor =
@@ -193,6 +194,15 @@ internal class TabsAppearanceApplicator(
             tabBarAppearance?.tabBarItemActiveIndicatorEnabled ?: true
         bottomNavigationView.itemActiveIndicatorColor = ColorStateList.valueOf(activeIndicatorColor)
     }
+
+    // itemRippleColor belongs to the bar's style, not to the theme. The bar's own context holds a
+    // one-time copy of the theme (MaterialThemeOverlay) that misses color scheme changes.
+    private fun resolveDefaultRippleColor(context: Context): ColorStateList? =
+        context
+            .obtainStyledAttributes(
+                resolveStyleResAttr(context, R.attr.bottomNavigationStyle),
+                intArrayOf(R.attr.itemRippleColor),
+            ).use { it.getColorStateList(0) }
 
     internal fun updateFontStyles(
         context: Context,
