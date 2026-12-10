@@ -7,6 +7,7 @@ import {
   type StackNavStateChangedEvent,
   type StackNavStateRequest,
   type StackNavStateRequestRejectedEvent,
+  type StackScreensReleasedEvent,
 } from 'react-native-screens';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { Colors } from '@apps/shared/styling';
@@ -16,7 +17,7 @@ import { scenarioDescription } from './scenario-description';
 // stack; the others are rendered but not shown, ready to be pushed.
 const RENDERED_SCREEN_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 const INITIAL_STACK = ['A', 'B', 'C'];
-const LOG_LENGTH = 8;
+const LOG_LENGTH = 12;
 
 const SCREEN_COLORS: Record<string, ColorValue> = {
   A: Colors.YellowLight100,
@@ -31,8 +32,10 @@ type ConfirmedState = { stack: string[]; provenance: number };
 
 type ScenarioContextPayload = {
   confirmedState: ConfirmedState | null;
+  retiringKeys: string[];
   log: string[];
   request: (label: string, stack: string[]) => void;
+  popAndPushBack: () => void;
 };
 
 const ScenarioContext = React.createContext<ScenarioContextPayload | null>(
@@ -130,7 +133,8 @@ const OPERATIONS: Operation[] = [
 ];
 
 function ControlPanel({ screenKey }: { screenKey: string }) {
-  const { confirmedState, log, request } = useScenarioContext();
+  const { confirmedState, retiringKeys, log, request, popAndPushBack } =
+    useScenarioContext();
   const stack = confirmedState?.stack ?? [];
 
   return (
@@ -142,6 +146,9 @@ function ControlPanel({ screenKey }: { screenKey: string }) {
       <Text testID="confirmed-state" style={styles.text}>
         Confirmed stack: [{stack.join(', ')}], provenance:{' '}
         {confirmedState?.provenance ?? Provenance.INITIAL}
+      </Text>
+      <Text testID="retiring-keys" style={styles.text}>
+        Removed, not released yet: [{retiringKeys.join(', ')}]
       </Text>
 
       <Text style={styles.subheading}>Operations</Text>
@@ -160,6 +167,17 @@ function ControlPanel({ screenKey }: { screenKey: string }) {
           />
         );
       })}
+
+      <Button
+        testID="pop-and-push-back"
+        title={
+          stack.length > 1
+            ? `Pop ${stack[stack.length - 1]}, then push it back at once`
+            : 'Pop, then push back at once (not possible)'
+        }
+        disabled={stack.length <= 1}
+        onPress={popAndPushBack}
+      />
 
       <Text style={styles.subheading}>Events (newest first)</Text>
       {log.map((entry, index) => (
@@ -184,6 +202,12 @@ function TestStackNavStateRequestOperations() {
     null,
   );
   const [log, setLog] = useState<string[]>([]);
+  const [retiringKeys, setRetiringKeys] = useState<string[]>([]);
+  // The confirmed stack, for the event handlers to see which keys a change
+  // removed.
+  const confirmedStackRef = useRef<string[]>([]);
+  // The key to push back as soon as the pop that removes it is confirmed.
+  const pushBackKeyRef = useRef<string | null>(null);
 
   const appendLog = useCallback((entry: string) => {
     console.log(`[TestStackNavStateRequestOperations] ${entry}`);
@@ -204,6 +228,15 @@ function TestStackNavStateRequestOperations() {
     [appendLog, confirmedState],
   );
 
+  const popAndPushBack = useCallback(() => {
+    const stack = confirmedState?.stack ?? [];
+    if (stack.length <= 1) {
+      return;
+    }
+    pushBackKeyRef.current = stack[stack.length - 1];
+    request('Pop, then push back', stack.slice(0, -1));
+  }, [confirmedState, request]);
+
   const onNavStateChanged = useCallback(
     ({ nativeEvent }: NativeSyntheticEvent<StackNavStateChangedEvent>) => {
       appendLog(
@@ -211,10 +244,43 @@ function TestStackNavStateRequestOperations() {
           nativeEvent.provenance
         }, ${nativeEvent.actionOrigin}`,
       );
+      const removedKeys = confirmedStackRef.current.filter(
+        key => !nativeEvent.stack.includes(key),
+      );
+      confirmedStackRef.current = nativeEvent.stack;
+      setRetiringKeys(previous => [...previous, ...removedKeys]);
       setConfirmedState({
         stack: nativeEvent.stack,
         provenance: nativeEvent.provenance,
       });
+
+      const pushBackKey = pushBackKeyRef.current;
+      if (pushBackKey !== null && removedKeys.includes(pushBackKey)) {
+        // Sent while the popped screen is still leaving.
+        pushBackKeyRef.current = null;
+        const requestId = nextRequestIdRef.current++;
+        const stack = [...nativeEvent.stack, pushBackKey];
+        appendLog(
+          `request ${requestId} (push back): [${stack.join(', ')}], base ${
+            nativeEvent.provenance
+          }`,
+        );
+        setNavStateRequest({
+          requestId,
+          stack,
+          baseProvenance: nativeEvent.provenance,
+        });
+      }
+    },
+    [appendLog],
+  );
+
+  const onScreensReleased = useCallback(
+    ({ nativeEvent }: NativeSyntheticEvent<StackScreensReleasedEvent>) => {
+      appendLog(`released: [${nativeEvent.screenKeys.join(', ')}]`);
+      setRetiringKeys(previous =>
+        previous.filter(key => !nativeEvent.screenKeys.includes(key)),
+      );
     },
     [appendLog],
   );
@@ -236,8 +302,10 @@ function TestStackNavStateRequestOperations() {
 
   const contextPayload: ScenarioContextPayload = {
     confirmedState,
+    retiringKeys,
     log,
     request,
+    popAndPushBack,
   };
 
   return (
@@ -245,7 +313,8 @@ function TestStackNavStateRequestOperations() {
       <Stack.Host
         navStateRequest={navStateRequest}
         onNavStateChanged={onNavStateChanged}
-        onNavStateRequestRejected={onNavStateRequestRejected}>
+        onNavStateRequestRejected={onNavStateRequestRejected}
+        onScreensReleased={onScreensReleased}>
         {RENDERED_SCREEN_KEYS.map(screenKey => (
           <Stack.Screen key={screenKey} screenKey={screenKey}>
             <ControlPanel screenKey={screenKey} />

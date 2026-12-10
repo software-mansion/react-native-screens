@@ -26,9 +26,10 @@ and checks that each produces at most one visible transition and exactly one
 
 The host renders the screens **A** to **F**. The initial request is
 `[A, B, C]`. Every screen shows the confirmed stack and provenance, one button
-per operation, labelled with the target stack it will request, and the last
-events. A button is disabled when the operation does not apply to the current
-stack. Every request is based on the confirmed provenance.
+per operation, labelled with the target stack it will request, the keys removed
+from the stack and not released yet, and the last events. A button is disabled
+when the operation does not apply to the current stack. Every request is based
+on the confirmed provenance.
 
 ## Note
 
@@ -37,7 +38,15 @@ stack. Every request is based on the confirmed provenance.
   stays, pop when the new top was in the stack, push when the old top stays,
   replace otherwise.
 - On iOS a replace plays as a push. `replaceAnimation` is read on Android only.
-- `onScreensReleased` is not emitted yet.
+- Every key removed from the stack is released exactly once, in a `released`
+  event that comes after the `changed` event that removed it. A screen that
+  was on top is released when its exit transition ends; a screen removed
+  without being visible right after the `changed` event. Once the transitions
+  end, "Removed, not released yet" is empty.
+- A request that names a screen that was removed and not released yet is
+  `invalid`.
+- On Android `onScreensReleased` is not emitted yet, and the request of step
+  14 is accepted. Both come in a later layer of the stack.
 
 ## Steps
 
@@ -59,6 +68,8 @@ stack. Every request is based on the confirmed provenance.
 4. Press **Pop 2 (multi-pop)**, then **Pop 1**.
 
    - [ ] Each press runs one pop animation and logs one `changed` event.
+   - [ ] The multi-pop logs `released: [E]` right after its `changed` event,
+         and `released: [F]` after the animation.
 
 5. Press **Pop to root**.
 
@@ -98,5 +109,14 @@ stack. Every request is based on the confirmed provenance.
     `android:enableOnBackInvokedCallback="true"` in its manifest. FabricExample
     does not, so on Android the gesture does nothing until it is released and
     then pops without a preview.
+
     - [ ] Cancel leaves the stack as it was, with no event.
     - [ ] Commit pops exactly one screen, with one `changed` event with origin `user`.
+    - [ ] After the swipe ends, one `released` event with the popped screen.
+
+13. Push a screen, then press **Pop X, then push it back at once**.
+
+    - [ ] One pop animation and one `changed` event.
+    - [ ] The request to push the popped screen back, sent right after that
+          event, is rejected as `invalid`.
+    - [ ] After the animation, one `released` event with the popped screen.
