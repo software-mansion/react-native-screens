@@ -113,6 +113,14 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (BOOL)isBaseProvenance:(int)baseProvenance staleForOrigin:(RNSStackActionOrigin)origin;
 
+#if !TARGET_OS_TV
+/**
+ * Writes the back-button config of every screen in the stack onto the navigation item of the screen below it. The
+ * controller calls it on every change of the stack; a screen calls it when its config changes.
+ */
+- (void)applyBackButtonConfigs;
+#endif // !TARGET_OS_TV
+
 /**
  * Idempotent teardown. Releases the observers. Called by the host when its view is invalidated.
  */

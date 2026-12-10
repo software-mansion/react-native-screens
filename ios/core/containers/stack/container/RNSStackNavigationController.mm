@@ -9,6 +9,7 @@
 #import "RNSStackNavigationStateObserverRegistry.h"
 #import "RNSStackPopGestureRecognizerDelegate.h"
 #import "RNSStackScreenController.h"
+#import "RNSStackScreenHeaderCoordinator.h"
 #import "RNSViewControllerViewLifecycleEventsObserver.h"
 #import "RNSViewFrameChangeDelegate.h"
 
@@ -215,8 +216,26 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
 - (void)commitStack:(nonnull NSArray<RNSStackScreenController *> *)stack withOrigin:(RNSStackActionOrigin)origin
 {
   RNSStackNavigationStateUpdateContext *context = [_stateManager commitStack:stack withOrigin:origin];
+#if !TARGET_OS_TV
+  [self applyBackButtonConfigs];
+#endif // !TARGET_OS_TV
   [_observerRegistry emitDidUpdateStateTo:context.navState withContext:context sender:self];
 }
+
+#pragma mark - Back button
+
+#if !TARGET_OS_TV
+// UIKit builds a screen's back button from the navigation item of the screen below it. The top item keeps the config
+// of the screen that was above it: UIKit reads it only while a screen sits above, and clearing it on a pop would
+// relabel the leaving screen's back button during the transition.
+- (void)applyBackButtonConfigs
+{
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  for (NSUInteger index = 1; index < stack.count; index++) {
+    [stack[index].headerCoordinator applyBackButtonConfigToNavigationItem:stack[index - 1].navigationItem];
+  }
+}
+#endif // !TARGET_OS_TV
 
 #pragma mark - Items
 
