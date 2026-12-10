@@ -36,7 +36,7 @@ type ScenarioContextPayload = {
   retiringKeys: string[];
   log: string[];
   request: (label: string, stack: string[]) => void;
-  popAndPushBack: () => void;
+  requestChain: (chain: ChainedOperations) => void;
   replaceAnimation: StackScreenReplaceAnimation;
   toggleReplaceAnimation: () => void;
 };
@@ -135,13 +135,55 @@ const OPERATIONS: Operation[] = [
   },
 ];
 
+function pushOne(stack: string[]): string[] | null {
+  const keys = unusedKeys(stack, 1);
+  return keys && [...stack, ...keys];
+}
+
+type ChainedOperations = {
+  title: string;
+  // Target of the first request, or `null` if it does not apply.
+  first: (stack: string[]) => string[] | null;
+  // Target of the second request, sent as soon as the first change is
+  // confirmed, while its transition still runs. `removedKeys` are the keys the
+  // first change removed.
+  then: (stack: string[], removedKeys: string[]) => string[] | null;
+};
+
+const CHAINED_OPERATIONS: ChainedOperations[] = [
+  {
+    title: 'Pop the top, then push it back at once',
+    first: stack => (stack.length > 1 ? stack.slice(0, -1) : null),
+    then: (stack, removedKeys) =>
+      removedKeys.length > 0 ? [...stack, ...removedKeys] : null,
+  },
+  {
+    title: 'Push 1, then push 1 more at once',
+    first: pushOne,
+    then: stack => pushOne(stack),
+  },
+  {
+    title: 'Push 1, then pop 2 at once',
+    first: stack => (stack.length > 1 ? pushOne(stack) : null),
+    then: stack => (stack.length > 2 ? stack.slice(0, -2) : null),
+  },
+  {
+    title: 'Push 1, then replace the top at once',
+    first: pushOne,
+    then: stack => {
+      const keys = unusedKeys(stack, 1);
+      return keys && [...stack.slice(0, -1), ...keys];
+    },
+  },
+];
+
 function ControlPanel({ screenKey }: { screenKey: string }) {
   const {
     confirmedState,
     retiringKeys,
     log,
     request,
-    popAndPushBack,
+    requestChain,
     replaceAnimation,
     toggleReplaceAnimation,
   } = useScenarioContext();
@@ -184,16 +226,18 @@ function ControlPanel({ screenKey }: { screenKey: string }) {
         );
       })}
 
-      <Button
-        testID="pop-and-push-back"
-        title={
-          stack.length > 1
-            ? `Pop ${stack[stack.length - 1]}, then push it back at once`
-            : 'Pop, then push back at once (not possible)'
-        }
-        disabled={stack.length <= 1}
-        onPress={popAndPushBack}
-      />
+      <Text style={styles.subheading}>Two requests in a row</Text>
+      {CHAINED_OPERATIONS.map(chain => {
+        const target = chain.first(stack);
+        return (
+          <Button
+            key={chain.title}
+            title={target ? chain.title : `${chain.title} (not possible)`}
+            disabled={target === null}
+            onPress={() => requestChain(chain)}
+          />
+        );
+      })}
 
       <Text style={styles.subheading}>Events (newest first)</Text>
       {log.map((entry, index) => (
@@ -222,8 +266,9 @@ function TestStackNavStateRequestOperations() {
   // The confirmed stack, for the event handlers to see which keys a change
   // removed.
   const confirmedStackRef = useRef<string[]>([]);
-  // The key to push back as soon as the pop that removes it is confirmed.
-  const pushBackKeyRef = useRef<string | null>(null);
+  // The second request of a chain, sent as soon as the first change is
+  // confirmed.
+  const chainRef = useRef<ChainedOperations | null>(null);
   const [replaceAnimation, setReplaceAnimation] =
     useState<StackScreenReplaceAnimation>('pop');
 
@@ -250,14 +295,17 @@ function TestStackNavStateRequestOperations() {
     [appendLog, confirmedState],
   );
 
-  const popAndPushBack = useCallback(() => {
-    const stack = confirmedState?.stack ?? [];
-    if (stack.length <= 1) {
-      return;
-    }
-    pushBackKeyRef.current = stack[stack.length - 1];
-    request('Pop, then push back', stack.slice(0, -1));
-  }, [confirmedState, request]);
+  const requestChain = useCallback(
+    (chain: ChainedOperations) => {
+      const target = chain.first(confirmedState?.stack ?? []);
+      if (target === null) {
+        return;
+      }
+      chainRef.current = chain;
+      request(`${chain.title}, first`, target);
+    },
+    [confirmedState, request],
+  );
 
   const onNavStateChanged = useCallback(
     ({ nativeEvent }: NativeSyntheticEvent<StackNavStateChangedEvent>) => {
@@ -276,16 +324,15 @@ function TestStackNavStateRequestOperations() {
         provenance: nativeEvent.provenance,
       });
 
-      const pushBackKey = pushBackKeyRef.current;
-      if (pushBackKey !== null && removedKeys.includes(pushBackKey)) {
-        // Sent while the popped screen is still leaving.
-        pushBackKeyRef.current = null;
+      const chain = chainRef.current;
+      chainRef.current = null;
+      const stack = chain?.then(nativeEvent.stack, removedKeys) ?? null;
+      if (chain !== null && stack !== null) {
         const requestId = nextRequestIdRef.current++;
-        const stack = [...nativeEvent.stack, pushBackKey];
         appendLog(
-          `request ${requestId} (push back): [${stack.join(', ')}], base ${
-            nativeEvent.provenance
-          }`,
+          `request ${requestId} (${chain.title}, then): [${stack.join(
+            ', ',
+          )}], base ${nativeEvent.provenance}`,
         );
         setNavStateRequest({
           requestId,
@@ -311,6 +358,8 @@ function TestStackNavStateRequestOperations() {
     ({
       nativeEvent,
     }: NativeSyntheticEvent<StackNavStateRequestRejectedEvent>) => {
+      // A rejected first request ends its chain.
+      chainRef.current = null;
       appendLog(
         `rejected (${
           nativeEvent.rejectionReason
@@ -327,7 +376,7 @@ function TestStackNavStateRequestOperations() {
     retiringKeys,
     log,
     request,
-    popAndPushBack,
+    requestChain,
     replaceAnimation,
     toggleReplaceAnimation,
   };

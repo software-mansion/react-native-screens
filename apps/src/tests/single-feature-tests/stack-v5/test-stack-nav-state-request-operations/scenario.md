@@ -45,8 +45,14 @@ stack. Every request is based on the confirmed provenance.
   end, "Removed, not released yet" is empty.
 - A request that names a screen that was removed and not released yet is
   `invalid`.
-- On Android `onScreensReleased` is not emitted yet, and the request of step
-  14 is accepted. Both come in a later layer of the stack.
+- The buttons under "Two requests in a row" send a second request as soon as
+  the first change is confirmed, while its transition still runs. A request
+  that the stack can't apply cleanly during a running transition waits for it
+  to end, and is applied then. Only a push of one screen and a pop to the
+  screen directly below are applied right away.
+- On Android `onScreensReleased` is not emitted yet, the request of step 14 is
+  accepted, and the requests of steps 16 and 17 are applied right away. These
+  come in later layers of the stack.
 
 ## Steps
 
@@ -121,9 +127,26 @@ stack. Every request is based on the confirmed provenance.
     - [ ] Commit pops exactly one screen, with one `changed` event with origin `user`.
     - [ ] After the swipe ends, one `released` event with the popped screen.
 
-14. Push a screen, then press **Pop X, then push it back at once**.
+14. Push a screen, then press **Pop the top, then push it back at once**.
 
     - [ ] One pop animation and one `changed` event.
     - [ ] The request to push the popped screen back, sent right after that
           event, is rejected as `invalid`.
     - [ ] After the animation, one `released` event with the popped screen.
+
+15. Press **Push 1, then push 1 more at once**.
+
+    - [ ] Two `changed` events, the second right after the first.
+    - [ ] The second push starts at once, without waiting for the first to end.
+
+16. Press **Push 1, then pop 2 at once**.
+
+    - [ ] One push animation, then one pop animation two screens down, after
+          the push has ended.
+    - [ ] The second `changed` event comes when the push has ended.
+
+17. Press **Push 1, then replace the top at once**.
+
+    - [ ] One push animation, then, after it has ended, one pop transition
+          revealing the replacing screen.
+    - [ ] Back from the new top skips the replaced screen.
