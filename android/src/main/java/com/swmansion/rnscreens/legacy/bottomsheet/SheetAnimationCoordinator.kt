@@ -268,7 +268,8 @@ internal class SheetAnimationCoordinator(
         }
 
         if (screen.isSheetFitToContents()) {
-            val contentHeight = screen.contentWrapper?.height ?: 0
+            // On dismissal React removes the content before the exit animation runs, the sheet keeps its height though.
+            val contentHeight = screen.contentWrapper?.height?.takeIf { it > 0 } ?: screen.height
             val offsetFromTop = maxOf(containerHeight - contentHeight, 0)
             // If the content is higher than the Screen, offsetFromTop becomes negative.
             // In such cases, we return 0 because a negative translation would shift the Screen
