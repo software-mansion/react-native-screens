@@ -20,6 +20,10 @@ NS_ASSUME_NONNULL_BEGIN
  *
  * The controller owns its `delegate` and the delegate of its system pop gesture recognizers. Do not replace them.
  *
+ * Every screen that leaves the stack is released exactly once, after the transition that removed it no longer shows it:
+ * at the end of its exit transition if it was on screen, right after the change otherwise. Observers learn about it
+ * through `stackContainer:didReleaseScreensWithKeys:`, after the state change that removed it.
+ *
  * # Public API
  *
  * Members under `#pragma mark - Public API` are the contract third-party native consumers may rely on:
@@ -112,6 +116,11 @@ NS_ASSUME_NONNULL_BEGIN
  * Does not check whether `baseProvenance` is known to the controller.
  */
 - (BOOL)isBaseProvenance:(int)baseProvenance staleForOrigin:(RNSStackActionOrigin)origin;
+
+/**
+ * Called by the controller's `delegate` when UIKit has shown a view controller, at the end of every transition.
+ */
+- (void)didShowViewController;
 
 #if !TARGET_OS_TV
 /**

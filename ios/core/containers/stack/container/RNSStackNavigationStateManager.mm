@@ -35,6 +35,10 @@
 @implementation RNSStackNavigationStateManager {
   /// The items the container may put in the stack, whether they are in the stack or not.
   NSMutableSet<RNSStackScreenController *> *_Nonnull _items;
+  /// The retiring items, in the order they left the stack.
+  NSMutableArray<RNSStackScreenController *> *_Nonnull _retiringItems;
+  /// The screen key each retiring item had in the stack. Its view, and so its key, may be gone before it's released.
+  NSMapTable<RNSStackScreenController *, NSString *> *_Nonnull _retiringItemKeys;
   /// Staleness doesn't need the whole history of transitions, only the current *series*: the longest run of the latest
   /// transitions that share one origin. `_seriesOrigin` is that origin, and `_seriesStartProvenance` the provenance of
   /// the state the series started from, i.e. the one created by the last transition of another origin, or
@@ -47,6 +51,8 @@
 {
   if (self = [super init]) {
     _items = [NSMutableSet set];
+    _retiringItems = [NSMutableArray array];
+    _retiringItemKeys = [NSMapTable strongToStrongObjectsMapTable];
     _stack = @[];
     _navigationState = nil;
     _seriesOrigin = RNSStackActionOriginProgrammaticJs;
@@ -90,6 +96,66 @@
   return nil;
 }
 
+#pragma mark - Retiring items
+
+- (NSArray<RNSStackScreenController *> *)retiringItems
+{
+  return [_retiringItems copy];
+}
+
+- (NSArray<NSString *> *)releaseItems:(NSArray<RNSStackScreenController *> *)items
+{
+  NSSet<RNSStackScreenController *> *itemsToRelease = [NSSet setWithArray:items];
+  NSMutableArray<NSString *> *releasedKeys = [NSMutableArray array];
+  NSMutableIndexSet *releasedIndexes = [NSMutableIndexSet indexSet];
+  [_retiringItems enumerateObjectsUsingBlock:^(RNSStackScreenController *item, NSUInteger index, BOOL *stop) {
+    if ([itemsToRelease containsObject:item]) {
+      [releasedKeys addObject:[_retiringItemKeys objectForKey:item]];
+      [releasedIndexes addIndex:index];
+      [_retiringItemKeys removeObjectForKey:item];
+    }
+  }];
+  [_retiringItems removeObjectsAtIndexes:releasedIndexes];
+  return releasedKeys;
+}
+
+- (BOOL)isScreenKeyRetiring:(NSString *)screenKey
+{
+  for (RNSStackScreenController *item in _retiringItems) {
+    if ([[_retiringItemKeys objectForKey:item] isEqualToString:screenKey]) {
+      return YES;
+    }
+  }
+  return NO;
+}
+
+/**
+ * The screens of the previous stack that are not in `stack` become retiring. A request can't put a retiring screen
+ * back in the stack, so no screen in `stack` is retiring.
+ */
+- (void)retireScreensLeavingFor:(NSArray<RNSStackScreenController *> *)stack
+{
+  NSSet<RNSStackScreenController *> *nextStack = [NSSet setWithArray:stack];
+  NSArray<NSString *> *previousKeys = _navigationState.stack;
+  [_stack enumerateObjectsUsingBlock:^(RNSStackScreenController *item, NSUInteger index, BOOL *stop) {
+    if (![nextStack containsObject:item]) {
+      [_retiringItems addObject:item];
+      [_retiringItemKeys setObject:previousKeys[index] forKey:item];
+    }
+  }];
+  RNSAssert(![self isAnyItemRetiringIn:stack], @"[RNScreens] A retiring screen MUST NOT return to the stack");
+}
+
+- (BOOL)isAnyItemRetiringIn:(NSArray<RNSStackScreenController *> *)stack
+{
+  for (RNSStackScreenController *item in stack) {
+    if ([_retiringItemKeys objectForKey:item] != nil) {
+      return YES;
+    }
+  }
+  return NO;
+}
+
 #pragma mark - State
 
 - (RNSStackNavigationStateUpdateContext *)commitStack:(NSArray<RNSStackScreenController *> *)stack
@@ -104,6 +170,7 @@
     _seriesStartProvenance = previousProvenance;
   }
 
+  [self retireScreensLeavingFor:stack];
   _stack = stack;
   _navigationState = [RNSStackNavigationState stateWithStack:[self screenKeysOfStack:stack]
                                                   provenance:previousProvenance + 1];
@@ -188,6 +255,9 @@
     RNSStackScreenController *screenController = [self findItemWithScreenKey:screenKey];
     if (screenController == nil) {
       return [RNSStackNavigationStateRequestRejection missingScreen:screenKey];
+    }
+    if ([self isScreenKeyRetiring:screenKey]) {
+      return [RNSStackNavigationStateRequestRejection retiringScreen:screenKey];
     }
     [resolvedStack addObject:screenController];
   }

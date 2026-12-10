@@ -32,7 +32,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * Owns the navigation state of a stack container: the items available to the container, the screens in the stack, the
- * provenance of the state and what staleness needs to know about the history of transitions.
+ * screens that left it and haven't been released yet, the provenance of the state and what staleness needs to know
+ * about the history of transitions.
  *
  * It never touches UIKit and never notifies anyone: the container makes the UIKit calls and reports what `commitStack:`
  * returns to its observers. The container keeps no copy of this state.
@@ -75,7 +76,22 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, readonly, nullable) RNSStackNavigationState *navigationState;
 
 /**
+ * The screens that left the stack and haven't been released yet ("retiring"), in the order they left it. Every screen
+ * that leaves the stack is retiring until the container releases it, exactly once, with `releaseItems:`.
+ */
+@property (nonatomic, readonly) NSArray<RNSStackScreenController *> *retiringItems;
+
+/**
+ * Releases `items`. Items that are not retiring are ignored.
+ *
+ * @returns the screen keys of the released items, as they were in the stack when they left it, in the order they left
+ * it.
+ */
+- (NSArray<NSString *> *)releaseItems:(NSArray<RNSStackScreenController *> *)items;
+
+/**
  * Commits a transition: `stack` becomes the stack and the provenance grows by one (the first state has provenance 0).
+ * The screens of the previous stack that are not in `stack` become retiring.
  *
  * `stack` MUST NOT be empty, MUST NOT contain duplicates, and MUST NOT be mutated by the caller afterwards: the manager
  * keeps the reference.
@@ -95,16 +111,14 @@ NS_ASSUME_NONNULL_BEGIN
  *
  * 1. `invalid`: the base provenance is unknown, i.e. neither `RNSStackNavigationStateInitialProvenance` nor a
  *    provenance of a state this manager has committed; or the requested stack is not a valid target: it is empty, has
- *    duplicate keys, has a key of no available item, or changes the relative order of the screens that stay in the
- *    stack;
+ *    duplicate keys, has a key of no available item, has a key of a retiring item, or changes the relative order of
+ *    the screens that stay in the stack;
  * 2. `repeated`: the requested stack equals the current one;
  * 3. `stale`: only when `rejectStale` is YES, see `isBaseProvenance:staleForOrigin:`. The origin is the request's
  *    `actionOrigin`; no origin is treated specially.
  *
  * Before the first commit there is no state to be repeated or stale, and any base provenance is accepted: the first
  * request defines the initial stack.
- *
- * Keys of screens that left the stack and haven't been released yet are not checked: nothing releases screens yet.
  */
 - (RNSStackNavigationStateRequestEvaluation *)evaluateRequest:(RNSStackNavigationStateUpdateRequest *)request
                                        rejectingStaleRequests:(BOOL)rejectStale;
