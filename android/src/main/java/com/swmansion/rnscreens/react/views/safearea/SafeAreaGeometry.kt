@@ -4,22 +4,59 @@ import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.PositionInAncestor
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 
-internal data class SafeAreaGeometry(
-    val providerInterfaceInsets: EdgeInsets,
-    val windowSystemInsets: EdgeInsets,
-    val positionInProvider: PositionInAncestor?,
-    val positionInBoundary: PositionInAncestor?,
-    val positionInRoot: PositionInAncestor?,
-) {
-    fun overlappingInterfaceInsets(): EdgeInsets =
-        positionInProvider?.let { providerInterfaceInsets.overlapping(it) } ?: providerInterfaceInsets
+internal sealed interface SafeAreaGeometry {
+    fun overlappingInterfaceInsets(): EdgeInsets
 
-    fun overlappingSystemInsets(): EdgeInsets {
-        val insetsFromWindow =
-            positionInRoot?.let { windowSystemInsets.overlapping(it) } ?: windowSystemInsets
-        val positionInBoundary = positionInBoundary ?: return insetsFromWindow
+    fun overlappingSystemInsets(): EdgeInsets
 
-        // The boundary can end outside the window. Then the insets are measured from its edges.
-        return EdgeInsets.min(insetsFromWindow, windowSystemInsets.overlapping(positionInBoundary))
+    /**
+     * The interface insets come from the nearest provider, the system insets from the dispatch
+     * to the view.
+     */
+    data class Nearest(
+        val providerInterfaceInsets: EdgeInsets,
+        val windowSystemInsets: EdgeInsets,
+        val positionInProvider: PositionInAncestor?,
+        val positionInBoundary: PositionInAncestor?,
+        val positionInRoot: PositionInAncestor?,
+    ) : SafeAreaGeometry {
+        override fun overlappingInterfaceInsets(): EdgeInsets =
+            positionInProvider?.let { providerInterfaceInsets.overlapping(it) } ?: providerInterfaceInsets
+
+        override fun overlappingSystemInsets(): EdgeInsets = windowSystemInsets.overlappingFromWindow(positionInRoot, positionInBoundary)
     }
+
+    /**
+     * Both kinds of insets come from the provider that the view names.
+     */
+    data class Named(
+        val providerInterfaceInsets: EdgeInsets,
+        // As the provider dispatches them: measured from the edges of the window.
+        val providerSystemInsets: EdgeInsets,
+        val positionInProvider: PositionInAncestor?,
+        val providerPositionInBoundary: PositionInAncestor?,
+        val providerPositionInRoot: PositionInAncestor?,
+    ) : SafeAreaGeometry {
+        override fun overlappingInterfaceInsets(): EdgeInsets =
+            positionInProvider?.let { providerInterfaceInsets.overlapping(it) } ?: providerInterfaceInsets
+
+        // As for the interface insets: the insets that overlap the provider, then the part of
+        // them that overlaps the view.
+        override fun overlappingSystemInsets(): EdgeInsets {
+            val insetsOverlappingProvider =
+                providerSystemInsets.overlappingFromWindow(providerPositionInRoot, providerPositionInBoundary)
+            return positionInProvider?.let { insetsOverlappingProvider.overlapping(it) } ?: insetsOverlappingProvider
+        }
+    }
+}
+
+private fun EdgeInsets.overlappingFromWindow(
+    positionInRoot: PositionInAncestor?,
+    positionInBoundary: PositionInAncestor?,
+): EdgeInsets {
+    val insetsFromWindow = positionInRoot?.let { overlapping(it) } ?: this
+    positionInBoundary ?: return insetsFromWindow
+
+    // The boundary can end outside the window. Then the insets are measured from its edges.
+    return EdgeInsets.min(insetsFromWindow, overlapping(positionInBoundary))
 }
