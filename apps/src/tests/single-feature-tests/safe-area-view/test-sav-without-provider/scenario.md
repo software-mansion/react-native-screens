@@ -9,10 +9,10 @@
 | E2E coverage | TBD                         |
 | Smoke test   | No                          |
 
-| Device        | Test on      | Setup                |
-| ------------- | ------------ | -------------------- |
-| iPhone        | iOS 27.2     | -                    |
-| Android phone | API Level 36 | 3-button navigation. |
+| Device        | Test on      |
+| ------------- | ------------ |
+| iPhone        | iOS 27.2     |
+| Android phone | API Level 36 |
 
 <!-- scenario-metadata:end -->
 
