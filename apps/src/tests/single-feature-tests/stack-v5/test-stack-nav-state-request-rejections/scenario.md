@@ -70,7 +70,9 @@ provenance, buttons that send requests, and the last events.
 6. Turn **rejectStaleNavStateUpdates** off and press **Request based on the
    first state** again.
 
-- [ ] Expected: no rejection, and no other event either (see the Note).
+- [ ] Expected: no rejection. The request is accepted and applied:
+      `changed: [A, C], provenance <p + 2>, programmaticJs`, and **Screen C**
+      is pushed on top of **A**.
 
 7. Press **Same requestId, different stack**.
 
@@ -81,7 +83,7 @@ provenance, buttons that send requests, and the last events.
    an invalid first request**.
 
 - [ ] Expected: **Last event** shows `rejected (invalid)` with requested stack
-      `[]`, current stack `[]` and provenance `-1`. The stack shows no screen;
+      `[]`, base `-1`, current stack `[]` and provenance `-1`. The stack shows no screen;
       only the bar is left.
 
 9. In the same bar, press **Request the initial stack from scratch**.
