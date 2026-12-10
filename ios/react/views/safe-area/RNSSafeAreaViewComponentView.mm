@@ -37,13 +37,21 @@ namespace react = facebook::react;
 
 - (void)didMoveToWindow
 {
+  [self updateProviderView];
+
+  if (self.window != nil) {
+    [self setNeedsLayout];
+  }
+}
+
+- (void)updateProviderView
+{
   UIView *previousProviderView = _providerView;
+
+  _providerView = nil;
 
   if (self.window != nil) {
     _providerView = [self findNearestAncestorProvider];
-    [self setNeedsLayout];
-  } else {
-    _providerView = nil;
   }
 
   if (previousProviderView != _providerView) {
