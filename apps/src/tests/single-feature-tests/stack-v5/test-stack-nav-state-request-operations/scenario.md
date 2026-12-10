@@ -50,9 +50,14 @@ stack. Every request is based on the confirmed provenance.
   that the stack can't apply cleanly during a running transition waits for it
   to end, and is applied then. Only a push of one screen and a pop to the
   screen directly below are applied right away.
+- The "In 3 s" buttons send a request from a timer, so that it arrives
+  during a back swipe. An accepted request cancels a swipe the finger still
+  holds and is applied when the swipe has snapped back. A rejected one leaves
+  the swipe alone.
 - On Android `onScreensReleased` is not emitted yet, the request of step 14 is
-  accepted, and the requests of steps 16 and 17 are applied right away. These
-  come in later layers of the stack.
+  accepted, the requests of steps 16 and 17 are applied right away, and a
+  request does not cancel a held predictive back gesture. These come in later
+  layers of the stack.
 
 ## Steps
 
@@ -150,3 +155,27 @@ stack. Every request is based on the confirmed provenance.
     - [ ] One push animation, then, after it has ended, one pop transition
           revealing the replacing screen.
     - [ ] Back from the new top skips the replaced screen.
+
+18. With at least two screens in the stack, press **Push 1 in 3 s**, then
+    start a back swipe (iOS) and hold it until the request is sent.
+
+    - [ ] The swipe snaps back as soon as the request is sent, and the push
+          runs after it, with one `changed` event with origin `programmaticJs`.
+    - [ ] No `changed` event with origin `user`.
+
+19. Repeat with **Pop 1 in 3 s**.
+
+    - [ ] The swipe snaps back, then the swiped screen is popped by the
+          request, with one `changed` event with origin `programmaticJs`.
+
+20. Repeat with **Request the current stack in 3 s**.
+
+    - [ ] The request is rejected as `repeated`, and the swipe keeps following
+          the finger.
+
+21. Press **Push 1 in 3 s**, then swipe back and lift the finger to complete
+    the swipe just before the request is sent.
+
+    - [ ] The swipe completes with a `changed` event with origin `user`.
+    - [ ] The request, sent while the swipe settles, is rejected as `stale`
+          once the swipe has ended.
