@@ -71,6 +71,17 @@
              invalidatingProvenance:RNSStackNavigationStateInitialProvenance];
 }
 
++ (instancetype)retiringScreen:(NSString *)screenKey
+{
+  return [[self alloc] initWithKind:RNSStackNavigationStateRequestRejectionKindRetiringScreen
+                          screenKey:screenKey
+                       currentOrder:nil
+                     requestedOrder:nil
+                     baseProvenance:RNSStackNavigationStateInitialProvenance
+                  currentProvenance:RNSStackNavigationStateInitialProvenance
+             invalidatingProvenance:RNSStackNavigationStateInitialProvenance];
+}
+
 + (instancetype)reorderedScreensFrom:(NSArray<NSString *> *)currentOrder to:(NSArray<NSString *> *)requestedOrder
 {
   return [[self alloc] initWithKind:RNSStackNavigationStateRequestRejectionKindReorderedScreens
@@ -105,6 +116,7 @@
     case RNSStackNavigationStateRequestRejectionKindEmptyStack:
     case RNSStackNavigationStateRequestRejectionKindDuplicateScreenKey:
     case RNSStackNavigationStateRequestRejectionKindMissingScreen:
+    case RNSStackNavigationStateRequestRejectionKindRetiringScreen:
     case RNSStackNavigationStateRequestRejectionKindReorderedScreens:
       return RNSStackNavigationStateRejectionReasonInvalid;
     case RNSStackNavigationStateRequestRejectionKindRepeated:
@@ -127,6 +139,8 @@
       return [NSString stringWithFormat:@"DuplicateScreenKey(screenKey: %@)", _screenKey];
     case RNSStackNavigationStateRequestRejectionKindMissingScreen:
       return [NSString stringWithFormat:@"MissingScreen(screenKey: %@)", _screenKey];
+    case RNSStackNavigationStateRequestRejectionKindRetiringScreen:
+      return [NSString stringWithFormat:@"RetiringScreen(screenKey: %@)", _screenKey];
     case RNSStackNavigationStateRequestRejectionKindReorderedScreens:
       return [NSString stringWithFormat:@"ReorderedScreens(currentOrder: [%@], requestedOrder: [%@])",
                                         [_currentOrder componentsJoinedByString:@", "],

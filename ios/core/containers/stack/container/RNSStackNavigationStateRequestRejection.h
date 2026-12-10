@@ -27,6 +27,10 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRequestRejectionKind) {
    */
   RNSStackNavigationStateRequestRejectionKindMissingScreen,
   /**
+   * A requested key names a screen that left the stack and hasn't been released yet. Invalid.
+   */
+  RNSStackNavigationStateRequestRejectionKindRetiringScreen,
+  /**
    * The screens that stay in the stack change their relative order. Invalid.
    */
   RNSStackNavigationStateRequestRejectionKindReorderedScreens,
@@ -54,7 +58,7 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRequestRejectionKind) {
 @property (nonatomic, readonly) RNSStackNavigationStateRejectionReason reason;
 
 /**
- * `DuplicateScreenKey`, `MissingScreen`: the offending key.
+ * `DuplicateScreenKey`, `MissingScreen`, `RetiringScreen`: the offending key.
  */
 @property (nonatomic, copy, readonly, nullable) NSString *screenKey;
 
@@ -89,6 +93,7 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRequestRejectionKind) {
 + (instancetype)emptyStack;
 + (instancetype)duplicateScreenKey:(NSString *)screenKey;
 + (instancetype)missingScreen:(NSString *)screenKey;
++ (instancetype)retiringScreen:(NSString *)screenKey;
 + (instancetype)reorderedScreensFrom:(NSArray<NSString *> *)currentOrder to:(NSArray<NSString *> *)requestedOrder;
 + (instancetype)repeated;
 + (instancetype)staleBaseProvenance:(int)baseProvenance invalidatingProvenance:(int)invalidatingProvenance;
