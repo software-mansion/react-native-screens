@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
 import android.view.ViewTreeObserver
+import android.view.WindowInsets
 import android.widget.FrameLayout
+import androidx.core.view.WindowInsetsCompat
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
@@ -48,6 +50,8 @@ internal class StackScreenWrapper(
     private var interfaceInsets = EdgeInsets.ZERO
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
+    private var dispatchedSystemInsets = EdgeInsets.ZERO
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         viewTreeObserver.addOnPreDrawListener(this)
@@ -79,6 +83,14 @@ internal class StackScreenWrapper(
     }
 
     override fun getInterfaceInsets(): EdgeInsets = interfaceInsets
+
+    override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
+
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        dispatchedSystemInsets =
+            EdgeInsets.fromSystemBarsAndDisplayCutout(WindowInsetsCompat.toWindowInsetsCompat(insets, this))
+        return super.dispatchApplyWindowInsets(insets)
+    }
 
     // The app bar and the position of the stack in the ancestor provider can change without
     // a change of this view's frame, so the insets are calculated before each draw.

@@ -44,6 +44,9 @@ class SafeAreaView(
     // Measured from the edges of the window.
     private var windowSystemInsets: EdgeInsets = EdgeInsets.ZERO
 
+    // What this view dispatches to its children: windowSystemInsets with 0 on the selected edges.
+    private var dispatchedSystemInsets: EdgeInsets = EdgeInsets.ZERO
+
     // The part of providerInterfaceInsets that overlaps this view.
     private var overlappingInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
 
@@ -143,6 +146,8 @@ class SafeAreaView(
         )
     }
 
+    override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
+
     private fun notifyInterfaceInsetsChangeListeners() {
         val interfaceInsets = getInterfaceInsets()
         interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(interfaceInsets) }
@@ -175,6 +180,8 @@ class SafeAreaView(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && shouldConsumeDisplayCutout) {
             consumedInsets = consumedInsets.consumeDisplayCutout()
         }
+
+        dispatchedSystemInsets = EdgeInsets.fromSystemBarsAndDisplayCutout(consumedInsets)
 
         return consumedInsets
     }
