@@ -3,6 +3,8 @@ package com.swmansion.rnscreens.react.views.safearea
 import android.annotation.SuppressLint
 import android.view.View
 import android.view.ViewTreeObserver
+import android.view.WindowInsets
+import androidx.core.view.WindowInsetsCompat
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.view.ReactViewGroup
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
@@ -36,6 +38,8 @@ class SafeAreaProviderView(
     private var interfaceInsets = EdgeInsets.ZERO
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
+    private var dispatchedSystemInsets = EdgeInsets.ZERO
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         viewTreeObserver.addOnPreDrawListener(this)
@@ -66,6 +70,14 @@ class SafeAreaProviderView(
     }
 
     override fun getInterfaceInsets(): EdgeInsets = interfaceInsets
+
+    override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
+
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        dispatchedSystemInsets =
+            EdgeInsets.fromSystemBarsAndDisplayCutout(WindowInsetsCompat.toWindowInsetsCompat(insets, this))
+        return super.dispatchApplyWindowInsets(insets)
+    }
 
     // This view can move in the ancestor provider without a change of its frame, so the insets
     // are calculated before each draw.

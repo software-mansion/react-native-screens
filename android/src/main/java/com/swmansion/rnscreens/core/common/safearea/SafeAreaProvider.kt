@@ -36,6 +36,18 @@ interface SafeAreaProvider {
      * @returns `EdgeInsets` describing the current **interface** safe area insets.
      */
     fun getInterfaceInsets(): EdgeInsets
+
+    /**
+     * Responsible for providing the **system** insets (system bars and display cutout) that
+     * this provider dispatches to its children.
+     *
+     * A view that gets its insets from the nearest provider has them from the dispatch. A view
+     * that names a provider further up reads them here, because the views between them can
+     * consume a part of the dispatched insets.
+     *
+     * @returns `EdgeInsets` describing the **system** insets this provider last dispatched.
+     */
+    fun getDispatchedSystemInsets(): EdgeInsets
 }
 
 internal fun View.findAncestorSafeAreaProvider(): SafeAreaProvider? {
