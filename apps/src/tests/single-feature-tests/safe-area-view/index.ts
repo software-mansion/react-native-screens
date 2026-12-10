@@ -7,6 +7,7 @@ import TestSavNested from './test-sav-nested';
 import TestSavLateMountAndroid from './test-sav-late-mount-android';
 import TestSavPosition from './test-sav-position';
 import TestSavProviderId from './test-sav-provider-id';
+import TestSavProviderIdOverflow from './test-sav-provider-id-overflow';
 import TestSavWithoutProvider from './test-sav-without-provider';
 
 // Scenario entry-point components — each scenario's default export re-exported
@@ -16,6 +17,7 @@ export { default as TestSavNested } from './test-sav-nested';
 export { default as TestSavLateMountAndroid } from './test-sav-late-mount-android';
 export { default as TestSavPosition } from './test-sav-position';
 export { default as TestSavProviderId } from './test-sav-provider-id';
+export { default as TestSavProviderIdOverflow } from './test-sav-provider-id-overflow';
 export { default as TestSavWithoutProvider } from './test-sav-without-provider';
 
 const scenarios = {
@@ -24,6 +26,7 @@ const scenarios = {
   TestSavLateMountAndroid,
   TestSavPosition,
   TestSavProviderId,
+  TestSavProviderIdOverflow,
   TestSavWithoutProvider,
 };
 
