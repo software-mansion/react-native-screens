@@ -17,10 +17,10 @@
 # `snapshot` cropped on the UINavigationBar. Its accessibility identifier is the header title
 # ("Title"), which the screen sets as a constant. "Top" states: the list is swiped to its start.
 #
-# Large title snapshots allow a 2% mismatch: after the swipe back to the top, the large title can
-# rest a pixel or two higher or lower than in the baseline (a 1% diff that is only glyph edges).
-# A wrong color or font changes far more of the crop: the large title text covers most of its
-# lower half.
+# Large title snapshots allow a 0.1% mismatch. Step 6 changes only the large title color, blue
+# to green, which Argent measures as a 0.24% mismatch, so the limit has to stay below that. In 6
+# runs on fresh CI-like simulators the large title snapshots matched their baselines pixel for
+# pixel.
 #
 # Step 4: switching largeTitleEnabled on does not show the large title until the list scrolls
 # (it stays small even after 2 s), so the test swipes down once before the snapshot.
@@ -73,7 +73,7 @@ steps:
   - echo: The large title appears only after the list scrolls (see header); swipe down once
   - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: down }
   - await: { idle: true }
-  - snapshot: { name: large-title-default-top, cropOn: { id: Title }, maxMismatch: 2 } # large title settles up to ~2 px apart after the swipe to top, see header
+  - snapshot: { name: large-title-default-top, cropOn: { id: Title }, maxMismatch: 0.1 }
 
   # --- Scenario step 5: large title fonts ---
   - echo: Scenario step 5 — large title gets the subtitle options (blue / 12 / Courier New / 400 / normal) (preset Step 5)
@@ -84,7 +84,7 @@ steps:
   - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: down }
   - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: down }
   - await: { idle: true }
-  - snapshot: { name: large-title-configured-top, cropOn: { id: Title }, maxMismatch: 2 } # large title settles up to ~2 px apart after the swipe to top, see header
+  - snapshot: { name: large-title-configured-top, cropOn: { id: Title }, maxMismatch: 0.1 }
 
   # --- Scenario step 6: PlatformColor ---
   - echo: Scenario step 6 — set the standardAppearance large title color to platform (systemGreenColor) (preset Step 6)
@@ -95,5 +95,5 @@ steps:
   - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: down }
   - swipe: { from: { id: test-stack-header-title-appearance-ios-scroll-view }, direction: down }
   - await: { idle: true }
-  - snapshot: { name: large-title-platform-top, cropOn: { id: Title }, maxMismatch: 2 } # large title settles up to ~2 px apart after the swipe to top, see header
+  - snapshot: { name: large-title-platform-top, cropOn: { id: Title }, maxMismatch: 0.1 }
   - echo: End state — in-memory config; the next run starts clean via launch
