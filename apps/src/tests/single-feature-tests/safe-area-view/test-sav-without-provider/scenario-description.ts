@@ -13,9 +13,6 @@ export const scenarioDescription: ScenarioDescription = {
     iphone: { createdOn: ['iOS 27.2'], testOn: ['iOS 27.2'] },
     'android-phone': { createdOn: ['API Level 36'], testOn: ['API Level 36'] },
   },
-  deviceSetup: {
-    'android-phone': '3-button navigation.',
-  },
   e2eCoverage: 'tbd',
   smokeTest: false,
 };
