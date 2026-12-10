@@ -38,7 +38,6 @@ screen that mounts its list 2 seconds after the push.
 
 ## Note
 
-- The steps describe a device with 3-button navigation.
 - A picker closes after a selection.
 - Each screen starts with `layoutMode: overlay`, `header: small` and
   `adjusts insets: true`.
@@ -64,7 +63,8 @@ screen that mounts its list 2 seconds after the push.
 
 4. Scroll to the end of the list.
 
-   - [ ] The last row is behind the navigation bar.
+   - [ ] The last row ends at the bottom edge of the screen, behind the
+         navigation bar.
 
 5. Scroll back to the top and select **adjusts insets: true**.
 
