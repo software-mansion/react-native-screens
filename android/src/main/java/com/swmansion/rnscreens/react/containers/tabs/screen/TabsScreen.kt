@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import com.facebook.react.uimanager.ThemedReactContext
 import com.swmansion.rnscreens.core.common.FragmentProviding
 import com.swmansion.rnscreens.core.common.event.ViewAppearanceEventEmitter
+import com.swmansion.rnscreens.core.common.safearea.SafeAreaProviderIdentifying
 import com.swmansion.rnscreens.core.containers.common.Container
 import com.swmansion.rnscreens.core.containers.common.ContainerItem
 import com.swmansion.rnscreens.core.containers.common.ContainerItemSupport
@@ -31,6 +32,7 @@ class TabsScreen(
 ) : ViewGroup(reactContext),
     FragmentProviding,
     ScrollViewSeeking,
+    SafeAreaProviderIdentifying,
     TabsContainerItem {
     private var containerItemDelegate: WeakReference<TabsContainerItemDelegate> = WeakReference(null)
 
@@ -68,6 +70,8 @@ class TabsScreen(
                     value
                 }
         }
+
+    override var safeAreaProviderId: String? = null
 
     override var tabTitle: String? by invalidatingProperty(null, TabsItemInvalidationFlags.TITLE)
 

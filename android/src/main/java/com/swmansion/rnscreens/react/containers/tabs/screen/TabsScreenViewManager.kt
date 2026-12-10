@@ -66,6 +66,13 @@ class TabsScreenViewManager :
         view.screenKey = value
     }
 
+    override fun setSafeAreaProviderId(
+        view: TabsScreen,
+        value: String?,
+    ) {
+        view.safeAreaProviderId = value
+    }
+
     override fun setBadgeValue(
         view: TabsScreen,
         value: String?,
