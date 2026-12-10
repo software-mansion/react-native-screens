@@ -35,6 +35,12 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   /// Request to evaluate in the next `commitTransaction`.
   RNSStackNavigationStateUpdateRequest *_Nullable _pendingNavigationStateUpdateRequest;
 
+  /// An accepted request that waits until the stack can apply it cleanly, see `canApplyStackChangeNowFrom:to:`.
+  RNSStackNavigationStateUpdateRequest *_Nullable _waitingNavigationStateUpdateRequest;
+
+  /// YES while `applyWaitingRequest` is scheduled.
+  BOOL _isWaitingRequestScheduled;
+
   /// YES while the controller changes UIKit's list itself: while one of the pop overrides runs, or while it shows a
   /// committed stack. UIKit may implement one navigation method with another (observed UIKit behaviour, not documented
   /// by Apple); only the outermost call is a transition, so the pop overrides only forward the inner calls.
@@ -72,6 +78,8 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
 {
   _stateManager = [RNSStackNavigationStateManager new];
   _pendingNavigationStateUpdateRequest = nil;
+  _waitingNavigationStateUpdateRequest = nil;
+  _isWaitingRequestScheduled = NO;
   _rejectStaleNavigationStateUpdates = YES;
   _isChangingViewControllers = NO;
   _screensInExitTransition = [NSMutableSet set];
@@ -226,13 +234,6 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   [_observerRegistry emitDidUpdateStateTo:context.navState withContext:context sender:self];
 }
 
-- (BOOL)isPopLookReplaceFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
-                          to:(nonnull NSArray<RNSStackScreenController *> *)stack
-{
-  return [self transitionKindFrom:previous to:stack] == RNSStackTransitionKindReplace &&
-      [self replaceAnimationOf:stack.lastObject] == RNSStackReplaceAnimationPop;
-}
-
 - (RNSStackReplaceAnimation)replaceAnimationOf:(nonnull RNSStackScreenController *)incoming
 {
   // A screen without a config provider plays the default.
@@ -369,6 +370,15 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
 
 #pragma mark - Requests
 
+- (BOOL)hasWaitingNavigationStateUpdateRequest
+{
+  return _waitingNavigationStateUpdateRequest != nil;
+}
+
+/**
+ * Evaluates the request submitted in this transaction. A new request supersedes the one that waits, whether it is
+ * accepted or rejected: the waiting one is dropped silently.
+ */
 - (void)evaluatePendingNavigationStateUpdateRequest
 {
   RNSStackNavigationStateUpdateRequest *request = _pendingNavigationStateUpdateRequest;
@@ -376,7 +386,27 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
     return;
   }
   _pendingNavigationStateUpdateRequest = nil;
+  _waitingNavigationStateUpdateRequest = nil;
 
+#if DEBUG
+  if (_stateManager.navigationState == nil && request.baseProvenance != RNSStackNavigationStateInitialProvenance) {
+    RNSLogW(
+        @"[RNScreens] The first navigation state request of a stack should be based on the initial provenance "
+        @"(%d), got %d. Applying it anyway.",
+        RNSStackNavigationStateInitialProvenance,
+        request.baseProvenance);
+  }
+#endif // DEBUG
+
+  [self evaluateAndApplyRequest:request];
+}
+
+/**
+ * Rejects the request, applies it, or makes it wait until the stack can apply it cleanly. A waiting request is
+ * evaluated again, against the state at that moment, when it is applied.
+ */
+- (void)evaluateAndApplyRequest:(nonnull RNSStackNavigationStateUpdateRequest *)request
+{
   RNSStackNavigationStateRequestEvaluation *evaluation =
       [_stateManager evaluateRequest:request rejectingStaleRequests:_rejectStaleNavigationStateUpdates];
 
@@ -397,17 +427,121 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
     return;
   }
 
-#if DEBUG
-  if (_stateManager.navigationState == nil && request.baseProvenance != RNSStackNavigationStateInitialProvenance) {
-    RNSLogW(
-        @"[RNScreens] The first navigation state request of a stack should be based on the initial provenance "
-        @"(%d), got %d. Applying it anyway.",
-        RNSStackNavigationStateInitialProvenance,
-        request.baseProvenance);
+  NSArray<RNSStackScreenController *> *stack = evaluation.targetStack;
+  if (![self canApplyStackChangeNowFrom:_stateManager.stack to:stack]) {
+    _waitingNavigationStateUpdateRequest = request;
+    [self applyWaitingRequestWhenPossible];
+    return;
   }
-#endif // DEBUG
+  [self applyStack:stack ofRequest:request];
+}
 
-  [self applyStack:evaluation.targetStack ofRequest:request];
+/**
+ * Whether the stack can show the change from `previous` to `stack` now, cleanly. This is the one place that decides
+ * whether a change waits; a transition the stack runs itself can extend it.
+ *
+ * - Off a window, always: UIKit completes the change synchronously and nothing animates when the stack is shown again.
+ * - The initial stack, always: it has nothing to transition from and is set without animation, also while an ancestor
+ *   brings this stack on screen, e.g. the parent stack's push of the screen that hosts it.
+ * - Never from inside a UIKit navigation call: UIKit may run the completions of a running transition there, and a call
+ *   from one of them makes it run both transitions (observed UIKit behaviour, not documented by Apple).
+ * - Never during an interactive transition, such as a back swipe, held, being cancelled or settling after release:
+ *   UIKit then commits a swiped pop the finger cancels, or replays the call after the gesture.
+ * - Never during a transition of an ancestor, such as the parent stack's pop of the screen that hosts this one: this
+ *   stack's view is part of it, and UIKit reports unbalanced appearance transitions.
+ * - During any other running transition of this stack, only a push of one screen or a pop to the screen directly
+ *   below. UIKit finishes the running transition first; that glitches for a replace that looks like a pop (two calls),
+ *   a multi-pop and a change below the top (observed UIKit behaviour on iOS 26 and 27, not documented by Apple).
+ */
+- (BOOL)canApplyStackChangeNowFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
+                                to:(nonnull NSArray<RNSStackScreenController *> *)stack
+{
+  if (self.viewIfLoaded.window == nil || previous.count == 0) {
+    return YES;
+  }
+  if (_isChangingViewControllers) {
+    return NO;
+  }
+  id<UIViewControllerTransitionCoordinator> coordinator = [self runningTransitionCoordinator];
+  if (coordinator == nil) {
+    return YES;
+  }
+  if (coordinator.initiallyInteractive || ![self isOwnTransition:coordinator]) {
+    return NO;
+  }
+  BOOL isPushOfOneScreen = stack.count == previous.count + 1 &&
+      [previous isEqualToArray:[stack subarrayWithRange:NSMakeRange(0, previous.count)]];
+  BOOL isPopOfOneScreen = stack.count + 1 == previous.count &&
+      [stack isEqualToArray:[previous subarrayWithRange:NSMakeRange(0, stack.count)]];
+  return isPushOfOneScreen || isPopOfOneScreen;
+}
+
+/**
+ * The coordinator of the transition that moves this stack's view: its own, or an ancestor's. Depending on the case,
+ * `transitionCoordinator` reports an ancestor's coordinator or nil during an ancestor's transition (observed UIKit
+ * behaviour, not documented by Apple), so the ancestors, parents and presenters, are asked too.
+ */
+- (nullable id<UIViewControllerTransitionCoordinator>)runningTransitionCoordinator
+{
+  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  for (UIViewController *ancestor = self.parentViewController ?: self.presentingViewController;
+       coordinator == nil && ancestor != nil;
+       ancestor = ancestor.parentViewController ?: ancestor.presentingViewController) {
+    coordinator = ancestor.transitionCoordinator;
+  }
+  return coordinator;
+}
+
+- (BOOL)isOwnTransition:(nonnull id<UIViewControllerTransitionCoordinator>)coordinator
+{
+  NSArray<UIViewController *> *viewControllers = self.viewControllers;
+  UIViewController *from = [coordinator viewControllerForKey:UITransitionContextFromViewControllerKey];
+  UIViewController *to = [coordinator viewControllerForKey:UITransitionContextToViewControllerKey];
+  return (from != nil && [viewControllers containsObject:from]) || (to != nil && [viewControllers containsObject:to]);
+}
+
+/**
+ * Applies the waiting request once the running transition has ended, never from inside the UIKit call that ends it:
+ * always on a later turn of the run loop.
+ */
+- (void)applyWaitingRequestWhenPossible
+{
+  if (_isWaitingRequestScheduled) {
+    return;
+  }
+  _isWaitingRequestScheduled = YES;
+
+  __weak auto weakSelf = self;
+  void (^applyLater)(void) = ^{
+    dispatch_async(dispatch_get_main_queue(), ^{
+      auto strongSelf = weakSelf;
+      if (strongSelf == nil) {
+        return;
+      }
+      strongSelf->_isWaitingRequestScheduled = NO;
+      [strongSelf applyWaitingRequest];
+    });
+  };
+
+  id<UIViewControllerTransitionCoordinator> coordinator = [self runningTransitionCoordinator];
+  BOOL queued = coordinator != nil &&
+      [coordinator animateAlongsideTransition:nil
+                                   completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                                     applyLater();
+                                   }];
+  if (!queued) {
+    applyLater();
+  }
+}
+
+- (void)applyWaitingRequest
+{
+  RNSStackNavigationStateUpdateRequest *request = _waitingNavigationStateUpdateRequest;
+  if (request == nil) {
+    return;
+  }
+  _waitingNavigationStateUpdateRequest = nil;
+  [self evaluateAndApplyRequest:request];
 }
 
 /**
@@ -419,43 +553,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
 {
   NSArray<RNSStackScreenController *> *previous = _stateManager.stack;
   [self commitStack:stack withOrigin:request.actionOrigin];
-
-  // UIKit mishandles `setViewControllers:` during an interactive transition, such as a back swipe: it commits a swiped
-  // pop the finger cancels, or replays the call after the gesture. A replace that looks like a pop is two calls, which
-  // UIKit splits around a running transition or queues, drawing wrong frames (observed UIKit behaviour, not documented
-  // by Apple).
-  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
-  if (coordinator != nil && (coordinator.initiallyInteractive || [self isPopLookReplaceFrom:previous to:stack])) {
-    [self updateViewControllersWhenTransitionEnds];
-    return;
-  }
   [self updateViewControllersFrom:previous];
-}
-
-/**
- * Each change registers its own completion. They run in order once the transition has ended, only the first with no
- * transition running (observed UIKit behaviour, not documented by Apple): it shows the stack committed last, and the
- * later ones find a running transition or nothing left to change.
- */
-- (void)updateViewControllersWhenTransitionEnds
-{
-  __weak auto weakSelf = self;
-  [self.transitionCoordinator
-      animateAlongsideTransition:nil
-                      completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
-                        auto strongSelf = weakSelf;
-                        if (strongSelf == nil || strongSelf.transitionCoordinator != nil) {
-                          return;
-                        }
-                        // Not read as the model: it is what UIKit shows now, the start of the next transition.
-                        NSArray<RNSStackScreenController *> *shown =
-                            static_cast<NSArray<RNSStackScreenController *> *>(strongSelf.viewControllers);
-                        if (![shown isEqualToArray:strongSelf->_stateManager.stack]) {
-                          [strongSelf updateViewControllersFrom:shown];
-                        } else {
-                          [strongSelf releaseRetiredScreens];
-                        }
-                      }];
 }
 
 /**
