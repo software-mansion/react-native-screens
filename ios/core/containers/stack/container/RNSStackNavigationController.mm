@@ -441,6 +441,8 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
  * whether a change waits; a transition the stack runs itself can extend it.
  *
  * - Off a window, always: UIKit completes the change synchronously and nothing animates when the stack is shown again.
+ * - The initial stack, always: it has nothing to transition from and is set without animation, also while an ancestor
+ *   brings this stack on screen, e.g. the parent stack's push of the screen that hosts it.
  * - Never from inside a UIKit navigation call: UIKit may run the completions of a running transition there, and a call
  *   from one of them makes it run both transitions (observed UIKit behaviour, not documented by Apple).
  * - Never during an interactive transition, such as a back swipe, held, being cancelled or settling after release:
@@ -454,7 +456,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
 - (BOOL)canApplyStackChangeNowFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
                                 to:(nonnull NSArray<RNSStackScreenController *> *)stack
 {
-  if (self.viewIfLoaded.window == nil) {
+  if (self.viewIfLoaded.window == nil || previous.count == 0) {
     return YES;
   }
   if (_isChangingViewControllers) {
