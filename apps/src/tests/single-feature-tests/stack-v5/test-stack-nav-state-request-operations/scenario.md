@@ -91,7 +91,11 @@ stack. Every request is based on the confirmed provenance.
     - [ ] No animation. The old root now shows a back button.
     - [ ] Repeated back goes through both inserted screens.
 
-12. With at least two screens in the stack, hold a predictive back gesture
-    (Android) or a swipe back (iOS) and cancel it, then commit one.
+12. With at least two screens in the stack, hold a back gesture and cancel it,
+    then commit one. On iOS that is a swipe back. On Android it is a
+    predictive back gesture, which only runs when the app opts in with
+    `android:enableOnBackInvokedCallback="true"` in its manifest. FabricExample
+    does not, so on Android the gesture does nothing until it is released and
+    then pops without a preview.
     - [ ] Cancel leaves the stack as it was, with no event.
     - [ ] Commit pops exactly one screen, with one `changed` event with origin `user`.
