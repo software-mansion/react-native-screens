@@ -1,4 +1,5 @@
 #import "RNSStackNavigationControllerDelegate.h"
+#import "RNSStackNavigationController.h"
 
 @implementation RNSStackNavigationControllerDelegate
 
@@ -10,6 +11,15 @@
 {
   // UIKit's default animation.
   return nil;
+}
+
+- (void)navigationController:(UINavigationController *)navigationController
+       didShowViewController:(UIViewController *)viewController
+                    animated:(BOOL)animated
+{
+  if ([navigationController isKindOfClass:RNSStackNavigationController.class]) {
+    [static_cast<RNSStackNavigationController *>(navigationController) didShowViewController];
+  }
 }
 
 @end
