@@ -11,10 +11,12 @@
 //
 // No-op on other platforms. Returns once the examples list is gone: the link
 // has then reached the app, so no prompt is coming. Fails when the list is
-// still there and `describe` could not read system prompts.
+// still there after BUDGET_MS: the link has not reached the app, and a prompt
+// may be blocking it.
 //
 // Needs Argent 0.36.0 or later: older runners do not pass the device to
-// `script:` steps, so the script fails rather than skip the check.
+// `script:` steps, so the script fails rather than skip the check. Matches the
+// English prompt only, so the simulator language must be English.
 import { execFileSync } from 'node:child_process';
 
 const platform = process.env.ARGENT_DEVICE_PLATFORM;
@@ -31,7 +33,9 @@ if (platform !== 'ios') {
   process.exit(0);
 }
 
-const BUDGET_MS = 3000;
+// Below the 20000 ms `timeout` of the `script:` step. Only a link that does
+// not reach the app waits this long.
+const BUDGET_MS = 15000;
 const PROMPT = /AXGroup "Open in .FabricExample.\?"/;
 // One or more spaces before the frame: the `describe` format has varied.
 const OPEN_BUTTON = /AXButton "Open"\s+\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)/;
@@ -77,6 +81,11 @@ if (!readsSystemPrompts) {
       'may be blocking it. Boot the simulator with Argent (`boot-device`, ' +
       'with force=true if it is running) and run the test again.',
   );
-  process.exit(1);
+} else {
+  console.error(
+    `The link has not reached the app within ${BUDGET_MS} ms, and no ` +
+      'English "Open in “FabricExample”?" prompt showed up. Check the link, ' +
+      'and that the simulator language is English.',
+  );
 }
-console.log('no iOS link prompt');
+process.exit(1);
