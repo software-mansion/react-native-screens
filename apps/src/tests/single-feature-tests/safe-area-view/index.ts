@@ -9,6 +9,7 @@ import TestSavPosition from './test-sav-position';
 import TestSavProviderId from './test-sav-provider-id';
 import TestSavProviderIdOverflow from './test-sav-provider-id-overflow';
 import TestSavProviderIdScroll from './test-sav-provider-id-scroll';
+import TestSavProviderIdInsetsChange from './test-sav-provider-id-insets-change';
 import TestSavWithoutProvider from './test-sav-without-provider';
 
 // Scenario entry-point components — each scenario's default export re-exported
@@ -20,6 +21,7 @@ export { default as TestSavPosition } from './test-sav-position';
 export { default as TestSavProviderId } from './test-sav-provider-id';
 export { default as TestSavProviderIdOverflow } from './test-sav-provider-id-overflow';
 export { default as TestSavProviderIdScroll } from './test-sav-provider-id-scroll';
+export { default as TestSavProviderIdInsetsChange } from './test-sav-provider-id-insets-change';
 export { default as TestSavWithoutProvider } from './test-sav-without-provider';
 
 const scenarios = {
@@ -30,6 +32,7 @@ const scenarios = {
   TestSavProviderId,
   TestSavProviderIdOverflow,
   TestSavProviderIdScroll,
+  TestSavProviderIdInsetsChange,
   TestSavWithoutProvider,
 };
 
