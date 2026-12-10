@@ -106,7 +106,9 @@ NS_ASSUME_NONNULL_BEGIN
  * mounted. Replaces a request that hasn't been evaluated yet.
  *
  * An accepted request the stack can't apply cleanly yet, e.g. during a running transition, waits and is evaluated again
- * when it is applied. The next request drops it, whether that one is accepted or rejected.
+ * when it is applied. The next request drops it, whether that one is accepted or rejected. A back swipe of this stack,
+ * or of an ancestor stack, that the finger still holds is cancelled for an accepted request; a rejected one leaves it
+ * alone.
  */
 - (void)submitNavigationStateUpdateRequest:(RNSStackNavigationStateUpdateRequest *)request;
 
