@@ -6,7 +6,6 @@ on:
   push:
     branches:
       - main
-    # What the docs' generator reads: `INPUTS` in the docs' scripts/library.mjs.
     paths:
       - src/**
       - tsdoc.json
@@ -21,7 +20,6 @@ jobs:
     if: github.repository == 'software-mansion/react-native-screens'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Holds the Screens Docs Bot's key, for `main` only.
     environment: screens-docs-bot
     steps:
       - name: Mint a token for the docs repository
@@ -32,7 +30,6 @@ jobs:
           private-key: ${{ secrets.SCREENS_DOCS_BOT_PRIVATE_KEY }}
           owner: software-mansion
           repositories: react-native-screens-docs
-          # Sending a `repository_dispatch` event needs it.
           permission-contents: write
 
       - name: Notify the docs repository
