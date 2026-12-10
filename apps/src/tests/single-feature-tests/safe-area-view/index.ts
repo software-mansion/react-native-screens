@@ -8,6 +8,7 @@ import TestSavLateMountAndroid from './test-sav-late-mount-android';
 import TestSavPosition from './test-sav-position';
 import TestSavProviderId from './test-sav-provider-id';
 import TestSavProviderIdOverflow from './test-sav-provider-id-overflow';
+import TestSavProviderIdScroll from './test-sav-provider-id-scroll';
 import TestSavWithoutProvider from './test-sav-without-provider';
 
 // Scenario entry-point components — each scenario's default export re-exported
@@ -18,6 +19,7 @@ export { default as TestSavLateMountAndroid } from './test-sav-late-mount-androi
 export { default as TestSavPosition } from './test-sav-position';
 export { default as TestSavProviderId } from './test-sav-provider-id';
 export { default as TestSavProviderIdOverflow } from './test-sav-provider-id-overflow';
+export { default as TestSavProviderIdScroll } from './test-sav-provider-id-scroll';
 export { default as TestSavWithoutProvider } from './test-sav-without-provider';
 
 const scenarios = {
@@ -27,6 +29,7 @@ const scenarios = {
   TestSavPosition,
   TestSavProviderId,
   TestSavProviderIdOverflow,
+  TestSavProviderIdScroll,
   TestSavWithoutProvider,
 };
 
