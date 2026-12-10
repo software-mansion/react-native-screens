@@ -2176,10 +2176,46 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 #endif
 }
 
+- (nullable UIViewController *)topForeignPresentedViewController
+{
+  UIViewController *top = self.presentedViewController;
+  if (top == nil || top.isBeingDismissed || [top isKindOfClass:RNSScreen.class]) {
+    return nil;
+  }
+
+  while (top.presentedViewController != nil && !top.presentedViewController.isBeingDismissed) {
+    top = top.presentedViewController;
+  }
+  return top;
+}
+
 - (void)presentViewController:(UIViewController *)viewControllerToPresent
                      animated:(BOOL)flag
                    completion:(void (^)())completion
 {
+  // UIKit refuses to present from a screen that already presents a foreign controller, e.g. a third-party sheet.
+  UIViewController *topForeignViewController = [self topForeignPresentedViewController];
+  if (topForeignViewController != nil) {
+    if (topForeignViewController.transitionCoordinator != nil) {
+      [topForeignViewController.transitionCoordinator
+          animateAlongsideTransition:nil
+                          completion:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+                            UIViewController *presenter = [self topForeignPresentedViewController];
+                            if (presenter != nil) {
+                              [presenter presentViewController:viewControllerToPresent
+                                                      animated:flag
+                                                    completion:completion];
+                            } else {
+                              [super presentViewController:viewControllerToPresent animated:flag completion:completion];
+                            }
+                          }];
+      return;
+    }
+
+    [topForeignViewController presentViewController:viewControllerToPresent animated:flag completion:completion];
+    return;
+  }
+
   // In order to handle presenting modals other than react-native-screens modals (e.g. react-native's Modal),
   // we need to delay presenting it if we're in an ongoing transition. This might be necessary
   // when we use an animation to cancel back button dismiss and try to present a modal at the same time.
