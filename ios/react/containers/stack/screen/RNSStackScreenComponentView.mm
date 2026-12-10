@@ -7,6 +7,7 @@
 #import <react/renderer/components/rnscreens/RCTComponentViewHelpers.h>
 #import <react/renderer/components/rnscreens/RNSStackScreenComponentDescriptor.h>
 
+#import "RNSConversions-Stack.h"
 #import "RNSDefines.h"
 #import "RNSSafeAreaViewNotifications.h"
 #import "RNSScrollViewSeeking.h"
@@ -96,6 +97,7 @@ namespace react = facebook::react;
 
   // container state
   _screenKey = nil;
+  _replaceAnimation = RNSStackReplaceAnimationPop;
 }
 
 - (void)setupController
@@ -211,6 +213,11 @@ RNS_IGNORE_SUPER_CALL_END
   if (oldComponentProps.screenKey != newComponentProps.screenKey) {
     RCTAssert(_screenKey == nil, @"[RNScreens] ScreenController cannot change its screenKey");
     _screenKey = RCTNSStringFromStringNilIfEmpty(newComponentProps.screenKey);
+  }
+
+  if (oldComponentProps.replaceAnimation != newComponentProps.replaceAnimation) {
+    _replaceAnimation = rnscreens::conversion::RNSStackReplaceAnimationFromReactRNSStackScreenReplaceAnimation(
+        newComponentProps.replaceAnimation);
   }
 
   if (oldComponentProps.reportsFrameToShadowTree != newComponentProps.reportsFrameToShadowTree) {

@@ -63,6 +63,17 @@ RNSOnNavStateRequestRejectedRejectionReasonFromRNSStackNavigationStateRejectionR
   }
 }
 
+RNSStackReplaceAnimation RNSStackReplaceAnimationFromReactRNSStackScreenReplaceAnimation(
+    react::RNSStackScreenReplaceAnimation replaceAnimation)
+{
+  switch (replaceAnimation) {
+    case react::RNSStackScreenReplaceAnimation::Push:
+      return RNSStackReplaceAnimationPush;
+    case react::RNSStackScreenReplaceAnimation::Pop:
+      return RNSStackReplaceAnimationPop;
+  }
+}
+
 RNSHeaderItemPlacement RNSHeaderItemPlacementFromReactRNSStackHeaderItemIOSPlacement(
     react::RNSStackHeaderItemIOSPlacement placement)
 {
