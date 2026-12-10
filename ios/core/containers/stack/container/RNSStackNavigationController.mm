@@ -40,6 +40,9 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   /// by Apple); only the outermost call is a transition, so the pop overrides only forward the inner calls.
   BOOL _isChangingViewControllers;
 
+  /// Retiring screens UIKit still shows in a running transition: they are released only after it ends.
+  NSMutableSet<RNSStackScreenController *> *_Nonnull _screensInExitTransition;
+
   RNSStackNavigationStateObserverRegistry *_Nonnull _observerRegistry;
   RNSParentContainerItemRegistry *_Nonnull _parentContainerRegistry;
 
@@ -71,6 +74,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   _pendingNavigationStateUpdateRequest = nil;
   _rejectStaleNavigationStateUpdates = YES;
   _isChangingViewControllers = NO;
+  _screensInExitTransition = [NSMutableSet set];
   _observerRegistry = [RNSStackNavigationStateObserverRegistry new];
   _parentContainerRegistry = [RNSParentContainerItemRegistry new];
   _navigationControllerDelegate = [RNSStackNavigationControllerDelegate new];
@@ -236,6 +240,101 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   return configProvider != nil ? configProvider.replaceAnimation : RNSStackReplaceAnimationPop;
 }
 
+#pragma mark - Releasing screens
+
+/**
+ * Called after each change of UIKit's list, once the change has been committed. `outgoing` is the screen UIKit showed
+ * before it. If it left the stack and UIKit animates its exit, it is held until the transition ends; the other screens
+ * that left the stack and that UIKit no longer has are released now.
+ */
+- (void)releaseScreensAfterTransitionFrom:(nullable UIViewController *)outgoing
+{
+  if ([outgoing isKindOfClass:RNSStackScreenController.class]) {
+    [self holdUntilExitTransitionEnds:static_cast<RNSStackScreenController *>(outgoing)];
+  }
+  [self releaseRetiredScreens];
+}
+
+- (void)holdUntilExitTransitionEnds:(nonnull RNSStackScreenController *)screenController
+{
+  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  if (coordinator == nil || [_screensInExitTransition containsObject:screenController] ||
+      ![_stateManager.retiringItems containsObject:screenController]) {
+    return;
+  }
+  [_screensInExitTransition addObject:screenController];
+
+  __weak auto weakSelf = self;
+  BOOL queued = [coordinator animateAlongsideTransition:nil
+                                             completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                                               [weakSelf exitTransitionDidEndForScreen:screenController];
+                                             }];
+  if (!queued) {
+    // The transition has ended already.
+    [_screensInExitTransition removeObject:screenController];
+  }
+}
+
+- (void)exitTransitionDidEndForScreen:(nonnull RNSStackScreenController *)screenController
+{
+  [_screensInExitTransition removeObject:screenController];
+  // UIKit may run the completions of a transition before the `viewDidDisappear:` of the screen that left (observed
+  // UIKit behaviour, not documented by Apple). The screen is released when the navigation controller has shown the new
+  // top, or on the next turn of the run loop, whichever comes first.
+  __weak auto weakSelf = self;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [weakSelf releaseRetiredScreens];
+  });
+}
+
+/**
+ * Releases the screens that left the stack and that UIKit no longer needs: they are not in its list, not held in an
+ * exit transition, and not part of the transition UIKit is running, such as a held swipe.
+ */
+- (void)releaseRetiredScreens
+{
+  NSArray<RNSStackScreenController *> *retiringItems = _stateManager.retiringItems;
+  if (retiringItems.count == 0) {
+    return;
+  }
+  NSMutableSet<UIViewController *> *inUse = [NSMutableSet setWithArray:self.viewControllers];
+  [inUse unionSet:_screensInExitTransition];
+  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  if (coordinator != nil) {
+    UIViewController *from = [coordinator viewControllerForKey:UITransitionContextFromViewControllerKey];
+    UIViewController *to = [coordinator viewControllerForKey:UITransitionContextToViewControllerKey];
+    if (from != nil) {
+      [inUse addObject:from];
+    }
+    if (to != nil) {
+      [inUse addObject:to];
+    }
+  }
+
+  NSMutableArray<RNSStackScreenController *> *retired = [NSMutableArray array];
+  for (RNSStackScreenController *screenController in retiringItems) {
+    if (![inUse containsObject:screenController]) {
+      [retired addObject:screenController];
+    }
+  }
+  if (retired.count == 0) {
+    return;
+  }
+  [_observerRegistry emitDidReleaseScreensWithKeys:[_stateManager releaseItems:retired] sender:self];
+}
+
+- (void)didShowViewController
+{
+  [self releaseRetiredScreens];
+  if (_stateManager.retiringItems.count > 0) {
+    // The transition UIKit has just shown may not have ended yet.
+    __weak auto weakSelf = self;
+    dispatch_async(dispatch_get_main_queue(), ^{
+      [weakSelf releaseRetiredScreens];
+    });
+  }
+}
+
 #pragma mark - Back button
 
 #if !TARGET_OS_TV
@@ -353,6 +452,8 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
                             static_cast<NSArray<RNSStackScreenController *> *>(strongSelf.viewControllers);
                         if (![shown isEqualToArray:strongSelf->_stateManager.stack]) {
                           [strongSelf updateViewControllersFrom:shown];
+                        } else {
+                          [strongSelf releaseRetiredScreens];
                         }
                       }];
 }
@@ -385,6 +486,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
       break;
   }
   _isChangingViewControllers = NO;
+  [self releaseScreensAfterTransitionFrom:previous.lastObject];
 }
 
 - (RNSStackTransitionKind)transitionKindFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
@@ -426,6 +528,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
     return [super popToViewController:viewController animated:animated];
   }
   _isChangingViewControllers = YES;
+  UIViewController *outgoing = self.topViewController;
   NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
   NSUInteger index = [stack indexOfObject:static_cast<RNSStackScreenController *>(viewController)];
   BOOL popsInStack = index != NSNotFound && index + 1 < stack.count;
@@ -438,6 +541,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
     [self commitNativePopTo:[stack subarrayWithRange:NSMakeRange(0, index + 1)]];
   }
   _isChangingViewControllers = NO;
+  [self releaseScreensAfterTransitionFrom:outgoing];
   return popped;
 }
 
@@ -447,6 +551,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
     return [super popToRootViewControllerAnimated:animated];
   }
   _isChangingViewControllers = YES;
+  UIViewController *outgoing = self.topViewController;
   // Nothing in UIKit pops a nested navigation controller to its root on its own; whoever calls this directly is
   // treated as the user, like the back button menu.
   NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
@@ -459,6 +564,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
     [self commitNativePopTo:@[ stack.firstObject ]];
   }
   _isChangingViewControllers = NO;
+  [self releaseScreensAfterTransitionFrom:outgoing];
   return popped;
 }
 
@@ -484,16 +590,20 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
     return popped;
   }
 
+  UIViewController *outgoing = self.topViewController;
   if (![self canCommitNativePopBeforeUIKitCall]) {
     UIViewController *popped = [super popViewControllerAnimated:animated];
     if (popped != nil) {
       [self commitNativePopTo:target];
+      [self releaseScreensAfterTransitionFrom:outgoing];
     }
     return popped;
   }
 
   [self commitNativePopTo:target];
-  return [super popViewControllerAnimated:animated];
+  UIViewController *popped = [super popViewControllerAnimated:animated];
+  [self releaseScreensAfterTransitionFrom:outgoing];
+  return popped;
 }
 
 /**
@@ -550,6 +660,8 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   NSMutableArray<RNSStackScreenController *> *target = [stack mutableCopy];
   [target removeObject:swipedScreenController];
   [self commitStack:target withOrigin:RNSStackActionOriginUser];
+  // The swipe's transition is still finishing, with the swiped screen on screen.
+  [self releaseScreensAfterTransitionFrom:swipedScreenController];
 }
 
 - (BOOL)isSystemPopGestureBeginning
