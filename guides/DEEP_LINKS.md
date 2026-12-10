@@ -81,8 +81,10 @@ simulator, as on CI, shows it for the first links it opens, so a test passes
 locally (where the prompt was answered long ago) and hangs on CI, and the
 prompt left on screen also fails the next test in the run. Test selectors
 (`await`, `when`, `tap`) cannot see the prompt, because it is not part of the
-app, so keep the `script:` step after every `open-url`: it taps **Open** when
-the prompt shows up and does nothing otherwise (also on Android).
+app, so keep the `script:` step after every `open-url` of a `scenario/` or
+`issue/` link: it taps **Open** when the prompt shows up and does nothing
+otherwise (also on Android). It waits for the examples list to go away, so do
+not use it after `fabricexample://`, which keeps the list: it fails there.
 
 The script finds the prompt with Argent's `describe`, which sees system prompts
 only on a simulator that Argent booted (`boot-device`): Argent turns on the
@@ -94,7 +96,8 @@ if the link does not reach the app; reboot it with `boot-device` and
 erase the simulator (`xcrun simctl erase`), then boot it with `boot-device`.
 The script needs Argent 0.36.0 or later (`argent --version`), which passes the
 device to `script:` steps; with an older one it fails and says so. It
-recognizes the English prompt only, so keep the simulator language English.
+taps the English prompt only, and fails on a prompt in another language, so
+keep the simulator language English.
 Detox launch links (`launchApp({ url })`) do not show it.
 
 ## Detox

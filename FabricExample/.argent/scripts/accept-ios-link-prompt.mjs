@@ -15,8 +15,13 @@
 // may be blocking it.
 //
 // Needs Argent 0.36.0 or later: older runners do not pass the device to
-// `script:` steps, so the script fails rather than skip the check. Matches the
-// English prompt only, so the simulator language must be English.
+// `script:` steps, so the script fails rather than skip the check. Taps the
+// English prompt only, so the simulator language must be English; a prompt in
+// another language makes the script fail.
+//
+// Use it only after a link that leaves the examples list (`scenario/` and
+// `issue/` links): after `fabricexample://` the list stays, and the script
+// fails at the deadline.
 import { execFileSync } from 'node:child_process';
 
 const platform = process.env.ARGENT_DEVICE_PLATFORM;
@@ -37,6 +42,8 @@ if (platform !== 'ios') {
 // not reach the app waits this long.
 const BUDGET_MS = 15000;
 const PROMPT = /AXGroup "Open in .FabricExample.\?"/;
+// The prompt in any language: its title names the app.
+const ANY_PROMPT = /AXGroup "[^"\n]*FabricExample[^"\n]*\?"/;
 // One or more spaces before the frame: the `describe` format has varied.
 const OPEN_BUTTON = /AXButton "Open"\s+\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)/;
 const EXAMPLES_LIST = /React Native Screens Examples/;
@@ -54,7 +61,15 @@ const deadline = Date.now() + BUDGET_MS;
 while (Date.now() < deadline) {
   const { description = '', source } = JSON.parse(argent('describe'));
   readsSystemPrompts = source === ACCESSIBILITY_SOURCE;
-  const button = PROMPT.test(description) && description.match(OPEN_BUTTON);
+  const promptShown = ANY_PROMPT.test(description);
+  if (promptShown && !PROMPT.test(description)) {
+    console.error(
+      'An iOS link prompt is shown, but not in English, so this script cannot ' +
+        'tap it. Set the simulator language to English.',
+    );
+    process.exit(1);
+  }
+  const button = promptShown && description.match(OPEN_BUTTON);
   if (button) {
     const [x, y, width, height] = button.slice(1).map(Number);
     argent(
@@ -67,7 +82,7 @@ while (Date.now() < deadline) {
     console.log('iOS link prompt shown; tapped Open');
     process.exit(0);
   }
-  if (!EXAMPLES_LIST.test(description)) {
+  if (!promptShown && !EXAMPLES_LIST.test(description)) {
     console.log('no iOS link prompt; the link reached the app');
     process.exit(0);
   }
