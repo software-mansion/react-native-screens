@@ -10,6 +10,17 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol RNSStackContainerItemConfigProviding;
 @protocol RNSStackScreenControllerDelegate;
 
+/**
+ * The transition a replace of the top of the stack plays: one in which the old top leaves the stack and the new top
+ * was not in it. The screen that becomes the top decides.
+ */
+typedef NS_ENUM(NSInteger, RNSStackReplaceAnimation) {
+  /// The new top is pushed over the old one.
+  RNSStackReplaceAnimationPush,
+  /// The old top is popped, revealing the new one under it.
+  RNSStackReplaceAnimationPop,
+};
+
 @interface RNSStackScreenController : UIViewController <RNSContainerItem>
 
 @property (nonatomic, strong, readonly, nonnull) RNSStackScreenHeaderCoordinator *headerCoordinator;
@@ -37,6 +48,11 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol RNSStackContainerItemConfigProviding <NSObject>
 
 @property (nonatomic, readonly, nullable) NSString *screenKey;
+
+/**
+ * The transition a replace plays when this screen becomes the top.
+ */
+@property (nonatomic, readonly) RNSStackReplaceAnimation replaceAnimation;
 
 /**
  * Content scroll view registered within the screen, or nil if none has been registered.

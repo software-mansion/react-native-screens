@@ -7,6 +7,7 @@
 #import <react/renderer/components/rnscreens/RCTComponentViewHelpers.h>
 #import <react/renderer/components/rnscreens/RNSStackScreenComponentDescriptor.h>
 
+#import "RNSConversions-Stack.h"
 #import "RNSDefines.h"
 #import "RNSSafeAreaViewNotifications.h"
 #import "RNSScrollViewSeeking.h"
@@ -96,6 +97,7 @@ namespace react = facebook::react;
 
   // container state
   _screenKey = nil;
+  _replaceAnimation = RNSStackReplaceAnimationPop;
 }
 
 - (void)setupController
@@ -213,6 +215,11 @@ RNS_IGNORE_SUPER_CALL_END
     _screenKey = RCTNSStringFromStringNilIfEmpty(newComponentProps.screenKey);
   }
 
+  if (oldComponentProps.replaceAnimation != newComponentProps.replaceAnimation) {
+    _replaceAnimation = rnscreens::conversion::RNSStackReplaceAnimationFromReactRNSStackScreenReplaceAnimation(
+        newComponentProps.replaceAnimation);
+  }
+
   if (oldComponentProps.reportsFrameToShadowTree != newComponentProps.reportsFrameToShadowTree) {
     _reportsFrameToShadowTree = newComponentProps.reportsFrameToShadowTree;
     // A screen that reports its frame takes the size UIKit gives it. UINavigationController gives this mask to the
@@ -241,6 +248,10 @@ RNS_IGNORE_SUPER_CALL_END
     _controller.headerCoordinator.frameChangeDelegate = _headerConfig;
     _controller.headerCoordinator.eventsDelegate = _headerConfig;
     _controller.headerCoordinator.imageLoader = _headerConfig.imageLoader;
+    // Fabric mounts the header config after its props are set, so the config has not reached the navigation item yet.
+    // A screen in the middle of a multi-push never loads its view, and its title is still needed by the back button
+    // of the screen above.
+    [_controller.headerCoordinator applyConfigProperties];
   }
   [super mountChildComponentView:childComponentView index:index];
 }

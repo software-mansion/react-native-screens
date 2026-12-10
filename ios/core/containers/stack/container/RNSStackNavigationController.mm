@@ -9,8 +9,24 @@
 #import "RNSStackNavigationStateObserverRegistry.h"
 #import "RNSStackPopGestureRecognizerDelegate.h"
 #import "RNSStackScreenController.h"
+#import "RNSStackScreenHeaderCoordinator.h"
 #import "RNSViewControllerViewLifecycleEventsObserver.h"
 #import "RNSViewFrameChangeDelegate.h"
+
+/**
+ * The transition that shows a change of the stack. Only the tops of the two stacks decide it, see
+ * `transitionKindFrom:to:`.
+ */
+typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
+  /// The top stays. Changes below it are applied without animation.
+  RNSStackTransitionKindNone,
+  /// The old top stays in the stack, under the new top.
+  RNSStackTransitionKindPush,
+  /// The new top was already in the stack.
+  RNSStackTransitionKindPop,
+  /// Neither: the old top leaves the stack and the new top was not in it.
+  RNSStackTransitionKindReplace,
+};
 
 @implementation RNSStackNavigationController {
   /// The only owner of the navigation state. See the class documentation for why the stack is not `viewControllers`.
@@ -19,9 +35,10 @@
   /// Request to evaluate in the next `commitTransaction`.
   RNSStackNavigationStateUpdateRequest *_Nullable _pendingNavigationStateUpdateRequest;
 
-  /// YES while one of the pop overrides runs. UIKit may implement one pop method with another (observed UIKit
-  /// behaviour, not documented by Apple); only the outermost call is a transition.
-  BOOL _isHandlingNativePop;
+  /// YES while the controller changes UIKit's list itself: while one of the pop overrides runs, or while it shows a
+  /// committed stack. UIKit may implement one navigation method with another (observed UIKit behaviour, not documented
+  /// by Apple); only the outermost call is a transition, so the pop overrides only forward the inner calls.
+  BOOL _isChangingViewControllers;
 
   RNSStackNavigationStateObserverRegistry *_Nonnull _observerRegistry;
   RNSParentContainerItemRegistry *_Nonnull _parentContainerRegistry;
@@ -53,7 +70,7 @@
   _stateManager = [RNSStackNavigationStateManager new];
   _pendingNavigationStateUpdateRequest = nil;
   _rejectStaleNavigationStateUpdates = YES;
-  _isHandlingNativePop = NO;
+  _isChangingViewControllers = NO;
   _observerRegistry = [RNSStackNavigationStateObserverRegistry new];
   _parentContainerRegistry = [RNSParentContainerItemRegistry new];
   _navigationControllerDelegate = [RNSStackNavigationControllerDelegate new];
@@ -199,8 +216,40 @@
 - (void)commitStack:(nonnull NSArray<RNSStackScreenController *> *)stack withOrigin:(RNSStackActionOrigin)origin
 {
   RNSStackNavigationStateUpdateContext *context = [_stateManager commitStack:stack withOrigin:origin];
+#if !TARGET_OS_TV
+  [self applyBackButtonConfigs];
+#endif // !TARGET_OS_TV
   [_observerRegistry emitDidUpdateStateTo:context.navState withContext:context sender:self];
 }
+
+- (BOOL)isPopLookReplaceFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
+                          to:(nonnull NSArray<RNSStackScreenController *> *)stack
+{
+  return [self transitionKindFrom:previous to:stack] == RNSStackTransitionKindReplace &&
+      [self replaceAnimationOf:stack.lastObject] == RNSStackReplaceAnimationPop;
+}
+
+- (RNSStackReplaceAnimation)replaceAnimationOf:(nonnull RNSStackScreenController *)incoming
+{
+  // A screen without a config provider plays the default.
+  id<RNSStackContainerItemConfigProviding> configProvider = incoming.configProvider;
+  return configProvider != nil ? configProvider.replaceAnimation : RNSStackReplaceAnimationPop;
+}
+
+#pragma mark - Back button
+
+#if !TARGET_OS_TV
+// UIKit builds a screen's back button from the navigation item of the screen below it. The top item keeps the config
+// of the screen that was above it: UIKit reads it only while a screen sits above, and clearing it on a pop would
+// relabel the leaving screen's back button during the transition.
+- (void)applyBackButtonConfigs
+{
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  for (NSUInteger index = 1; index < stack.count; index++) {
+    [stack[index].headerCoordinator applyBackButtonConfigToNavigationItem:stack[index - 1].navigationItem];
+  }
+}
+#endif // !TARGET_OS_TV
 
 #pragma mark - Items
 
@@ -249,28 +298,8 @@
     return;
   }
 
-  if (_stateManager.navigationState == nil) {
-    [self applyInitialStack:evaluation.targetStack ofRequest:request];
-    return;
-  }
-
-  // Applying an accepted request to an existing stack is not implemented yet.
 #if DEBUG
-  RNSLogW(
-      @"[RNScreens] Stack accepted navigation state request [%@], but applying it is not supported yet",
-      [request.stack componentsJoinedByString:@", "]);
-#endif // DEBUG
-}
-
-/**
- * The first request defines the initial stack. It is committed before the UIKit call, so the state change is reported
- * before the lifecycle events of the screens.
- */
-- (void)applyInitialStack:(nonnull NSArray<RNSStackScreenController *> *)stack
-                ofRequest:(nonnull RNSStackNavigationStateUpdateRequest *)request
-{
-#if DEBUG
-  if (request.baseProvenance != RNSStackNavigationStateInitialProvenance) {
+  if (_stateManager.navigationState == nil && request.baseProvenance != RNSStackNavigationStateInitialProvenance) {
     RNSLogW(
         @"[RNScreens] The first navigation state request of a stack should be based on the initial provenance "
         @"(%d), got %d. Applying it anyway.",
@@ -278,8 +307,102 @@
         request.baseProvenance);
   }
 #endif // DEBUG
+
+  [self applyStack:evaluation.targetStack ofRequest:request];
+}
+
+/**
+ * An accepted request is committed with its own origin before the UIKit call, so the state change is reported before
+ * the lifecycle events of the transition. The first request, which defines the initial stack, goes through here too.
+ */
+- (void)applyStack:(nonnull NSArray<RNSStackScreenController *> *)stack
+         ofRequest:(nonnull RNSStackNavigationStateUpdateRequest *)request
+{
+  NSArray<RNSStackScreenController *> *previous = _stateManager.stack;
   [self commitStack:stack withOrigin:request.actionOrigin];
-  [self setViewControllers:stack animated:NO];
+
+  // UIKit mishandles `setViewControllers:` during an interactive transition, such as a back swipe: it commits a swiped
+  // pop the finger cancels, or replays the call after the gesture. A replace that looks like a pop is two calls, which
+  // UIKit splits around a running transition or queues, drawing wrong frames (observed UIKit behaviour, not documented
+  // by Apple).
+  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  if (coordinator != nil && (coordinator.initiallyInteractive || [self isPopLookReplaceFrom:previous to:stack])) {
+    [self updateViewControllersWhenTransitionEnds];
+    return;
+  }
+  [self updateViewControllersFrom:previous];
+}
+
+/**
+ * Each change registers its own completion. They run in order once the transition has ended, only the first with no
+ * transition running (observed UIKit behaviour, not documented by Apple): it shows the stack committed last, and the
+ * later ones find a running transition or nothing left to change.
+ */
+- (void)updateViewControllersWhenTransitionEnds
+{
+  __weak auto weakSelf = self;
+  [self.transitionCoordinator
+      animateAlongsideTransition:nil
+                      completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                        auto strongSelf = weakSelf;
+                        if (strongSelf == nil || strongSelf.transitionCoordinator != nil) {
+                          return;
+                        }
+                        // Not read as the model: it is what UIKit shows now, the start of the next transition.
+                        NSArray<RNSStackScreenController *> *shown =
+                            static_cast<NSArray<RNSStackScreenController *> *>(strongSelf.viewControllers);
+                        if (![shown isEqualToArray:strongSelf->_stateManager.stack]) {
+                          [strongSelf updateViewControllersFrom:shown];
+                        }
+                      }];
+}
+
+/**
+ * Shows the committed stack in one transition. Changes below the top are part of it and are not animated.
+ */
+- (void)updateViewControllersFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
+{
+  NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
+  _isChangingViewControllers = YES;
+  switch ([self transitionKindFrom:previous to:stack]) {
+    case RNSStackTransitionKindNone:
+      [self setViewControllers:stack animated:NO];
+      break;
+    case RNSStackTransitionKindPush:
+    case RNSStackTransitionKindPop:
+      // UIKit plays `setViewControllers:` as a pop when the new top was in its list, as a push otherwise.
+      [self setViewControllers:stack animated:YES];
+      break;
+    case RNSStackTransitionKindReplace:
+      if ([self replaceAnimationOf:stack.lastObject] == RNSStackReplaceAnimationPop) {
+        // `setViewControllers:` plays a new top as a push. To reveal it from under the old top instead, the new stack
+        // is set under the old top without animation, then the old top is popped.
+        [self setViewControllers:[stack arrayByAddingObject:previous.lastObject] animated:NO];
+        [super popViewControllerAnimated:YES];
+      } else {
+        [self setViewControllers:stack animated:YES];
+      }
+      break;
+  }
+  _isChangingViewControllers = NO;
+}
+
+- (RNSStackTransitionKind)transitionKindFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
+                                          to:(nonnull NSArray<RNSStackScreenController *> *)stack
+{
+  RNSStackScreenController *outgoing = previous.lastObject;
+  RNSStackScreenController *incoming = stack.lastObject;
+  // The initial stack has nothing to transition from.
+  if (outgoing == nil || outgoing == incoming) {
+    return RNSStackTransitionKindNone;
+  }
+  if ([previous containsObject:incoming]) {
+    return RNSStackTransitionKindPop;
+  }
+  if ([stack containsObject:outgoing]) {
+    return RNSStackTransitionKindPush;
+  }
+  return RNSStackTransitionKindReplace;
 }
 
 #pragma mark - Native pops
@@ -287,38 +410,38 @@
 // The back button and the system pop recognizers pop through here.
 - (nullable UIViewController *)popViewControllerAnimated:(BOOL)animated
 {
-  if (_isHandlingNativePop) {
+  if (_isChangingViewControllers) {
     return [super popViewControllerAnimated:animated];
   }
-  _isHandlingNativePop = YES;
+  _isChangingViewControllers = YES;
   UIViewController *popped = [self handleNativePopViewControllerAnimated:animated];
-  _isHandlingNativePop = NO;
+  _isChangingViewControllers = NO;
   return popped;
 }
 
 // The back button menu pops through here.
 - (nullable NSArray<UIViewController *> *)popToViewController:(UIViewController *)viewController animated:(BOOL)animated
 {
-  if (_isHandlingNativePop) {
+  if (_isChangingViewControllers) {
     return [super popToViewController:viewController animated:animated];
   }
-  _isHandlingNativePop = YES;
+  _isChangingViewControllers = YES;
   NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
   NSUInteger index = [stack indexOfObject:static_cast<RNSStackScreenController *>(viewController)];
   if (index != NSNotFound && index + 1 < stack.count) {
     [self commitNativePopTo:[stack subarrayWithRange:NSMakeRange(0, index + 1)]];
   }
   NSArray<UIViewController *> *popped = [super popToViewController:viewController animated:animated];
-  _isHandlingNativePop = NO;
+  _isChangingViewControllers = NO;
   return popped;
 }
 
 - (nullable NSArray<UIViewController *> *)popToRootViewControllerAnimated:(BOOL)animated
 {
-  if (_isHandlingNativePop) {
+  if (_isChangingViewControllers) {
     return [super popToRootViewControllerAnimated:animated];
   }
-  _isHandlingNativePop = YES;
+  _isChangingViewControllers = YES;
   // Nothing in UIKit pops a nested navigation controller to its root on its own; whoever calls this directly is
   // treated as the user, like the back button menu.
   NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
@@ -326,7 +449,7 @@
     [self commitNativePopTo:@[ stack.firstObject ]];
   }
   NSArray<UIViewController *> *popped = [super popToRootViewControllerAnimated:animated];
-  _isHandlingNativePop = NO;
+  _isChangingViewControllers = NO;
   return popped;
 }
 
