@@ -445,9 +445,11 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
  *   from one of them makes it run both transitions (observed UIKit behaviour, not documented by Apple).
  * - Never during an interactive transition, such as a back swipe, held, being cancelled or settling after release:
  *   UIKit then commits a swiped pop the finger cancels, or replays the call after the gesture.
- * - During any other running transition, only a push of one screen or a pop to the screen directly below. UIKit
- *   finishes the running transition first; that glitches for a replace that looks like a pop (two calls), a multi-pop
- *   and a change below the top (observed UIKit behaviour on iOS 26 and 27, not documented by Apple).
+ * - Never during a transition of an ancestor, such as the parent stack's pop of the screen that hosts this one: this
+ *   stack's view is part of it, and UIKit reports unbalanced appearance transitions.
+ * - During any other running transition of this stack, only a push of one screen or a pop to the screen directly
+ *   below. UIKit finishes the running transition first; that glitches for a replace that looks like a pop (two calls),
+ *   a multi-pop and a change below the top (observed UIKit behaviour on iOS 26 and 27, not documented by Apple).
  */
 - (BOOL)canApplyStackChangeNowFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
                                 to:(nonnull NSArray<RNSStackScreenController *> *)stack
@@ -458,11 +460,11 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   if (_isChangingViewControllers) {
     return NO;
   }
-  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  id<UIViewControllerTransitionCoordinator> coordinator = [self runningTransitionCoordinator];
   if (coordinator == nil) {
     return YES;
   }
-  if (coordinator.initiallyInteractive) {
+  if (coordinator.initiallyInteractive || ![self isOwnTransition:coordinator]) {
     return NO;
   }
   BOOL isPushOfOneScreen = stack.count == previous.count + 1 &&
@@ -470,6 +472,30 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   BOOL isPopOfOneScreen = stack.count + 1 == previous.count &&
       [stack isEqualToArray:[previous subarrayWithRange:NSMakeRange(0, stack.count)]];
   return isPushOfOneScreen || isPopOfOneScreen;
+}
+
+/**
+ * The coordinator of the transition that moves this stack's view: its own, or an ancestor's. Depending on the case,
+ * `transitionCoordinator` reports an ancestor's coordinator or nil during an ancestor's transition (observed UIKit
+ * behaviour, not documented by Apple), so the ancestors, parents and presenters, are asked too.
+ */
+- (nullable id<UIViewControllerTransitionCoordinator>)runningTransitionCoordinator
+{
+  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  for (UIViewController *ancestor = self.parentViewController ?: self.presentingViewController;
+       coordinator == nil && ancestor != nil;
+       ancestor = ancestor.parentViewController ?: ancestor.presentingViewController) {
+    coordinator = ancestor.transitionCoordinator;
+  }
+  return coordinator;
+}
+
+- (BOOL)isOwnTransition:(nonnull id<UIViewControllerTransitionCoordinator>)coordinator
+{
+  NSArray<UIViewController *> *viewControllers = self.viewControllers;
+  UIViewController *from = [coordinator viewControllerForKey:UITransitionContextFromViewControllerKey];
+  UIViewController *to = [coordinator viewControllerForKey:UITransitionContextToViewControllerKey];
+  return (from != nil && [viewControllers containsObject:from]) || (to != nil && [viewControllers containsObject:to]);
 }
 
 /**
@@ -495,7 +521,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
     });
   };
 
-  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  id<UIViewControllerTransitionCoordinator> coordinator = [self runningTransitionCoordinator];
   BOOL queued = coordinator != nil &&
       [coordinator animateAlongsideTransition:nil
                                    completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
