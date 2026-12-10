@@ -44,6 +44,7 @@ internal class TabsAppearanceCoordinator(
         context: Context,
         appearance: TabsAppearance?,
         isTabBarHidden: Boolean,
+        isTabBarHiddenAnimationEnabled: Boolean,
     ): Float {
         val iconBoxDp = resolveIconBoxDp()
         if (iconBoxDp != appliedIconBoxDp) {
@@ -51,7 +52,12 @@ internal class TabsAppearanceCoordinator(
             bottomNavigationView.invalidateAllMenuItems(TabsItemInvalidationFlags.ICON)
         }
         appearanceApplicator.applyIconBox(iconBoxDp)
-        appearanceApplicator.updateSharedAppearance(context, appearance, isTabBarHidden)
+        appearanceApplicator.updateSharedAppearance(
+            context,
+            appearance,
+            isTabBarHidden,
+            isTabBarHiddenAnimationEnabled,
+        )
         return iconBoxDp
     }
 
