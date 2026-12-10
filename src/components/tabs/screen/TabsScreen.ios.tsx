@@ -132,6 +132,7 @@ function mapItemStateAppearanceToNativeProp(
     tabBarItemIconColor,
     tabBarItemBadgeBackgroundColor,
     tabBarItemTitleFontWeight,
+    tabBarItemBadgeFontWeight,
   } = itemStateAppearance;
 
   return {
@@ -144,6 +145,10 @@ function mapItemStateAppearanceToNativeProp(
     tabBarItemTitleFontWeight:
       tabBarItemTitleFontWeight !== undefined
         ? String(tabBarItemTitleFontWeight)
+        : undefined,
+    tabBarItemBadgeFontWeight:
+      tabBarItemBadgeFontWeight !== undefined
+        ? String(tabBarItemBadgeFontWeight)
         : undefined,
   };
 }
