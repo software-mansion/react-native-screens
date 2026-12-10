@@ -11,6 +11,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface RNSContainedModalPresentationContextView : UIView
 
+/// The context wrapper view that owns this view. Unlike `superview`, it stays
+/// set while UIKit takes this view out for a replacing presentation.
+@property (nonatomic, weak, nullable) UIView *wrapperView;
+
 @end
 
 NS_ASSUME_NONNULL_END

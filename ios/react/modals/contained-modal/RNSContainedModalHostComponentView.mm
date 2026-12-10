@@ -5,6 +5,7 @@
 #import "RNSContainedModalHostEventEmitter.h"
 #import "RNSContainedModalHostShadowStateProxy.h"
 #import "RNSContainedModalPresentationContextProviding.h"
+#import "RNSContainedModalPresentationContextView.h"
 #import "RNSContainedModalProviders.h"
 #import "RNSConversions-ContainedModal.h"
 
@@ -73,10 +74,9 @@ namespace react = facebook::react;
   [super didMoveToWindow];
 
   if (self.window != nil) {
-    // Cache the provider while the superview chain still reaches it: a
-    // sibling's replacing presentation detaches the provider's context view
-    // (and this host with it), and the request made in that state must still
-    // resolve the provider to be rejected.
+    // Cache the provider while the superview chain reaches it: UIKit may later
+    // detach a container between this host and the provider (e.g. a stack
+    // screen below the top), which cuts the walk.
     if (_cachedProviderView == nil && _targetContainerId != nil) {
       _cachedProviderView = [self findProviderView];
     }
@@ -104,8 +104,8 @@ namespace react = facebook::react;
 
   _cachedProviderView = [self findProviderView];
 
-  // Off-window the superview chain may legitimately be cut (a replacing
-  // presentation detaches the provider's context view), so a miss there is not
+  // Off-window the superview chain may legitimately be cut (e.g. UIKit detached
+  // a stack screen below the top or an unselected tab), so a miss there is not
   // a misconfiguration.
   RNSAssert(_cachedProviderView != nil || self.window == nil,
             @"[RNScreens] No ContainedModalProvider found matching targetContainerId '%@'.",
@@ -124,7 +124,12 @@ namespace react = facebook::react;
         return providerView;
       }
     }
-    currentView = currentView.superview;
+    // A replacing presentation takes a provider's context view out of the
+    // hierarchy, so a host mounted meanwhile reaches the provider only
+    // through the context view's owner.
+    currentView = [currentView isKindOfClass:RNSContainedModalPresentationContextView.class]
+        ? static_cast<RNSContainedModalPresentationContextView *>(currentView).wrapperView
+        : currentView.superview;
   }
   return nil;
 }
