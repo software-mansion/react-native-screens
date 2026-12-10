@@ -9,7 +9,6 @@ import type {
 } from 'react-native';
 
 type InsetType = 'all' | 'system' | 'interface';
-type Mode = 'padding' | 'margin';
 type EdgeMode = 'off' | 'additive' | 'maximum';
 
 export interface NativeProps extends ViewProps {
@@ -21,7 +20,6 @@ export interface NativeProps extends ViewProps {
         end?: CT.WithDefault<EdgeMode, 'off'>;
       }>
     | undefined;
-  mode?: CT.WithDefault<Mode, 'padding'>;
   // Android-only
   insetType?: CT.WithDefault<InsetType, 'all'>;
 }

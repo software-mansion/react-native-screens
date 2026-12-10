@@ -63,13 +63,12 @@ function ScrollScreen() {
   }, [safeAreaAdjustment, setRouteOptions, routeKey]);
 
   return (
-    // SafeAreaView applies the top inset as a margin, so the area above
-    // the yellow background is the inset it currently applies.
-    <SafeAreaView
-      mode="margin"
-      edges={{ top: 'additive' }}
-      style={styles.safeArea}>
-      <ScrollView contentInsetAdjustmentBehavior="never">
+    // SafeAreaView pads its top by the inset, so the area above the yellow
+    // scroll view is the inset it currently applies.
+    <SafeAreaView edges={{ top: 'additive' }}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="never"
+        style={styles.scrollView}>
         <SettingsPicker<StackHeaderSafeAreaAdjustmentIOS>
           label="safeAreaAdjustment"
           value={safeAreaAdjustment}
@@ -93,8 +92,7 @@ export default createScenario(
 );
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
+  scrollView: {
     backgroundColor: Colors.YellowLight100,
   },
   firstPicker: {

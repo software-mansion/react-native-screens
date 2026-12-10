@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-screens/experimental';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
@@ -22,15 +22,14 @@ const ROUTE_CONFIGS: StackRouteConfig[] = [
 function SafeAreaViewScreen() {
   return (
     <SafeAreaView
-      mode="margin"
       edges={{
         top: 'additive',
         bottom: 'additive',
         start: 'additive',
         end: 'additive',
-      }}
-      style={styles.safeArea}
-    />
+      }}>
+      <View style={styles.safeArea} />
+    </SafeAreaView>
   );
 }
 
