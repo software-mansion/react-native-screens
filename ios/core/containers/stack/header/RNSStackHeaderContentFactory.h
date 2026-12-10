@@ -38,11 +38,6 @@ NS_ASSUME_NONNULL_BEGIN
                  frameChangeDelegate:(id<RNSViewFrameChangeDelegate>)delegate;
 
 /**
- Returns the wrapper view that holds the custom view of `item`, or nil when the custom view is not wrapped.
- */
-+ (nullable UIView *)wrapperViewForHeaderItem:(id<RNSStackHeaderItemDataProviding>)item;
-
-/**
  Builds a bar spacer item that can be added to the list of leading or trailing items
  to add separation to the items. Prior to iOS 26 it could resize the space between
  item; on iOS 26 and above, it separates the default liquid glass bubble.

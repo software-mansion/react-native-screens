@@ -72,6 +72,7 @@
 
   __weak UIBarButtonItem *weakBarButtonItem = barButtonItem;
   __weak id<RNSStackHeaderItemDataProviding> weakItem = item;
+  __weak RNSStackHeaderIconData *weakIcon = icon;
   UIImage *syncImage = [RNSStackHeaderIconResolver resolveIcon:icon
                                                withImageLoader:imageLoader
                                           asyncCompletionBlock:^(UIImage *_Nullable image) {
@@ -79,7 +80,8 @@
                                               RNSLogW(@"[RNScreens] Attempt to set image on nil UIBarButtonItem");
                                               return;
                                             }
-                                            if (weakItem.icon != icon) {
+                                            RNSStackHeaderIconData *currentIcon = weakIcon;
+                                            if (currentIcon == nil || weakItem.icon != currentIcon) {
                                               return;
                                             }
                                             weakBarButtonItem.image = image;
@@ -109,12 +111,6 @@
   ]];
 
   return wrapperView;
-}
-
-+ (nullable UIView *)wrapperViewForHeaderItem:(id<RNSStackHeaderItemDataProviding>)item
-{
-  UIView *superview = item.customView.superview;
-  return [superview isKindOfClass:RNSStackHeaderItemWrapperView.class] ? superview : nil;
 }
 
 + (UIBarButtonItem *)spacerForHeaderSpacerItem:(id<RNSStackHeaderItemSpacerDataProviding>)spacer

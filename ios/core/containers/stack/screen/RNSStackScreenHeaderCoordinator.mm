@@ -35,6 +35,7 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   // Keyed by the child view of the header config, so that a child keeps its bar button item across rebuilds and an
   // unchanged item is not replaced (on iOS 26+ a replaced item fades out and in).
   NSMapTable<id, UIBarButtonItem *> *_Nonnull _barButtonItemsByChild;
+  BOOL _needsItemFrameReport;
 }
 
 - (instancetype)initWithScreenController:(RNSStackScreenController *)controller
@@ -136,8 +137,8 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
     }
   }
 
-  // Dropped here, not on unmount: rebuilds run once the mounting transaction is applied, and an item that is only moved
-  // is unmounted and mounted again in one transaction.
+  // Filtering is intentionally skipped on item unmount: React moves an item by unmounting and mounting it in one
+  // transaction, which would drop its state.
   _trackerRegistry = [_trackerRegistry filterTrackersForItemIds:presentItemIds];
 
   [self applyConfigPropertiesForController:controller];
@@ -215,7 +216,7 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
 
   // A label that changed its width moves the other items.
-  [self reportItemFrames];
+  _needsItemFrameReport = YES;
   return YES;
 }
 
@@ -525,35 +526,32 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   navItem.leftItemsSupplementBackButton = YES;
 #endif // !TARGET_OS_TV
 
-  // Setting the same items again would animate them for nothing.
-  BOOL didChangeItems = NO;
   if (![navItem.leftBarButtonItems ?: @[] isEqualToArray:_leadingBarButtonItems]) {
     [navItem setLeftBarButtonItems:[_leadingBarButtonItems copy] animated:YES];
-    didChangeItems = YES;
+    _needsItemFrameReport = YES;
   }
   if (![navItem.rightBarButtonItems ?: @[] isEqualToArray:_trailingBarButtonItems]) {
     [navItem setRightBarButtonItems:[_trailingBarButtonItems copy] animated:YES];
-    didChangeItems = YES;
+    _needsItemFrameReport = YES;
   }
 
   if (navItem.titleView != titleView) {
     navItem.titleView = titleView;
+    _needsItemFrameReport = YES;
   }
 
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
   if (@available(iOS 26.0, *)) {
     if (navItem.subtitleView != subtitleView) {
       navItem.subtitleView = subtitleView;
+      _needsItemFrameReport = YES;
     }
     if (navItem.largeSubtitleView != largeSubtitleView) {
       navItem.largeSubtitleView = largeSubtitleView;
+      _needsItemFrameReport = YES;
     }
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
-
-  if (didChangeItems) {
-    [self reportItemFrames];
-  }
 }
 
 /**
@@ -572,18 +570,18 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
  */
 - (UIView *)wrappedViewForItem:(id<RNSStackHeaderItemDataProviding>)item reusingView:(nullable UIView *)currentView
 {
-  if (currentView != nil && [RNSStackHeaderContentFactory wrapperViewForHeaderItem:item] == currentView) {
+  if (currentView != nil && item.customView.superview == currentView) {
     return currentView;
   }
   return [RNSStackHeaderContentFactory wrappedViewForHeaderItem:item frameChangeDelegate:_frameChangeDelegate];
 }
 
-/**
- A custom view reports its frame when its wrapper is laid out. UIKit moves a kept item without laying the wrapper
- out, so the frames are reported here once the navigation bar is laid out with the new items.
- */
-- (void)reportItemFrames
+- (void)reportItemFramesIfNeeded
 {
+  if (!_needsItemFrameReport) {
+    return;
+  }
+  _needsItemFrameReport = NO;
   RNSStackNavigationController *navController = [self getNavigationController];
   if (navController == nil || navController.topViewController != _screenController) {
     return;

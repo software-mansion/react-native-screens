@@ -44,8 +44,6 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   RNSStackHeaderConfigShadowStateProxy *_Nonnull _shadowStateProxy;
   RNSStackHeaderConfigEventEmitter *_Nonnull _reactEventEmitter;
   NSMutableArray<id> *_children;
-  // Rebuilds wait for the end of the mounting transaction, so that the navigation bar never shows a state from the
-  // middle of it, e.g. an item that is moved and therefore unmounted and mounted again.
   BOOL _needsRebuild;
   // Children unmounted in the current mounting transaction. React moves a child by unmounting and mounting it again.
   NSMutableSet<UIView *> *_childrenUnmountedInTransaction;
@@ -58,6 +56,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
     _props = defaultProps;
     _children = [NSMutableArray new];
     _childrenUnmountedInTransaction = [NSMutableSet new];
+    _needsRebuild = NO;
     _shadowStateProxy = [[RNSStackHeaderConfigShadowStateProxy alloc] initWithHeaderConfigView:self];
     _reactEventEmitter = [RNSStackHeaderConfigEventEmitter new];
     _imageLoader = [RNSImageLoader new];
@@ -118,10 +117,16 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 {
   if (self.window != nil) {
     [[self requireNavigationController] setNavigationBarFrameChangeDelegate:self];
-    _needsRebuild = NO;
-    [self.headerCoordinator rebuild];
+    [self rebuildHeader];
   }
   [super didMoveToWindow];
+}
+
+- (void)rebuildHeader
+{
+  _needsRebuild = NO;
+  [self.headerCoordinator rebuild];
+  [self.headerCoordinator reportItemFramesIfNeeded];
 }
 
 #pragma mark - Child mounting
@@ -171,8 +176,9 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 {
   [_childrenUnmountedInTransaction removeAllObjects];
   if (_needsRebuild) {
-    _needsRebuild = NO;
-    [self.headerCoordinator rebuild];
+    [self rebuildHeader];
+  } else {
+    [self.headerCoordinator reportItemFramesIfNeeded];
   }
 }
 
@@ -182,7 +188,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 {
   if (itemId == nil) {
     RCTLogWarn(@"[RNScreens] headerItemDidInvalidateWithId called with nil id, will run full header rebuild");
-    [self.headerCoordinator rebuild];
+    [self rebuildHeader];
     return;
   }
   if (![self.headerCoordinator updateItemWithId:itemId]) {
@@ -194,7 +200,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 {
   if (itemId == nil) {
     RCTLogWarn(@"[RNScreens] headerItemMenuDidChangeWithId called with nil id, will run full header rebuild");
-    [self.headerCoordinator rebuild];
+    [self rebuildHeader];
     return;
   }
   [self.headerCoordinator resetTrackerForItemWithId:itemId];
@@ -209,7 +215,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   if (itemId == nil) {
     RCTLogWarn(
         @"[RNScreens] headerItemMenuDidUpdateFromCommandWithId called with nil id, will run full header rebuild");
-    [self.headerCoordinator rebuild];
+    [self rebuildHeader];
     return;
   }
   [self.headerCoordinator reapplyMenuForItemWithId:itemId];

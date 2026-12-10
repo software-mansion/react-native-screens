@@ -27,12 +27,12 @@ keep reacting to touches where they are drawn after every such change.
 ## Note
 
 - Wait for every animation to finish before the next tap.
-- Flash: an item disappears and fades back in.
 - Blur: an item goes out of focus for a moment and stays visible. iOS blurs the
   items next to an item that is added, removed or moved; this is not a flash.
 - Header items are placed from the right: Item 1 is the rightmost one.
-- A custom item is purple until it is pressed and blue while a finger is on it.
-  After a press held for 1 second it is yellow.
+- To press a custom item: put the finger on it, move the finger inside the item
+  for 1 second, then lift the finger. A custom item is purple until it is
+  pressed and blue while a finger is on it. After a press it is yellow.
 
 ## Steps
 
@@ -73,7 +73,8 @@ keep reacting to touches where they are drawn after every such change.
 
 6. Tap the toast, then toggle "Custom view" of Item 1 on.
 
-   - [ ] Item 1 is a purple square.
+   - [ ] Item 1 is a purple square. It shrinks into the square without first
+         getting wider.
    - [ ] "Foo 2" moves next to the square and does not flash.
 
 7. Set "Title" of Item 1 to `foo`.
@@ -88,19 +89,17 @@ keep reacting to touches where they are drawn after every such change.
 
    - [ ] "Foo 3" appears to the left of "Foo 2".
    - [ ] The purple square does not flash and does not blur.
-   - [ ] "Foo 2" blurs while "Foo 3" appears and does not flash (see Note).
+   - [ ] "Foo 2" blurs while "Foo 3" appears and does not flash.
 
 2. Tap "Remove Item 3".
 
    - [ ] "Foo 3" disappears.
    - [ ] The purple square does not flash and does not blur.
+   - [ ] "Foo 2" blurs while "Foo 3" disappears and does not flash.
 
 ---
 
 ### Custom items after layout changes
-
-To press an item: put the finger on it, move the finger inside the item for 1
-second, then lift the finger.
 
 1. Press the purple square.
 

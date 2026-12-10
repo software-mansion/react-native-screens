@@ -48,6 +48,12 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (void)invalidateSpacer:(id<RNSStackHeaderItemSpacerDataProviding>)spacer;
 
+/**
+ * Reports the frames of the custom items if the items changed since the last report. Call it once per mounting
+ * transaction.
+ */
+- (void)reportItemFramesIfNeeded;
+
 - (void)reapplyMenuForItemWithId:(nullable NSString *)itemId;
 
 - (void)resetTrackerForItemWithId:(nullable NSString *)itemId;
