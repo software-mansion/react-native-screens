@@ -104,8 +104,20 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * Stores a request to evaluate in the next `commitTransaction`, after the children of the same transaction are
  * mounted. Replaces a request that hasn't been evaluated yet.
+ *
+ * An accepted request the stack can't apply cleanly yet, e.g. during a running transition, waits and is evaluated again
+ * when it is applied. The next request drops it, whether that one is accepted or rejected.
  */
 - (void)submitNavigationStateUpdateRequest:(RNSStackNavigationStateUpdateRequest *)request;
+
+/**
+ * Whether an accepted request waits until the stack can apply it. While one waits, a back swipe doesn't start.
+ *
+ * A parent container can't flush a waiting request before it shows the stack (e.g. a split view installing a column):
+ * a request never waits for a window, as the stack applies it right away off a window, and one that waits for a
+ * running transition can only be applied when that transition ends.
+ */
+@property (nonatomic, readonly) BOOL hasWaitingNavigationStateUpdateRequest;
 
 /**
  * Whether a request of `origin` based on `baseProvenance` is stale, i.e. a transition of an origin other than `origin`

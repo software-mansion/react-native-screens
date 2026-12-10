@@ -1,14 +1,15 @@
 #import "RNSStackPopGestureRecognizerDelegate.h"
+#import "RNSStackNavigationController.h"
 
 #if !TARGET_OS_TV
 
 static BOOL RNSPanWaitsForEdgeSwipe(UIGestureRecognizer *otherGestureRecognizer, UIView *containerView);
 
 @implementation RNSStackPopGestureRecognizerDelegate {
-  __weak UINavigationController *_navigationController;
+  __weak RNSStackNavigationController *_navigationController;
 }
 
-- (instancetype)initWithNavigationController:(UINavigationController *)navigationController
+- (instancetype)initWithNavigationController:(RNSStackNavigationController *)navigationController
 {
   if (self = [super init]) {
     _navigationController = navigationController;
@@ -22,7 +23,8 @@ static BOOL RNSPanWaitsForEdgeSwipe(UIGestureRecognizer *otherGestureRecognizer,
   // UIKit queues behind its running transition makes the model differ from the stack the recognizer would pop.
   // Unlike UIKit's own delegate, allows a swipe while the navigation bar is hidden, which it is on every screen
   // without a header.
-  return _navigationController.viewControllers.count > 1;
+  RNSStackNavigationController *navigationController = _navigationController;
+  return navigationController.viewControllers.count > 1 && !navigationController.hasWaitingNavigationStateUpdateRequest;
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
@@ -31,7 +33,7 @@ static BOOL RNSPanWaitsForEdgeSwipe(UIGestureRecognizer *otherGestureRecognizer,
   // UIKit's own delegate gives the edge swipe priority over pans in the content; the priority is private and lost
   // with any other delegate (observed UIKit behaviour, not documented by Apple; matched on 18.6, 26.5 and 27.2).
   // The content pop recognizer needs no rule: it already loses to horizontal scroll views.
-  UINavigationController *navigationController = _navigationController;
+  RNSStackNavigationController *navigationController = _navigationController;
   return gestureRecognizer == navigationController.interactivePopGestureRecognizer &&
       RNSPanWaitsForEdgeSwipe(otherGestureRecognizer, navigationController.view);
 }
