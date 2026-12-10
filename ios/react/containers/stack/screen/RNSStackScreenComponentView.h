@@ -2,6 +2,7 @@
 
 #import "RNSReactBaseView.h"
 #import "RNSSafeAreaProviding.h"
+#import "RNSStackScreenController.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -22,6 +23,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface RNSStackScreenComponentView ()
 
 @property (nonatomic, strong, readonly, nullable) NSString *screenKey;
+@property (nonatomic, readonly) RNSStackReplaceAnimation replaceAnimation;
 
 @end
 

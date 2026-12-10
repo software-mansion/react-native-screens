@@ -12,6 +12,7 @@
 #import "RNSHeaderItemSpacerPlacement.h"
 #import "RNSHeaderItemVisibilityPriority.h"
 #import "RNSStackNavigationState.h"
+#import "RNSStackScreenController.h"
 
 namespace rnscreens::conversion {
 
@@ -28,6 +29,10 @@ RNSOnNavStateChangedActionOriginFromRNSStackActionOrigin(
 react::RNSStackHostEventEmitter::OnNavStateRequestRejectedRejectionReason
 RNSOnNavStateRequestRejectedRejectionReasonFromRNSStackNavigationStateRejectionReason(
     RNSStackNavigationStateRejectionReason reason);
+
+RNSStackReplaceAnimation
+RNSStackReplaceAnimationFromReactRNSStackScreenReplaceAnimation(
+    react::RNSStackScreenReplaceAnimation replaceAnimation);
 
 RNSHeaderItemPlacement
 RNSHeaderItemPlacementFromReactRNSStackHeaderItemIOSPlacement(
