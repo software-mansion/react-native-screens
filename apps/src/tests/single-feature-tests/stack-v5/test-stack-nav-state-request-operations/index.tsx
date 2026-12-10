@@ -275,7 +275,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   text: {
-    color: 'gray',
+    color: Colors.text,
+    fontWeight: '600',
   },
   log: {
     fontFamily: 'Courier',
