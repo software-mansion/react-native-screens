@@ -36,6 +36,7 @@ type ScenarioContextPayload = {
   log: string[];
   request: (label: string, stack: string[]) => void;
   requestChain: (chain: ChainedOperations) => void;
+  requestLater: (operation: DelayedOperation) => void;
 };
 
 const ScenarioContext = React.createContext<ScenarioContextPayload | null>(
@@ -174,9 +175,33 @@ const CHAINED_OPERATIONS: ChainedOperations[] = [
   },
 ];
 
+const DELAYED_REQUEST_SECONDS = 3;
+
+type DelayedOperation = {
+  title: string;
+  // Target of the request, computed when it is sent, or `null` if it does not
+  // apply then.
+  target: (stack: string[]) => string[] | null;
+};
+
+const DELAYED_OPERATIONS: DelayedOperation[] = [
+  { title: 'Push 1', target: pushOne },
+  {
+    title: 'Pop 1',
+    target: stack => (stack.length > 1 ? stack.slice(0, -1) : null),
+  },
+  { title: 'Request the current stack', target: stack => stack },
+];
+
 function ControlPanel({ screenKey }: { screenKey: string }) {
-  const { confirmedState, retiringKeys, log, request, requestChain } =
-    useScenarioContext();
+  const {
+    confirmedState,
+    retiringKeys,
+    log,
+    request,
+    requestChain,
+    requestLater,
+  } = useScenarioContext();
   const stack = confirmedState?.stack ?? [];
 
   return (
@@ -222,6 +247,17 @@ function ControlPanel({ screenKey }: { screenKey: string }) {
           />
         );
       })}
+
+      <Text style={styles.subheading}>
+        In {DELAYED_REQUEST_SECONDS} s (start a back swipe meanwhile)
+      </Text>
+      {DELAYED_OPERATIONS.map(operation => (
+        <Button
+          key={operation.title}
+          title={`${operation.title} in ${DELAYED_REQUEST_SECONDS} s`}
+          onPress={() => requestLater(operation)}
+        />
+      ))}
 
       <Text style={styles.subheading}>Events (newest first)</Text>
       {log.map((entry, index) => (
@@ -285,6 +321,37 @@ function TestStackNavStateRequestOperations() {
     [confirmedState, request],
   );
 
+  // The latest confirmed state, for requests sent from a timer.
+  const confirmedStateRef = useRef<ConfirmedState | null>(null);
+
+  const requestLater = useCallback(
+    (operation: DelayedOperation) => {
+      appendLog(
+        `${operation.title} in ${DELAYED_REQUEST_SECONDS} s: start a back swipe`,
+      );
+      setTimeout(() => {
+        const state = confirmedStateRef.current;
+        const stack = state ? operation.target(state.stack) : null;
+        if (state === null || stack === null) {
+          appendLog(`${operation.title}: not possible now`);
+          return;
+        }
+        const requestId = nextRequestIdRef.current++;
+        appendLog(
+          `request ${requestId} (${operation.title}, delayed): [${stack.join(
+            ', ',
+          )}], base ${state.provenance}`,
+        );
+        setNavStateRequest({
+          requestId,
+          stack,
+          baseProvenance: state.provenance,
+        });
+      }, DELAYED_REQUEST_SECONDS * 1000);
+    },
+    [appendLog],
+  );
+
   const onNavStateChanged = useCallback(
     ({ nativeEvent }: NativeSyntheticEvent<StackNavStateChangedEvent>) => {
       appendLog(
@@ -296,6 +363,10 @@ function TestStackNavStateRequestOperations() {
         key => !nativeEvent.stack.includes(key),
       );
       confirmedStackRef.current = nativeEvent.stack;
+      confirmedStateRef.current = {
+        stack: nativeEvent.stack,
+        provenance: nativeEvent.provenance,
+      };
       setRetiringKeys(previous => [...previous, ...removedKeys]);
       setConfirmedState({
         stack: nativeEvent.stack,
@@ -355,6 +426,7 @@ function TestStackNavStateRequestOperations() {
     log,
     request,
     requestChain,
+    requestLater,
   };
 
   return (
