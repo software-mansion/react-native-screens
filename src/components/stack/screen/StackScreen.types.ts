@@ -85,6 +85,17 @@ export type StackScreenProps = {
    * @platform android, ios
    */
   screenKey: string;
+  /**
+   * Id that a `SafeAreaView` inside the screen can pass as `providerId` to get its
+   * insets from the screen.
+   *
+   * @remarks
+   * The id cannot be changed after the screen is mounted. A later change is ignored,
+   * with a warning in development.
+   *
+   * @platform android, ios
+   */
+  safeAreaProviderId?: string | undefined;
 
   // Events
   /**

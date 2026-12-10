@@ -55,6 +55,7 @@ class SafeAreaView(
     private var needsInsetsUpdate = false
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
+    private var providerId: String? = null
     private var resolvedLayoutDirection = LAYOUT_DIRECTION_LTR
 
     private val isRtl: Boolean
@@ -274,6 +275,10 @@ class SafeAreaView(
         // update is eventually executed.
         needsInsetsUpdate = true
         notifyInterfaceInsetsChangeListeners()
+    }
+
+    fun setProviderId(providerId: String?) {
+        this.providerId = providerId?.takeIf { it.isNotEmpty() }
     }
 
     override fun onPreDraw(): Boolean {

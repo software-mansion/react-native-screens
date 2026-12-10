@@ -86,6 +86,7 @@ export interface NativeProps extends ViewProps {
   // Codegen does not currently support non-optional enum.
   activityMode?: CT.WithDefault<ActivityMode, 'detached'>;
   screenKey: string;
+  safeAreaProviderId?: string | undefined;
 
   // Events
 
