@@ -26,9 +26,10 @@ export interface SplitColumnProps extends ViewProps {
    * Set it when there is a view between the column and the `Stack.Host`, or
    * another child next to the host. Without the prop such a `Stack.Host` logs
    * an error when it is mounted and is nested in the column in the same way.
-   * A child added next to an integrated `Stack.Host` later is not supported.
-   * A stack rendered inside `Tabs`, a sheet or a contained modal is never
-   * integrated, so it does not need the prop.
+   * A child added next to an integrated `Stack.Host` later is not supported
+   * and triggers an assertion in debug builds. A stack rendered inside `Tabs`,
+   * a sheet or a contained modal is never integrated, so it does not need the
+   * prop.
    *
    * The value is read when the column is mounted. Changing it later has no
    * effect.
