@@ -3,18 +3,13 @@
 #import "RNSLog.h"
 #import "RNSStackScreenController.h"
 
-@implementation RNSStackNavigationStateManager {
-  /// Provenance of the state created by the last transition of an origin other than JS, or
-  /// `RNSStackNavigationStateInitialProvenance` if there has been none.
-  int _lastNonJsTransitionProvenance;
-}
+@implementation RNSStackNavigationStateManager
 
 - (instancetype)init
 {
   if (self = [super init]) {
     _stack = @[];
     _navigationState = nil;
-    _lastNonJsTransitionProvenance = RNSStackNavigationStateInitialProvenance;
   }
   return self;
 }
@@ -29,18 +24,10 @@
 
   _stack = stack;
   _navigationState = [RNSStackNavigationState stateWithStack:[self screenKeysOfStack:stack] provenance:provenance];
-  if (origin != RNSStackActionOriginProgrammaticJs) {
-    _lastNonJsTransitionProvenance = provenance;
-  }
 
   [self dumpState];
 
   return [[RNSStackNavigationStateUpdateContext alloc] initWithNavState:_navigationState actionOrigin:origin];
-}
-
-- (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance
-{
-  return baseProvenance < _lastNonJsTransitionProvenance;
 }
 
 - (NSArray<NSString *> *)screenKeysOfStack:(NSArray<RNSStackScreenController *> *)stack

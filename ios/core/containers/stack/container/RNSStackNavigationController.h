@@ -76,15 +76,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, nonnull) RNSStackNavigationBarCoordinator *navigationBarCoordinator;
 
 /**
- * Whether a JS request based on `baseProvenance` is stale, i.e. a transition of an origin other than JS has happened
- * since the state with that provenance. A request based on `RNSStackNavigationStateInitialProvenance` is stale iff any
- * such transition has happened since the controller was created.
- *
- * Does not check whether `baseProvenance` is known to the controller.
- */
-- (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance;
-
-/**
  * Idempotent teardown. Releases the observers. Called by the host when its view is invalidated.
  */
 - (void)tearDown;
