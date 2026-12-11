@@ -105,15 +105,8 @@ export type StackScreenProps = {
    * Which animation a replace plays when this screen is the one replacing the
    * top of the stack.
    *
-   * @remarks
-   * A replace is a change in which the old top leaves the stack and the new
-   * top was not in it. With `'push'` the new top is pushed over the old one;
-   * with `'pop'` the old top is popped, revealing the new one under it.
-   *
-   * On iOS both are UIKit's own push and pop transitions.
-   *
    * @defaultValue `'pop'`
-   * @platform android, ios
+   * @platform android
    */
   replaceAnimation?: StackScreenReplaceAnimation | undefined;
 };
