@@ -4,7 +4,9 @@ package com.swmansion.rnscreens.react.views.safearea
 
 import android.annotation.SuppressLint
 import android.os.Build
+import android.util.Log
 import android.view.View
+import android.view.ViewParent
 import android.view.ViewTreeObserver
 import androidx.core.graphics.Insets
 import androidx.core.view.OnApplyWindowInsetsListener
@@ -34,6 +36,9 @@ class SafeAreaView(
     OnInterfaceInsetsChangeListener,
     SafeAreaProvider {
     private var provider = WeakReference<SafeAreaProvider>(null)
+
+    // Whether provider is the one that the ancestor with providerId gives that id to.
+    private var isProviderFoundById = false
     private var windowInsetsBoundary = WeakReference<View>(null)
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
@@ -42,6 +47,9 @@ class SafeAreaView(
 
     // Measured from the edges of the window.
     private var windowSystemInsets: EdgeInsets = EdgeInsets.ZERO
+
+    // What this view dispatches to its children: windowSystemInsets with 0 on the selected edges.
+    private var dispatchedSystemInsets: EdgeInsets = EdgeInsets.ZERO
 
     // The part of providerInterfaceInsets that overlaps this view.
     private var overlappingInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
@@ -55,6 +63,7 @@ class SafeAreaView(
     private var needsInsetsUpdate = false
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
+    private var providerId: String? = null
     private var resolvedLayoutDirection = LAYOUT_DIRECTION_LTR
 
     private val isRtl: Boolean
@@ -77,19 +86,32 @@ class SafeAreaView(
         // the prop setters cause no dispatch of the insets.
         requestApplyInsets()
 
-        windowInsetsBoundary = WeakReference(findAncestorWindowInsetsBoundary())
-
-        val newProvider = findAncestorSafeAreaProvider()
-        if (newProvider == null) {
-            super.onAttachedToWindow()
-            return
-        }
-
-        newProvider.addOnInterfaceInsetsChangeListener(this)
-        provider = WeakReference(newProvider)
-        providerInterfaceInsets = newProvider.getInterfaceInsets()
+        updateProvider()
 
         super.onAttachedToWindow()
+    }
+
+    private fun updateProvider() {
+        provider.get()?.removeOnInterfaceInsetsChangeListener(this)
+
+        val providerWithId = providerId?.let { findAncestorSafeAreaProvider(it) }
+        if (providerId != null && providerWithId == null) {
+            Log.e(
+                TAG,
+                "[RNScreens] SafeAreaView found no ancestor with the safeAreaProviderId \"$providerId\". " +
+                    "It gets its insets from the nearest provider.",
+            )
+        }
+        val newProvider = providerWithId ?: findAncestorSafeAreaProvider()
+
+        newProvider?.addOnInterfaceInsetsChangeListener(this)
+        provider = WeakReference(newProvider)
+        isProviderFoundById = providerWithId != null
+        providerInterfaceInsets = newProvider?.getInterfaceInsets() ?: EdgeInsets.ZERO
+
+        // The system insets of a provider found by id are measured from the boundary it is in.
+        val nearestPossibleBoundary = providerWithId as? ViewParent ?: parent
+        windowInsetsBoundary = WeakReference(findWindowInsetsBoundary(nearestPossibleBoundary))
     }
 
     override fun onDetachedFromWindow() {
@@ -135,6 +157,8 @@ class SafeAreaView(
             if (edges?.bottom ?: false) 0.0f else overlappingInterfaceInsets.bottom,
         )
     }
+
+    override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
 
     private fun notifyInterfaceInsetsChangeListeners() {
         val interfaceInsets = getInterfaceInsets()
@@ -186,6 +210,8 @@ class SafeAreaView(
             consumedInsets = consumedInsets.consumeDisplayCutout()
         }
 
+        dispatchedSystemInsets = EdgeInsets.fromSystemBarsAndDisplayCutout(consumedInsets)
+
         return consumedInsets
     }
 
@@ -216,21 +242,39 @@ class SafeAreaView(
         }
     }
 
-    private fun readSafeAreaGeometry() =
-        SafeAreaGeometry(
-            providerInterfaceInsets,
-            windowSystemInsets,
-            positionInProvider = (provider.get() as? View)?.let { positionIn(it) },
-            positionInBoundary = windowInsetsBoundary.get()?.let { positionIn(it) },
-            positionInRoot = positionIn(rootView),
-        )
+    private fun readSafeAreaGeometry(): SafeAreaGeometry {
+        val provider = provider.get()
+        val providerView = provider as? View
+        val positionInProvider = providerView?.let { positionIn(it) }
+        val boundary = windowInsetsBoundary.get()
 
-    private fun findAncestorWindowInsetsBoundary(): View? {
-        var ancestor = parent
-        while (ancestor != null && ancestor !is WindowInsetsBoundary) {
-            ancestor = ancestor.parent
+        if (provider == null || !isProviderFoundById) {
+            return SafeAreaGeometry.Nearest(
+                providerInterfaceInsets,
+                windowSystemInsets,
+                positionInProvider = positionInProvider,
+                positionInBoundary = boundary?.let { positionIn(it) },
+                positionInRoot = positionIn(rootView),
+            )
         }
-        return ancestor as? View
+
+        return SafeAreaGeometry.Named(
+            providerInterfaceInsets,
+            // The views between this one and the provider can consume a part of the insets that
+            // the dispatch brings to this view.
+            providerSystemInsets = provider.getDispatchedSystemInsets(),
+            positionInProvider = positionInProvider,
+            providerPositionInBoundary = boundary?.let { providerView?.positionIn(it) },
+            providerPositionInRoot = providerView?.positionIn(rootView),
+        )
+    }
+
+    private fun findWindowInsetsBoundary(start: ViewParent?): View? {
+        var current = start
+        while (current != null && current !is WindowInsetsBoundary) {
+            current = current.parent
+        }
+        return current as? View
     }
 
     private fun updateState(safeAreaInsets: EdgeInsets) {
@@ -274,6 +318,20 @@ class SafeAreaView(
         // update is eventually executed.
         needsInsetsUpdate = true
         notifyInterfaceInsetsChangeListeners()
+    }
+
+    fun setProviderId(providerId: String?) {
+        val newProviderId = providerId?.takeIf { it.isNotEmpty() }
+        if (newProviderId == this.providerId) {
+            return
+        }
+
+        this.providerId = newProviderId
+        if (isAttachedToWindow) {
+            updateProvider()
+            // Trigger a draw to recalculate insets.
+            invalidate()
+        }
     }
 
     override fun onPreDraw(): Boolean {

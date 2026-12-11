@@ -103,6 +103,17 @@ export interface TabsScreenPropsBase {
    */
   screenKey: string;
   /**
+   * Id that a `SafeAreaView` inside the screen can pass as `providerId` to get its
+   * insets from the screen.
+   *
+   * @remarks
+   * The id cannot be changed after the screen is mounted. A later change is ignored,
+   * with a warning in development.
+   *
+   * @platform android, ios
+   */
+  safeAreaProviderId?: string | undefined;
+  /**
    * When set to `true`, prevents native tab selection for this screen.
    *
    * @defaultValue `false`

@@ -8,12 +8,14 @@ import type {
 } from './StackScreen.types';
 import { useRenderDebugInfo } from '../../../private';
 import SplitColumnMarkerContext from '../../split/SplitColumnMarkerContext';
+import { useSafeAreaProviderId } from '../../safe-area/useSafeAreaProviderId';
 
 function StackScreen({
   children,
   // Control
   activityMode,
   screenKey,
+  safeAreaProviderId,
   // Events
   onWillAppear,
   onWillDisappear,
@@ -48,6 +50,8 @@ function StackScreen({
   const isSplitColumnContent =
     React.useContext(SplitColumnMarkerContext) && Platform.OS === 'ios';
 
+  const initialSafeAreaProviderId = useSafeAreaProviderId(safeAreaProviderId);
+
   return (
     <StackScreenNativeComponent
       // @ts-ignore - debug only
@@ -56,6 +60,7 @@ function StackScreen({
       // Control
       activityMode={activityMode}
       screenKey={screenKey}
+      safeAreaProviderId={initialSafeAreaProviderId}
       // Events
       onWillAppear={onWillAppear}
       onDidAppear={onDidAppear}

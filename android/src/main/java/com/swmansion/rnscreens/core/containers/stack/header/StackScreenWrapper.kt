@@ -5,6 +5,7 @@ import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.WindowInsets
 import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -52,6 +53,8 @@ internal class StackScreenWrapper(
     private var interfaceInsets = EdgeInsets.ZERO
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
+    private var dispatchedSystemInsets = EdgeInsets.ZERO
+
     // The scroll view whose insets this view set. It gets 0 when it is no longer the content
     // scroll view, or when the screen turns the insets off.
     private var scrollViewWithInsets = WeakReference<ViewGroup>(null)
@@ -86,6 +89,14 @@ internal class StackScreenWrapper(
     }
 
     override fun getInterfaceInsets(): EdgeInsets = interfaceInsets
+
+    override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
+
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        dispatchedSystemInsets =
+            EdgeInsets.fromSystemBarsAndDisplayCutout(WindowInsetsCompat.toWindowInsetsCompat(insets, this))
+        return super.dispatchApplyWindowInsets(insets)
+    }
 
     // The app bar and the position of the stack in the ancestor provider can change without
     // a change of this view's frame, so the insets are calculated before each draw.

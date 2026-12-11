@@ -8,6 +8,7 @@ import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.scroll.ReactScrollView
 import com.swmansion.rnscreens.core.common.FragmentProviding
 import com.swmansion.rnscreens.core.common.event.ViewAppearanceEventEmitter
+import com.swmansion.rnscreens.core.common.safearea.SafeAreaProviderIdentifying
 import com.swmansion.rnscreens.core.containers.common.Container
 import com.swmansion.rnscreens.core.containers.common.ContainerItem
 import com.swmansion.rnscreens.core.containers.common.ContainerItemSupport
@@ -32,6 +33,7 @@ internal class StackScreen(
 ) : ViewGroup(reactContext),
     FragmentProviding,
     ScrollViewSeeking,
+    SafeAreaProviderIdentifying,
     StackContainerItem {
     enum class ActivityMode {
         DETACHED,
@@ -83,6 +85,8 @@ internal class StackScreen(
             ) { "[RNScreens] StackScreen [$id] can't change its screenKey from $field to $value." }
             field = value
         }
+
+    override var safeAreaProviderId: String? = null
 
     // region Shadow State synchronization
 

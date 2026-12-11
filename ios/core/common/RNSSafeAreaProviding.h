@@ -27,4 +27,12 @@
  */
 - (void)dispatchSafeAreaDidChangeNotification;
 
+@optional
+
+/**
+ @brief The id that a view inside this provider can name to get its insets from this provider and not from the
+ nearest one.
+ */
+@property (nonatomic, readonly, nullable) NSString *safeAreaProviderId;
+
 @end

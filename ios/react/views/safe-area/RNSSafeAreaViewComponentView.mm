@@ -10,7 +10,17 @@
 #import <react/renderer/components/rnscreens/RNSSafeAreaViewComponentDescriptor.h>
 #import <react/renderer/components/rnscreens/RNSSafeAreaViewState.h>
 
+#import <React/RCTConversions.h>
+#import <React/RCTLog.h>
+
 namespace react = facebook::react;
+
+// The part of an inset of an ancestor that overlaps a view. `distance` is the distance from that edge of
+// the ancestor to the same edge of the view.
+static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
+{
+  return MAX(0, MIN(inset, inset - distance));
+}
 
 #pragma mark - View implementation
 
@@ -18,7 +28,10 @@ namespace react = facebook::react;
   facebook::react::RNSSafeAreaViewShadowNode::ConcreteState::Shared _state;
   UIEdgeInsets _currentSafeAreaInsets;
   UIEdgeInsets _lastDispatchedSafeAreaInsets;
+  NSString *_Nullable _providerId;
   __weak UIView<RNSSafeAreaProviding> *_Nullable _providerView;
+  // Whether _providerView is the ancestor that _providerId names.
+  BOOL _isProviderFoundById;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame
@@ -37,13 +50,34 @@ namespace react = facebook::react;
 
 - (void)didMoveToWindow
 {
-  UIView *previousProviderView = _providerView;
+  [self updateProviderView];
 
   if (self.window != nil) {
-    _providerView = [self findNearestAncestorProvider];
     [self setNeedsLayout];
-  } else {
-    _providerView = nil;
+  }
+}
+
+- (void)updateProviderView
+{
+  UIView *previousProviderView = _providerView;
+
+  _providerView = nil;
+  _isProviderFoundById = NO;
+
+  if (self.window != nil) {
+    if (_providerId != nil) {
+      _providerView = [self findAncestorProviderWithId:_providerId];
+      _isProviderFoundById = _providerView != nil;
+
+      if (!_isProviderFoundById) {
+        RCTLogError(
+            @"[RNScreens] SafeAreaView found no ancestor with the safeAreaProviderId \"%@\". It gets its insets from the nearest provider.",
+            _providerId);
+      }
+    }
+    if (_providerView == nil) {
+      _providerView = [self findNearestAncestorProvider];
+    }
   }
 
   if (previousProviderView != _providerView) {
@@ -65,6 +99,22 @@ namespace react = facebook::react;
   while (current != nil) {
     if ([current respondsToSelector:@selector(providerSafeAreaInsets)]) {
       return static_cast<UIView<RNSSafeAreaProviding> *>(current);
+    }
+    current = current.superview;
+  }
+  return nil;
+}
+
+- (UIView<RNSSafeAreaProviding> *_Nullable)findAncestorProviderWithId:(NSString *)providerId
+{
+  UIView *current = self.superview;
+  while (current != nil) {
+    if ([current respondsToSelector:@selector(providerSafeAreaInsets)] &&
+        [current respondsToSelector:@selector(safeAreaProviderId)]) {
+      auto provider = static_cast<UIView<RNSSafeAreaProviding> *>(current);
+      if ([providerId isEqualToString:provider.safeAreaProviderId]) {
+        return provider;
+      }
     }
     current = current.superview;
   }
@@ -96,7 +146,9 @@ namespace react = facebook::react;
     return;
   }
 
-  const UIEdgeInsets safeAreaInsets = self.safeAreaInsets;
+  UIView<RNSSafeAreaProviding> *providerWithId = _isProviderFoundById ? _providerView : nil;
+  const UIEdgeInsets safeAreaInsets =
+      providerWithId != nil ? [self safeAreaInsetsOfProviderOverlappingSelf:providerWithId] : self.safeAreaInsets;
 
   if (UIEdgeInsetsEqualToEdgeInsets(safeAreaInsets, _currentSafeAreaInsets)) {
     return;
@@ -105,6 +157,36 @@ namespace react = facebook::react;
   _currentSafeAreaInsets = safeAreaInsets;
   [self updateState];
   [self dispatchSafeAreaDidChangeNotificationIfNeeded];
+}
+
+// The part of the insets of `provider` that overlaps this view.
+- (UIEdgeInsets)safeAreaInsetsOfProviderOverlappingSelf:(UIView<RNSSafeAreaProviding> *)provider
+{
+  CGRect frameInProvider = [self convertRect:self.bounds toView:provider];
+
+  // As in `safeAreaInsets`, a scroll view counts with its content at the start, not at the current offset.
+  for (UIView *ancestor = self.superview; ancestor != nil && ancestor != provider; ancestor = ancestor.superview) {
+    if (![ancestor isKindOfClass:UIScrollView.class]) {
+      continue;
+    }
+    auto scrollView = static_cast<UIScrollView *>(ancestor);
+    const UIEdgeInsets contentInset = scrollView.adjustedContentInset;
+    const CGPoint startOffset = CGPointMake(-contentInset.left, -contentInset.top);
+    const CGPoint currentOffsetInProvider = [scrollView convertPoint:scrollView.contentOffset toView:provider];
+    const CGPoint startOffsetInProvider = [scrollView convertPoint:startOffset toView:provider];
+    frameInProvider = CGRectOffset(frameInProvider,
+                                   currentOffsetInProvider.x - startOffsetInProvider.x,
+                                   currentOffsetInProvider.y - startOffsetInProvider.y);
+  }
+
+  const UIEdgeInsets providerInsets = [provider providerSafeAreaInsets];
+  const CGRect providerBounds = provider.bounds;
+
+  return UIEdgeInsetsMake(
+      RNSOverlappingInset(providerInsets.top, CGRectGetMinY(frameInProvider) - CGRectGetMinY(providerBounds)),
+      RNSOverlappingInset(providerInsets.left, CGRectGetMinX(frameInProvider) - CGRectGetMinX(providerBounds)),
+      RNSOverlappingInset(providerInsets.bottom, CGRectGetMaxY(providerBounds) - CGRectGetMaxY(frameInProvider)),
+      RNSOverlappingInset(providerInsets.right, CGRectGetMaxX(providerBounds) - CGRectGetMaxX(frameInProvider)));
 }
 
 - (void)updateState
@@ -180,6 +262,20 @@ namespace react = facebook::react;
   _state = std::static_pointer_cast<RNSSafeAreaViewShadowNode::ConcreteState const>(state);
 }
 
+- (void)updateProps:(const react::Props::Shared &)props oldProps:(const react::Props::Shared &)oldProps
+{
+  const auto &oldComponentProps = *std::static_pointer_cast<const react::RNSSafeAreaViewProps>(_props);
+  const auto &newComponentProps = *std::static_pointer_cast<const react::RNSSafeAreaViewProps>(props);
+
+  if (oldComponentProps.providerId != newComponentProps.providerId) {
+    _providerId = RCTNSStringFromStringNilIfEmpty(newComponentProps.providerId);
+    [self updateProviderView];
+    [self setNeedsLayout];
+  }
+
+  [super updateProps:props oldProps:oldProps];
+}
+
 - (void)updateLayoutMetrics:(const react::LayoutMetrics &)layoutMetrics
            oldLayoutMetrics:(const react::LayoutMetrics &)oldLayoutMetrics
 {
@@ -210,6 +306,7 @@ namespace react = facebook::react;
   [NSNotificationCenter.defaultCenter removeObserver:self];
   _state.reset();
   _providerView = nil;
+  _isProviderFoundById = NO;
   _currentSafeAreaInsets = UIEdgeInsetsZero;
   _lastDispatchedSafeAreaInsets = UIEdgeInsetsZero;
 }

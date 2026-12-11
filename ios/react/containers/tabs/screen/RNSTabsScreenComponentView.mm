@@ -45,6 +45,8 @@ namespace react = facebook::react;
   BOOL _needsScrollViewBehaviorOverride;
 }
 
+@synthesize safeAreaProviderId = _safeAreaProviderId;
+
 - (instancetype)initWithFrame:(CGRect)frame
 {
   if (self = [super initWithFrame:frame]) {
@@ -247,6 +249,10 @@ RNS_IGNORE_SUPER_CALL_END
   if (newComponentProps.screenKey != oldComponentProps.screenKey) {
     RCTAssert(!newComponentProps.screenKey.empty(), @"[RNScreens] screenKey must not be empty!");
     _screenKey = RCTNSStringFromString(newComponentProps.screenKey);
+  }
+
+  if (newComponentProps.safeAreaProviderId != oldComponentProps.safeAreaProviderId) {
+    _safeAreaProviderId = RCTNSStringFromStringNilIfEmpty(newComponentProps.safeAreaProviderId);
   }
 
   if (newComponentProps.badgeValue != oldComponentProps.badgeValue) {

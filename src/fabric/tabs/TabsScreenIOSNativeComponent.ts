@@ -126,6 +126,7 @@ export interface NativeProps extends ViewProps {
 
   // Control
   screenKey: string;
+  safeAreaProviderId?: string | undefined;
   preventNativeSelection?: CT.WithDefault<boolean, false>;
 
   // General

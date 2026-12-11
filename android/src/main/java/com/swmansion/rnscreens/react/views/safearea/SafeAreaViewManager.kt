@@ -33,6 +33,13 @@ class SafeAreaViewManager :
         }
     }
 
+    override fun setProviderId(
+        view: SafeAreaView,
+        value: String?,
+    ) {
+        view.setProviderId(value)
+    }
+
     override fun updateState(
         view: SafeAreaView,
         props: ReactStylesDiffMap?,
