@@ -25,10 +25,9 @@ and checks that each produces at most one visible transition and exactly one
 `onNavStateChanged`.
 
 The host renders the screens **A** to **F**. The initial request is
-`[A, B, C]`. Every screen shows the confirmed stack and provenance, the
-`replaceAnimation` of every screen (`pop` by default) with a button that
-toggles it, one button per operation, labelled with the target stack it will
-request, and the last events. A button is disabled when the operation does not apply to the current
+`[A, B, C]`. Every screen shows the confirmed stack and provenance, one button
+per operation, labelled with the target stack it will request, and the last
+events. A button is disabled when the operation does not apply to the current
 stack. Every request is based on the confirmed provenance.
 
 ## Note
@@ -37,6 +36,7 @@ stack. Every request is based on the confirmed provenance.
   transition. Only the top decides which transition runs: none when the top
   stays, pop when the new top was in the stack, push when the old top stays,
   replace otherwise.
+- On iOS a replace plays as a push. `replaceAnimation` is read on Android only.
 - `onScreensReleased` is not emitted yet.
 
 ## Steps
@@ -66,40 +66,33 @@ stack. Every request is based on the confirmed provenance.
 
 6. Press **Push 2 (multi-push)**, then **Replace the top**.
 
-   - [ ] One pop transition: the replaced screen leaves and reveals the new
-         top. The replaced screen does not come back on back.
+   - [ ] One replace transition. The replaced screen does not come back on back.
 
-7. Press **Replace animation: pop** to switch it to `push`, then press
-   **Replace the top**. Switch it back to `pop` afterwards.
+7. Press **Reset to 1 new screen**.
 
-   - [ ] One push transition: the new top comes in over the replaced screen.
-   - [ ] One `changed` event.
+   - [ ] One replace transition to a single screen without a back button.
 
-8. Press **Reset to 1 new screen**.
-
-   - [ ] One pop transition to a single screen without a back button.
-
-9. Push two screens, then press **Replace the root only**.
+8. Push two screens, then press **Replace the root only**.
 
    - [ ] No animation, the top stays.
    - [ ] Back from the top reveals the new root, which has no back button.
 
-10. Push a screen, then press **Remove the screen below the top**.
+9. Push a screen, then press **Remove the screen below the top**.
 
-    - [ ] No animation, the top stays.
-    - [ ] Back from the top skips the removed screen.
+   - [ ] No animation, the top stays.
+   - [ ] Back from the top skips the removed screen.
 
-11. Press **Insert 1 below the top**.
+10. Press **Insert 1 below the top**.
 
     - [ ] No animation, the top stays.
     - [ ] Back from the top reveals the inserted screen with its own header.
 
-12. Pop to root, then press **Insert 2 at the bottom**.
+11. Pop to root, then press **Insert 2 at the bottom**.
 
     - [ ] No animation. The old root now shows a back button.
     - [ ] Repeated back goes through both inserted screens.
 
-13. With at least two screens in the stack, hold a back gesture and cancel it,
+12. With at least two screens in the stack, hold a back gesture and cancel it,
     then commit one. On iOS that is a swipe back. On Android it is a
     predictive back gesture, which only runs when the app opts in with
     `android:enableOnBackInvokedCallback="true"` in its manifest. FabricExample

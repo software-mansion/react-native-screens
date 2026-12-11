@@ -7,7 +7,6 @@ import {
   type StackNavStateChangedEvent,
   type StackNavStateRequest,
   type StackNavStateRequestRejectedEvent,
-  type StackScreenReplaceAnimation,
 } from 'react-native-screens';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { Colors } from '@apps/shared/styling';
@@ -34,8 +33,6 @@ type ScenarioContextPayload = {
   confirmedState: ConfirmedState | null;
   log: string[];
   request: (label: string, stack: string[]) => void;
-  replaceAnimation: StackScreenReplaceAnimation;
-  toggleReplaceAnimation: () => void;
 };
 
 const ScenarioContext = React.createContext<ScenarioContextPayload | null>(
@@ -133,13 +130,7 @@ const OPERATIONS: Operation[] = [
 ];
 
 function ControlPanel({ screenKey }: { screenKey: string }) {
-  const {
-    confirmedState,
-    log,
-    request,
-    replaceAnimation,
-    toggleReplaceAnimation,
-  } = useScenarioContext();
+  const { confirmedState, log, request } = useScenarioContext();
   const stack = confirmedState?.stack ?? [];
 
   return (
@@ -152,12 +143,6 @@ function ControlPanel({ screenKey }: { screenKey: string }) {
         Confirmed stack: [{stack.join(', ')}], provenance:{' '}
         {confirmedState?.provenance ?? Provenance.INITIAL}
       </Text>
-
-      <Button
-        testID="toggle-replace-animation"
-        title={`Replace animation: ${replaceAnimation}`}
-        onPress={toggleReplaceAnimation}
-      />
 
       <Text style={styles.subheading}>Operations</Text>
       {OPERATIONS.map(operation => {
@@ -199,12 +184,6 @@ function TestStackNavStateRequestOperations() {
     null,
   );
   const [log, setLog] = useState<string[]>([]);
-  const [replaceAnimation, setReplaceAnimation] =
-    useState<StackScreenReplaceAnimation>('pop');
-
-  const toggleReplaceAnimation = useCallback(() => {
-    setReplaceAnimation(previous => (previous === 'pop' ? 'push' : 'pop'));
-  }, []);
 
   const appendLog = useCallback((entry: string) => {
     console.log(`[TestStackNavStateRequestOperations] ${entry}`);
@@ -259,8 +238,6 @@ function TestStackNavStateRequestOperations() {
     confirmedState,
     log,
     request,
-    replaceAnimation,
-    toggleReplaceAnimation,
   };
 
   return (
@@ -270,10 +247,7 @@ function TestStackNavStateRequestOperations() {
         onNavStateChanged={onNavStateChanged}
         onNavStateRequestRejected={onNavStateRequestRejected}>
         {RENDERED_SCREEN_KEYS.map(screenKey => (
-          <Stack.Screen
-            key={screenKey}
-            screenKey={screenKey}
-            replaceAnimation={replaceAnimation}>
+          <Stack.Screen key={screenKey} screenKey={screenKey}>
             <ControlPanel screenKey={screenKey} />
             <Stack.HeaderConfig title={`Screen ${screenKey}`} />
           </Stack.Screen>
