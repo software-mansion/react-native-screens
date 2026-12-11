@@ -10,7 +10,12 @@ import {
 import type {
   BlurEffect,
   Direction,
-  PlatformIconIOS,
+  PlatformIconImageRenderingModeIOS,
+  PlatformIconIOSSfSymbol,
+  PlatformIconIOSTemplate,
+  PlatformIconIOSXcasset,
+  PlatformIconShared,
+  PlatformIconSymbolRenderingModeIOS,
   ScrollEdgeEffect,
   UserInterfaceStyle,
 } from '../components/shared/types';
@@ -1298,6 +1303,40 @@ export interface ScreenStackHeaderSubviewProps {
   axisBehavior?: HeaderBarButtonItemAxisBehavior | undefined;
 }
 
+/**
+ * @deprecated Use `{ type: 'imageSource', imageSource, renderingMode: 'template' }` instead.
+ */
+export type HeaderBarButtonItemIconTemplate = PlatformIconIOSTemplate;
+
+/**
+ * @deprecated Use `{ type: 'sfSymbol', name }` for custom symbols from the asset
+ * catalog, or `{ type: 'imageSource', imageSource: { uri: 'name' } }` for asset
+ * catalog images (append `.png` to names containing a dot). `imageSource` keeps
+ * the image's own colors by default, so for an asset whose "Render As" is not
+ * `Original Image`, add `renderingMode: 'template'`.
+ */
+export type HeaderBarButtonItemIconXcasset = PlatformIconIOSXcasset;
+
+export type HeaderBarButtonItemIcon =
+  | (PlatformIconIOSSfSymbol & {
+      /**
+       * How the symbol is rendered. See
+       * {@link PlatformIconSymbolRenderingModeIOS}.
+       */
+      renderingMode?: PlatformIconSymbolRenderingModeIOS | undefined;
+    })
+  | HeaderBarButtonItemIconXcasset
+  | HeaderBarButtonItemIconTemplate
+  | (PlatformIconShared & {
+      /**
+       * How the image is rendered. See
+       * {@link PlatformIconImageRenderingModeIOS}.
+       *
+       * `default` keeps the image's own colors, as with `original`.
+       */
+      renderingMode?: PlatformIconImageRenderingModeIOS | undefined;
+    });
+
 interface SharedHeaderBarButtonItem {
   /**
    * Position of the item in the navigation items array.
@@ -1326,7 +1365,7 @@ interface SharedHeaderBarButtonItem {
   /**
    * Icon for the item
    */
-  icon?: PlatformIconIOS | undefined;
+  icon?: HeaderBarButtonItemIcon | undefined;
   /**
    * The variant of the item.
    * "Prominent" only available from iOS 26.0 and later.
@@ -1445,7 +1484,7 @@ export interface HeaderBarButtonItemMenuAction {
   title?: string | undefined;
   subtitle?: string | undefined;
   onPress: () => void;
-  icon?: PlatformIconIOS | undefined;
+  icon?: HeaderBarButtonItemIcon | undefined;
   /**
    * State of the item.
    *
@@ -1488,7 +1527,7 @@ export interface HeaderBarButtonItemSubmenu {
   type: 'submenu';
   title?: string | undefined;
   subtitle?: string | undefined;
-  icon?: PlatformIconIOS | undefined;
+  icon?: HeaderBarButtonItemIcon | undefined;
   items: HeaderBarButtonItemWithMenu['menu']['items'];
   displayInline?: boolean | undefined;
   destructive?: boolean | undefined;
