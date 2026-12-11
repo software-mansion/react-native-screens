@@ -299,11 +299,33 @@ class ScreenStack(
                             top?.screen?.bringToFront()
                         }
                     }
-            } else if (newTop != null && !newTop.fragment.isAdded) {
-                if (newTop.screen.requiresEnterTransitionPostponing()) {
-                    newTop.fragment.postponeEnterTransition()
-                }
-                transaction.add(id, newTop.fragment)
+            } else if (newTop != null) {
+                // Not only newTop can be new here: translucent screens can appear below it in the same
+                // update, e.g. two transparent modals pushed at once or one inserted below newTop.
+                val visibleWrappers =
+                    if (visibleBottom != null) {
+                        screenWrappers
+                            .asSequence()
+                            .dropWhile { it !== visibleBottom }
+                            .drop(1) // visibleBottom is already attached
+                            // dismissed screens are already removed above & preloaded ones must stay detached
+                            .filter { !dismissedWrappers.contains(it) && it.screen.activityState !== Screen.ActivityState.INACTIVE }
+                    } else {
+                        sequenceOf(newTop)
+                    }
+                visibleWrappers
+                    .dropWhile { it.fragment.isAdded } // nothing changes below the first screen to attach
+                    .forEach { wrapper ->
+                        if (wrapper.fragment.isAdded) {
+                            // FragmentManager places a new view by the order of added fragments, so an
+                            // attached screen above a new one is removed and added again to stay above it.
+                            // Within a single transaction its view is kept, not recreated.
+                            transaction.remove(wrapper.fragment)
+                        } else if (wrapper === newTop && wrapper.screen.requiresEnterTransitionPostponing()) {
+                            wrapper.fragment.postponeEnterTransition()
+                        }
+                        transaction.add(id, wrapper.fragment)
+                    }
             }
 
             topScreenWrapper = newTop as? ScreenStackFragmentWrapper
