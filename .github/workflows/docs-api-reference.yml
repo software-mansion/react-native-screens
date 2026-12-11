@@ -1,0 +1,38 @@
+# Starts the bot of software-mansion/react-native-screens-docs that opens pull requests updating
+# its API reference, when a change to what the reference is generated from is merged to `main`.
+name: Request docs API reference update
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - src/**
+      - tsdoc.json
+      - tsconfig.json
+      - package.json
+      - yarn.lock
+
+permissions: {}
+
+jobs:
+  notify-docs:
+    if: github.repository == 'software-mansion/react-native-screens'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: screens-docs-bot
+    steps:
+      - name: Mint a token for the docs repository
+        id: docs-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SCREENS_DOCS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.SCREENS_DOCS_BOT_PRIVATE_KEY }}
+          owner: software-mansion
+          repositories: react-native-screens-docs
+          permission-contents: write
+
+      - name: Notify the docs repository
+        env:
+          GH_TOKEN: ${{ steps.docs-token.outputs.token }}
+        run: gh api repos/software-mansion/react-native-screens-docs/dispatches -f event_type=library-merged -f "client_payload[merged_by]=$GITHUB_ACTOR"
