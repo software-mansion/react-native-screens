@@ -7,6 +7,17 @@ import {
   StackScreenProps,
 } from '@react-navigation/stack';
 
+// Reproduces https://github.com/software-mansion/react-native-screens/issues/5442
+//
+// iOS only. The screens are in ScreenContainer (@react-navigation/stack).
+//
+// 1. Tap "Street", tap "Pick, then focus City", tap "Select".
+//    Expected: "City" stays focused.
+//    Bug: "Street" takes focus back after the transition.
+// 2. Tap "Street", tap "Pick, then hide keyboard", tap "Select".
+//    Expected: the keyboard stays hidden, "Focused input: none".
+//    Bug: "Street" is focused and the keyboard opens after the transition.
+
 type NextStep = 'city' | 'none';
 
 type StackParamList = {
