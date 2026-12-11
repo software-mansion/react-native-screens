@@ -9,13 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-import {
-  isProperty,
-  memberOwner,
-  namedTypeOf,
-  propertyType,
-  resolveAlias,
-} from './ts-helpers.ts';
+import { isProperty, propertyType, resolveAlias } from './ts-helpers.ts';
 
 export interface PublicApi {
   // A name maps to its symbols; more than one means two entries export
@@ -30,7 +24,6 @@ export interface PublicApi {
   components: Set<ts.Declaration>;
   // Maps a props type to its components, e.g. `TabsHostProps` to `Tabs.Host`.
   componentsByPropsType: Map<ts.Symbol, Set<string>>;
-  props: Set<ts.Declaration>;
 }
 
 interface Manifest {
@@ -193,9 +186,7 @@ export function publicApi(program: ts.Program): PublicApi {
     namespaces: new Set(),
     components: new Set(),
     componentsByPropsType: new Map(),
-    props: new Set(),
   };
-  const propsTypes = new Set<ts.Symbol>();
 
   const addDeclarations = (symbol: ts.Symbol) => {
     // `export * as X from` is declared by a whole file, which has no doc
@@ -219,30 +210,6 @@ export function publicApi(program: ts.Program): PublicApi {
     membersOf(checker, symbol).forEach(addDeclarations);
   };
 
-  // Props also come from the bases of a props type (`TabsHostPropsBase`) and
-  // from the types of its `ios` and `android` keys.
-  const addPropsTypes = (symbol: ts.Symbol | undefined) => {
-    if (!symbol || !isInScope(symbol, root) || propsTypes.has(symbol)) {
-      return;
-    }
-    propsTypes.add(symbol);
-    const bases = (symbol.declarations ?? [])
-      .filter(ts.isInterfaceDeclaration)
-      .flatMap(declaration => declaration.heritageClauses ?? [])
-      .flatMap(clause => clause.types);
-    for (const { expression } of bases) {
-      addPropsTypes(
-        resolveAlias(checker, checker.getSymbolAtLocation(expression)),
-      );
-    }
-    for (const key of membersOf(checker, symbol)) {
-      const declaration = key.declarations?.[0];
-      if (declaration && (key.name === 'ios' || key.name === 'android')) {
-        addPropsTypes(namedTypeOf(checker, declaration));
-      }
-    }
-  };
-
   const addComponent = (
     declaration: ts.Declaration,
     name: string,
@@ -253,7 +220,6 @@ export function publicApi(program: ts.Program): PublicApi {
       .flatMap(signature => signature.parameters.slice(0, 1))
       .flatMap(props => propsTypesIn(checker.getTypeOfSymbol(props), root));
     for (const propsType of ownPropsTypes) {
-      addPropsTypes(propsType);
       api.componentsByPropsType.set(
         propsType,
         (api.componentsByPropsType.get(propsType) ?? new Set()).add(name),
@@ -314,14 +280,6 @@ export function publicApi(program: ts.Program): PublicApi {
           addComponent(keyDeclaration, `${name}.${key.name}`, value ?? key);
         }
       }
-    }
-  }
-
-  for (const declaration of api.declarations) {
-    const owner = memberOwner(declaration);
-    const ownerSymbol = owner && checker.getSymbolAtLocation(owner.name);
-    if (ownerSymbol && propsTypes.has(ownerSymbol)) {
-      api.props.add(declaration);
     }
   }
 

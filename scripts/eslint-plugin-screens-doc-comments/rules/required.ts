@@ -8,7 +8,7 @@
  *    only on functions and match their signature, in its order.
  * 4. Namespaces of components, and nothing else, have `@namespace`.
  *
- * `@platform` is checked by the `platform` rules.
+ * `@platform` is checked by the `platform` rule.
  */
 
 import { ESLintUtils } from '@typescript-eslint/utils';
