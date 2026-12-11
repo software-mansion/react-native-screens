@@ -26,6 +26,7 @@ It validates that a tap in the hit slop of the header item is registered in both
 
 - The scenario has to be rendered as the root of the app: import `TestSplitStackHeaderItemHitSlop` as `Example` in `apps/App.tsx`. The Split is a top-level navigator, and the tests menu would push the scenario onto a stack.
 - The header item is the box with a number in the navigation bar of a stack. The number is the count of its registered presses.
+- On an iPad, tap without moving the finger. The navigation bar cancels a press on the header item that moves by more than about 10 points, because the system uses that movement to drag the window.
 
 ## Steps
 
@@ -77,10 +78,14 @@ Run the Integrated stack and Nested stack steps from `## Steps` first.
 
    - [ ] The header item shows "5".
 
-3. Open the device.
-
-   - [ ] Both columns are shown again. The header items show "3" and "5".
-
-4. In the secondary column, tap the screen right below the navigation bar, under the header item.
+3. Press the header item, move the finger to the left by about the width of the item, and release.
 
    - [ ] The header item shows "6".
+
+4. Open the device.
+
+   - [ ] Both columns are shown again. The header items show "3" and "6".
+
+5. In the secondary column, tap the screen right below the navigation bar, under the header item.
+
+   - [ ] The header item shows "7".
