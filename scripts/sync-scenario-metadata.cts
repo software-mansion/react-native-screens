@@ -138,6 +138,7 @@ const SCENARIOS_WITHOUT_SCENARIO_MD = new Set([
   'single-feature-tests/stack-v4/stack-v4-header-bar-minimization',
   'single-feature-tests/stack-v4/stack-v4-header-bar-safe-area-adjustment',
   'single-feature-tests/stack-v4/stack-v4-orientation',
+  'single-feature-tests/tabs/test-tabs-screen-orientation',
 ]);
 
 // Scenarios with a `testOn` version that no `createdOn` version covers,
@@ -156,7 +157,6 @@ const SCENARIOS_WITH_UNCOVERED_TEST_ON = new Set<string>([
 // versions in `createdOn` and remove the entry. Do not add new entries.
 const SCENARIOS_WITHOUT_CREATED_ON = new Set<string>([
   'component-integration-tests/tabs-stack-v5/test-stack-tabs-tabs-in-stack-stable-enter-transition',
-  'single-feature-tests/tabs/test-tabs-screen-orientation',
 ]);
 
 function findScenarioDirs(dir: string): string[] {
