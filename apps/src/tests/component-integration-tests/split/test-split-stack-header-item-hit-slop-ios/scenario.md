@@ -9,10 +9,10 @@
 | E2E coverage | TBD                                         |
 | Smoke test   | No                                          |
 
-| Device     | Test on  | Setup                                                                                                         |
-| ---------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| iPad       | iOS 27.2 | Portrait, full screen.                                                                                        |
-| iPhone Duo | iOS 27.2 | Open in landscape at launch. Postures: open landscape, closed portrait; close and open with the screen shown. |
+| Device     | Test on            | Setup                                                                                                         |
+| ---------- | ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| iPad       | iOS 18.6, iOS 27.2 | Landscape, full screen, so that both columns are visible.                                                     |
+| iPhone Duo | iOS 27.2           | Open in landscape at launch. Postures: open landscape, closed portrait; close and open with the screen shown. |
 
 <!-- scenario-metadata:end -->
 
@@ -26,7 +26,7 @@ It validates that a tap in the hit slop of the header item is registered in both
 
 - The scenario has to be rendered as the root of the app: import `TestSplitStackHeaderItemHitSlop` as `Example` in `apps/App.tsx`. The Split is a top-level navigator, and the tests menu would push the scenario onto a stack.
 - The header item is the box with a number in the navigation bar of a stack. The number is the count of its registered presses.
-- On an iPad, tap without moving the finger. The navigation bar cancels a press on the header item that moves by more than about 10 points, because the system uses that movement to drag the window.
+- On an iPad with iOS 27.2, tap without moving the finger. The navigation bar cancels a press on the header item that moves by more than about 10 points, because the system uses that movement to drag the window.
 
 ## Steps
 
