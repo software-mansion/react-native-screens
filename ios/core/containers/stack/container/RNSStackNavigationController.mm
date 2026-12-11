@@ -209,15 +209,10 @@
   _isHandlingNativePop = YES;
   NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
   NSUInteger index = [stack indexOfObject:static_cast<RNSStackScreenController *>(viewController)];
-  BOOL popsInStack = index != NSNotFound && index + 1 < stack.count;
-  BOOL commitsFirst = [self canCommitNativePopBeforeUIKitCall];
-  if (popsInStack && commitsFirst) {
+  if (index != NSNotFound && index + 1 < stack.count) {
     [self commitNativePopTo:[stack subarrayWithRange:NSMakeRange(0, index + 1)]];
   }
   NSArray<UIViewController *> *popped = [super popToViewController:viewController animated:animated];
-  if (popsInStack && !commitsFirst && popped.count > 0) {
-    [self commitNativePopTo:[stack subarrayWithRange:NSMakeRange(0, index + 1)]];
-  }
   _isHandlingNativePop = NO;
   return popped;
 }
@@ -231,14 +226,10 @@
   // Nothing in UIKit pops a nested navigation controller to its root on its own; whoever calls this directly is
   // treated as the user, like the back button menu.
   NSArray<RNSStackScreenController *> *stack = _stateManager.stack;
-  BOOL commitsFirst = [self canCommitNativePopBeforeUIKitCall];
-  if (stack.count > 1 && commitsFirst) {
+  if (stack.count > 1) {
     [self commitNativePopTo:@[ stack.firstObject ]];
   }
   NSArray<UIViewController *> *popped = [super popToRootViewControllerAnimated:animated];
-  if (stack.count > 1 && !commitsFirst && popped.count > 0) {
-    [self commitNativePopTo:@[ stack.firstObject ]];
-  }
   _isHandlingNativePop = NO;
   return popped;
 }
@@ -265,29 +256,8 @@
     return popped;
   }
 
-  if (![self canCommitNativePopBeforeUIKitCall]) {
-    UIViewController *popped = [super popViewControllerAnimated:animated];
-    if (popped != nil) {
-      [self commitNativePopTo:target];
-    }
-    return popped;
-  }
-
   [self commitNativePopTo:target];
   return [super popViewControllerAnimated:animated];
-}
-
-/**
- * Whether UIKit is sure to carry out a pop when asked, so it can be committed before the UIKit call.
- *
- * During a transition UIKit may defer a pop. On iOS 17.5 the pop method has been reported to return nil, and UIKit
- * calls it again once the transition ends (UIKit behaviour, not documented by Apple). So during a transition a native
- * pop is committed only after the UIKit call, and only if UIKit has popped. A deferred pop is then committed once, when
- * UIKit carries it out.
- */
-- (BOOL)canCommitNativePopBeforeUIKitCall
-{
-  return self.transitionCoordinator == nil;
 }
 
 /**
