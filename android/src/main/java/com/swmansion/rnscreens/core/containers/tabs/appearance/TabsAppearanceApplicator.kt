@@ -9,6 +9,7 @@ import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
 import android.view.MenuItem
 import android.view.ViewGroup
+import android.view.animation.PathInterpolator
 import android.widget.TextView
 import androidx.core.view.children
 import androidx.core.view.isVisible
@@ -121,12 +122,54 @@ internal class TabsAppearanceApplicator(
             intArrayOf(), // normal
         )
 
+    /**
+     * Shows or hides the tab bar. When animated, the bar slides out below the bottom edge and
+     * back in. The bar is drawn over the content (it's aligned to the bottom of the container's
+     * FrameLayout), so the slide doesn't change the content layout.
+     */
+    private fun applyTabBarHidden(
+        isTabBarHidden: Boolean,
+        isAnimationEnabled: Boolean,
+    ) {
+        val bar = bottomNavigationView
+        if (!isAnimationEnabled || !bar.isLaidOut || bar.height == 0) {
+            // Not animated, or the first layout hasn't happened yet: there is nothing to slide from.
+            bar.animate().cancel()
+            bar.translationY = 0f
+            bar.isVisible = !isTabBarHidden
+            return
+        }
+
+        if (isTabBarHidden) {
+            if (!bar.isVisible) return
+            bar
+                .animate()
+                .translationY(bar.height.toFloat())
+                .setDuration(TAB_BAR_HIDDEN_ANIMATION_DURATION_MS)
+                .setInterpolator(TAB_BAR_HIDDEN_ANIMATION_INTERPOLATOR)
+                .withEndAction { bar.isVisible = false }
+                .start()
+        } else {
+            if (!bar.isVisible) {
+                bar.translationY = bar.height.toFloat()
+                bar.isVisible = true
+            }
+            bar
+                .animate()
+                .translationY(0f)
+                .setDuration(TAB_BAR_HIDDEN_ANIMATION_DURATION_MS)
+                .setInterpolator(TAB_BAR_HIDDEN_ANIMATION_INTERPOLATOR)
+                .start()
+        }
+    }
+
     internal fun updateSharedAppearance(
         context: Context,
         tabBarAppearance: TabsAppearance?,
         isTabBarHidden: Boolean,
+        isTabBarHiddenAnimationEnabled: Boolean,
     ) {
-        bottomNavigationView.isVisible = !isTabBarHidden
+        applyTabBarHidden(isTabBarHidden, isTabBarHiddenAnimationEnabled)
         bottomNavigationView.setBackgroundColor(
             tabBarAppearance?.tabBarBackgroundColor
                 ?: resolveColorAttr(context, R.attr.colorSurfaceContainer),
@@ -310,5 +353,9 @@ internal class TabsAppearanceApplicator(
 
     companion object {
         const val TAG = "TabsAppearanceApplicator"
+
+        // Material 3 "medium" duration and the standard easing curve.
+        private const val TAB_BAR_HIDDEN_ANIMATION_DURATION_MS = 250L
+        private val TAB_BAR_HIDDEN_ANIMATION_INTERPOLATOR = PathInterpolator(0.2f, 0f, 0f, 1f)
     }
 }

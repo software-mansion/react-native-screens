@@ -306,6 +306,8 @@ export interface TabsHostPropsBase {
    * @remarks
    * On iOS 18+, whether the change is animated is controlled by
    * {@link TabsHostPropsIOS.tabBarHiddenAnimationEnabled | ios.tabBarHiddenAnimationEnabled}.
+   * On Android, it is controlled by
+   * {@link TabsHostPropsAndroid.tabBarHiddenAnimationEnabled | android.tabBarHiddenAnimationEnabled}.
    *
    * @defaultValue `false`
    * @platform android, ios
