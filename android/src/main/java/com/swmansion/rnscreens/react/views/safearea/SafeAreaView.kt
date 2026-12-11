@@ -60,7 +60,7 @@ class SafeAreaView(
     // What shadowStateInsets was last calculated from.
     private var lastSafeAreaGeometry: SafeAreaGeometry? = null
 
-    private var needsInsetsUpdate = false
+    private var needsStateUpdate = false
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
     private var providerId: String? = null
@@ -131,7 +131,7 @@ class SafeAreaView(
             resolvedLayoutDirection = layoutDirection
 
             requestApplyInsets()
-            needsInsetsUpdate = true
+            needsStateUpdate = true
             notifyInterfaceInsetsChangeListeners()
         }
     }
@@ -139,7 +139,7 @@ class SafeAreaView(
     override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
         // The provider can call this before or during a layout, so the position of this view can be
         // out of date here. The listeners need the insets measured from the edges of this view.
-        // So updateInsetsIfNeeded calculates them before the next draw and notifies the listeners.
+        // So updateStateIfNeeded calculates them before the next draw and notifies the listeners.
         providerInterfaceInsets = newInterfaceInsets
     }
 
@@ -203,13 +203,13 @@ class SafeAreaView(
         return consumedInsets
     }
 
-    private fun updateInsetsIfNeeded(): Boolean {
+    private fun updateStateIfNeeded(): Boolean {
         if (getStateWrapper() == null) {
             return false
         }
 
         val geometry = readSafeAreaGeometry()
-        if (geometry == lastSafeAreaGeometry && !needsInsetsUpdate) {
+        if (geometry == lastSafeAreaGeometry && !needsStateUpdate) {
             return false
         }
         lastSafeAreaGeometry = geometry
@@ -223,10 +223,10 @@ class SafeAreaView(
         val systemInsets = geometry.overlappingSystemInsets()
         val insets = EdgeInsets.max(interfaceInsets, systemInsets)
 
-        if (insets == shadowStateInsets && !needsInsetsUpdate) {
+        if (insets == shadowStateInsets && !needsStateUpdate) {
             return false
         }
-        needsInsetsUpdate = false
+        needsStateUpdate = false
         shadowStateInsets = insets
         updateState(insets)
         return true
@@ -303,10 +303,10 @@ class SafeAreaView(
         this.edges = edges
         requestApplyInsets()
 
-        // We don't want to call updateInsetsIfNeeded here because system insets don't arrive
+        // We don't want to call updateStateIfNeeded here because system insets don't arrive
         // immediately after requestApplyInsets. We just set the flag to true to make sure the
         // update is eventually executed.
-        needsInsetsUpdate = true
+        needsStateUpdate = true
         notifyInterfaceInsetsChangeListeners()
     }
 
@@ -331,7 +331,7 @@ class SafeAreaView(
         // The padding can make this view larger, and then a larger part of the inset overlaps it.
         // The calculation is repeated until the insets do not change, so the steps are not drawn.
         repeat(MAX_INSETS_UPDATES_PER_DRAW) {
-            if (!updateInsetsIfNeeded()) {
+            if (!updateStateIfNeeded()) {
                 return true
             }
         }
