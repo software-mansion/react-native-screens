@@ -20,6 +20,7 @@ import com.swmansion.rnscreens.core.common.safearea.InsetType
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
+import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
@@ -80,7 +81,7 @@ class SafeAreaView(
 
         windowInsetsBoundary = WeakReference(findAncestorWindowInsetsBoundary())
 
-        val newProvider = findAncestorProvider()
+        val newProvider = findAncestorSafeAreaProvider()
         if (newProvider == null) {
             super.onAttachedToWindow()
             return
@@ -111,20 +112,6 @@ class SafeAreaView(
             needsInsetsUpdate = true
             notifyInterfaceInsetsChangeListeners()
         }
-    }
-
-    private fun findAncestorProvider(): SafeAreaProvider? {
-        var providerCandidate = this.parent
-
-        while (providerCandidate != null) {
-            if (providerCandidate is SafeAreaProvider) {
-                break
-            }
-
-            providerCandidate = providerCandidate.parent
-        }
-
-        return providerCandidate as? SafeAreaProvider
     }
 
     override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
