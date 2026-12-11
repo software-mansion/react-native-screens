@@ -21,6 +21,7 @@ function StackHost(props: StackHostProps) {
   const [isMisplacedInSplitColumn, setIsMisplacedInSplitColumn] =
     React.useState(false);
 
+  // A layout effect, because native reads `headlessModeEnabled` only once.
   React.useLayoutEffect(() => {
     if (
       isRenderedInSplitColumn &&
