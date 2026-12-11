@@ -88,18 +88,19 @@ function parsePlatform(text: string): {
 }
 
 function styleProblems(entries: PlatformEntry[]): string[] {
+  const withoutZeros = (text: string) => text.replace(/(?:\.0)+(?= |$)/g, '');
   const problems: string[] = [];
   const sorted = [...entries].sort((a, b) =>
     a.platform.localeCompare(b.platform),
   );
   if (sorted.some((entry, index) => entry !== entries[index])) {
-    const fixed = sorted.map(entry => entry.text).join(', ');
+    const fixed = sorted.map(entry => withoutZeros(entry.text)).join(', ');
     problems.push(
       `the platforms are not in alphabetical order; write \`${fixed}\``,
     );
   }
   for (const { text } of entries) {
-    const fixed = text.replace(/(?:\.0)+(?= |$)/g, '');
+    const fixed = withoutZeros(text);
     if (fixed !== text) {
       problems.push(`\`${text}\` has a trailing \`.0\`; write \`${fixed}\``);
     }
