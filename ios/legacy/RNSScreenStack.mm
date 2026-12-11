@@ -693,8 +693,10 @@ RNS_IGNORE_SUPER_CALL_END
 
   // This check is for external modals that are not owned by this stack. They can prevent the dismissal of the modal by
   // extending RNSDismissibleModalProtocol and returning NO from isDismissible method.
-  if (![firstModalToBeDismissed conformsToProtocol:@protocol(RNSDismissibleModalProtocol)] ||
-      [(id<RNSDismissibleModalProtocol>)firstModalToBeDismissed isDismissible]) {
+  BOOL shouldDismissFirstModal = ![firstModalToBeDismissed conformsToProtocol:@protocol(RNSDismissibleModalProtocol)] ||
+      [(id<RNSDismissibleModalProtocol>)firstModalToBeDismissed isDismissible];
+
+  if (shouldDismissFirstModal) {
     if (firstModalToBeDismissed != nil) {
       const BOOL firstModalToBeDismissedIsOwned = [firstModalToBeDismissed isKindOfClass:RNSScreen.class];
       const BOOL firstModalToBeDismissedIsOwnedByThisStack =
@@ -750,6 +752,50 @@ RNS_IGNORE_SUPER_CALL_END
       if ([_presentedModals containsObject:topMostVc] && ![controllers containsObject:topMostVc]) {
         [changeRootController dismissViewControllerAnimated:YES completion:finish];
         return;
+      }
+    }
+  } else {
+    // Modal is non-dismissible (e.g., third-party modal like TrueSheet)
+    // Check if the external modal provides a presenting controller
+    if (firstModalToBeDismissed != nil) {
+      id<RNSDismissibleModalProtocol> dismissibleModal = (id<RNSDismissibleModalProtocol>)firstModalToBeDismissed;
+      UIViewController *presentingController = nil;
+
+      // Check if the external modal implements the optional method
+      if ([dismissibleModal respondsToSelector:@selector(newPresentingViewController)]) {
+        presentingController = [dismissibleModal newPresentingViewController];
+      }
+
+      // Only handle the non-dismissible modal if it provides a presenting controller
+      if (presentingController != nil) {
+        changeRootController = presentingController;
+
+        // Check if the presenting controller has presented modals that need to be dismissed
+        UIViewController *modalPresentedByController = presentingController.presentedViewController;
+        if (modalPresentedByController != nil && [_presentedModals containsObject:modalPresentedByController]) {
+          // The presenting controller has presented one of our modals
+          // We need to dismiss it before presenting new ones
+          const BOOL modalPrefersAnimation =
+              static_cast<RNSScreen *>(modalPresentedByController).screenView.stackAnimation !=
+              RNSScreenStackAnimationNone;
+          if (modalPresentedByController.isBeingDismissed) {
+            [[modalPresentedByController transitionCoordinator]
+                animateAlongsideTransition:nil
+                                completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                                  // A cancelled interactive dismissal leaves the modal presented
+                                  if (context.isCancelled &&
+                                      modalPresentedByController.presentingViewController != nil) {
+                                    [presentingController dismissViewControllerAnimated:modalPrefersAnimation
+                                                                             completion:finish];
+                                    return;
+                                  }
+                                  finish();
+                                }];
+            return;
+          }
+          [presentingController dismissViewControllerAnimated:modalPrefersAnimation completion:finish];
+          return;
+        }
       }
     }
   }
