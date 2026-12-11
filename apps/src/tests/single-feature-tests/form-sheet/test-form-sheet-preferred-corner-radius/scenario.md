@@ -43,7 +43,7 @@ Verify the `preferredCornerRadius` property of the `FormSheet` component with de
 
 1. Tap "Open FormSheet".
 
-   - [ ] The sheet presents at the lower detent (0.6). The affected corners (see Note: top corners on iOS 18 and Android, all corners on iOS 26 and iPad) have the platform-default rounding. The title inside reads "Current Radius: systemDefault".
+   - [ ] The sheet presents at the lower detent (0.6). The affected corners (see Note: top corners on iOS 18 and Android, all corners on iOS 26+ and iPad) have the platform-default rounding. The title inside reads "Current Radius: systemDefault".
 
 ---
 

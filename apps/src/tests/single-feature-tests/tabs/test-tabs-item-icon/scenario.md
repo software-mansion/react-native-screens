@@ -79,7 +79,7 @@ iOS specific notes:
    - [ ] The filled star is **red**, NOT green.
    - [ ] On iOS 18 the selected title is
          green (host tint).
-   - [ ] On iOS 26 the selected title is red (override - it's native
+   - [ ] On iOS 26+ the selected title is red (override - it's native
          bug KI linked in Notes section).
 
 2. Tap the **Tint** tab, then tap **Override** again.
@@ -110,7 +110,7 @@ iOS specific notes:
    - [ ] Title of selected tab is **green**.
    - [ ] Unselected titles stay in the system theme color.
    - [ ] On iOS 18 the unselected icon renders in **blue**.
-   - [ ] On iOS 26 the unselected icon renders in the system theme color.
+   - [ ] On iOS 26+ the unselected icon renders in the system theme color.
 
 ---
 

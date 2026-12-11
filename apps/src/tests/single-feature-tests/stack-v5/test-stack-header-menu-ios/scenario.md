@@ -182,7 +182,7 @@ initial state only when the menu itself changes or its header item is removed.
 
 ---
 
-### Menu representation (iOS 26)
+### Menu representation (iOS 26+)
 
 1. Relaunch the app and navigate to the **Stack Header Menu (iOS)** screen.
 2. Toggle `menuRepresentation`

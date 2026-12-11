@@ -68,7 +68,7 @@ customisation is driven by `standardAppearance`.
    - [ ] Four tabs are visible - **Tab1**, **Tab2**, **Tab3**, **Tab4**.
    - [ ] Tab1 is active. Each tab shows a badge in the tab bar.
    - [ ] Tab1: badge reads **1**.
-   - [ ] Tab2: on iOS 26 badge reads **12345...**; on iOS 18 **23456789** is visible.
+   - [ ] Tab2: on iOS 26+ badge reads **12345...**; on iOS 18 **23456789** is visible.
    - [ ] Tab3's badge reads **NEW!**.
    - [ ] Tab4's badge reads **⚠️**.
    - [ ] All four badges use the iOS system default appearance — red background,
@@ -90,16 +90,16 @@ customisation is driven by `standardAppearance`.
 1. Tap **Tab2** in the tab bar.
 
    - [ ] Tab2 is selected. The badge in the tab bar reads:
-     - on iOS 26 badge reads **12345...**;
+     - on iOS 26+ badge reads **12345...**;
      - on iOS 18 **23456789** is visible.
    - [ ] The badge pill is blue.
 
-2. iOS 26 only: Scroll the Tab2 content all the way to the bottom until the scroll
+2. iOS 26+ only: Scroll the Tab2 content all the way to the bottom until the scroll
    edge meets the tab bar.
 
    - [ ] The badge pill color transitions from blue to yellow for all tabs.
 
-3. iOS 26 only: Scroll back up so the content edge no longer touches the tab bar.
+3. iOS 26+ only: Scroll back up so the content edge no longer touches the tab bar.
 
    - [ ] The badge pill returns to blue.
 

@@ -41,7 +41,7 @@ Verify the `ios.backgroundEffect` property of the `FormSheet` component with det
 
 1. Tap "Open FormSheet".
 
-   - [ ] The sheet presents at the lowest detent with the system material: Liquid Glass on iOS 26, with the stripes visible through it.
+   - [ ] The sheet presents at the lowest detent with the system material: Liquid Glass on iOS 26+, with the stripes visible through it.
 
 2. Drag the sheet slowly up and down between the two lower detents.
 

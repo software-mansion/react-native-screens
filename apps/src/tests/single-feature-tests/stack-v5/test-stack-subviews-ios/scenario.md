@@ -65,7 +65,7 @@ removed and resized.
 
 6. Set subtitle to `view`. Verify layout.
 
-   - [ ] on iOS 26, position of items on device matches element tree.
+   - [ ] on iOS 26+, position of items on device matches element tree.
 
 7. Click on header items to resize and force other items to move. Verify layout.
 
@@ -91,11 +91,11 @@ removed and resized.
 
     - [ ] on iOS 18, largeTitle should be long
 
-    - [ ] on iOS 26, largeTitle should be short
+    - [ ] on iOS 26+, largeTitle should be short
 
 13. Set `largeTitle` to `none`.
 
-    - [ ] on iOS 26, largeTitle should be long
+    - [ ] on iOS 26+, largeTitle should be long
 
 14. Enable `prompt`. Verify layout.
 
@@ -103,7 +103,7 @@ removed and resized.
 
     - [ ] Position of items on device matches element tree.
 
-## hidesSharedBackground (iOS 26)
+## hidesSharedBackground (iOS 26+)
 
 1. Reload the application (dev console causes some layout-related callbacks to trigger which may hide regressions)
 
@@ -115,7 +115,7 @@ removed and resized.
 
    - [ ] No change in the behavior
 
-## paddingRemoved (iOS 27)
+## paddingRemoved (iOS 27+)
 
 1. Reload the application (dev console causes some layout-related callbacks to trigger which may hide regressions)
 

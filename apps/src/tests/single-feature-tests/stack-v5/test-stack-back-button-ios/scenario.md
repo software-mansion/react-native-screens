@@ -82,7 +82,7 @@ Back button menu behaves similarly on both versions.
 
 ---
 
-### `title` + `displayMode` (iOS 26)
+### `title` + `displayMode` (iOS 26+)
 
 1. Launch the test screen.
 2. On the Home screen, click First.
