@@ -9,7 +9,7 @@ import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import { Colors } from '@apps/shared/styling';
 
 // A `Stack.Host` is integrated with a `Split.Column` only as its direct and
-// only child. The primary and the supplementary column break that rule, so
+// only child. The primary and the secondary column break that rule, so
 // their stacks are nested in the columns.
 function TestSplitStackOnlyChildRule() {
   return (
@@ -20,13 +20,13 @@ function TestSplitStackOnlyChildRule() {
         </View>
       </Split.Column>
       <Split.Column>
+        <ColumnStack name="Integrated" color={Colors.GreenLight100} />
+      </Split.Column>
+      <Split.Column>
         <ColumnStack name="Above a footer" color={Colors.YellowLight100} />
         <View style={styles.footer}>
           <Text style={styles.title}>Footer</Text>
         </View>
-      </Split.Column>
-      <Split.Column>
-        <ColumnStack name="Integrated" color={Colors.GreenLight100} />
       </Split.Column>
     </Split.Host>
   );

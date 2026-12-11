@@ -17,7 +17,7 @@
 
 ## Description
 
-A `Stack.Host` is integrated with a `Split.Column` only when it is the direct and only child of the column. In this scenario the host of the primary column is rendered inside a view, the host of the supplementary column has a sibling, and the host of the secondary column is the direct and only child.
+A `Stack.Host` is integrated with a `Split.Column` only when it is the direct and only child of the column. In this scenario the host of the primary column is rendered inside a view, the host of the supplementary column is the direct and only child, and the host of the secondary column has a sibling.
 
 It validates that a host which breaks the rule is nested in its column as a regular stack: the stack is shown, it navigates, and a press on its screen is registered. It guards against a stack that is not shown, and against presses that are ignored or cancelled because React Native places the screen somewhere else than it is shown.
 
@@ -35,8 +35,8 @@ It validates that a host which breaks the rule is nested in its column as a regu
 1. Start the app with **TestSplitStackOnlyChildRule** as its root.
 
    - [ ] The supplementary and the secondary column are shown side by side. The primary column is hidden.
-   - [ ] The secondary column has one navigation bar, with "Integrated root".
-   - [ ] The supplementary column has a navigation bar with the sidebar button, and the navigation bar of the stack with "Above a footer root" below it. "Footer" is shown at the bottom of the column, below the stack.
+   - [ ] The supplementary column has one navigation bar, with the sidebar button and "Integrated root".
+   - [ ] The secondary column has an empty navigation bar, and the navigation bar of the stack with "Above a footer root" below it: this title is lower than "Integrated root". "Footer" is shown at the bottom of the column, below the stack.
 
 2. Press the "Above a footer root" pressable, then the "Integrated root" pressable.
 
@@ -48,7 +48,7 @@ It validates that a host which breaks the rule is nested in its column as a regu
 
 1. Tap "Push Above a footer pushed".
 
-   - [ ] "Above a footer pushed" is pushed in the supplementary column, with a back button in the navigation bar of the stack. "Footer" stays at the bottom of the column.
+   - [ ] "Above a footer pushed" is pushed in the secondary column, with a back button in the navigation bar of the stack. "Footer" stays at the bottom of the column.
 
 2. Press the "Above a footer pushed" pressable.
 
@@ -65,6 +65,7 @@ It validates that a host which breaks the rule is nested in its column as a regu
 1. Tap the sidebar button in the navigation bar of the supplementary column.
 
    - [ ] The primary column is shown over the supplementary column. Its stack shows "Wrapped root" and is inset from the left edge of the column.
+   - [ ] The primary column has a navigation bar with the sidebar button, and the navigation bar of the stack with "Wrapped root" below it.
 
 2. After the animation ends, press the "Wrapped root" pressable.
 
