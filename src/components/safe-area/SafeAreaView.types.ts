@@ -20,18 +20,6 @@ export type SafeAreaViewEdge = 'top' | 'bottom' | 'start' | 'end';
 export type SafeAreaViewEdgeMode = 'off' | 'additive' | 'maximum';
 
 /**
- * Kind of insets a {@link SafeAreaView} takes into account on Android.
- *
- * @remarks
- * The following values are supported:
- * - `'all'` — both kinds below; for each edge, the larger inset is used.
- * - `'system'` — the insets defined by the system, such as the system bars or
- *   the display cutout.
- * - `'interface'` — the insets of the native containers' own interface.
- */
-export type SafeAreaViewInsetType = 'all' | 'system' | 'interface';
-
-/**
  * Props for {@link SafeAreaView}.
  *
  * @experimental
@@ -55,11 +43,4 @@ export interface SafeAreaViewProps extends ViewProps {
   edges?:
     | Readonly<Partial<Record<SafeAreaViewEdge, SafeAreaViewEdgeMode>>>
     | undefined;
-  /**
-   * Kind of insets the view takes into account.
-   *
-   * @defaultValue `'all'`
-   * @platform android
-   */
-  insetType?: SafeAreaViewInsetType | undefined;
 }
