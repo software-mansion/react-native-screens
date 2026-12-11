@@ -8,7 +8,8 @@ NS_ASSUME_NONNULL_BEGIN
 @class RNSStackScreenController;
 
 /**
- * Owns the navigation state of a stack container: the screens in the stack and the provenance of the state.
+ * Owns the navigation state of a stack container: the screens in the stack, the provenance of the state and the
+ * provenance of the last transition of an origin other than JS.
  *
  * It never touches UIKit and never notifies anyone: the container makes the UIKit calls and reports what `commitStack:`
  * returns to its observers. The container keeps no copy of this state.
@@ -39,6 +40,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (RNSStackNavigationStateUpdateContext *)commitStack:(NSArray<RNSStackScreenController *> *)stack
                                            withOrigin:(RNSStackActionOrigin)origin;
+
+/**
+ * See `-[RNSStackNavigationController isJsRequestBaseProvenanceStale:]`.
+ */
+- (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance;
 
 @end
 

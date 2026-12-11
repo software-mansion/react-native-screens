@@ -87,6 +87,11 @@
 
 #pragma mark - Internal API
 
+- (BOOL)isJsRequestBaseProvenanceStale:(int)baseProvenance
+{
+  return [_stateManager isJsRequestBaseProvenanceStale:baseProvenance];
+}
+
 - (void)tearDown
 {
   [_observerRegistry clear];
