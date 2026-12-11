@@ -5,9 +5,34 @@ export type ScenarioDevice =
   | 'android-phone'
   | 'android-tablet';
 
+/**
+ * OS versions of one device. Both lists use the same format, for every device:
+ * `'iOS <major>'` (also iPad and iPhone Duo, not `'iPadOS'`) or
+ * `'API Level <n>'`. Add the minor (`'iOS 26.1'`, `'API Level 36.1'`) only
+ * when the tested behavior is specific to that release. No patch versions.
+ */
 export interface ScenarioOsVersions {
+  /**
+   * OS versions the steps and expected results were confirmed on. Add a
+   * version when you confirm the scenario on it; existing versions are never
+   * bumped or removed. `'latest'` is not allowed here.
+   */
   createdOn: string[];
-  testOn: string[];
+  /**
+   * OS versions a tester must run the scenario on. `'latest'` is the newest
+   * OS release at the time the scenario is run. Pick one of:
+   * - behaves the same on newer releases: `['latest']`,
+   * - behaves differently on an older release (the steps expect a different
+   *   result there): `['iOS 18', 'latest']`,
+   * - makes sense only on an older release: `['iOS 18']`.
+   *
+   * Every version other than `'latest'` must be covered by `createdOn`: a
+   * major by any `createdOn` version of that major (`'iOS 26'` or
+   * `'iOS 26.1'`), a `<major>.<minor>` by that exact version. A version from a
+   * step shared by several iOS devices goes into the `testOn` of each of them.
+   * A minimum version the feature needs is not written separately.
+   */
+  testOn: ('latest' | (string & {}))[];
 }
 
 /**
@@ -46,10 +71,23 @@ export interface ScenarioDescription {
    */
   devices: ScenarioDevice[];
   /**
-   * OS versions per device. Keys must be listed in `devices`.
-   * - `createdOn`: versions the scenario was written on and confirmed to work.
-   * - `testOn`: versions a tester must run the scenario on.
-   * Example: `{ iphone: { createdOn: ['iOS 26.5'], testOn: ['iOS 18.6', 'iOS 26.5'] } }`.
+   * OS versions per device, required for every device in `devices` (and only
+   * those). See {@link ScenarioOsVersions} and the "OS versions" section of
+   * guides/SCENARIO_RULES.md.
+   *
+   * Optional only for test screens without a scenario.md yet
+   * (`SCENARIOS_WITHOUT_SCENARIO_MD` in scripts/sync-scenario-metadata.cts).
+   *
+   * @example
+   * ```ts
+   * osVersions: {
+   *   // iOS 18 renders the full badge value, iOS 26+ truncates it, so iOS 18
+   *   // is checked separately next to the newest release.
+   *   iphone: { createdOn: ['iOS 18', 'iOS 26', 'iOS 27'], testOn: ['iOS 18', 'latest'] },
+   *   // Nothing depends on the API level: only the newest release.
+   *   'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
+   * },
+   * ```
    */
   osVersions?: Partial<Record<ScenarioDevice, ScenarioOsVersions>>;
   /**

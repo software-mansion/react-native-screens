@@ -79,19 +79,24 @@ const DEVICE_PLATFORMS: Record<ScenarioDevice, 'ios' | 'android'> = {
 
 const PLATFORM_LABELS = { ios: 'iOS', android: 'Android' } as const;
 
-// One OS version format per platform, also for iPad and iPhone Duo (no 'iPadOS').
-// iOS always has a minor version, so 'iOS 26' and 'iOS 26.0' cannot both appear.
-// Android allows a minor API level (e.g. 36.1 since Android 16 QPR2).
+// One OS version format per platform for both `createdOn` and `testOn`, also
+// for iPad and iPhone Duo (no 'iPadOS'). A version is the major ('iOS 26', not
+// 'iOS 26.0'; 'API Level 36'), with a minor ('iOS 26.1', 'API Level 36.1') only
+// when the tested behavior is specific to that release. No patch versions.
 const OS_VERSION_FORMATS = {
   ios: {
-    pattern: /^iOS \d+\.\d+(\.\d+)?$/,
-    format: "'iOS <major>.<minor>[.<patch>]' (e.g. 'iOS 26.0')",
+    pattern: /^iOS [1-9]\d*(\.[1-9]\d*)?$/,
+    format: "'iOS <major>' or 'iOS <major>.<minor>' (e.g. 'iOS 26')",
   },
   android: {
-    pattern: /^API Level \d+(\.\d+)?$/,
-    format: "'API Level <number>[.<minor>]' (e.g. 'API Level 36')",
+    pattern: /^API Level [1-9]\d*(\.[1-9]\d*)?$/,
+    format:
+      "'API Level <number>' or 'API Level <number>.<minor>' (e.g. 'API Level 36')",
   },
 } as const;
+
+// In `testOn`, the newest OS release at the time the scenario is run.
+const LATEST = 'latest';
 
 // The only `## Steps` headings allowed (guides/SCENARIO_RULES.md).
 const ALLOWED_STEPS_HEADINGS = new Set([
@@ -134,6 +139,18 @@ const SCENARIOS_WITHOUT_SCENARIO_MD = new Set([
   'single-feature-tests/stack-v4/stack-v4-header-bar-safe-area-adjustment',
   'single-feature-tests/stack-v4/stack-v4-orientation',
 ]);
+
+// Scenarios with a `testOn` version that no `createdOn` version covers,
+// relative to testsRoot. The steps expect a different result on that version,
+// but nobody has confirmed the scenario on it yet. Run the scenario on the
+// missing version, add it to `createdOn` and remove the entry. Do not add new
+// entries.
+const SCENARIOS_WITH_UNCOVERED_TEST_ON = new Set<string>([]);
+
+// Scenarios that were never confirmed on any OS version, so their `createdOn`
+// lists are empty, relative to testsRoot. Run the scenario, record the
+// versions in `createdOn` and remove the entry. Do not add new entries.
+const SCENARIOS_WITHOUT_CREATED_ON = new Set<string>([]);
 
 function findScenarioDirs(dir: string): string[] {
   const result: string[] = [];
@@ -179,7 +196,11 @@ function loadScenarioDescription(file: string): ScenarioDescription {
   return moduleExports.scenarioDescription;
 }
 
-function validate(description: ScenarioDescription): string[] {
+// `allowEmptyCreatedOn` is set for SCENARIOS_WITHOUT_CREATED_ON.
+function validate(
+  description: ScenarioDescription,
+  { allowEmptyCreatedOn }: { allowEmptyCreatedOn: boolean },
+): string[] {
   const errors: string[] = [];
   const { devices, platforms, osVersions, deviceSetup } = description;
 
@@ -206,6 +227,15 @@ function validate(description: ScenarioDescription): string[] {
       }
     }
   }
+  if (osVersions !== undefined) {
+    for (const device of devices) {
+      if (device in DEVICE_PLATFORMS && !osVersions[device]) {
+        errors.push(
+          `\`osVersions\` has no entry for '${device}', add its \`createdOn\` and \`testOn\``,
+        );
+      }
+    }
+  }
   for (const [device, versions] of Object.entries(osVersions ?? {})) {
     const platform = DEVICE_PLATFORMS[device as ScenarioDevice];
     if (!platform || !versions) {
@@ -218,16 +248,82 @@ function validate(description: ScenarioDescription): string[] {
         errors.push(`\`osVersions.${device}.${list}\` must be a list`);
         continue;
       }
+      if (
+        listVersions.length === 0 &&
+        !(list === 'createdOn' && allowEmptyCreatedOn)
+      ) {
+        errors.push(
+          list === 'createdOn'
+            ? `\`osVersions.${device}.createdOn\` is empty, add the OS versions the steps were confirmed on`
+            : `\`osVersions.${device}.testOn\` is empty, add 'latest' and/or the older OS versions whose expected results differ`,
+        );
+      }
       for (const version of listVersions) {
+        if (version === LATEST) {
+          if (list === 'createdOn') {
+            errors.push(
+              `\`osVersions.${device}.createdOn\` has '${LATEST}', record the actual OS version the steps were confirmed on`,
+            );
+          }
+          continue;
+        }
         if (typeof version !== 'string' || !pattern.test(version)) {
           errors.push(
-            `\`osVersions.${device}\` has '${version}', use the format ${format}`,
+            `\`osVersions.${device}.${list}\` has '${version}', use the format ${format}`,
           );
         }
+      }
+      if (new Set(listVersions).size !== listVersions.length) {
+        errors.push(
+          `\`osVersions.${device}.${list}\` lists a version more than once`,
+        );
       }
     }
   }
   return errors;
+}
+
+// Whether a `createdOn` version covers a `testOn` version: a major by any
+// `createdOn` version of that major ('iOS 26' by 'iOS 26' or 'iOS 26.1'), a
+// '<major>.<minor>' only by that exact version.
+function coversTestOnVersion(createdOn: string, testOn: string): boolean {
+  return createdOn === testOn || createdOn.startsWith(`${testOn}.`);
+}
+
+// Returns an error for every `testOn` version other than 'latest' that
+// `createdOn` does not cover. Expects a description that passed validate().
+function findUncoveredTestOn(description: ScenarioDescription): string[] {
+  const uncovered: string[] = [];
+  for (const [device, versions] of Object.entries(
+    description.osVersions ?? {},
+  )) {
+    for (const version of versions?.testOn ?? []) {
+      if (
+        version !== LATEST &&
+        !versions?.createdOn.some(created =>
+          coversTestOnVersion(created, version),
+        )
+      ) {
+        uncovered.push(
+          `\`osVersions.${device}.testOn\` has '${version}', which no \`createdOn\` version covers; confirm the scenario on it and add it to \`createdOn\``,
+        );
+      }
+    }
+  }
+  return uncovered;
+}
+
+function hasEmptyCreatedOn(description: ScenarioDescription): boolean {
+  return Object.values(description.osVersions ?? {}).some(
+    versions => versions?.createdOn.length === 0,
+  );
+}
+
+// 'latest' in the Test on column, e.g. 'Latest iOS'.
+function testOnLabel(device: ScenarioDevice, version: string): string {
+  return version === LATEST
+    ? `Latest ${PLATFORM_LABELS[DEVICE_PLATFORMS[device]]}`
+    : version;
 }
 
 function oneLine(text: string): string {
@@ -262,7 +358,9 @@ function renderMetadata(description: ScenarioDescription): string {
   for (const device of devices) {
     const cells = [
       DEVICE_LABELS[device],
-      osVersions?.[device]?.testOn?.join(', ') || 'not recorded',
+      osVersions?.[device]?.testOn
+        ?.map(version => testOnLabel(device, version))
+        .join(', ') || 'not recorded',
     ];
     if (hasSetup) {
       const setup = deviceSetup?.[device];
@@ -369,12 +467,40 @@ function main(): void {
       continue;
     }
 
-    const errors = validate(description);
+    const knownWithoutCreatedOn = SCENARIOS_WITHOUT_CREATED_ON.has(testsDir);
+    const errors = validate(description, {
+      allowEmptyCreatedOn: knownWithoutCreatedOn,
+    });
+    // Test screens without a scenario.md have no steps to confirm on an OS
+    // version yet, so they need no `osVersions`.
+    if (description.osVersions === undefined && !knownWithoutScenarioMd) {
+      errors.push(
+        '`osVersions` is missing, add `createdOn` and `testOn` for every device in `devices`',
+      );
+    }
     if (errors.length > 0) {
       for (const error of errors) {
         problems.push(`${relativeDir}/scenario-description.ts: ${error}`);
       }
       continue;
+    }
+
+    if (knownWithoutCreatedOn && !hasEmptyCreatedOn(description)) {
+      problems.push(
+        `${relativeDir}: every \`createdOn\` lists a version, remove it from SCENARIOS_WITHOUT_CREATED_ON`,
+      );
+    }
+    const uncoveredTestOn = findUncoveredTestOn(description);
+    if (SCENARIOS_WITH_UNCOVERED_TEST_ON.has(testsDir)) {
+      if (uncoveredTestOn.length === 0) {
+        problems.push(
+          `${relativeDir}: every \`testOn\` version is covered by \`createdOn\`, remove it from SCENARIOS_WITH_UNCOVERED_TEST_ON`,
+        );
+      }
+    } else {
+      for (const uncovered of uncoveredTestOn) {
+        problems.push(`${relativeDir}/scenario-description.ts: ${uncovered}`);
+      }
     }
 
     // Checked after validating the description, so the exemption covers only
@@ -439,11 +565,17 @@ function main(): void {
 
   // Only a full run sees every scenario directory.
   if (dirs.length === 0) {
-    for (const testsDir of SCENARIOS_WITHOUT_SCENARIO_MD) {
-      if (!seenTestsDirs.has(testsDir)) {
-        problems.push(
-          `apps/src/tests/${testsDir}: listed in SCENARIOS_WITHOUT_SCENARIO_MD but has no scenario-description.ts, remove the entry`,
-        );
+    for (const [listName, list] of [
+      ['SCENARIOS_WITHOUT_SCENARIO_MD', SCENARIOS_WITHOUT_SCENARIO_MD],
+      ['SCENARIOS_WITH_UNCOVERED_TEST_ON', SCENARIOS_WITH_UNCOVERED_TEST_ON],
+      ['SCENARIOS_WITHOUT_CREATED_ON', SCENARIOS_WITHOUT_CREATED_ON],
+    ] as const) {
+      for (const testsDir of list) {
+        if (!seenTestsDirs.has(testsDir)) {
+          problems.push(
+            `apps/src/tests/${testsDir}: listed in ${listName} but has no scenario-description.ts, remove the entry`,
+          );
+        }
       }
     }
   }
