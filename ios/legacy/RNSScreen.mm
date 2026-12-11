@@ -1853,7 +1853,8 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 {
   [super willMoveToParentViewController:parent];
   if (parent == nil) {
-    id responder = [self findFirstResponder:self.screenView];
+    BOOL isInScreenContainer = [self.parentViewController isKindOfClass:[RNSViewController class]];
+    id responder = isInScreenContainer ? nil : [self findFirstResponder:self.screenView];
     if (responder != nil) {
       _previousFirstResponder = responder;
     }
