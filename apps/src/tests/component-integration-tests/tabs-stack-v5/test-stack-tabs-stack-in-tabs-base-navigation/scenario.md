@@ -9,10 +9,10 @@
 | E2E coverage | Full                                            |
 | Smoke test   | No                                              |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| iPhone        | iOS 26.5     |
-| Android phone | API Level 36 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| iPhone        | Latest iOS     |
+| Android phone | Latest Android |
 
 <!-- scenario-metadata:end -->
 

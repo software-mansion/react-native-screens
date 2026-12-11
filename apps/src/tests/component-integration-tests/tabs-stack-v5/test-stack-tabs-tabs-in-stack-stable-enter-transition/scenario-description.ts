@@ -8,14 +8,8 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['android', 'ios'],
   devices: ['iphone', 'android-phone'],
   osVersions: {
-    iphone: {
-      createdOn: [],
-      testOn: [],
-    },
-    'android-phone': {
-      createdOn: [],
-      testOn: [],
-    },
+    iphone: { createdOn: [], testOn: ['latest'] },
+    'android-phone': { createdOn: [], testOn: ['latest'] },
   },
   e2eCoverage: 'tbd',
   e2eCoverageDetails: 'Planned, but will be implemented separately.',

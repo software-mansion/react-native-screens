@@ -9,10 +9,10 @@
 | E2E coverage | Incomplete                   |
 | Smoke test   | No                           |
 
-| Device        | Test on            |
-| ------------- | ------------------ |
-| iPhone        | iOS 18.6, iOS 26.2 |
-| Android phone | API Level 36       |
+| Device        | Test on        |
+| ------------- | -------------- |
+| iPhone        | Latest iOS     |
+| Android phone | Latest Android |
 
 **E2E coverage details:** The E2E test covers all steps of Baseline, Tab A → Tab B transition, Tab B → Tab C transition and Tab C → Tab A transition on both iPhone and Android, verifying baseline appearance events and all three tab-switch transitions. On both platforms toasts are matched by message only, so the automated run asserts just the event set. The re-tap (Re-tapping the active tab (edge case) step 1) is covered only on Android, as on iOS 26+ Detox is not able to re-tap a tab bar item. Not automated: event order in every step - neither the interleaving between tabs nor each tab's own onWill* → onDid* order (matching by message ignores the numeric toast prefix, so every "before" check in the steps is a manual one); rapid switching (Rapid tab switching (edge case) step 1), which cannot be reliably triggered through Detox's synchronous interaction model; and the full 12-toast sequence (Full round-trip verification step 1), which is too fragile due to shifting toast indices on each dismiss.
 

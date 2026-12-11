@@ -8,10 +8,8 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['iphone'],
   osVersions: {
-    iphone: {
-      createdOn: ['iOS 18.6'],
-      testOn: ['iOS 18.6'],
-    },
+    // The props are inert on iOS 26+ (Liquid Glass): run on iOS 18 only.
+    iphone: { createdOn: ['iOS 18'], testOn: ['iOS 18'] },
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:

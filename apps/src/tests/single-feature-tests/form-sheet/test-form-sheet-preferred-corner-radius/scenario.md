@@ -11,9 +11,9 @@
 
 | Device        | Test on            | Setup                                                                    |
 | ------------- | ------------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 | -                                                                        |
-| iPad          | iOS 26.5           | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36       | -                                                                        |
+| iPhone        | iOS 18, Latest iOS | -                                                                        |
+| iPad          | Latest iOS         | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android     | -                                                                        |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 

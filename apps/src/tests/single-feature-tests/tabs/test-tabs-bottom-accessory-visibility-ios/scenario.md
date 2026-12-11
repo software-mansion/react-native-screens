@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                                  |
 | Smoke test   | No                                          |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 26.0 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 **E2E coverage details:** Covers the end state of all steps on iPhone - the accessory is present with its content (and the tab bar laid out below it) or absent after each hidden / rendered toggle. Not automated: animation quality - smooth slide out/in with content visible and no blank frame (all steps of Hidden prop, Rendered prop step 1 and Combined step 3).
 

@@ -10,14 +10,8 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['iphone', 'iphone-duo'],
   osVersions: {
-    iphone: {
-      createdOn: ['iOS 27.2'],
-      testOn: ['iOS 27.2'],
-    },
-    'iphone-duo': {
-      createdOn: ['iOS 27.2'],
-      testOn: ['iOS 27.2'],
-    },
+    iphone: { createdOn: ['iOS 27'], testOn: ['latest'] },
+    'iphone-duo': { createdOn: ['iOS 27'], testOn: ['latest'] },
   },
   deviceSetup: {
     'iphone-duo': 'Closed in portrait at launch.',

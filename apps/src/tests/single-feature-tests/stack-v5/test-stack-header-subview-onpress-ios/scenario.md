@@ -11,7 +11,7 @@
 
 | Device | Test on            |
 | ------ | ------------------ |
-| iPhone | iOS 18.6, iOS 26.4 |
+| iPhone | iOS 26, Latest iOS |
 
 **E2E coverage details:** All steps covered, including the iOS 26 toolbar overflow ("More") menu. The overflow-menu assertions rely on the private `_UIContextMenuCell` / `_UIContextMenuCellContentView` classes and the `OverflowBarButtonItem` accessibility identifier, none of which are set by react-native-screens itself - they're UIKit implementation details of the new iOS 26 toolbar and could change in a future point release.
 

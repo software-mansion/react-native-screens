@@ -9,10 +9,10 @@
 | E2E coverage | TBD                                   |
 | Smoke test   | No                                    |
 
-| Device     | Test on  | Setup                                                                                                                                                                              |
-| ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| iPad       | iOS 27.0 | App in full screen, portrait orientation at launch.                                                                                                                                |
-| iPhone Duo | iOS 27.1 | Closed in portrait at launch. Postures: closed portrait and landscape, half-open, open portrait and landscape; unfold (closed → half-open → open) and close with the screen shown. |
+| Device     | Test on    | Setup                                                                                                                                                                              |
+| ---------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iPad       | Latest iOS | App in full screen, portrait orientation at launch.                                                                                                                                |
+| iPhone Duo | Latest iOS | Closed in portrait at launch. Postures: closed portrait and landscape, half-open, open portrait and landscape; unfold (closed → half-open → open) and close with the screen shown. |
 
 <!-- scenario-metadata:end -->
 

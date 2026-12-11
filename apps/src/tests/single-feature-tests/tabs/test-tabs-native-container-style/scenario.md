@@ -11,8 +11,8 @@
 
 | Device        | Test on            |
 | ------------- | ------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 |
-| Android phone | API Level 36       |
+| iPhone        | iOS 18, Latest iOS |
+| Android phone | Latest Android     |
 
 **E2E coverage details:** Not automated. Detox cannot assert native background-color attributes on either platform, so visual verification must be done manually.
 

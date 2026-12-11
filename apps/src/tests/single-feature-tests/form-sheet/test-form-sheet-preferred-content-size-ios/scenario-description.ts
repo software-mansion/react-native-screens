@@ -8,8 +8,8 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['iphone', 'ipad'],
   osVersions: {
-    iphone: { createdOn: ['iOS 27.3'], testOn: ['iOS 27.3'] },
-    ipad: { createdOn: ['iOS 27.3'], testOn: ['iOS 27.3'] },
+    iphone: { createdOn: ['iOS 27'], testOn: ['latest'] },
+    ipad: { createdOn: ['iOS 27'], testOn: ['latest'] },
   },
   deviceSetup: {
     iphone: 'Rotation not locked.',

@@ -9,7 +9,7 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['android'],
   devices: ['android-phone'],
   osVersions: {
-    'android-phone': { createdOn: ['API Level 37'], testOn: ['API Level 37'] },
+    'android-phone': { createdOn: ['API Level 37'], testOn: ['latest'] },
   },
   e2eCoverage: 'tbd',
   e2eCoverageDetails:

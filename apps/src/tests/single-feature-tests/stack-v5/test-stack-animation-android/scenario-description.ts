@@ -10,9 +10,11 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['android'],
   devices: ['android-phone'],
   osVersions: {
+    // `default` uses another animation below API 33 ("`default` below API 33"
+    // section), so API Level 30 is checked next to the newest release.
     'android-phone': {
-      createdOn: ['API Level 37', 'API Level 30'],
-      testOn: ['API Level 37', 'API Level 30'],
+      createdOn: ['API Level 30', 'API Level 37'],
+      testOn: ['API Level 30', 'latest'],
     },
   },
   deviceSetup: {

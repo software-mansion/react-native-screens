@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                        |
 | Smoke test   | No                                         |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 37 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** Automation is possible for most of the scenario but is not implemented yet.
 

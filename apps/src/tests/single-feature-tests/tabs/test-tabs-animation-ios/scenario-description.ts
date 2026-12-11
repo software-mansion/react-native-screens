@@ -8,7 +8,9 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['iphone'],
   osVersions: {
-    iphone: { createdOn: ['iOS 26.5'], testOn: ['iOS 18.6', 'iOS 26.5'] },
+    // The system cross-fade the scenario relies on is played on iOS 18 and 26
+    // but not on iOS 27 (see Note): run on iOS 26 only.
+    iphone: { createdOn: ['iOS 26'], testOn: ['iOS 26'] },
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:

@@ -8,8 +8,10 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['ipad', 'iphone'],
   osVersions: {
-    ipad: { createdOn: ['iOS 26.1'], testOn: ['iOS 26.1'] },
-    iphone: { createdOn: ['iOS 26.1'], testOn: ['iOS 26.1'] },
+    // The FormSheet is centered only on iOS 26, not on iOS 27 (see Note): run
+    // on iOS 26 only.
+    ipad: { createdOn: ['iOS 26'], testOn: ['iOS 26'] },
+    iphone: { createdOn: ['iOS 26'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'App in full-screen mode (regular width and regular height size classes). Primary target of the scenario.',

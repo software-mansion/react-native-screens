@@ -11,7 +11,7 @@
 
 | Device | Test on            |
 | ------ | ------------------ |
-| iPhone | iOS 18.6, iOS 26.4 |
+| iPhone | iOS 18, Latest iOS |
 
 <!-- scenario-metadata:end -->
 

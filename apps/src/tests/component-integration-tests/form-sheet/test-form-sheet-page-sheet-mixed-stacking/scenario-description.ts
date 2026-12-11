@@ -8,9 +8,11 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['android', 'ios'],
   devices: ['iphone', 'ipad', 'android-phone'],
   osVersions: {
-    iphone: { createdOn: ['iOS 26.1'], testOn: ['iOS 26.1'] },
-    ipad: { createdOn: ['iOS 26.1'], testOn: ['iOS 26.1'] },
-    'android-phone': { createdOn: ['API Level 36'], testOn: ['API Level 36'] },
+    iphone: { createdOn: ['iOS 26'], testOn: ['latest'] },
+    // The FormSheet panel is centered on iOS 26 but not on iOS 27 (see Note),
+    // so iOS 26 is checked next to the newest release.
+    ipad: { createdOn: ['iOS 26'], testOn: ['iOS 26', 'latest'] },
+    'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'App in full-screen mode (regular width and regular height size classes).',

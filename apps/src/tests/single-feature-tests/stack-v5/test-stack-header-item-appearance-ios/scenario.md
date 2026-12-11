@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                     |
 | Smoke test   | No                                      |
 
-| Device | Test on  | Setup            |
-| ------ | -------- | ---------------- |
-| iPhone | iOS 26.5 | A Pro Max model. |
+| Device | Test on                    | Setup            |
+| ------ | -------------------------- | ---------------- |
+| iPhone | iOS 18, iOS 26, Latest iOS | A Pro Max model. |
 
 <!-- scenario-metadata:end -->
 

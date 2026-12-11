@@ -8,14 +8,10 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios', 'android'],
   devices: ['iphone', 'android-phone'],
   osVersions: {
-    iphone: {
-      createdOn: ['iOS 18.6', 'iOS 26.5'],
-      testOn: ['iOS 18.6', 'iOS 26.5'],
-    },
-    'android-phone': {
-      createdOn: ['API Level 36'],
-      testOn: ['API Level 36'],
-    },
+    // Expected results differ between iOS 18 and iOS 26+, so iOS 18 is checked
+    // next to the newest release.
+    iphone: { createdOn: ['iOS 18', 'iOS 26'], testOn: ['iOS 18', 'latest'] },
+    'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
   },
   deviceSetup: {
     iphone:

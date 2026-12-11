@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                   |
 | Smoke test   | No                                    |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 37 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** The probe and title bounds are readable with Detox, the back arrow mirroring and the transition direction are not; not implemented yet.
 

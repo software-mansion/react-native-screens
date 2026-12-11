@@ -7,7 +7,7 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['ipad'],
   osVersions: {
-    ipad: { createdOn: ['iOS 27.2'], testOn: ['iOS 27.2'] },
+    ipad: { createdOn: ['iOS 27'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'Portrait, in a multitasking mode that allows resizing the app window. The window has its full size at launch.',

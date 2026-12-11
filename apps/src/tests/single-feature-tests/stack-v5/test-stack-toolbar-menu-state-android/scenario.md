@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                     |
 | Smoke test   | No                                      |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 37 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** Sections A–E are automatable (every check is on menu state, not on colors or drawables), but the spec has not been written yet. Section F is not automatable: Detox cannot read a drawable, so it cannot tell which image an action button shows. Verify it visually.
 

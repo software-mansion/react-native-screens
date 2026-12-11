@@ -9,10 +9,10 @@
 | E2E coverage | TBD                                      |
 | Smoke test   | No                                       |
 
-| Device | Test on            | Setup                                                                    |
-| ------ | ------------------ | ------------------------------------------------------------------------ |
-| iPhone | iOS 18.6, iOS 26.5 | -                                                                        |
-| iPad   | iOS 26.5           | App in full-screen mode (regular width and regular height size classes). |
+| Device | Test on    | Setup                                                                    |
+| ------ | ---------- | ------------------------------------------------------------------------ |
+| iPhone | Latest iOS | -                                                                        |
+| iPad   | Latest iOS | App in full-screen mode (regular width and regular height size classes). |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 

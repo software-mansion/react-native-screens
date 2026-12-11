@@ -11,8 +11,8 @@
 
 | Device        | Test on            | Setup                                                                          |
 | ------------- | ------------------ | ------------------------------------------------------------------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 | Portrait orientation; it is the primary verification surface (stacked layout). |
-| Android phone | API Level 36       | -                                                                              |
+| iPhone        | iOS 18, Latest iOS | Portrait orientation; it is the primary verification surface (stacked layout). |
+| Android phone | Latest Android     | -                                                                              |
 
 **E2E coverage details:** Not automated. All observable outcomes are purely visual - native tab bar background color, item icon and title colors, active indicator color, badge color, and blur effect. Detox does not expose color or typography attributes of native tab bar views on either platform, making automated assertion infeasible.
 

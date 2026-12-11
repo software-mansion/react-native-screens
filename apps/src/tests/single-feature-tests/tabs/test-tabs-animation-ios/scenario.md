@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                |
 | Smoke test   | No                        |
 
-| Device | Test on            |
-| ------ | ------------------ |
-| iPhone | iOS 18.6, iOS 26.5 |
+| Device | Test on |
+| ------ | ------- |
+| iPhone | iOS 26  |
 
 **E2E coverage details:** Not automated. Verification requires observing the tab switch transition, which is not reliably detectable by Detox snapshot or view-hierarchy testing.
 

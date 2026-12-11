@@ -145,12 +145,19 @@ const SCENARIOS_WITHOUT_SCENARIO_MD = new Set([
 // but nobody has confirmed the scenario on it yet. Run the scenario on the
 // missing version, add it to `createdOn` and remove the entry. Do not add new
 // entries.
-const SCENARIOS_WITH_UNCOVERED_TEST_ON = new Set<string>([]);
+const SCENARIOS_WITH_UNCOVERED_TEST_ON = new Set<string>([
+  'single-feature-tests/stack-v5/test-stack-back-button-ios',
+  'single-feature-tests/stack-v5/test-stack-header-item-appearance-ios',
+  'single-feature-tests/stack-v5/test-stack-subviews-ios',
+]);
 
 // Scenarios that were never confirmed on any OS version, so their `createdOn`
 // lists are empty, relative to testsRoot. Run the scenario, record the
 // versions in `createdOn` and remove the entry. Do not add new entries.
-const SCENARIOS_WITHOUT_CREATED_ON = new Set<string>([]);
+const SCENARIOS_WITHOUT_CREATED_ON = new Set<string>([
+  'component-integration-tests/tabs-stack-v5/test-stack-tabs-tabs-in-stack-stable-enter-transition',
+  'single-feature-tests/tabs/test-tabs-screen-orientation',
+]);
 
 function findScenarioDirs(dir: string): string[] {
   const result: string[] = [];

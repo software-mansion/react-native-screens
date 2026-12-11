@@ -9,10 +9,10 @@
 | E2E coverage | Incomplete                         |
 | Smoke test   | Yes                                |
 
-| Device        | Test on            |
-| ------------- | ------------------ |
-| iPhone        | iOS 18.6, iOS 26.4 |
-| Android phone | API Level 36       |
+| Device        | Test on        |
+| ------------- | -------------- |
+| iPhone        | Latest iOS     |
+| Android phone | Latest Android |
 
 **E2E coverage details:** All steps of Baseline and Stale rejection triggered by heavy render (rejectStaleNavStateUpdates: true) and steps 1-2 of Disabling rejectStaleNavStateUpdates at runtime (rejectStaleNavStateUpdates: false) are covered as separate test suites, each preceded by a reloadReactNative to guarantee a clean baseline. Not covered: testing changes to rejectStaleNavStateUpdates within the same session - including switching from false back to true - is not automated. Due to inconsistent behavior in Detox when toggling this setting at runtime, the only reliable way to verify the logic for both states is to restart the app between tests.
 
