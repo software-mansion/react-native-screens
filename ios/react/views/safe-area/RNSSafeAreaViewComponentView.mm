@@ -2,6 +2,7 @@
 // https://github.com/AppAndFlow/react-native-safe-area-context/tree/v5.6.1
 
 #import "RNSSafeAreaViewComponentView.h"
+#import "RNSSafeAreaProviderIdentifying.h"
 #import "RNSSafeAreaProviding.h"
 #import "RNSSafeAreaViewNotifications.h"
 
@@ -29,7 +30,8 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
   UIEdgeInsets _currentSafeAreaInsets;
   UIEdgeInsets _lastDispatchedSafeAreaInsets;
   NSString *_Nullable _providerId;
-  __weak UIView<RNSSafeAreaProviding> *_Nullable _providerView;
+  // A provider found by id can be a view that does not conform to RNSSafeAreaProviding.
+  __weak UIView *_Nullable _providerView;
   // Whether _providerView is the ancestor that _providerId names.
   BOOL _isProviderFoundById;
 }
@@ -105,7 +107,7 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
   return nil;
 }
 
-- (UIView<RNSSafeAreaProviding> *_Nullable)findAncestorProviderWithId:(NSString *)providerId
+- (UIView *_Nullable)findAncestorProviderWithId:(NSString *)providerId
 {
   UIView *current = self.superview;
   while (current != nil) {
@@ -113,6 +115,13 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
         [current respondsToSelector:@selector(safeAreaProviderId)]) {
       auto provider = static_cast<UIView<RNSSafeAreaProviding> *>(current);
       if ([providerId isEqualToString:provider.safeAreaProviderId]) {
+        return provider;
+      }
+    }
+    if ([current respondsToSelector:@selector(safeAreaProviderWithId:forView:)]) {
+      UIView *provider = [static_cast<id<RNSSafeAreaProviderIdentifying>>(current) safeAreaProviderWithId:providerId
+                                                                                                  forView:self];
+      if (provider != nil) {
         return provider;
       }
     }
@@ -146,7 +155,7 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
     return;
   }
 
-  UIView<RNSSafeAreaProviding> *providerWithId = _isProviderFoundById ? _providerView : nil;
+  UIView *providerWithId = _isProviderFoundById ? _providerView : nil;
   const UIEdgeInsets safeAreaInsets =
       providerWithId != nil ? [self safeAreaInsetsOfProviderOverlappingSelf:providerWithId] : self.safeAreaInsets;
 
@@ -160,7 +169,7 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
 }
 
 // The part of the insets of `provider` that overlaps this view.
-- (UIEdgeInsets)safeAreaInsetsOfProviderOverlappingSelf:(UIView<RNSSafeAreaProviding> *)provider
+- (UIEdgeInsets)safeAreaInsetsOfProviderOverlappingSelf:(UIView *)provider
 {
   CGRect frameInProvider = [self convertRect:self.bounds toView:provider];
 
@@ -179,7 +188,9 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
                                    currentOffsetInProvider.y - startOffsetInProvider.y);
   }
 
-  const UIEdgeInsets providerInsets = [provider providerSafeAreaInsets];
+  const UIEdgeInsets providerInsets = [provider respondsToSelector:@selector(providerSafeAreaInsets)]
+      ? [static_cast<UIView<RNSSafeAreaProviding> *>(provider) providerSafeAreaInsets]
+      : provider.safeAreaInsets;
   const CGRect providerBounds = provider.bounds;
 
   return UIEdgeInsetsMake(

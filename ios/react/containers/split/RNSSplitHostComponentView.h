@@ -3,6 +3,7 @@
 #import "RNSDefines.h"
 #import "RNSEnums.h"
 #import "RNSReactBaseView.h"
+#import "RNSSafeAreaProviderIdentifying.h"
 #import "RNSSplitHostProviders.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -17,8 +18,10 @@ NS_ASSUME_NONNULL_BEGIN
  * Responsible for managing multi-column layouts via associated native UISplitViewController.
  * Manages updates to the layout properties, column configuration, and event emission.
  */
-@interface RNSSplitHostComponentView
-    : RNSReactBaseView <RNSSplitHostAppearanceProvider, RNSSplitHostBehaviorProvider, RNSSplitHostColumnsProvider>
+@interface RNSSplitHostComponentView : RNSReactBaseView <RNSSplitHostAppearanceProvider,
+                                                         RNSSplitHostBehaviorProvider,
+                                                         RNSSplitHostColumnsProvider,
+                                                         RNSSafeAreaProviderIdentifying>
 
 - (nonnull NSMutableArray<RNSSplitScreenComponentView *> *)reactSubviews;
 
