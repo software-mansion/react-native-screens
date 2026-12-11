@@ -94,6 +94,22 @@
         [RCTConvert UIColor:itemStateAppearanceProps[@"tabBarItemBadgeBackgroundColor"]];
   }
 
+  if (itemStateAppearanceProps[@"tabBarItemBadgeFontFamily"] != nil ||
+      itemStateAppearanceProps[@"tabBarItemBadgeFontSize"] != nil ||
+      itemStateAppearanceProps[@"tabBarItemBadgeFontWeight"] != nil) {
+    NSMutableDictionary *badgeTextAttributes = [tabBarItemStateAppearance.badgeTextAttributes mutableCopy]
+        ?: [[NSMutableDictionary alloc] init];
+    badgeTextAttributes[NSFontAttributeName] =
+        [RCTFont updateFont:badgeTextAttributes[NSFontAttributeName]
+                 withFamily:itemStateAppearanceProps[@"tabBarItemBadgeFontFamily"]
+                       size:itemStateAppearanceProps[@"tabBarItemBadgeFontSize"]
+                     weight:itemStateAppearanceProps[@"tabBarItemBadgeFontWeight"]
+                      style:nil
+                    variant:nil
+            scaleMultiplier:1.0];
+    tabBarItemStateAppearance.badgeTextAttributes = badgeTextAttributes;
+  }
+
   if (itemStateAppearanceProps[@"tabBarItemIconColor"] != nil) {
     tabBarItemStateAppearance.iconColor = [RCTConvert UIColor:itemStateAppearanceProps[@"tabBarItemIconColor"]];
   }

@@ -21,7 +21,8 @@
 ## Description
 
 Validates the `badgeValue` prop on `TabsScreen` and the
-badge appearance props (`tabBarItemBadgeBackgroundColor` and Android only: `tabBarItemBadgeTextColor`). The scenario covers
+badge appearance props (`tabBarItemBadgeBackgroundColor`, `tabBarItemBadgeFontFamily`,
+`tabBarItemBadgeFontSize`, `tabBarItemBadgeFontWeight` and Android only: `tabBarItemBadgeTextColor`). The scenario covers
 four badge cases: a badge with default system appearance, a
 long numeric string that overflows the max display width, a custom string
 badge, and an emoji badge. For iOS, it also exercises
@@ -111,6 +112,7 @@ customisation is driven by `standardAppearance`.
 
    - [ ] Tab3 is selected. The badge in the tab bar reads **NEW!**.
    - [ ] The selected tab badge pill is blue, other tabs badges pills are purple.
+   - [ ] All badge texts use Georgia Bold 14, visibly larger and serif compared to Tab1.
    - [ ] On iOS 26 selected badge pill color is divided into selected (blue) and
          normal (purple), also Tab2 badge is affected and its badge color is partially blue
          (see KI from Note section)
@@ -182,6 +184,7 @@ customisation is driven by `standardAppearance`.
 
    - [ ] Tab3 is selected. The badge in the tab bar reads **NEW!**.
    - [ ] The badge background is purple and the badge text is navy for all tabs.
+   - [ ] All badge texts use monospace Bold 14, visibly larger compared to Tab1.
 
 ---
 
