@@ -36,8 +36,8 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   RNSStackNavigationStateUpdateRequest *_Nullable _pendingNavigationStateUpdateRequest;
 
   /// YES while the controller changes UIKit's list itself: while one of the pop overrides runs, or while it shows a
-  /// committed stack. UIKit may implement one navigation method with another (observed UIKit behaviour, not documented
-  /// by Apple); only the outermost call is a transition, so the pop overrides only forward the inner calls.
+  /// committed stack. Apple doesn't document whether UIKit implements one navigation method with another, so this is a
+  /// precaution: only the outermost call is a transition, and the pop overrides only forward the inner calls.
   BOOL _isChangingViewControllers;
 
   RNSStackNavigationStateObserverRegistry *_Nonnull _observerRegistry;
@@ -307,8 +307,9 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   NSArray<RNSStackScreenController *> *previous = _stateManager.stack;
   [self commitStack:stack withOrigin:request.actionOrigin];
 
-  // UIKit mishandles `setViewControllers:` during an interactive transition, such as a back swipe: it commits a swiped
-  // pop the finger cancels, or replays the call after the gesture (observed UIKit behaviour, not documented by Apple).
+  // UIKit mishandles `setViewControllers:` during an interactive transition, such as a back swipe: on iOS 26 and later
+  // it commits a swiped pop the finger then cancels, and below 26 it replays the call after the gesture. Not documented
+  // by Apple; recorded on iOS 18.6 and 27.2 in https://github.com/software-mansion/react-native-screens/pull/5268.
   if (self.transitionCoordinator.initiallyInteractive) {
     [self updateViewControllersWhenTransitionEnds];
     return;
@@ -318,8 +319,9 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
 
 /**
  * Each change registers its own completion. They run in order once the transition has ended, only the first with no
- * transition running (observed UIKit behaviour, not documented by Apple): it shows the stack committed last, and the
- * later ones find a running transition or nothing left to change.
+ * transition running (not documented by Apple; described in
+ * https://github.com/software-mansion/react-native-screens/pull/5268): it shows the stack committed last, and the later
+ * ones find a running transition or nothing left to change.
  */
 - (void)updateViewControllersWhenTransitionEnds
 {
