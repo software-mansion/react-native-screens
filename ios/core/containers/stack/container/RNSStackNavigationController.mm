@@ -222,20 +222,6 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   [_observerRegistry emitDidUpdateStateTo:context.navState withContext:context sender:self];
 }
 
-- (BOOL)isPopLookReplaceFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
-                          to:(nonnull NSArray<RNSStackScreenController *> *)stack
-{
-  return [self transitionKindFrom:previous to:stack] == RNSStackTransitionKindReplace &&
-      [self replaceAnimationOf:stack.lastObject] == RNSStackReplaceAnimationPop;
-}
-
-- (RNSStackReplaceAnimation)replaceAnimationOf:(nonnull RNSStackScreenController *)incoming
-{
-  // A screen without a config provider plays the default.
-  id<RNSStackContainerItemConfigProviding> configProvider = incoming.configProvider;
-  return configProvider != nil ? configProvider.replaceAnimation : RNSStackReplaceAnimationPop;
-}
-
 #pragma mark - Back button
 
 #if !TARGET_OS_TV
@@ -322,11 +308,8 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
   [self commitStack:stack withOrigin:request.actionOrigin];
 
   // UIKit mishandles `setViewControllers:` during an interactive transition, such as a back swipe: it commits a swiped
-  // pop the finger cancels, or replays the call after the gesture. A replace that looks like a pop is two calls, which
-  // UIKit splits around a running transition or queues, drawing wrong frames (observed UIKit behaviour, not documented
-  // by Apple).
-  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
-  if (coordinator != nil && (coordinator.initiallyInteractive || [self isPopLookReplaceFrom:previous to:stack])) {
+  // pop the finger cancels, or replays the call after the gesture (observed UIKit behaviour, not documented by Apple).
+  if (self.transitionCoordinator.initiallyInteractive) {
     [self updateViewControllersWhenTransitionEnds];
     return;
   }
@@ -370,18 +353,9 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
       break;
     case RNSStackTransitionKindPush:
     case RNSStackTransitionKindPop:
+    case RNSStackTransitionKindReplace:
       // UIKit plays `setViewControllers:` as a pop when the new top was in its list, as a push otherwise.
       [self setViewControllers:stack animated:YES];
-      break;
-    case RNSStackTransitionKindReplace:
-      if ([self replaceAnimationOf:stack.lastObject] == RNSStackReplaceAnimationPop) {
-        // `setViewControllers:` plays a new top as a push. To reveal it from under the old top instead, the new stack
-        // is set under the old top without animation, then the old top is popped.
-        [self setViewControllers:[stack arrayByAddingObject:previous.lastObject] animated:NO];
-        [super popViewControllerAnimated:YES];
-      } else {
-        [self setViewControllers:stack animated:YES];
-      }
       break;
   }
   _isChangingViewControllers = NO;
