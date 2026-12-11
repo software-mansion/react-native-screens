@@ -23,6 +23,7 @@
                                            withOrigin:(RNSStackActionOrigin)origin
 {
   RNSAssert(stack.count > 0, @"[RNScreens] Attempt to commit an empty stack");
+  RNSAssert([NSSet setWithArray:stack].count == stack.count, @"[RNScreens] Attempt to commit a stack with duplicates");
 
   int provenance = _navigationState != nil ? _navigationState.provenance + 1 : 0;
 
