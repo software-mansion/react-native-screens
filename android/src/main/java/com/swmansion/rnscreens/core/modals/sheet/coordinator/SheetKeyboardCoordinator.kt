@@ -5,9 +5,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
+import kotlin.math.roundToInt
 
 internal class SheetKeyboardCoordinator(
     private val bottomSheetView: FrameLayout,
+    private val sheetTranslation: SheetTranslation,
 ) {
     /**
      * Whether the sheet should track the keyboard animation. Kept `false` while an enter / exit
@@ -15,6 +17,13 @@ internal class SheetKeyboardCoordinator(
      * the sheet is in PRESENTED state.
      */
     internal var isTrackingEnabled: Boolean = false
+        set(value) {
+            field = value
+            if (value) {
+                // The enter animator has left the sheet at its resting position.
+                sheetTranslation.keyboardOffset = 0f
+            }
+        }
 
     private val insetsAnimationCallback = KeyboardInsetsAnimationCallback()
 
@@ -37,8 +46,8 @@ internal class SheetKeyboardCoordinator(
     }
 
     private inner class KeyboardInsetsAnimationCallback : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_STOP) {
-        private var startTop = 0
-        private var startTranslationY = 0f
+        private var drawnTop = 0
+        private var startKeyboardOffset = 0f
 
         // Decided once per keyboard animation, in `onPrepare`. Tracking can't be picked up mid-animation
         // because of no start position to translate from.
@@ -52,8 +61,8 @@ internal class SheetKeyboardCoordinator(
                 return
             }
 
-            // Saving sheet's position before applying keyboard insets.
-            startTop = bottomSheetView.top
+            // Saving the position the sheet is drawn at before applying keyboard insets.
+            drawnTop = bottomSheetView.top + bottomSheetView.translationY.roundToInt()
             isTracking = true
         }
 
@@ -67,8 +76,9 @@ internal class SheetKeyboardCoordinator(
 
             // The end sheet position is known - move the sheet and let the animation progress
             // bring it to the new position.
-            startTranslationY = (startTop - bottomSheetView.top).toFloat()
-            bottomSheetView.translationY = startTranslationY
+            // A content resize animation in progress keeps its own offset on top of this one.
+            startKeyboardOffset = (drawnTop - bottomSheetView.top).toFloat() - sheetTranslation.contentResizeOffset
+            sheetTranslation.keyboardOffset = startKeyboardOffset
             return bounds
         }
 
@@ -81,7 +91,7 @@ internal class SheetKeyboardCoordinator(
             }
 
             val keyboardAnimation = runningAnimations.firstOrNull { it.isKeyboardAnimation() } ?: return insets
-            bottomSheetView.translationY = startTranslationY * (1f - keyboardAnimation.interpolatedFraction)
+            sheetTranslation.keyboardOffset = startKeyboardOffset * (1f - keyboardAnimation.interpolatedFraction)
             return insets
         }
 
@@ -91,7 +101,7 @@ internal class SheetKeyboardCoordinator(
             }
 
             if (isActive) {
-                bottomSheetView.translationY = 0f
+                sheetTranslation.keyboardOffset = 0f
             }
             isTracking = false
         }
