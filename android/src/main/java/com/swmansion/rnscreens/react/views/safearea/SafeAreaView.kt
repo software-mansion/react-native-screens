@@ -60,7 +60,7 @@ class SafeAreaView(
     // What shadowStateInsets was last calculated from.
     private var lastSafeAreaGeometry: SafeAreaGeometry? = null
 
-    private var needsInsetsUpdate = false
+    private var needsStateUpdate = false
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
     private var providerId: String? = null
@@ -129,7 +129,7 @@ class SafeAreaView(
             resolvedLayoutDirection = layoutDirection
 
             requestApplyInsets()
-            needsInsetsUpdate = true
+            needsStateUpdate = true
             notifyInterfaceInsetsChangeListeners()
         }
     }
@@ -215,13 +215,13 @@ class SafeAreaView(
         return consumedInsets
     }
 
-    private fun updateInsetsIfNeeded() {
+    private fun updateStateIfNeeded() {
         if (getStateWrapper() == null) {
             return
         }
 
         val geometry = readSafeAreaGeometry()
-        if (geometry == lastSafeAreaGeometry && !needsInsetsUpdate) {
+        if (geometry == lastSafeAreaGeometry && !needsStateUpdate) {
             return
         }
         lastSafeAreaGeometry = geometry
@@ -235,8 +235,8 @@ class SafeAreaView(
         val systemInsets = geometry.overlappingSystemInsets()
         val insets = EdgeInsets.max(interfaceInsets, systemInsets)
 
-        if (insets != shadowStateInsets || needsInsetsUpdate) {
-            needsInsetsUpdate = false
+        if (insets != shadowStateInsets || needsStateUpdate) {
+            needsStateUpdate = false
             shadowStateInsets = insets
             updateState(insets)
         }
@@ -313,10 +313,10 @@ class SafeAreaView(
         this.edges = edges
         requestApplyInsets()
 
-        // We don't want to call updateInsetsIfNeeded here because system insets don't arrive
+        // We don't want to call updateStateIfNeeded here because system insets don't arrive
         // immediately after requestApplyInsets. We just set the flag to true to make sure the
         // update is eventually executed.
-        needsInsetsUpdate = true
+        needsStateUpdate = true
         notifyInterfaceInsetsChangeListeners()
     }
 
@@ -337,7 +337,7 @@ class SafeAreaView(
     override fun onPreDraw(): Boolean {
         // A view between this one and the provider can move without a change of this view's frame,
         // so the position is read before each draw.
-        updateInsetsIfNeeded()
+        updateStateIfNeeded()
         return true
     }
 
