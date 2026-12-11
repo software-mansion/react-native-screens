@@ -123,8 +123,9 @@ function membersOf(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol[] {
 }
 
 // Only types written outside code are read: the value of a declaration with a
-// written type (`x: X = y as { … }`) and function bodies are skipped, so a
-// return type inferred from a body is not checked.
+// written type (`x: X = y as { … }`) and block bodies are skipped, so a return
+// type inferred from a `return` is not checked. Without a written type, the
+// value or an arrow's expression body is read, as it gives the type.
 const isCode = (node: ts.Node, child: ts.Node) =>
   ts.isBlock(child) ||
   ((ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
