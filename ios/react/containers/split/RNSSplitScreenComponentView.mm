@@ -1,5 +1,6 @@
 #import "RNSSplitScreenComponentView.h"
 #import <React/RCTAssert.h>
+#import <React/RCTConversions.h>
 #import <React/RCTSurfaceTouchHandler.h>
 #import <react/renderer/components/rnscreens/RNSSplitScreenComponentDescriptor.h>
 #import "RNSAssert.h"
@@ -234,6 +235,10 @@ namespace react = facebook::react;
 
   if (oldComponentProps.columnType != newComponentProps.columnType) {
     _columnType = rnscreens::conversion::RNSSplitScreenColumnTypeFromScreenProp(newComponentProps.columnType);
+  }
+
+  if (oldComponentProps.safeAreaProviderId != newComponentProps.safeAreaProviderId) {
+    _safeAreaProviderId = RCTNSStringFromStringNilIfEmpty(newComponentProps.safeAreaProviderId);
   }
 
   [super updateProps:props oldProps:oldProps];

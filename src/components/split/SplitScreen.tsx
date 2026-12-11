@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import warnOnce from 'warn-once';
 import SplitScreenNativeComponent from '../../fabric/split/SplitScreenNativeComponent';
+import { useSafeAreaProviderId } from '../safe-area/useSafeAreaProviderId';
 import SplitColumnMarkerContext from './SplitColumnMarkerContext';
 import type {
   SplitColumnProps,
@@ -9,7 +10,12 @@ import type {
 } from './SplitScreen.types';
 
 function Column(props: SplitColumnProps) {
-  const { children, disableStackIntegration = false, ...restProps } = props;
+  const {
+    children,
+    disableStackIntegration = false,
+    safeAreaProviderId,
+    ...restProps
+  } = props;
 
   // The integration with a stack is configured once, when the column is
   // mounted. `Stack.Host` and `Stack.Screen` read it from the context.
@@ -22,10 +28,13 @@ function Column(props: SplitColumnProps) {
     );
   }, [disableStackIntegration, isStackIntegrationDisabled]);
 
+  const initialSafeAreaProviderId = useSafeAreaProviderId(safeAreaProviderId);
+
   return (
     <SplitScreenNativeComponent
       columnType="column"
       {...restProps}
+      safeAreaProviderId={initialSafeAreaProviderId}
       style={StyleSheet.absoluteFill}>
       <SplitColumnMarkerContext.Provider value={!isStackIntegrationDisabled}>
         {children}
@@ -35,10 +44,15 @@ function Column(props: SplitColumnProps) {
 }
 
 function Inspector(props: SplitInspectorProps) {
+  const initialSafeAreaProviderId = useSafeAreaProviderId(
+    props.safeAreaProviderId,
+  );
+
   return (
     <SplitScreenNativeComponent
       columnType="inspector"
       {...props}
+      safeAreaProviderId={initialSafeAreaProviderId}
       style={StyleSheet.absoluteFill}>
       {props.children}
     </SplitScreenNativeComponent>
