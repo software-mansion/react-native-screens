@@ -5,7 +5,6 @@ import StackHostNativeComponent from '../../../fabric/stack/StackHostNativeCompo
 import type { StackHostProps } from './StackHost.types';
 import SplitColumnMarkerContext from '../../split/SplitColumnMarkerContext';
 import isDirectAndOnlyChildOfSplitColumn from '../../split/isDirectAndOnlyChildOfSplitColumn';
-import { useMergeRefs } from '../../shared/mergeRefs';
 
 function StackHost(props: StackHostProps) {
   const { children, ref, direction, ...restProps } = props;
@@ -15,7 +14,7 @@ function StackHost(props: StackHostProps) {
   const directionStyle = Platform.OS === 'android' ? { direction } : undefined;
 
   const nativeRef = React.useRef<HostInstance>(null);
-  const mergedRef = useMergeRefs([nativeRef, ref]);
+  React.useImperativeHandle(ref, () => nativeRef.current!, []);
 
   const isRenderedInSplitColumn =
     React.useContext(SplitColumnMarkerContext) && Platform.OS === 'ios';
@@ -39,7 +38,7 @@ function StackHost(props: StackHostProps) {
 
   return (
     <StackHostNativeComponent
-      ref={mergedRef}
+      ref={nativeRef}
       style={[
         styles.container,
         directionStyle,
