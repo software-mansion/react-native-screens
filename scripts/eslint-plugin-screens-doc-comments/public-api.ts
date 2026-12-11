@@ -122,6 +122,32 @@ function membersOf(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol[] {
     : [];
 }
 
+// Only types written outside code are read: the value of a declaration with a
+// written type (`x: X = y as { … }`) and block bodies are skipped, so a return
+// type inferred from a `return` is not checked. Without a written type, the
+// value or an arrow's expression body is read, as it gives the type.
+const isCode = (node: ts.Node, child: ts.Node) =>
+  ts.isBlock(child) ||
+  ((ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
+    node.type !== undefined &&
+    child === node.initializer) ||
+  (ts.isArrowFunction(node) && node.type !== undefined && child === node.body);
+
+// Returns the members of every object type inside a declaration, e.g. in
+// `ViewProps & { … }` or `{ … }[]`. The generator checks their comments, but
+// only the ones from `membersOf` can be linked: the rest have no anchor.
+function inlineMembers(node: ts.Node): ts.TypeElement[] {
+  const members = ts.isTypeLiteralNode(node)
+    ? node.members.filter(({ name }) => name)
+    : [];
+  ts.forEachChild(node, child => {
+    if (!isCode(node, child)) {
+      members.push(...inlineMembers(child));
+    }
+  });
+  return members;
+}
+
 // Returns e.g. `TabsHost` for the key `Host: TabsHost`. The value can also be
 // a key of another object, as in `Column: SplitScreen.Column`.
 function keyValue(
@@ -188,17 +214,25 @@ export function publicApi(program: ts.Program): PublicApi {
     componentsByPropsType: new Map(),
   };
 
+  const isOverloadImplementation = (declaration: ts.Declaration) =>
+    ts.isFunctionDeclaration(declaration) &&
+    checker.isImplementationOfOverload(declaration) === true;
+
+  const addInlineMembers = (declaration: ts.Declaration) => {
+    if (!isOverloadImplementation(declaration)) {
+      inlineMembers(declaration).forEach(member =>
+        api.declarations.add(member),
+      );
+    }
+  };
+
   const addDeclarations = (symbol: ts.Symbol) => {
     // `export * as X from` is declared by a whole file, which has no doc
     // comment. The implementation of an overloaded function cannot be called,
     // only the overloads can.
     const declarations = (symbol.declarations ?? []).filter(
       declaration =>
-        !ts.isSourceFile(declaration) &&
-        !(
-          ts.isFunctionDeclaration(declaration) &&
-          checker.isImplementationOfOverload(declaration)
-        ),
+        !ts.isSourceFile(declaration) && !isOverloadImplementation(declaration),
     );
     if (
       !isInScope(symbol, root) ||
@@ -206,7 +240,10 @@ export function publicApi(program: ts.Program): PublicApi {
     ) {
       return;
     }
-    declarations.forEach(declaration => api.declarations.add(declaration));
+    for (const declaration of declarations) {
+      api.declarations.add(declaration);
+      addInlineMembers(declaration);
+    }
     membersOf(checker, symbol).forEach(addDeclarations);
   };
 
@@ -272,9 +309,10 @@ export function publicApi(program: ts.Program): PublicApi {
         const keyDeclaration = key.declarations?.[0];
         if (keyDeclaration) {
           const value = keyValue(checker, keyDeclaration);
-          value?.declarations?.forEach(implementation =>
-            api.implementations.add(implementation),
-          );
+          for (const implementation of value?.declarations ?? []) {
+            api.implementations.add(implementation);
+            addInlineMembers(implementation);
+          }
           // `Host: memo(TabsHost)` has no value symbol, but the key itself has
           // the type of the component.
           addComponent(keyDeclaration, `${name}.${key.name}`, value ?? key);

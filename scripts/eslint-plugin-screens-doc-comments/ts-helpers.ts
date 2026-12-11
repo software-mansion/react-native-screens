@@ -43,31 +43,19 @@ export function propertyType(
 }
 
 // Returns the declaration a member belongs to, e.g. `Tabs` for `Tabs.Host`.
-export function memberOwner(
+export const memberOwner = (
   declaration: ts.Declaration,
-):
-  | ts.InterfaceDeclaration
-  | ts.TypeAliasDeclaration
-  | ts.VariableDeclaration
-  | undefined {
-  const { parent } = declaration;
-  if (ts.isInterfaceDeclaration(parent)) {
-    return parent;
-  }
-  if (
-    ts.isTypeLiteralNode(parent) &&
-    ts.isTypeAliasDeclaration(parent.parent)
-  ) {
-    return parent.parent;
-  }
-  if (
-    ts.isObjectLiteralExpression(parent) &&
-    ts.isVariableDeclaration(parent.parent)
-  ) {
-    return parent.parent;
-  }
-  return undefined;
-}
+): ts.Declaration | undefined =>
+  ts.findAncestor(
+    declaration.parent,
+    (node): node is ts.Declaration =>
+      ts.isInterfaceDeclaration(node) ||
+      ts.isTypeAliasDeclaration(node) ||
+      isProperty(node) ||
+      ts.isMethodSignature(node) ||
+      ts.isFunctionDeclaration(node) ||
+      ts.isVariableDeclaration(node),
+  );
 
 // Returns the symbol of a property's type if it is a single named type, e.g.
 // `TabsScreenIconIOS | undefined`.

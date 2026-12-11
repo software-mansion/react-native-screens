@@ -27,7 +27,7 @@ interface Undocumented {
 export function displayName(declaration: ts.Declaration): string {
   const name = ts.getNameOfDeclaration(declaration)?.getText() ?? 'default';
   const owner = memberOwner(declaration);
-  return owner ? `${owner.name.getText()}.${name}` : name;
+  return owner ? `${displayName(owner)}.${name}` : name;
 }
 
 export function ruleContext(
