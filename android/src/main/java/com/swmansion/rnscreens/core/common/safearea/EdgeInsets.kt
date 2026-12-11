@@ -4,6 +4,7 @@ package com.swmansion.rnscreens.core.common.safearea
 
 import androidx.core.graphics.Insets
 import kotlin.math.max
+import kotlin.math.min
 
 data class EdgeInsets(
     val left: Float,
@@ -30,6 +31,16 @@ data class EdgeInsets(
             max(i1.top, i2.top),
             max(i1.right, i2.right),
             max(i1.bottom, i2.bottom),
+        )
+
+        fun min(
+            i1: EdgeInsets,
+            i2: EdgeInsets,
+        ) = EdgeInsets(
+            min(i1.left, i2.left),
+            min(i1.top, i2.top),
+            min(i1.right, i2.right),
+            min(i1.bottom, i2.bottom),
         )
     }
 }
