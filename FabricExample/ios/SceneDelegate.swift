@@ -34,9 +34,10 @@
         factory.devMenuConfiguration = devMenuConfiguration
       #endif
 
-      // A launch URL that came through the app delegate (Detox) is passed as the only
-      // launch option; a scene launched that way has no URL contexts or user activities
-      // to forward. Any other launch goes through `connectionOptions` as usual.
+      // A launch URL that came through the app delegate (Detox, or the `-deepLink` launch
+      // argument) is passed as the only launch option. A scene launched that way has no
+      // URL contexts, and the app declares no user activities. Any other launch goes
+      // through `connectionOptions` as usual.
       let launchURL = AppDelegate.takeLaunchURL()
       if connectionOptions.urlContexts.isEmpty, let launchURL {
         factory.startReactNative(

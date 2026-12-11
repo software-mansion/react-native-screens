@@ -40,7 +40,8 @@ export function resolveDeepLink(
   const hasScheme =
     url.slice(0, SCHEME_PREFIX.length).toLowerCase() === SCHEME_PREFIX;
   const path = url.slice(SCHEME_PREFIX.length);
-  if (hasScheme && path === '') {
+  // iOS delivers `fabricexample://` as `fabricexample:///`.
+  if (hasScheme && (path === '' || path === '/')) {
     return { type: 'examples-list' };
   }
 

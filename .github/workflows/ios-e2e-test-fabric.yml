@@ -216,13 +216,12 @@ jobs:
         run: |
           tar -xzf "$RUNNER_TEMP/app/FabricExample-app.tar.gz" -C "$RUNNER_TEMP/app"
           echo "APP_PATH=$RUNNER_TEMP/app/Release-iphonesimulator/FabricExample.app" >> "$GITHUB_ENV"
-      # Before the boot: Argent boots the simulator (see the boot script).
-      - name: Install Argent and start the tool-server
-        uses: ./.github/actions/argent-server
       # iPhone 17 on iOS 27.0 is what the committed iOS baselines were recorded
       # on (1206x2622); see the script for why the runtime is pinned.
       - name: Boot iPhone 17 simulator
         run: scripts/e2e/boot-argent-ios-simulator.sh com.apple.CoreSimulator.SimRuntime.iOS-27-0
+      - name: Install Argent and start the tool-server
+        uses: ./.github/actions/argent-server
       # Installs the app, runs the tests and takes screen-at-failure.png.
       - name: Run Argent tests
         run: scripts/e2e/run-argent-flows-ios.sh "$SIMULATOR_UDID" "$APP_PATH"

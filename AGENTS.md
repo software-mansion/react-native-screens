@@ -29,10 +29,8 @@ such as stack, tabs, split.
   capabilities and test the library. It is not published as part of the package.
   - `./FabricExample/e2e/` - Detox specs (`*.e2e.ts`).
   - `./FabricExample/.argent/e2e/` - Argent tests (`*.yaml`), flat. Record them with
-    `project_root` set to `FabricExample`, so Argent saves them there. Open the screen
-    under test by deep link, with the steps from `guides/DEEP_LINKS.md`, including
-    its iOS link-prompt `script:` step.
-  - `./FabricExample/.argent/scripts/` - scripts for Argent `script:` steps.
+    `project_root` set to `FabricExample`, so Argent saves them there. In a new test,
+    open the screen under test by deep link (`guides/DEEP_LINKS.md`).
 
 - `./TVOSExample/` - tvOS example application, used to exercise the library on
   Apple TV. Like `FabricExample`, it consumes the shared sources from `./apps/`
