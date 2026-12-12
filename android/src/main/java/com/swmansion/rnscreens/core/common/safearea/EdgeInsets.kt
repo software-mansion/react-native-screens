@@ -2,9 +2,11 @@
 // https://github.com/AppAndFlow/react-native-safe-area-context/tree/v5.6.1
 package com.swmansion.rnscreens.core.common.safearea
 
+import androidx.annotation.Keep
 import androidx.core.graphics.Insets
 import kotlin.math.max
 
+@Keep
 data class EdgeInsets(
     val left: Float,
     val top: Float,

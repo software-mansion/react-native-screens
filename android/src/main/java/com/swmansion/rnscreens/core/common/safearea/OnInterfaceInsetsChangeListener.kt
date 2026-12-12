@@ -1,8 +1,11 @@
 package com.swmansion.rnscreens.core.common.safearea
 
+import androidx.annotation.Keep
+
 /**
  * Receives notifications about changes to **interface** safe area insets from a [SafeAreaProvider].
  */
+@Keep
 interface OnInterfaceInsetsChangeListener {
     /**
      * Called by the [SafeAreaProvider] the listener is registered with when its **interface**

@@ -1,5 +1,7 @@
 package com.swmansion.rnscreens.core.common.safearea
 
+import androidx.annotation.Keep
+
 /**
  * Allows containers that obscure some part of its children views to provide safe area.
  *
@@ -11,6 +13,7 @@ package com.swmansion.rnscreens.core.common.safearea
  * [OnInterfaceInsetsChangeListener] about changes to **interface** safe area insets.
  * More than one listener can be registered at the same time.
  */
+@Keep
 interface SafeAreaProvider {
     /**
      * Responsible for registering **interface** safe area insets listener.
