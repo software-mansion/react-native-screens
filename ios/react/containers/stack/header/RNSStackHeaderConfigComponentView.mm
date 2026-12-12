@@ -14,6 +14,7 @@
 #import "RNSStackNavigationController.h"
 #import "RNSStackScreenComponentView.h"
 #import "RNSStackScreenController.h"
+#import "UIView+RNSUtility.h"
 
 #import <React/RCTConversions.h>
 #import <React/RCTLog.h>
@@ -161,6 +162,52 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 }
 
 #pragma mark - RCTMountingTransactionObserving
+
+- (void)mountingTransactionWillMount:(const facebook::react::MountingTransaction &)transaction
+                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
+{
+  // Clear any UINavigationBar accessibilityContainer set by UIKit on header item descendants
+  // before Fabric detaches them bottom-up and returns them to the recycle pool.
+  BOOL hasHeaderItemChildren = NO;
+  for (UIView *child in _children) {
+    if ([child isKindOfClass:RNSStackHeaderItemComponentView.class] && child.subviews.count > 0) {
+      hasHeaderItemChildren = YES;
+      break;
+    }
+  }
+  if (!hasHeaderItemChildren) {
+    return;
+  }
+
+  NSMutableSet<NSNumber *> *unmountedTags = nil;
+  for (const auto &mutation : transaction.getMutations()) {
+    if (mutation.type == react::ShadowViewMutation::Remove || mutation.type == react::ShadowViewMutation::Delete) {
+      if (unmountedTags == nil) {
+        unmountedTags = [NSMutableSet new];
+      }
+      [unmountedTags addObject:@(mutation.oldChildShadowView.tag)];
+    }
+  }
+  if (unmountedTags == nil) {
+    return;
+  }
+
+  BOOL isConfigUnmounted = self.tag != 0 && [unmountedTags containsObject:@(self.tag)];
+  for (UIView *child in _children) {
+    if (![child isKindOfClass:RNSStackHeaderItemComponentView.class]) {
+      continue;
+    }
+    if (isConfigUnmounted || (child.tag != 0 && [unmountedTags containsObject:@(child.tag)])) {
+      for (UIView *subview in child.subviews) {
+        [subview rnscreens_clearAccessibilityContainerRecursively];
+      }
+    } else {
+      for (UIView *subview in child.subviews) {
+        [subview rnscreens_clearAccessibilityContainerForTags:unmountedTags];
+      }
+    }
+  }
+}
 
 - (void)mountingTransactionDidMount:(const facebook::react::MountingTransaction &)transaction
                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry

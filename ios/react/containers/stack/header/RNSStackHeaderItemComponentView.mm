@@ -8,6 +8,7 @@
 #import "RNSStackHeaderMenuCoordinator.h"
 #import "RNSStackHeaderMenuData.h"
 #import "RNSStackHeaderMenuMapper.h"
+#import "UIView+RNSUtility.h"
 
 #import <React/RCTConversions.h>
 #import <React/RCTLog.h>
@@ -145,6 +146,7 @@ namespace react = facebook::react;
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
 {
+  [childComponentView rnscreens_clearAccessibilityContainerRecursively];
   [super unmountChildComponentView:childComponentView index:index];
 
   // An existing item may have transitioned from custom view to label-only,
