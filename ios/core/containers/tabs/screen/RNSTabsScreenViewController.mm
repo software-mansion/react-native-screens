@@ -107,8 +107,24 @@
 
 - (bool)tabScreenSelectedRepeatedly
 {
-  if ([self tabsSpecialEffectsDelegate] != nil) {
-    return [[self tabsSpecialEffectsDelegate] onRepeatedTabSelectionOfTabScreenController:self];
+  id<RNSTabsSpecialEffectsSupporting> delegate = [self tabsSpecialEffectsDelegate];
+
+  // A nested stack registers itself as the delegate only when it is a direct child of this controller.
+  // When there are plain view controllers in between, we look it up through them at the time of selection,
+  // as the stack can be attached to a plain controller before that controller is attached to this one.
+  if (delegate == nil) {
+    UIViewController *lastViewController = [[self childViewControllers] lastObject];
+    while ([lastViewController isMemberOfClass:[UIViewController class]]) {
+      lastViewController = [[lastViewController childViewControllers] lastObject];
+    }
+
+    if ([lastViewController conformsToProtocol:@protocol(RNSTabsSpecialEffectsSupporting)]) {
+      delegate = static_cast<id<RNSTabsSpecialEffectsSupporting>>(lastViewController);
+    }
+  }
+
+  if (delegate != nil) {
+    return [delegate onRepeatedTabSelectionOfTabScreenController:self];
   } else if (self.configProvider.shouldUseRepeatedTabSelectionScrollToTopSpecialEffect) {
     return [[self findContentScrollView] rnscreens_scrollToTop];
   }
@@ -143,8 +159,13 @@
 
 - (RNSOrientation)evaluateOrientation
 {
-  if ([self.childViewControllers.lastObject respondsToSelector:@selector(evaluateOrientation)]) {
-    id<RNSOrientationProviding> child = static_cast<id<RNSOrientationProviding>>(self.childViewControllers.lastObject);
+  UIViewController *lastViewController = [[self childViewControllers] lastObject];
+  while ([lastViewController isMemberOfClass:[UIViewController class]]) {
+    lastViewController = [[lastViewController childViewControllers] lastObject];
+  }
+
+  if ([lastViewController respondsToSelector:@selector(evaluateOrientation)]) {
+    id<RNSOrientationProviding> child = static_cast<id<RNSOrientationProviding>>(lastViewController);
     RNSOrientation childOrientation = [child evaluateOrientation];
 
     if (childOrientation != RNSOrientationInherit) {
