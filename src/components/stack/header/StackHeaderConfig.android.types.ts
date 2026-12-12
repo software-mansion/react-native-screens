@@ -983,9 +983,9 @@ export interface StackHeaderConfigPropsAndroid {
    * (use
    * {@link StackHeaderConfigPropsAndroid.expandedTitleHorizontalGravity | expandedTitleHorizontalGravity} /
    * {@link StackHeaderConfigPropsAndroid.collapsedTitleHorizontalGravity | collapsedTitleHorizontalGravity}
-   * instead). The title is centered independently of the subtitle. Combining a
-   * centered title with leading and/or center subviews is not recommended —
-   * they may overlap or be laid out incorrectly.
+   * instead). The title is centered independently of the subtitle.
+   *
+   * Combining a centered title with a center subview is not recommended.
    *
    * @defaultValue `false`
    * @platform android
@@ -1112,8 +1112,9 @@ export interface StackHeaderConfigPropsAndroid {
    * inset. A back button usually wins, which makes this prop inert while one is
    * visible.
    *
-   * Applies to all header types. On `'medium'` / `'large'` it affects the
-   * collapsed title only.
+   * Applies to all header types. On `'medium'` / `'large'` it does not affect
+   * the expanded title. On every type, the leading subview, if there is one,
+   * starts the content area and the title follows it.
    *
    * @info
    * By default, native platform applies non-zero inset which makes centered
