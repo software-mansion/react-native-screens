@@ -13,7 +13,7 @@
 | ------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | iPhone | iOS 18.6, iOS 26.5 | Portrait on any iPhone for stacked; landscape on an iPhone Pro (non-Max) for compactInline; landscape on an iPhone Pro Max for inline (iOS 18 and lower only; on iOS 26 it also uses compactInline). |
 
-**E2E coverage details:** All verifiable outcomes are visual — font style (italic vs. normal) and font color of native tab bar item labels. Detox does not expose typographic attributes or color values of native UITabBarItem title labels, making automated assertion infeasible. Manual verification on a physical or simulated device is required for all steps.
+**E2E coverage details:** Argent screenshot test on iPhone 17 (iOS 27.0) covers stacked mode, compactInline mode and rotating between them. Manual: the iOS 18 only inline sections (iPhone Pro Max), the darker unselected title colors on iOS 18.6, and a run on iOS 26.5.
 
 <!-- scenario-metadata:end -->
 
