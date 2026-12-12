@@ -1,13 +1,14 @@
 #import <UIKit/UIKit.h>
 #import "RNSScreenContainer.h" // legacy-compat: forwards status-bar and home-indicator queries to legacy screens (D3)
+#import "UIViewController+RNScreens.h"
 
 #import <objc/runtime.h>
 
 /**
- * Forwards status-bar and home-indicator queries to the last child view controller when it is a legacy screen
- * (conforms to `RNSViewControllerDelegate`).
+ * Forwards status-bar and home-indicator queries through plain view controllers to the last child
+ * view controller when it is a legacy screen (conforms to `RNSViewControllerDelegate`).
  *
- * The orientation query is handled by `UIViewController+RNScreens`; the two categories swizzle disjoint selectors.
+ * The orientation query is handled by `UIViewController+RNScreens`. The two categories swizzle disjoint selectors.
  */
 @interface UIViewController (RNSLegacyForwarding)
 
@@ -43,10 +44,7 @@
 
 - (UIViewController *)findChildRNSScreensViewController
 {
-  UIViewController *lastViewController = [[self childViewControllers] lastObject];
-  while ([lastViewController isMemberOfClass:[UIViewController class]]) {
-    lastViewController = [[lastViewController childViewControllers] lastObject];
-  }
+  UIViewController *lastViewController = [self rnscreens_findLastChildViewControllerThroughPlainControllers];
 
   if ([lastViewController conformsToProtocol:@protocol(RNSViewControllerDelegate)]) {
     return lastViewController;

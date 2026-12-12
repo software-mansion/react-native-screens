@@ -6,6 +6,7 @@
 #import "RNSLog.h"
 #import "RNSTabBarController.h"
 #import "UIScrollView+RNScreens.h"
+#import "UIViewController+RNScreens.h"
 
 @implementation RNSTabsScreenViewController {
   RNSContainerItemSupport *_Nonnull _containerItemSupport;
@@ -113,10 +114,7 @@
   // When there are plain view controllers in between, we look it up through them at the time of selection,
   // as the stack can be attached to a plain controller before that controller is attached to this one.
   if (delegate == nil) {
-    UIViewController *lastViewController = [[self childViewControllers] lastObject];
-    while ([lastViewController isMemberOfClass:[UIViewController class]]) {
-      lastViewController = [[lastViewController childViewControllers] lastObject];
-    }
+    UIViewController *lastViewController = [self rnscreens_findLastChildViewControllerThroughPlainControllers];
 
     if ([lastViewController conformsToProtocol:@protocol(RNSTabsSpecialEffectsSupporting)]) {
       delegate = static_cast<id<RNSTabsSpecialEffectsSupporting>>(lastViewController);
@@ -159,10 +157,7 @@
 
 - (RNSOrientation)evaluateOrientation
 {
-  UIViewController *lastViewController = [[self childViewControllers] lastObject];
-  while ([lastViewController isMemberOfClass:[UIViewController class]]) {
-    lastViewController = [[lastViewController childViewControllers] lastObject];
-  }
+  UIViewController *lastViewController = [self rnscreens_findLastChildViewControllerThroughPlainControllers];
 
   if ([lastViewController respondsToSelector:@selector(evaluateOrientation)]) {
     id<RNSOrientationProviding> child = static_cast<id<RNSOrientationProviding>>(lastViewController);
