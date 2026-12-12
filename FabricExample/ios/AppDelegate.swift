@@ -39,9 +39,28 @@
   import React_RCTAppDelegate
   import UIKit
 
+  // The link from the `-deepLink <url>` launch argument, see guides/DEEP_LINKS.md.
+  // Only the argument domain is read, so a stored `deepLink` default has no effect.
+  private func deepLinkLaunchArgument() -> URL? {
+    let arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+    return (arguments["deepLink"] as? String).flatMap { URL(string: $0) }
+  }
+
   @main
   class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
+
+    // A URL the app was launched with through the app delegate instead of the scene's
+    // connection options (Detox does this for `launchApp({url})`), or the `-deepLink`
+    // launch argument. `SceneDelegate` passes it to React Native as the launch URL.
+    static private var launchURL: URL?
+
+    // Returns the launch URL once: only the first scene was launched with it, a scene
+    // connected later (e.g. a second iPad window) must open the examples list.
+    static func takeLaunchURL() -> URL? {
+      defer { launchURL = nil }
+      return launchURL
+    }
 
     // Under the scene lifecycle the React Native factory is owned by `SceneDelegate`.
     // Tooling that resolves the React host through `UIApplication.shared.delegate`
@@ -59,6 +78,8 @@
       _ application: UIApplication,
       didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+      // A launch URL wins over the `-deepLink` argument.
+      AppDelegate.launchURL = launchOptions?[.url] as? URL ?? deepLinkLaunchArgument()
       return true
     }
 

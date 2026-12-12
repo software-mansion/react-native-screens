@@ -1,4 +1,6 @@
+import React from 'react';
 import App from '../apps';
+import { DeepLinkRoot } from '@apps/deep-links/DeepLinkRoot';
 import { LogBox } from 'react-native';
 import { featureFlags } from 'react-native-screens';
 
@@ -15,4 +17,8 @@ featureFlags.stable.debugLogging = true;
 // uncaught errors still open the full-screen LogBox.
 LogBox.ignoreAllLogs();
 
-export default App;
+// Opens the screen a `fabricexample://` link points to, see
+// guides/DEEP_LINKS.md.
+export default function FabricExampleApp() {
+  return <DeepLinkRoot fallback={App} />;
+}
