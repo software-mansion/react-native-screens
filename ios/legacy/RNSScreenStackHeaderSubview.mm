@@ -2,6 +2,7 @@
 #import "RNSConvert.h"
 #import "RNSDefines.h"
 #import "RNSScreenStackHeaderConfig.h"
+#import "UIView+RNSUtility.h"
 
 #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
 #import <react/renderer/components/rnscreens/EventEmitters.h>
@@ -173,6 +174,12 @@ RNS_IGNORE_SUPER_CALL_BEGIN
   }
 }
 RNS_IGNORE_SUPER_CALL_END
+
+- (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
+{
+  [childComponentView rnscreens_clearAccessibilityContainerRecursively];
+  [super unmountChildComponentView:childComponentView index:index];
+}
 
 + (BOOL)shouldBeRecycled
 {
