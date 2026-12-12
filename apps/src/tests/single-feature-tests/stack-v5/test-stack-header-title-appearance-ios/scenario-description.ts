@@ -10,6 +10,8 @@ export const scenarioDescription: ScenarioDescription = {
   osVersions: {
     iphone: { createdOn: ['iOS 26.0'], testOn: ['iOS 26.0'] },
   },
-  e2eCoverage: 'incomplete',
+  e2eCoverage: 'full',
+  e2eCoverageDetails:
+    'Argent screenshot tests cover steps 1-7 on iPhone 17 (iOS 27.0).',
   smokeTest: false,
 };
