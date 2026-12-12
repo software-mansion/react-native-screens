@@ -10,6 +10,7 @@ export const scenarioDescription: ScenarioDescription = {
     'android-phone': { createdOn: ['API Level 36'], testOn: ['API Level 36'] },
   },
   e2eCoverage: 'incomplete',
-  e2eCoverageDetails: 'Hard to verify text appearance with Detox.',
+  e2eCoverageDetails:
+    'Argent screenshot tests run on Pixel 7 (API 34) only. Material default text appearances can differ between API levels, so API Level 36 needs a manual run.',
   smokeTest: false,
 };

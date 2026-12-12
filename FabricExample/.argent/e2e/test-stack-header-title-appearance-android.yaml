@@ -1,0 +1,403 @@
+# QA e2e test — Stack v5 · Android header title / subtitle appearance
+# (title*/subtitle* on small headers; expanded*/collapsed* title and subtitle on medium/large:
+# color, fontSize, fontFamily, fontWeight, fontStyle)
+#
+# Source of truth: apps/src/tests/single-feature-tests/stack-v5/test-stack-header-title-appearance-android/index.tsx
+# Scenario:        apps/src/tests/single-feature-tests/stack-v5/test-stack-header-title-appearance-android/scenario.md
+#
+# Covers every scenario section on an Android phone.
+#
+# Evidence model: every outcome is typography and color, so each checked header state is a
+# `snapshot`. Settings are proven structurally before each snapshot:
+#   - picker selections: each picker label reads "<label>: <value>" once the option is applied,
+#     and the option list is gone once it closes.
+#   - presets: the screen's appearance readout lists every setting not at default for the
+#     current header type, so one exact match checks each changed slot and that no other slot
+#     changed. The steppers ("Add/Remove title setting") change one setting per tap, in the
+#     scenario's order, as a picker would; the step presets ("Expanded red / collapsed blue",
+#     "Sizes 12 / 30", "Subtitles red / blue") apply one scenario step's settings in one tap.
+#   - small headers: the toolbar has no selectable container (no id, no label), so small states
+#     are full-screen snapshots with the list swiped to its top. The content under the header is
+#     then the same on every run (Presets, General and the closed pickers with their values).
+#   - medium/large headers: the CollapsingToolbarLayout carries the title as its content
+#     description, so `cropOn: { text: '^Title$' }` crops exactly the app bar, expanded or
+#     collapsed. The collapsed title is drawn by the layout (it has no view of its own), so it is
+#     only visible to a snapshot.
+#   - "Reverts to default" / "unchanged" claims on medium/large reuse an earlier snapshot name:
+#     the later capture must match the first baseline (large-expanded-title-red,
+#     large-default-expanded, large-default-collapsed, medium-default-collapsed). Small
+#     snapshots never reuse a name: a full-screen capture also takes in the config list, whose
+#     picker borders render a sub-pixel differently (~0.14%) once a picker has been opened, so
+#     a later capture cannot match one taken before. Their reverts are proven by the readout
+#     or the picker labels reading "default" and by each one's own baseline (small-default-back-from-large,
+#     small-title-reverted, small-differentiation-title-restored).
+# Every snapshot keeps maxMismatch 0.01%: a full-screen 1080x2400 capture leaves ~260 changed
+# pixels, while the smallest change checked here (a subtitle color) changes about a thousand.
+#
+# Medium "change while collapsed": the header is collapsed by scrolling to the expandedTitle
+# fontSize options, so the option is tapped without scrolling back up (medium/large use
+# scrollFlagEnterAlways: any scroll toward the top re-expands the header).
+#
+# Back to the top: a full-screen small snapshot needs the list exactly at its top. A fling does not
+# reliably get there (it stops a few pixels short now and then, and Android then tints the header
+# and status bar as scrolled), so the test taps the screen's invisible scroll-to-top target
+# (id test-stack-header-title-appearance-android-scroll-to-top, in the left margin), which calls
+# scrollTo({ y: 0, animated: false }). Stepper taps happen at the top and need none. The same tap
+# brings the presets back into view: after a swipe that collapses a medium/large header, the list
+# can be deep in the long text, too far for a scroll-to to find them. A medium/large snapshot
+# crops only the app bar, so one swipe is enough to expand or collapse it.
+#
+# Runner:  argent e2e run FabricExample/.argent/e2e/test-stack-header-title-appearance-android.yaml --platform android
+#          (from the repository root; run `yarn submodules:testing` first to fetch the baselines)
+#
+# Baselines must come from the CI device class: pixel_7 AVD, API 34, 3-button navigation,
+# booted with `-gpu swiftshader` (1080x2400), running the release build.
+# Reseed on it with `--update-baselines`, open every PNG, commit them in the
+# react-native-screens-testing submodule (__baselines__ is a symlink into it), then bump the
+# submodule pin here.
+version: 1
+requires: { platform: android }
+steps:
+  - echo: Restart FabricExample (in-memory header config resets); wait for the examples list, so the app is subscribed to links
+  - launch: { android: com.fabricexample }
+  - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
+
+  - echo: Open Stack Header Title Appearance (Android) by deep link (guides/DEEP_LINKS.md)
+  - tool: open-url
+    args: { url: 'fabricexample://scenario/test-stack-header-title-appearance-android' }
+  - await: { visible: { id: test-stack-header-title-appearance-android-scroll-view }, timeout: 15000 }
+  - await: { idle: true }
+
+  # --- Defaults per type ---
+  - echo: BASELINE (defaults step 1) — type small, title Title, subtitle Subtitle, every appearance default
+  - assert: { visible: { text: { matches: '^type: small$' } } }
+  - assert: { visible: { text: { matches: '^title: short$' } } }
+  - assert: { visible: { text: { matches: '^subtitle: short$' } } }
+  - assert: { visible: { text: { matches: '^title color: default$' } } }
+  - snapshot: { name: small-default, maxMismatch: 0.01 }
+  - echo: "Defaults step 2 — type medium, then large: each collapsing header shows its own default appearance"
+  - scroll-to: { target: { text: { matches: '^subtitle: ' } }, direction: down }
+  - tap: { text: { matches: '^type: ' } }
+  - scroll-to: { target: { text: { matches: '^subtitle: ' } }, direction: down }
+  - tap: { id: type-medium }
+  - await: { visible: { text: { matches: '^type: medium$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^type: medium$' } } # close the picker
+  - await: { hidden: { id: type-medium } }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: medium-default-expanded, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - scroll-to: { target: { text: { matches: '^subtitle: ' } }, direction: down }
+  - tap: { text: { matches: '^type: ' } }
+  - scroll-to: { target: { text: { matches: '^subtitle: ' } }, direction: down }
+  - tap: { id: type-large }
+  - await: { visible: { text: { matches: '^type: large$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^type: large$' } } # close the picker
+  - await: { hidden: { id: type-large } }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-default-expanded, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+
+  # --- Small: combine customizations, then restore ---
+  - echo: Small step 1 — back to small; add title color red, fontSize 30, serif, 700, italic one at a time
+  - scroll-to: { target: { text: { matches: '^subtitle: ' } }, direction: down }
+  - tap: { text: { matches: '^type: ' } }
+  - scroll-to: { target: { text: { matches: '^subtitle: ' } }, direction: down }
+  - tap: { id: type-small }
+  - await: { visible: { text: { matches: '^type: small$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^type: small$' } } # close the picker
+  - await: { hidden: { id: type-small } }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # list exactly at its top, see header
+  - await: { idle: true }
+  - snapshot: { name: small-default-back-from-large, maxMismatch: 0.01 }
+  # The list is at its top after the snapshot above and the steppers sit in the Presets row, so
+  # each step is tapped and captured in place: no scroll, so no swipe back to the top.
+  - echo: Add title setting (color=red); earlier settings stay applied, subtitle stays default
+  - tap: { id: test-stack-header-title-appearance-android-preset-add-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title color: red$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: small-title-red, maxMismatch: 0.01 }
+  - echo: Add title setting (fontSize=30); earlier settings stay applied, subtitle stays default
+  - tap: { id: test-stack-header-title-appearance-android-preset-add-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title color: red, title fontSize: 30$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: small-title-red-30, maxMismatch: 0.01 }
+  - echo: Add title setting (fontFamily=serif); earlier settings stay applied, subtitle stays default
+  - tap: { id: test-stack-header-title-appearance-android-preset-add-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title color: red, title fontSize: 30, title fontFamily: serif$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: small-title-red-30-serif, maxMismatch: 0.01 }
+  - echo: Add title setting (fontWeight=700); earlier settings stay applied, subtitle stays default
+  - tap: { id: test-stack-header-title-appearance-android-preset-add-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title color: red, title fontSize: 30, title fontFamily: serif, title fontWeight: 700$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: small-title-red-30-serif-700, maxMismatch: 0.01 }
+  - echo: Add title setting (fontStyle=italic); earlier settings stay applied, subtitle stays default
+  - tap: { id: test-stack-header-title-appearance-android-preset-add-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title color: red, title fontSize: 30, title fontFamily: serif, title fontWeight: 700, title fontStyle: italic$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: small-title-red-30-serif-700-italic, maxMismatch: 0.01 }
+  - echo: Small step 3 — remove the title settings one at a time, in the same order; the last one leaves the title fully default
+  - echo: Remove title setting (color=default)
+  - tap: { id: test-stack-header-title-appearance-android-preset-remove-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title fontSize: 30, title fontFamily: serif, title fontWeight: 700, title fontStyle: italic$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: small-title-30-serif-700-italic, maxMismatch: 0.01 }
+  - echo: Remove title setting (fontSize=default)
+  - tap: { id: test-stack-header-title-appearance-android-preset-remove-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title fontFamily: serif, title fontWeight: 700, title fontStyle: italic$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: small-title-serif-700-italic, maxMismatch: 0.01 }
+  - echo: Remove title setting (fontFamily=default)
+  - tap: { id: test-stack-header-title-appearance-android-preset-remove-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title fontWeight: 700, title fontStyle: italic$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: small-title-700-italic, maxMismatch: 0.01 }
+  - echo: Remove title setting (fontWeight=default)
+  - tap: { id: test-stack-header-title-appearance-android-preset-remove-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title fontStyle: italic$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: small-title-italic, maxMismatch: 0.01 }
+  - echo: Remove title setting (fontStyle=default)
+  - tap: { id: test-stack-header-title-appearance-android-preset-remove-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^appearance: default$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: small-title-reverted, maxMismatch: 0.01 }
+
+  # --- Small: title vs subtitle differentiation ---
+  - echo: Differentiation step 1 — tap Differentiation; both lines read Same, title red, subtitle blue
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { text: { matches: '^DIFFERENTIATION$' } }
+  - await: { exists: { text: { matches: '^title: same$' } }, timeout: 5000 }
+  - await: { exists: { text: { matches: '^subtitle: same$' } }, timeout: 5000 }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title color: red, subtitle color: blue$' } }, timeout: 5000 }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # list exactly at its top, see header
+  - await: { idle: true }
+  - snapshot: { name: small-differentiation, maxMismatch: 0.01 }
+  - echo: Differentiation step 2 — title undefined (subtitle alone stays blue), then title same again (title red)
+  - scroll-to: { target: { text: { matches: '^title color: ' } }, direction: down }
+  - tap: { text: { matches: '^title: ' } }
+  - scroll-to: { target: { text: { matches: '^title color: ' } }, direction: down }
+  - tap: { id: title-undefined }
+  - await: { visible: { text: { matches: '^title: undefined$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^title: undefined$' } } # close the picker
+  - await: { hidden: { id: title-undefined } }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # list exactly at its top, see header
+  - await: { idle: true }
+  - snapshot: { name: small-differentiation-title-undefined, maxMismatch: 0.01 }
+  - scroll-to: { target: { text: { matches: '^title color: ' } }, direction: down }
+  - tap: { text: { matches: '^title: ' } }
+  - scroll-to: { target: { text: { matches: '^title color: ' } }, direction: down }
+  - tap: { id: title-same }
+  - await: { visible: { text: { matches: '^title: same$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^title: same$' } } # close the picker
+  - await: { hidden: { id: title-same } }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # list exactly at its top, see header
+  - await: { idle: true }
+  - snapshot: { name: small-differentiation-title-restored, maxMismatch: 0.01 }
+  - echo: "Differentiation step 3 — swap: title color blue, subtitle color red"
+  - scroll-to: { target: { text: { matches: '^title fontFamily: ' } }, direction: down }
+  - tap: { text: { matches: '^title color: ' } }
+  - scroll-to: { target: { text: { matches: '^title fontFamily: ' } }, direction: down }
+  - tap: { id: title-color-blue }
+  - await: { visible: { text: { matches: '^title color: blue$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^title color: blue$' } } # close the picker
+  - await: { hidden: { id: title-color-blue } }
+  - scroll-to: { target: { text: { matches: '^subtitle fontFamily: ' } }, direction: down }
+  - tap: { text: { matches: '^subtitle color: ' } }
+  - scroll-to: { target: { text: { matches: '^subtitle fontFamily: ' } }, direction: down }
+  - tap: { id: subtitle-color-red }
+  - await: { visible: { text: { matches: '^subtitle color: red$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^subtitle color: red$' } } # close the picker
+  - await: { hidden: { id: subtitle-color-red } }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # list exactly at its top, see header
+  - await: { idle: true }
+  - snapshot: { name: small-differentiation-swapped, maxMismatch: 0.01 }
+
+  # --- Small: appearance survives the text being toggled ---
+  - echo: "Toggle step 1 — subtitle color blue, then subtitle undefined, then subtitle short: subtitle returns blue"
+  - scroll-to: { target: { text: { matches: '^subtitle fontFamily: ' } }, direction: down }
+  - tap: { text: { matches: '^subtitle color: ' } }
+  - scroll-to: { target: { text: { matches: '^subtitle fontFamily: ' } }, direction: down }
+  - tap: { id: subtitle-color-blue }
+  - await: { visible: { text: { matches: '^subtitle color: blue$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^subtitle color: blue$' } } # close the picker
+  - await: { hidden: { id: subtitle-color-blue } }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # list exactly at its top, see header
+  - await: { idle: true }
+  - snapshot: { name: small-subtitle-blue, maxMismatch: 0.01 }
+  - scroll-to: { target: { text: { matches: '^title fontSize: ' } }, direction: down }
+  - tap: { text: { matches: '^subtitle: ' } }
+  - scroll-to: { target: { text: { matches: '^title fontSize: ' } }, direction: down }
+  - tap: { id: subtitle-undefined }
+  - await: { visible: { text: { matches: '^subtitle: undefined$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^subtitle: undefined$' } } # close the picker
+  - await: { hidden: { id: subtitle-undefined } }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # list exactly at its top, see header
+  - await: { idle: true }
+  - snapshot: { name: small-subtitle-undefined, maxMismatch: 0.01 }
+  - scroll-to: { target: { text: { matches: '^title fontSize: ' } }, direction: down }
+  - tap: { text: { matches: '^subtitle: ' } }
+  - scroll-to: { target: { text: { matches: '^title fontSize: ' } }, direction: down }
+  - tap: { id: subtitle-short }
+  - await: { visible: { text: { matches: '^subtitle: short$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^subtitle: short$' } } # close the picker
+  - await: { hidden: { id: subtitle-short } }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # list exactly at its top, see header
+  - await: { idle: true }
+  - snapshot: { name: small-subtitle-short-blue, maxMismatch: 0.01 }
+
+  # --- Small: PlatformColor ---
+  - echo: PlatformColor step 1 — tap PlatformColor; title and subtitle render the OS green
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { text: { matches: '^PLATFORMCOLOR$' } }
+  - await: { exists: { text: { matches: '^title: short$' } }, timeout: 5000 }
+  - await: { exists: { text: { matches: '^subtitle: short$' } }, timeout: 5000 }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^title color: platform, subtitle color: platform$' } }, timeout: 5000 }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # list exactly at its top, see header
+  - await: { idle: true }
+  - snapshot: { name: small-platform-color, maxMismatch: 0.01 }
+  - echo: PlatformColor step 2 — title color default; subtitle stays green
+  - scroll-to: { target: { text: { matches: '^title fontFamily: ' } }, direction: down }
+  - tap: { text: { matches: '^title color: ' } }
+  - scroll-to: { target: { text: { matches: '^title fontFamily: ' } }, direction: down }
+  - tap: { id: title-color-default }
+  - await: { visible: { text: { matches: '^title color: default$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^title color: default$' } } # close the picker
+  - await: { hidden: { id: title-color-default } }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # list exactly at its top, see header
+  - await: { idle: true }
+  - snapshot: { name: small-platform-color-subtitle-only, maxMismatch: 0.01 }
+
+  # --- Medium / large: expanded vs collapsed ---
+  # Each step's settings come from one preset tap, checked on the appearance readout. The
+  # header type is switched with its picker first, so the presets apply as runtime changes to
+  # the collapsing header that is already built.
+  - echo: Expanded vs collapsed step 1 — Reset appearance, type large, expandedTitle red, collapsedTitle blue
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-reset-appearance }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^appearance: default$' } }, timeout: 5000 }
+  - scroll-to: { target: { text: { matches: '^subtitle: ' } }, direction: down }
+  - tap: { text: { matches: '^type: ' } }
+  - scroll-to: { target: { text: { matches: '^subtitle: ' } }, direction: down }
+  - tap: { id: type-large }
+  - await: { visible: { text: { matches: '^type: large$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^type: large$' } } # close the picker
+  - await: { hidden: { id: type-large } }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-expanded-red-collapsed-blue }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^expandedTitle color: red, collapsedTitle color: blue$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-expanded-title-red, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - echo: "Scroll the content up: the collapsed toolbar title is blue"
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: up }
+  - await: { idle: true }
+  - snapshot: { name: large-collapsed-title-blue, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - echo: "Scroll back down a little: the header re-expands with the red title"
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, by: { y: 0.2 }, momentum: false }
+  - await: { idle: true }
+  - snapshot: { name: large-expanded-title-red, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - echo: Expanded vs collapsed step 2 — expandedTitle fontSize 12, collapsedTitle fontSize 30
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-sizes-12-30 }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^expandedTitle color: red, expandedTitle fontSize: 12, collapsedTitle color: blue, collapsedTitle fontSize: 30$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-expanded-title-red-12, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: up }
+  - await: { idle: true }
+  - snapshot: { name: large-collapsed-title-blue-30, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - echo: Expanded vs collapsed step 3 — expandedSubtitle red, collapsedSubtitle blue, both title slots back to default
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-subtitles-red-blue }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^expandedSubtitle color: red, collapsedSubtitle color: blue$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-expanded-subtitle-red, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: up }
+  - await: { idle: true }
+  - snapshot: { name: large-collapsed-subtitle-blue, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - echo: Expanded vs collapsed step 4 — Reset appearance; collapsed header back to default
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-reset-appearance }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^appearance: default$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-default-expanded, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: up }
+  - await: { idle: true }
+  - snapshot: { name: large-default-collapsed, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - echo: Add expandedTitle color red, fontFamily monospace, fontWeight 700 one at a time
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-add-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^expandedTitle color: red$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-expanded-title-red, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-add-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^expandedTitle color: red, expandedTitle fontFamily: monospace$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-expanded-title-red-monospace, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-add-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^expandedTitle color: red, expandedTitle fontFamily: monospace, expandedTitle fontWeight: 700$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-expanded-title-red-monospace-700, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - echo: Collapsed title, expanded and collapsed subtitles stay default (no cross-slot bleed)
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: up }
+  - await: { idle: true }
+  - snapshot: { name: large-default-collapsed, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - echo: Set each of the three expandedTitle settings back to default, one at a time
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-remove-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^expandedTitle fontFamily: monospace, expandedTitle fontWeight: 700$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-expanded-title-monospace-700, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-remove-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^expandedTitle fontWeight: 700$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-expanded-title-700, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-remove-title-setting }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^appearance: default$' } }, timeout: 5000 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: large-default-expanded, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: up }
+  - await: { idle: true }
+  - snapshot: { name: large-default-collapsed, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+
+  # --- Medium: appearance change while collapsed ---
+  - echo: Collapsed step 1 — Reset appearance, type medium, scroll until the header is fully collapsed
+  - tap: { id: test-stack-header-title-appearance-android-scroll-to-top } # presets in view, see header
+  - tap: { id: test-stack-header-title-appearance-android-preset-reset-appearance }
+  - await: { visible: { id: test-stack-header-title-appearance-android-appearance-readout, text: { matches: '^appearance: default$' } }, timeout: 5000 }
+  - scroll-to: { target: { text: { matches: '^subtitle: ' } }, direction: down }
+  - tap: { text: { matches: '^type: ' } }
+  - scroll-to: { target: { text: { matches: '^subtitle: ' } }, direction: down }
+  - tap: { id: type-medium }
+  - await: { visible: { text: { matches: '^type: medium$' } }, timeout: 5000 }
+  - tap: { text: { matches: '^type: medium$' } } # close the picker
+  - await: { hidden: { id: type-medium } }
+  - scroll-to: { target: { text: { matches: '^expandedTitle fontWeight: ' } }, direction: down }
+  - tap: { text: { matches: '^expandedTitle fontSize: ' } }
+  - scroll-to: { target: { text: { matches: '^expandedTitle fontWeight: ' } }, direction: down }
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, by: { y: -0.15 }, momentum: false }
+  - await: { idle: true }
+  - assert: { visible: { id: expandedtitle-fontsize-30 } }
+  - snapshot: { name: medium-default-collapsed, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - echo: "Collapsed step 2 — expandedTitle fontSize 30: the header stays collapsed, the collapsed title does not move"
+  - tap: { id: expandedtitle-fontsize-30 }
+  - await: { visible: { text: { matches: '^expandedTitle fontSize: 30$' } }, timeout: 5000 }
+  - await: { idle: true }
+  - snapshot: { name: medium-default-collapsed, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
+  - echo: "Collapsed step 3 — scroll back to the top: the expanded title is larger than the default"
+  - swipe: { from: { id: test-stack-header-title-appearance-android-scroll-view }, direction: down }
+  - await: { idle: true }
+  - snapshot: { name: medium-expanded-title-30, cropOn: { text: { matches: '^Title$' } }, maxMismatch: 0.01 }
