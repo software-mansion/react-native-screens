@@ -12,6 +12,7 @@
 #import <react/renderer/components/rnscreens/RCTComponentViewHelpers.h>
 #import "RCTSurfaceTouchHandler+RNSUtility.h"
 #import "RNSDefines.h"
+#import "RNSLog.h"
 #import "RNSNavigationBar.h"
 #import "RNSPercentDrivenInteractiveTransition.h"
 #import "RNSScreen.h"
@@ -30,6 +31,15 @@
 #endif // TARGET_OS_TV
 
 namespace react = facebook::react;
+
+static constexpr NSInteger RNSDeferredUpdateMaxRetries = 10;
+static constexpr int64_t RNSDeferredUpdateRetryDelayNs = 50 * NSEC_PER_MSEC;
+static constexpr int64_t RNSModalDismissalInteractivePollDelayNs = 200 * NSEC_PER_MSEC;
+// Grace period beyond a transition coordinator's declared duration before treating a non-interactive
+// coordinator that never completes as stalled.
+static constexpr NSTimeInterval RNSStalledTransitionGracePeriodSeconds = 1.5;
+static constexpr NSTimeInterval RNSStalledTransitionMinTimeoutSeconds = 2.0;
+static constexpr NSTimeInterval RNSStalledTransitionMaxTimeoutSeconds = 10.0;
 
 @interface RNSScreenStackView () <UINavigationControllerDelegate,
                                   UIAdaptivePresentationControllerDelegate,
@@ -274,6 +284,10 @@ namespace react = facebook::react;
   __weak UIViewController *_destinationOfCancelledPop;
   __weak RNSScreenStackManager *_manager;
   BOOL _updateScheduled;
+  NSUInteger _deferredUpdateGeneration;
+  NSInteger _deferredUpdateRetryCount;
+  __weak id<UIViewControllerTransitionCoordinator> _scheduledTransitionCoordinator;
+  __weak id<UIViewControllerTransitionCoordinator> _stalledTransitionCoordinator;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame
@@ -723,11 +737,35 @@ RNS_IGNORE_SUPER_CALL_END
           // This happens, e.g. when we have foreign modal presented on top of owned one & we dismiss foreign one and
           // immediately present another owned one. Dismissal of the foreign one will be triggered by foreign
           // controller.
-          [[firstModalToBeDismissed transitionCoordinator]
-              animateAlongsideTransition:nil
-                              completion:^(id<UIViewControllerTransitionCoordinatorContext> _) {
-                                finish();
-                              }];
+          id<UIViewControllerTransitionCoordinator> dismissalCoordinator =
+              firstModalToBeDismissed.transitionCoordinator;
+          __block BOOL finishInvoked = NO;
+          BOOL (^isFinished)(void) = ^{
+            return finishInvoked;
+          };
+          void (^finishOnce)(void) = ^{
+            if (finishInvoked) {
+              return;
+            }
+            finishInvoked = YES;
+            finish();
+          };
+          if (dismissalCoordinator == nil) {
+            dispatch_async(dispatch_get_main_queue(), finishOnce);
+          } else {
+            BOOL isQueued = [dismissalCoordinator
+                animateAlongsideTransition:nil
+                                completion:^(id<UIViewControllerTransitionCoordinatorContext> _) {
+                                  finishOnce();
+                                }];
+            if (!isQueued && !finishInvoked) {
+              [self scheduleModalDismissalFallbackForModal:firstModalToBeDismissed
+                                      changeRootController:changeRootController
+                                          remainingRetries:RNSDeferredUpdateMaxRetries
+                                                isFinished:isFinished
+                                                finishOnce:finishOnce];
+            }
+          }
         }
         return;
       }
@@ -758,10 +796,263 @@ RNS_IGNORE_SUPER_CALL_END
   finish();
 }
 
+- (void)scheduleModalDismissalFallbackForModal:(UIViewController *)modal
+                          changeRootController:(UIViewController *)changeRootController
+                              remainingRetries:(NSInteger)remainingRetries
+                                    isFinished:(BOOL (^)(void))isFinished
+                                    finishOnce:(void (^)(void))finishOnce
+{
+  __weak RNSScreenStackView *weakSelf = self;
+  __weak UIViewController *weakModal = modal;
+  __weak UIViewController *weakChangeRoot = changeRootController;
+  const BOOL isInteractive = modal.transitionCoordinator.isInteractive;
+  const int64_t delayNs = isInteractive ? RNSModalDismissalInteractivePollDelayNs : RNSDeferredUpdateRetryDelayNs;
+
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delayNs), dispatch_get_main_queue(), ^{
+    if (isFinished()) {
+      return;
+    }
+    RNSScreenStackView *strongSelf = weakSelf;
+    if (strongSelf == nil) {
+      return;
+    }
+    UIViewController *strongModal = weakModal;
+    UIViewController *strongChangeRoot = weakChangeRoot;
+    if (strongModal == nil || !strongModal.isBeingDismissed ||
+        strongChangeRoot.presentedViewController != strongModal) {
+      finishOnce();
+      return;
+    }
+    if (strongModal.transitionCoordinator.isInteractive) {
+      [strongSelf scheduleModalDismissalFallbackForModal:strongModal
+                                    changeRootController:strongChangeRoot
+                                        remainingRetries:remainingRetries
+                                              isFinished:isFinished
+                                              finishOnce:finishOnce];
+      return;
+    }
+    if (remainingRetries > 0) {
+      [strongSelf scheduleModalDismissalFallbackForModal:strongModal
+                                    changeRootController:strongChangeRoot
+                                        remainingRetries:remainingRetries - 1
+                                              isFinished:isFinished
+                                              finishOnce:finishOnce];
+      return;
+    }
+    finishOnce();
+  });
+}
+
+- (void)resetDeferredUpdateState
+{
+  _updateScheduled = NO;
+  _deferredUpdateGeneration++;
+  _deferredUpdateRetryCount = 0;
+  _scheduledTransitionCoordinator = nil;
+}
+
+- (NSTimeInterval)stalledTransitionTimeoutForCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator
+{
+  NSTimeInterval duration = coordinator.transitionDuration;
+  if (!isfinite(duration) || duration < 0.0) {
+    duration = 0.0;
+  }
+  NSTimeInterval timeout =
+      MAX(duration + RNSStalledTransitionGracePeriodSeconds, RNSStalledTransitionMinTimeoutSeconds);
+  return MIN(timeout, RNSStalledTransitionMaxTimeoutSeconds);
+}
+
+- (void)scheduleStalledTransitionWatchdogForCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator
+                                             generation:(NSUInteger)generation
+                                         wasInteractive:(BOOL)wasInteractive
+{
+  const NSTimeInterval timeoutSeconds = [self stalledTransitionTimeoutForCoordinator:coordinator];
+  const int64_t delayNs = (int64_t)(timeoutSeconds * NSEC_PER_SEC);
+
+  __weak RNSScreenStackView *weakSelf = self;
+  __weak id<UIViewControllerTransitionCoordinator> weakCoordinator = coordinator;
+
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delayNs), dispatch_get_main_queue(), ^{
+    RNSScreenStackView *strongSelf = weakSelf;
+    if (strongSelf == nil || strongSelf->_deferredUpdateGeneration != generation || !strongSelf->_updateScheduled) {
+      return;
+    }
+
+    if (strongSelf.window == nil) {
+      [strongSelf resetDeferredUpdateState];
+      return;
+    }
+
+    id<UIViewControllerTransitionCoordinator> currentCoordinator = strongSelf->_controller.transitionCoordinator;
+    if (currentCoordinator == nil) {
+      [strongSelf resetDeferredUpdateState];
+      strongSelf->_stalledTransitionCoordinator = nil;
+      [strongSelf updateContainer];
+      return;
+    }
+
+    id<UIViewControllerTransitionCoordinator> expectedCoordinator = weakCoordinator;
+    if (expectedCoordinator == nil || currentCoordinator != expectedCoordinator) {
+      [strongSelf resetDeferredUpdateState];
+      [strongSelf updateContainer];
+      return;
+    }
+
+    if (currentCoordinator.isInteractive) {
+      [strongSelf scheduleStalledTransitionWatchdogForCoordinator:currentCoordinator
+                                                       generation:generation
+                                                   wasInteractive:YES];
+      return;
+    }
+
+    if (wasInteractive) {
+      // Transition left interactive mode since the previous check; allow a full non-interactive
+      // grace window for its finish or cancel animation before treating it as stalled.
+      [strongSelf scheduleStalledTransitionWatchdogForCoordinator:currentCoordinator
+                                                       generation:generation
+                                                   wasInteractive:NO];
+      return;
+    }
+
+    RNSLogW(
+        @"[RNScreens] ScreenStackView detected a stalled transitionCoordinator (%@); "
+        @"reconciling stack without animation.",
+        currentCoordinator);
+    strongSelf->_stalledTransitionCoordinator = currentCoordinator;
+    [strongSelf resetDeferredUpdateState];
+    [strongSelf updateContainer];
+  });
+}
+
+- (void)scheduleDeferredPushUpdateForTransitionCoordinator:
+    (id<UIViewControllerTransitionCoordinator>)transitionCoordinator
+{
+  _updateScheduled = YES;
+  _scheduledTransitionCoordinator = transitionCoordinator;
+  const NSUInteger generation = ++_deferredUpdateGeneration;
+
+  __weak RNSScreenStackView *weakSelf = self;
+  __weak id<UIViewControllerTransitionCoordinator> weakCoordinator = transitionCoordinator;
+
+  BOOL isQueued = [transitionCoordinator
+      animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull _) {
+        // do nothing here, we only want to be notified when transition is complete
+      }
+      completion:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull _) {
+        RNSScreenStackView *strongSelf = weakSelf;
+        if (strongSelf == nil || strongSelf->_deferredUpdateGeneration != generation) {
+          return;
+        }
+        id<UIViewControllerTransitionCoordinator> completedCoordinator = weakCoordinator;
+        if (completedCoordinator != nil && strongSelf->_controller.transitionCoordinator == completedCoordinator) {
+          // UIKit may still report the finishing coordinator until this completion returns;
+          // defer to the next main-queue turn so `setPushViewControllers:` sees it cleared.
+          const NSUInteger flushGeneration = ++strongSelf->_deferredUpdateGeneration;
+          strongSelf->_updateScheduled = YES;
+          strongSelf->_scheduledTransitionCoordinator = completedCoordinator;
+          dispatch_async(dispatch_get_main_queue(), ^{
+            RNSScreenStackView *asyncSelf = weakSelf;
+            if (asyncSelf == nil || asyncSelf->_deferredUpdateGeneration != flushGeneration) {
+              return;
+            }
+            [asyncSelf resetDeferredUpdateState];
+            [asyncSelf updateContainer];
+          });
+          return;
+        }
+        [strongSelf resetDeferredUpdateState];
+        [strongSelf updateContainer];
+      }];
+
+  if (_deferredUpdateGeneration != generation) {
+    // Completion already executed synchronously.
+    return;
+  }
+
+  if (isQueued) {
+    [self scheduleStalledTransitionWatchdogForCoordinator:transitionCoordinator
+                                               generation:generation
+                                           wasInteractive:transitionCoordinator.isInteractive];
+    return;
+  }
+
+  // `animateAlongsideTransition:completion:` returned NO (e.g. transition is already finishing or invalid),
+  // so its completion block may never be invoked.
+  if (transitionCoordinator.isInteractive) {
+    // Wait for interactive gesture end before consuming bounded retries; also arm the watchdog.
+    __block BOOL retryScheduledForInteractionEnd = NO;
+    [transitionCoordinator
+        notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+          RNSScreenStackView *strongSelf = weakSelf;
+          if (strongSelf == nil || strongSelf->_deferredUpdateGeneration != generation || context.isInteractive ||
+              retryScheduledForInteractionEnd) {
+            return;
+          }
+          retryScheduledForInteractionEnd = YES;
+          dispatch_after(
+              dispatch_time(DISPATCH_TIME_NOW, RNSDeferredUpdateRetryDelayNs), dispatch_get_main_queue(), ^{
+                RNSScreenStackView *retrySelf = weakSelf;
+                if (retrySelf == nil || retrySelf->_deferredUpdateGeneration != generation) {
+                  return;
+                }
+                retrySelf->_updateScheduled = NO;
+                [retrySelf updateContainer];
+              });
+        }];
+    [self scheduleStalledTransitionWatchdogForCoordinator:transitionCoordinator
+                                               generation:generation
+                                           wasInteractive:YES];
+    return;
+  }
+
+  if (_deferredUpdateRetryCount < RNSDeferredUpdateMaxRetries) {
+    _deferredUpdateRetryCount++;
+    dispatch_after(
+        dispatch_time(DISPATCH_TIME_NOW, RNSDeferredUpdateRetryDelayNs), dispatch_get_main_queue(), ^{
+          RNSScreenStackView *strongSelf = weakSelf;
+          if (strongSelf == nil || strongSelf->_deferredUpdateGeneration != generation) {
+            return;
+          }
+          // Keep `_scheduledTransitionCoordinator` and `_deferredUpdateRetryCount` intact so the
+          // next `setPushViewControllers:` call continues bounded retries if the same coordinator persists.
+          strongSelf->_updateScheduled = NO;
+          [strongSelf updateContainer];
+        });
+  } else {
+    // Bounded retries exhausted while the same coordinator remained active; stop polling and rely on
+    // `didShowViewController:` or the stalled-transition watchdog.
+    [self scheduleStalledTransitionWatchdogForCoordinator:transitionCoordinator
+                                               generation:generation
+                                           wasInteractive:NO];
+  }
+}
+
+- (void)flushDeferredPushUpdateAfterDidShowIfNeeded
+{
+  if (!_updateScheduled && _deferredUpdateRetryCount == 0) {
+    return;
+  }
+
+  const NSUInteger generation = _deferredUpdateGeneration;
+  __weak RNSScreenStackView *weakSelf = self;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    RNSScreenStackView *strongSelf = weakSelf;
+    if (strongSelf == nil || strongSelf->_deferredUpdateGeneration != generation) {
+      return;
+    }
+    [strongSelf resetDeferredUpdateState];
+    [strongSelf updateContainer];
+  });
+}
+
 - (void)setPushViewControllers:(NSArray<UIViewController *> *)controllers
 {
   // when there is no change we return immediately
   if ([_controller.viewControllers isEqualToArray:controllers]) {
+    [self resetDeferredUpdateState];
+    if (_controller.transitionCoordinator == nil) {
+      _stalledTransitionCoordinator = nil;
+    }
     return;
   }
 
@@ -776,18 +1067,26 @@ RNS_IGNORE_SUPER_CALL_END
   // When the transition is ongoing the property won't be updated immediatly. We therefore avoid
   // making any updated when transition is ongoing and schedule updates for when the transition
   // is complete.
-  if (_controller.transitionCoordinator != nil) {
+  id<UIViewControllerTransitionCoordinator> transitionCoordinator = _controller.transitionCoordinator;
+  BOOL recoveringFromStalledTransition = NO;
+  if (transitionCoordinator == nil) {
+    [self resetDeferredUpdateState];
+    _stalledTransitionCoordinator = nil;
+  } else if (transitionCoordinator == _stalledTransitionCoordinator) {
+    // UIKit stranded this transition coordinator without invoking its completion or clearing it.
+    // Reconcile the stack non-animated below rather than staying wedged permanently.
+    [self resetDeferredUpdateState];
+    recoveringFromStalledTransition = YES;
+  } else {
+    _stalledTransitionCoordinator = nil;
+
+    if ((_updateScheduled || _deferredUpdateRetryCount > 0) &&
+        _scheduledTransitionCoordinator != transitionCoordinator) {
+      [self resetDeferredUpdateState];
+    }
+
     if (!_updateScheduled) {
-      _updateScheduled = YES;
-      __weak RNSScreenStackView *weakSelf = self;
-      [_controller.transitionCoordinator
-          animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
-            // do nothing here, we only want to be notified when transition is complete
-          }
-          completion:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
-            self->_updateScheduled = NO;
-            [weakSelf updateContainer];
-          }];
+      [self scheduleDeferredPushUpdateForTransitionCoordinator:transitionCoordinator];
     }
     return;
   }
@@ -801,9 +1100,13 @@ RNS_IGNORE_SUPER_CALL_END
   // controller is still there
   BOOL firstTimePush = ![previousTop isKindOfClass:[RNSScreen class]];
 
-  if (firstTimePush) {
-    // nothing pushed yet
+  if (firstTimePush || recoveringFromStalledTransition) {
+    // nothing pushed yet, or recovering from a stalled transition coordinator where starting another
+    // animated push/pop would compound UIKit's wedged transition state
     [_controller setViewControllers:controllers animated:NO];
+    if (recoveringFromStalledTransition && _controller.transitionCoordinator == nil) {
+      _stalledTransitionCoordinator = nil;
+    }
   } else if (top != previousTop) {
     if (![controllers containsObject:previousTop]) {
       // if the previous top screen does not exist anymore and the new top was not on the stack before, probably replace
@@ -1190,6 +1493,7 @@ RNS_IGNORE_SUPER_CALL_END
   // we need to signalize that it needs to be layouted.
   // see https://github.com/software-mansion/react-native-screens/pull/1970
   [_controller.view setNeedsLayout];
+  [self flushDeferredPushUpdateAfterDidShowIfNeeded];
 }
 #endif
 
@@ -1199,8 +1503,18 @@ RNS_IGNORE_SUPER_CALL_END
                     animated:(BOOL)animated
 {
   [self syncTVMenuKeyHandling];
+  [self flushDeferredPushUpdateAfterDidShowIfNeeded];
 }
 #endif // TARGET_OS_TV
+
+#if TARGET_OS_VISION
+- (void)navigationController:(UINavigationController *)navigationController
+       didShowViewController:(UIViewController *)viewController
+                    animated:(BOOL)animated
+{
+  [self flushDeferredPushUpdateAfterDidShowIfNeeded];
+}
+#endif // TARGET_OS_VISION
 
 - (void)markChildUpdated
 {
@@ -1590,6 +1904,8 @@ RNS_IGNORE_SUPER_CALL_END
 #if TARGET_OS_TV
   [self unregisterForTVMenuKeyNotificationsIfNeeded];
 #endif // TARGET_OS_TV
+  [self resetDeferredUpdateState];
+  _stalledTransitionCoordinator = nil;
   _reactSubviews = [NSMutableArray new];
 
   for (UIViewController *controller in _presentedModals) {
