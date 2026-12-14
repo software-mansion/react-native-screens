@@ -32,6 +32,35 @@
 
 @end
 
+@implementation RNSStackNavigationStateRequestCommitResult
+
+- (instancetype)initWithRejection:(nullable RNSStackNavigationStateRequestRejection *)rejection
+                    updateContext:(nullable RNSStackNavigationStateUpdateContext *)updateContext
+{
+  if (self = [super init]) {
+    _rejection = rejection;
+    _updateContext = updateContext;
+  }
+  return self;
+}
+
++ (instancetype)acceptedWithUpdateContext:(RNSStackNavigationStateUpdateContext *)updateContext
+{
+  return [[self alloc] initWithRejection:nil updateContext:updateContext];
+}
+
++ (instancetype)rejectedWith:(RNSStackNavigationStateRequestRejection *)rejection
+{
+  return [[self alloc] initWithRejection:rejection updateContext:nil];
+}
+
+- (BOOL)isAccepted
+{
+  return _rejection == nil;
+}
+
+@end
+
 @implementation RNSStackNavigationStateManager {
   /// The items the container may put in the stack, whether they are in the stack or not.
   NSMutableSet<RNSStackScreenController *> *_Nonnull _items;
@@ -132,6 +161,19 @@
     return RNSStackNavigationStateInitialProvenance;
   }
   return origin == _seriesOrigin ? _seriesStartProvenance : _navigationState.provenance;
+}
+
+- (RNSStackNavigationStateRequestCommitResult *)commitRequest:(RNSStackNavigationStateUpdateRequest *)request
+                                       rejectingStaleRequests:(BOOL)rejectStale
+{
+  RNSStackNavigationStateRequestEvaluation *evaluation = [self evaluateRequest:request
+                                                        rejectingStaleRequests:rejectStale];
+  if (!evaluation.isAccepted) {
+    return [RNSStackNavigationStateRequestCommitResult rejectedWith:evaluation.rejection];
+  }
+  RNSStackNavigationStateUpdateContext *context = [self commitStack:evaluation.targetStack
+                                                         withOrigin:request.actionOrigin];
+  return [RNSStackNavigationStateRequestCommitResult acceptedWithUpdateContext:context];
 }
 
 - (RNSStackNavigationStateRequestEvaluation *)evaluateRequest:(RNSStackNavigationStateUpdateRequest *)request

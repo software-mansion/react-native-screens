@@ -31,11 +31,37 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /**
+ * Outcome of committing a navigation state update request: either the request was rejected and the state stays
+ * unchanged, or the requested stack was committed.
+ */
+@interface RNSStackNavigationStateRequestCommitResult : NSObject
+
+/**
+ * YES if and only if `rejection` is nil.
+ */
+@property (nonatomic, readonly) BOOL isAccepted;
+
+/**
+ * For a rejected request: the rule it broke. Nil for an accepted request.
+ */
+@property (nonatomic, strong, readonly, nullable) RNSStackNavigationStateRequestRejection *rejection;
+
+/**
+ * For an accepted request: the context of the committed update, for the container to report. Nil otherwise.
+ */
+@property (nonatomic, strong, readonly, nullable) RNSStackNavigationStateUpdateContext *updateContext;
+
+@end
+
+/**
  * Owns the navigation state of a stack container: the items available to the container, the screens in the stack, the
  * provenance of the state and what staleness needs to know about the history of transitions.
  *
- * It never touches UIKit and never notifies anyone: the container makes the UIKit calls and reports what `commitStack:`
- * returns to its observers. The container keeps no copy of this state.
+ * It never touches UIKit and never notifies anyone: the container makes the UIKit calls and reports the update contexts
+ * the commits return to its observers. The container keeps no copy of this state.
+ *
+ * A request reaches the stack only through `commitRequest:rejectingStaleRequests:`, which validates it before it
+ * commits. `commitStack:withOrigin:` is for transitions that don't come from a request.
  */
 @interface RNSStackNavigationStateManager : NSObject
 
@@ -75,7 +101,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, readonly, nullable) RNSStackNavigationState *navigationState;
 
 /**
- * Commits a transition: `stack` becomes the stack and the provenance grows by one (the first state has provenance 0).
+ * Commits a transition that doesn't come from a request, such as a native pop: `stack` becomes the stack and the
+ * provenance grows by one (the first state has provenance 0). Nothing is validated: a request goes through
+ * `commitRequest:rejectingStaleRequests:` instead.
  *
  * `stack` MUST NOT be empty, MUST NOT contain duplicates, and MUST NOT be mutated by the caller afterwards: the manager
  * keeps the reference.
@@ -91,7 +119,17 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)isBaseProvenance:(int)baseProvenance staleForOrigin:(RNSStackActionOrigin)origin;
 
 /**
- * Evaluates a request against the current state, without changing it. The checks run in this order:
+ * Evaluates `request` as `evaluateRequest:rejectingStaleRequests:` does and, if it is accepted, commits the requested
+ * stack with the request's `actionOrigin`, as one step.
+ *
+ * @returns the rejection, with the state unchanged, or the context of the committed update.
+ */
+- (RNSStackNavigationStateRequestCommitResult *)commitRequest:(RNSStackNavigationStateUpdateRequest *)request
+                                       rejectingStaleRequests:(BOOL)rejectStale;
+
+/**
+ * Evaluates a request against the current state, without changing it: whether `commitRequest:rejectingStaleRequests:`
+ * would accept it now. The checks run in this order:
  *
  * 1. `invalid`: the base provenance is unknown, i.e. neither `RNSStackNavigationStateInitialProvenance` nor a
  *    provenance of a state this manager has committed; or the requested stack is not a valid target: it is empty, has

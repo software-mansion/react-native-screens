@@ -193,12 +193,16 @@
 #pragma mark - Navigation state
 
 /**
- * Commits a transition through the state manager and notifies the observers. Does not touch UIKit; the caller makes the
- * matching UIKit call.
+ * Commits a transition that doesn't come from a request through the state manager and notifies the observers. Does not
+ * touch UIKit; the caller makes the matching UIKit call.
  */
 - (void)commitStack:(nonnull NSArray<RNSStackScreenController *> *)stack withOrigin:(RNSStackActionOrigin)origin
 {
-  RNSStackNavigationStateUpdateContext *context = [_stateManager commitStack:stack withOrigin:origin];
+  [self reportStateUpdate:[_stateManager commitStack:stack withOrigin:origin]];
+}
+
+- (void)reportStateUpdate:(nonnull RNSStackNavigationStateUpdateContext *)context
+{
   [_observerRegistry emitDidUpdateStateTo:context.navState withContext:context sender:self];
 }
 
@@ -229,46 +233,37 @@
   }
   _pendingNavigationStateUpdateRequest = nil;
 
-  RNSStackNavigationStateRequestEvaluation *evaluation =
-      [_stateManager evaluateRequest:request rejectingStaleRequests:_rejectStaleNavigationStateUpdates];
-
-  RNSStackNavigationStateRequestRejection *rejection = evaluation.rejection;
-  if (rejection != nil) {
-#if DEBUG
-    if (rejection.reason == RNSStackNavigationStateRejectionReasonInvalid) {
-      RNSLogW(
-          @"[RNScreens] Stack rejected navigation state request [%@] as invalid: %@",
-          [request.stack componentsJoinedByString:@", "],
-          rejection);
+  if (_stateManager.navigationState != nil) {
+    // Applying an accepted request to an existing stack is not implemented yet: the request is only evaluated.
+    RNSStackNavigationStateRequestEvaluation *evaluation =
+        [_stateManager evaluateRequest:request rejectingStaleRequests:_rejectStaleNavigationStateUpdates];
+    if (!evaluation.isAccepted) {
+      [self rejectRequest:request withRejection:evaluation.rejection];
+      return;
     }
-#endif // DEBUG
-    [_observerRegistry emitRejectedStateUpdate:request
-                                  currentState:_stateManager.navigationState
-                                    withReason:rejection.reason
-                                        sender:self];
-    return;
-  }
-
-  if (_stateManager.navigationState == nil) {
-    [self applyInitialStack:evaluation.targetStack ofRequest:request];
-    return;
-  }
-
-  // Applying an accepted request to an existing stack is not implemented yet.
 #if DEBUG
-  RNSLogW(
-      @"[RNScreens] Stack accepted navigation state request [%@], but applying it is not supported yet",
-      [request.stack componentsJoinedByString:@", "]);
+    RNSLogW(
+        @"[RNScreens] Stack accepted navigation state request [%@], but applying it is not supported yet",
+        [request.stack componentsJoinedByString:@", "]);
 #endif // DEBUG
+    return;
+  }
+
+  [self applyInitialStackOfRequest:request];
 }
 
 /**
  * The first request defines the initial stack. It is committed before the UIKit call, so the state change is reported
  * before the lifecycle events of the screens.
  */
-- (void)applyInitialStack:(nonnull NSArray<RNSStackScreenController *> *)stack
-                ofRequest:(nonnull RNSStackNavigationStateUpdateRequest *)request
+- (void)applyInitialStackOfRequest:(nonnull RNSStackNavigationStateUpdateRequest *)request
 {
+  RNSStackNavigationStateRequestCommitResult *result = [_stateManager commitRequest:request
+                                                             rejectingStaleRequests:_rejectStaleNavigationStateUpdates];
+  if (!result.isAccepted) {
+    [self rejectRequest:request withRejection:result.rejection];
+    return;
+  }
 #if DEBUG
   if (request.baseProvenance != RNSStackNavigationStateInitialProvenance) {
     RNSLogW(
@@ -278,8 +273,25 @@
         request.baseProvenance);
   }
 #endif // DEBUG
-  [self commitStack:stack withOrigin:request.actionOrigin];
-  [self setViewControllers:stack animated:NO];
+  [self reportStateUpdate:result.updateContext];
+  [self setViewControllers:_stateManager.stack animated:NO];
+}
+
+- (void)rejectRequest:(nonnull RNSStackNavigationStateUpdateRequest *)request
+        withRejection:(nonnull RNSStackNavigationStateRequestRejection *)rejection
+{
+#if DEBUG
+  if (rejection.reason == RNSStackNavigationStateRejectionReasonInvalid) {
+    RNSLogW(
+        @"[RNScreens] Stack rejected navigation state request [%@] as invalid: %@",
+        [request.stack componentsJoinedByString:@", "],
+        rejection);
+  }
+#endif // DEBUG
+  [_observerRegistry emitRejectedStateUpdate:request
+                                currentState:_stateManager.navigationState
+                                  withReason:rejection.reason
+                                      sender:self];
 }
 
 #pragma mark - Native pops
