@@ -14,7 +14,7 @@
 | iPhone | Latest iOS |
 | iPad   | Latest iOS |
 
-**E2E coverage details:** Covers all manual scenario steps except the Toggle state retention and Menu representation (iOS 26) sections, which are not automated. On iOS 27 the header item "Menu 1" is only checked to exist, not to be visible.
+**E2E coverage details:** Covers all manual scenario steps except the Toggle state retention and Menu representation (iOS 26+) sections, which are not automated. On iOS 27 the header item "Menu 1" is only checked to exist, not to be visible.
 
 <!-- scenario-metadata:end -->
 

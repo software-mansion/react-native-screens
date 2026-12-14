@@ -15,6 +15,6 @@ export const scenarioDescription: ScenarioDescription = {
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
-    'Covers all manual scenario steps except the Toggle state retention and Menu representation (iOS 26) sections, which are not automated. On iOS 27 the header item "Menu 1" is only checked to exist, not to be visible.',
+    'Covers all manual scenario steps except the Toggle state retention and Menu representation (iOS 26+) sections, which are not automated. On iOS 27 the header item "Menu 1" is only checked to exist, not to be visible.',
   smokeTest: true,
 };
