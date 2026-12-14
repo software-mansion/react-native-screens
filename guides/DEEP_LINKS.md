@@ -83,7 +83,7 @@ On iOS:
 - If the app starts with a link and `-deepLink`, the link wins.
 - On iPad with several windows, a link in a running app opens in all windows.
   A link that starts the app opens in one window.
-- In a build with `RNS_USE_SCENE_DELEGATE=0`, `-deepLink` and links in a
-  running app do not work.
+- In a build with `RNS_USE_SCENE_DELEGATE=0`, only a link that starts the app
+  works. `-deepLink` and links in a running app do not.
 
 The code is in `apps/src/deep-links/`.
