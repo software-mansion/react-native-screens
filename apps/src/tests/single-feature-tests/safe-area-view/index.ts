@@ -5,6 +5,7 @@ import type { ScenarioGroup } from '@apps/tests/shared/helpers';
 import TestSavEdges from './test-sav-edges';
 import TestSavNested from './test-sav-nested';
 import TestSavLateMountAndroid from './test-sav-late-mount-android';
+import TestSavOnInsetsChange from './test-sav-on-insets-change';
 import TestSavPosition from './test-sav-position';
 import TestSavProviderId from './test-sav-provider-id';
 import TestSavProviderIdOverflow from './test-sav-provider-id-overflow';
@@ -18,6 +19,7 @@ import TestSavWithoutProvider from './test-sav-without-provider';
 export { default as TestSavEdges } from './test-sav-edges';
 export { default as TestSavNested } from './test-sav-nested';
 export { default as TestSavLateMountAndroid } from './test-sav-late-mount-android';
+export { default as TestSavOnInsetsChange } from './test-sav-on-insets-change';
 export { default as TestSavPosition } from './test-sav-position';
 export { default as TestSavProviderId } from './test-sav-provider-id';
 export { default as TestSavProviderIdOverflow } from './test-sav-provider-id-overflow';
@@ -30,6 +32,7 @@ const scenarios = {
   TestSavEdges,
   TestSavNested,
   TestSavLateMountAndroid,
+  TestSavOnInsetsChange,
   TestSavPosition,
   TestSavProviderId,
   TestSavProviderIdOverflow,
