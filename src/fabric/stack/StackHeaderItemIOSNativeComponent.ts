@@ -72,6 +72,11 @@ export type PlatformIconIOS =
 
 export type StackHeaderItemVisibilityPriorityIOS = 'low' | 'standard' | 'high';
 
+export type StackHeaderItemAxisBehaviorIOS =
+  | 'automatic'
+  | 'horizontalOnly'
+  | 'verticalPreferred';
+
 export interface NativeProps extends ViewProps {
   placement?: CT.WithDefault<Placement, 'trailing'>;
   itemId?: string | undefined;
@@ -81,6 +86,7 @@ export interface NativeProps extends ViewProps {
     StackHeaderItemVisibilityPriorityIOS,
     'standard'
   >;
+  axisBehavior?: CT.WithDefault<StackHeaderItemAxisBehaviorIOS, 'automatic'>;
   paddingRemoved?: CT.WithDefault<boolean, false>;
   title?: string | undefined;
   icon?: UnsafeMixed<PlatformIconIOS> | undefined;
