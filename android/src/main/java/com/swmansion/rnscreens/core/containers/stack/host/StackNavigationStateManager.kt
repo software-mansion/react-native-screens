@@ -5,7 +5,8 @@ import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenFragment
 
 /**
  * Owns the navigation state of a [StackContainer]: the items available to the container, the screens in the stack, the
- * provenance of the state and the series of transitions of the same origin that led to it.
+ * screens that left it and haven't been released yet, the provenance of the state and the series of transitions of the
+ * same origin that led to it.
  *
  * It never touches FragmentManager and never notifies anyone: the container runs the fragment operations and reports
  * the states its commits return to its observers. The container keeps no copy of this state.
@@ -39,6 +40,54 @@ internal class StackNavigationStateManager {
         private set
 
     /**
+     * A screen that left the stack and hasn't been released yet, with the key it had in the stack. The key is captured
+     * when the screen leaves, as the item may lose it before the screen is released.
+     */
+    private class RetiringEntry(
+        val fragment: StackScreenFragment,
+        val screenKey: String,
+    )
+
+    /**
+     * The screens that left the stack and haven't been released yet ("retiring"), in the order they left it. Every
+     * screen that leaves the stack is retiring until the container releases it, exactly once, with
+     * [releaseFragments].
+     */
+    private val retiringEntries: MutableList<RetiringEntry> = arrayListOf()
+
+    /**
+     * Whether [fragment] left the stack and hasn't been released yet.
+     */
+    fun isRetiring(fragment: StackScreenFragment): Boolean = retiringEntries.any { it.fragment === fragment }
+
+    /**
+     * Releases [fragments]. Fragments that are not retiring are ignored.
+     *
+     * @return the screen keys of the released fragments, as they were in the stack when they left it, in the order
+     *   they left it.
+     */
+    fun releaseFragments(fragments: Collection<StackScreenFragment>): List<String> {
+        val released = retiringEntries.filter { entry -> fragments.any { it === entry.fragment } }
+        retiringEntries.removeAll(released)
+        return released.map { it.screenKey }
+    }
+
+    private fun isScreenKeyRetiring(screenKey: String): Boolean = retiringEntries.any { it.screenKey == screenKey }
+
+    /**
+     * The screens of the current stack that are not in [nextStack] become retiring. A request can't put a retiring
+     * screen back in the stack, so no screen in [nextStack] is retiring.
+     */
+    private fun retireScreensLeavingFor(nextStack: List<StackScreenFragment>) {
+        stack.forEachIndexed { index, fragment ->
+            if (nextStack.none { it === fragment }) {
+                retiringEntries.add(RetiringEntry(fragment, navigationState.stack[index]))
+            }
+        }
+        check(nextStack.none { isRetiring(it) }) { "[RNScreens] A retiring screen must not return to the stack" }
+    }
+
+    /**
      * The current navigation state. [StackNavigationState.EMPTY] until the first commit.
      *
      * [stack] is the source of truth; the screen keys in this state are derived from it once per commit and kept in
@@ -61,8 +110,9 @@ internal class StackNavigationStateManager {
 
     /**
      * Commits a transition that doesn't come from a request, such as a native pop: [stack] becomes the stack and the
-     * provenance grows by one. The provenance of the first state is an implementation detail. Nothing is validated:
-     * a request goes through [commitRequest] instead.
+     * provenance grows by one. The provenance of the first state is an implementation detail. The screens of the
+     * previous stack that are not in [stack] become retiring. Nothing is validated: a request goes through
+     * [commitRequest] instead.
      *
      * [stack] must not be empty, must not contain duplicates, and must not be mutated by the caller afterwards: the
      * manager keeps the reference.
@@ -83,6 +133,7 @@ internal class StackNavigationStateManager {
             seriesStartProvenance = previousProvenance
         }
 
+        retireScreensLeavingFor(stack)
         this.stack = stack
         navigationState =
             StackNavigationState(
@@ -196,10 +247,8 @@ internal class StackNavigationStateManager {
      * 1. it is not empty,
      * 2. its keys are pairwise distinct,
      * 3. every key belongs to an available item,
-     * 4. keys present in both the current stack and [targetStack] keep their relative order.
-     *
-     * Screens that left the stack but are still running their exit transition are not tracked yet, so they are
-     * not excluded here.
+     * 4. no key belongs to a screen that left the stack and hasn't been released yet,
+     * 5. keys present in both the current stack and [targetStack] keep their relative order.
      *
      * @return the first violated rule, or `null` if [targetStack] is valid.
      */
@@ -215,6 +264,10 @@ internal class StackNavigationStateManager {
 
         targetStack.firstOrNull { findItem(it) == null }?.let {
             return StackNavigationStateRequestRejection.MissingScreen(it)
+        }
+
+        targetStack.firstOrNull { isScreenKeyRetiring(it) }?.let {
+            return StackNavigationStateRequestRejection.RetiringScreen(it)
         }
 
         val currentStack = navigationState.stack

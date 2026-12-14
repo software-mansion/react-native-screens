@@ -3,6 +3,8 @@ package com.swmansion.rnscreens.core.containers.stack.host
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -395,8 +397,9 @@ internal class StackContainer(
 
     /**
      * The operation FragmentManager is about to execute, read by [transitionFor]. Written right
-     * before FragmentManager calls the transition getters: by [writeTransitionContext] for a batch,
-     * by [onBackStackChangeStarted] for a pop FragmentManager starts itself (predictive back included).
+     * before FragmentManager calls the transition getters: by [writeTransitionContext] for a batch and
+     * for a header back pop, by [onBackStackChangeStarted] for a pop FragmentManager starts itself
+     * (system back and predictive back).
      *
      * Cleared in [onBackStackChanged], which follows the getter calls in every path
      * (`onBackStackChangeCommitted` comes before them). So a predictive back gesture start clears it
@@ -440,11 +443,16 @@ internal class StackContainer(
 
     // endregion
 
+    /**
+     * Commits a pop FragmentManager started itself: system back or a committed predictive back gesture. Called from
+     * [onBackStackChangeCommitted], before FragmentManager runs the pop's transition. The header back button commits
+     * its pop before FragmentManager runs it, see [handleHeaderBackButtonPress].
+     */
     private fun onNativeFragmentPop(fragment: StackScreenFragment) {
         require(stack.contains(fragment)) { "[RNScreens] onNativeFragmentPop must be called with the fragment present in the stack" }
         check(stack.size > 1) { "[RNScreens] Stack should not be empty after a native pop" }
 
-        // Header back, system back and a committed predictive back gesture are all user actions.
+        // System back and a committed predictive back gesture are user actions.
         val navState = navigationStateManager.commitStack(stack - fragment, StackActionOrigin.USER)
 
         // The primary navigation fragment should be updated when popping backstack by FragmentManager
@@ -456,6 +464,48 @@ internal class StackContainer(
 
         notifyNavigationStateTransition(navState, StackActionOrigin.USER)
     }
+
+    // region Release
+
+    /**
+     * Retiring fragments destroyed since the last [releaseDestroyedFragments].
+     */
+    private val destroyedRetiringFragments: MutableList<StackScreenFragment> = arrayListOf()
+
+    private val releaseHandler = Handler(Looper.getMainLooper())
+
+    private val releaseDestroyedFragmentsRunnable = Runnable { releaseDestroyedFragments() }
+
+    /**
+     * A screen that left the stack is released once FragmentManager destroys its fragment: after the transition that
+     * removed it was committed and reported, and, if the screen was visible, after its exit transition and
+     * `onDidDisappear`. A fragment in a running transition is not destroyed, so it is never released mid-transition.
+     *
+     * The release is posted, so that the screens FragmentManager destroys while executing one batch are reported
+     * together, and so that no event is emitted from inside FragmentManager.
+     */
+    override fun onFragmentDestroyed(fragment: StackScreenFragment) {
+        if (!navigationStateManager.isRetiring(fragment)) {
+            // A fragment still in the stack, e.g. one destroyed together with its activity.
+            return
+        }
+        if (destroyedRetiringFragments.isEmpty()) {
+            releaseHandler.post(releaseDestroyedFragmentsRunnable)
+        }
+        destroyedRetiringFragments.add(fragment)
+    }
+
+    private fun releaseDestroyedFragments() {
+        val releasedKeys = navigationStateManager.releaseFragments(destroyedRetiringFragments)
+        destroyedRetiringFragments.clear()
+        if (releasedKeys.isEmpty()) {
+            return
+        }
+        RNSLog.d(TAG, "StackContainer [$id] released $releasedKeys")
+        observerRegistry.emitOnScreensReleased(releasedKeys)
+    }
+
+    // endregion
 
     private fun dumpStackModel() {
         RNSLog.d(TAG, "StackContainer [$id] MODEL BEGIN")
@@ -531,9 +581,9 @@ internal class StackContainer(
             return
         }
 
-        // A pop FragmentManager starts itself (header back, system back, predictive back) has no
-        // context yet. The model changes only in `onBackStackChangeCommitted`, so its top is still
-        // the popped fragment.
+        // A pop FragmentManager starts itself (system back, predictive back) has no context yet.
+        // The model changes only in `onBackStackChangeCommitted`, so its top is still the popped
+        // fragment.
         // A JS push and pop executed together also gets here without a context, but FragmentManager
         // starts no transition for it, so this context is never read.
         if (pop && transitionContext == null && stack.size > 1) {
@@ -563,11 +613,8 @@ internal class StackContainer(
         // we need to check whether the fragment is actually being removed.
         // I avoid using `pop` parameter here, because transaction might not be classified as `pop`
         // and still include fragment removal operations.
-        if (fragment.isRemoving) {
-            delegate.get()?.onItemDismissCommitted(fragment.item)
-            if (stack.contains(fragment)) {
-                onNativeFragmentPop(fragment)
-            }
+        if (fragment.isRemoving && stack.contains(fragment)) {
+            onNativeFragmentPop(fragment)
         }
     }
 
@@ -643,16 +690,23 @@ internal class StackContainer(
             return
         }
 
-        // Mirrors FragmentManager's internal OnBackPressedCallback, which also runs
-        // popBackStackImmediate. The synchronous pop makes the top-screen guard above
-        // reliable against double taps: onBackStackChangeCommitted -> onNativeFragmentPop
-        // commits the pop before this call returns.
+        // The pop is a user transition, committed and reported before FragmentManager runs it, like a request. The
+        // popped fragment is then no longer in the stack, so onBackStackChangeCommitted doesn't commit it again, and
+        // onBackStackChangeStarted doesn't write a context: it is written here.
+        val stackBefore = stack
+        val navState = navigationStateManager.commitStack(stackBefore.dropLast(1), StackActionOrigin.USER)
+        writeTransitionContext(stackBefore)
+        notifyNavigationStateTransition(navState, StackActionOrigin.USER)
+
+        // Mirrors FragmentManager's internal OnBackPressedCallback, which also runs popBackStackImmediate.
         fragmentManager.popBackStackImmediate(
             // key MUST BE present, otherwise the navigation action will be delegated to child primary navigation
             // fragment.
             checkNotNull(pressedItem.itemKey) { "[RNScreens] Screen key is required" },
             FragmentManager.POP_BACK_STACK_INCLUSIVE,
         )
+        // The record's reversal has made the screen below the primary navigation fragment.
+        updateTopFragment()
     }
 
     // endregion

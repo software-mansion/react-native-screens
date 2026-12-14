@@ -33,6 +33,15 @@ internal sealed interface StackNavigationStateRequestRejection {
     }
 
     /**
+     * [screenKey] belongs to a screen that left the stack and hasn't been released yet.
+     */
+    data class RetiringScreen(
+        val screenKey: String,
+    ) : StackNavigationStateRequestRejection {
+        override val reason = StackNavigationStateRejectionReason.INVALID
+    }
+
+    /**
      * Screens that stay in the stack change their relative order, from [currentOrder] to [requestedOrder].
      */
     data class ReorderedScreens(
