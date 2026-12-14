@@ -12,6 +12,7 @@ export type {
   SheetBackgroundEffectBlurStyle,
   SheetBackgroundEffectColor,
   SheetNativeContainerStyleProps,
+  SheetPreferredPlacement,
   SheetProps,
 } from './Sheet.types';
 

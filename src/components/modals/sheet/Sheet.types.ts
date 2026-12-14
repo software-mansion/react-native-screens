@@ -125,6 +125,26 @@ export type SheetBackgroundEffect =
   | SheetBackgroundEffectBlur;
 
 /**
+ * Horizontal position of a sheet that does not span the width of the
+ * presenting view.
+ *
+ * @remarks
+ * The following values are supported:
+ * - `'automatic'` — the system decides where the sheet sits.
+ * - `'leading'` — the sheet sits at the leading edge of the presenting view.
+ * - `'center'` — the sheet is centered in the presenting view.
+ * - `'trailing'` — the sheet sits at the trailing edge of the presenting
+ *   view.
+ *
+ * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/placement | UISheetPresentationController.Placement}
+ */
+export type SheetPreferredPlacement =
+  | 'automatic'
+  | 'leading'
+  | 'center'
+  | 'trailing';
+
+/**
  * Style of the native container hosting a sheet's content.
  */
 export type SheetNativeContainerStyleProps = {
@@ -143,6 +163,7 @@ export interface SheetPropsIOS {
   backgroundEffect?: SheetBackgroundEffect | undefined;
   preferredContentSize?: { width: number; height: number } | undefined;
   widthFollowsPreferredContentSizeWhenEdgeAttached?: boolean | undefined;
+  preferredPlacement?: SheetPreferredPlacement | undefined;
 }
 
 // Props of `SheetBase`. Internal: each sheet component declares and documents

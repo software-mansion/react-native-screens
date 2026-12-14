@@ -76,6 +76,12 @@
     sheet.prefersEdgeAttachedInCompactHeight = prefersEdgeAttachedInCompactHeight;
     sheet.widthFollowsPreferredContentSizeWhenEdgeAttached = widthFollowsPreferredContentSize;
     controller.preferredContentSize = preferredContentSize;
+#if !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+    if (@available(iOS 27.0, *)) {
+      sheet.preferredPlacement =
+          static_cast<UISheetPresentationControllerPlacement>(behaviorProvider.preferredPlacement);
+    }
+#endif // !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
     if (initialDetentIdentifier != nil) {
       sheet.selectedDetentIdentifier = initialDetentIdentifier;
     }

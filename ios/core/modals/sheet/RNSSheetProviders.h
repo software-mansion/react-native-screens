@@ -37,6 +37,7 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (CGSize)preferredContentSize;
 - (BOOL)widthFollowsPreferredContentSizeWhenEdgeAttached;
+- (NSInteger)preferredPlacement;
 - (BOOL)preventNativeDismiss;
 /**
  * Height of the sheet's content, used by the `kRNSSheetFitToContents` detent. A value of 0 or less means the

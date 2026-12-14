@@ -46,6 +46,7 @@ namespace react = facebook::react;
   BOOL _prefersEdgeAttachedInCompactHeight;
   CGSize _preferredContentSize;
   BOOL _widthFollowsPreferredContentSizeWhenEdgeAttached;
+  NSInteger _preferredPlacement;
   BOOL _preventNativeDismiss;
   UIColor *_Nullable _nativeContainerBackgroundColor;
   UIVisualEffect *_Nullable _backgroundEffect;
@@ -85,6 +86,7 @@ namespace react = facebook::react;
   _prefersEdgeAttachedInCompactHeight = NO;
   _preferredContentSize = CGSizeZero;
   _widthFollowsPreferredContentSizeWhenEdgeAttached = NO;
+  _preferredPlacement = 0; // UISheetPresentationControllerPlacementAutomatic
   _preventNativeDismiss = NO;
   _nativeContainerBackgroundColor = nil;
   _backgroundEffect = nil;
@@ -305,6 +307,15 @@ namespace react = facebook::react;
         static_cast<BOOL>(newComponentProps.widthFollowsPreferredContentSizeWhenEdgeAttached);
     [_controller setNeedsBehaviorUpdate];
   }
+
+#if !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+  if (@available(iOS 27.0, *)) {
+    if (oldComponentProps.preferredPlacement != newComponentProps.preferredPlacement) {
+      _preferredPlacement = rnscreens::conversion::RNSSheetPlacementFromHostProp(newComponentProps.preferredPlacement);
+      [_controller setNeedsBehaviorUpdate];
+    }
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
 
   if (oldComponentProps.preventNativeDismiss != newComponentProps.preventNativeDismiss) {
     _preventNativeDismiss = static_cast<BOOL>(newComponentProps.preventNativeDismiss);

@@ -1,4 +1,4 @@
-import type { SheetBackgroundEffect } from '../sheet';
+import type { SheetBackgroundEffect, SheetPreferredPlacement } from '../sheet';
 
 /**
  * Material the system renders behind the page sheet's content.
@@ -7,6 +7,15 @@ import type { SheetBackgroundEffect } from '../sheet';
  * Accepts any {@link SheetBackgroundEffect} value.
  */
 export type PageSheetBackgroundEffect = SheetBackgroundEffect;
+
+/**
+ * Horizontal position of a page sheet that does not span the width of the
+ * presenting view.
+ *
+ * @remarks
+ * Accepts any {@link SheetPreferredPlacement} value.
+ */
+export type PageSheetPreferredPlacement = SheetPreferredPlacement;
 
 /**
  * iOS-specific props for {@link PageSheet}.
@@ -39,4 +48,19 @@ export interface PageSheetPropsIOS {
    * @platform ios >= 26.1
    */
   backgroundEffect?: PageSheetBackgroundEffect | undefined;
+
+  /**
+   * Horizontal position of the sheet when it does not span the width of the
+   * presenting view.
+   *
+   * @remarks
+   * It takes effect only while the sheet is narrower than the presenting
+   * view, such as on iPad in landscape or on an unfolded iPhone Duo. It can be
+   * changed while the sheet is presented.
+   *
+   * @defaultValue `'automatic'`
+   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/preferredplacement | UISheetPresentationController.preferredPlacement}
+   * @platform ios >= 27
+   */
+  preferredPlacement?: PageSheetPreferredPlacement | undefined;
 }

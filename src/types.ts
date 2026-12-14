@@ -33,4 +33,5 @@ export type {
   SheetBackgroundEffectBlurStyle,
   SheetBackgroundEffectColor,
   SheetNativeContainerStyleProps,
+  SheetPreferredPlacement,
 } from './components/modals/sheet';
