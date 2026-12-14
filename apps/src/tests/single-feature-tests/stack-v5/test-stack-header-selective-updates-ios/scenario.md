@@ -73,8 +73,7 @@ keep reacting to touches where they are drawn after every such change.
 
 6. Tap the toast, then toggle "Custom view" of Item 1 on.
 
-   - [ ] Item 1 is a purple square. It shrinks into the square without first
-         getting wider.
+   - [ ] Item 1 is a purple square. It only gets narrower on the way.
    - [ ] "Foo 2" moves next to the square and does not flash.
 
 7. Set "Title" of Item 1 to `foo`.
@@ -101,7 +100,7 @@ keep reacting to touches where they are drawn after every such change.
 
 ### Custom items after layout changes
 
-1. Press the purple square.
+1. Press the purple square (see Note).
 
    - [ ] The square is blue while the finger is on it and yellow afterwards.
 

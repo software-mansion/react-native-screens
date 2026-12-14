@@ -13,9 +13,10 @@ import {
 } from '@apps/shared/containers/stack';
 import type {
   StackHeaderConfigProps,
+  StackHeaderItemIOS,
   StackHeaderMenuIOS,
   StackHeaderMenuElementIOS,
-} from 'react-native-screens/components/stack/header';
+} from 'react-native-screens';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { scenarioDescription } from './scenario-description';
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
@@ -120,22 +121,18 @@ function buildMenu(
   };
 }
 
-type StackHeaderItems = NonNullable<
-  StackHeaderConfigProps['ios']
->['trailingItems'];
-
 function buildHeaderConfig(
   items: ItemConfig[],
   layout: HeaderLayout,
   showToast: (text: string) => void,
 ): StackHeaderConfigProps {
-  const itemGroups: StackHeaderItems[] = items.map((item, i) => {
+  const itemGroups: StackHeaderItemIOS[][] = items.map((item, i) => {
     const menu =
       item.menuMode !== 'none'
         ? buildMenu(i, item.menuMode, showToast)
         : undefined;
 
-    let outItems: StackHeaderItems = [];
+    let outItems: StackHeaderItemIOS[] = [];
 
     if (item.customView) {
       outItems.push({
