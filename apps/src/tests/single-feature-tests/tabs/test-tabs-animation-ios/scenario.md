@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                |
 | Smoke test   | No                        |
 
-| Device | Test on |
-| ------ | ------- |
-| iPhone | iOS 26  |
+| Device | Test on            |
+| ------ | ------------------ |
+| iPhone | iOS 26, Latest iOS |
 
 **E2E coverage details:** Not automated. Verification requires observing the tab switch transition, which is not reliably detectable by Detox snapshot or view-hierarchy testing.
 
@@ -25,7 +25,7 @@ The destination screen's `animation` decides the transition. Initially, every ta
 
 ## Note
 
-- Run this scenario on iOS 18 or 26: the system cross-fade is not played on iOS 27, where tabs switch instantly even with `animation: 'default'`.
+- The system cross-fade is played on iOS 18 and 26. On iOS 27 tabs switch instantly even with `animation: 'default'`, so `'default'` and `'none'` look the same there. The `iOS 26:` results also apply to iOS 18.
 
 ## Steps
 
@@ -41,7 +41,8 @@ The destination screen's `animation` decides the transition. Initially, every ta
 
 3. Tap `Third` in the tab bar.
 
-   - [ ] The system transition is played (cross-fade on iOS 18 and 26), since `Third` uses `animation: 'default'`.
+   - [ ] iOS 26: The system cross-fade is played, since `Third` uses `animation: 'default'`.
+   - [ ] iOS 27+: `Third` is shown instantly.
 
 4. Tap `First` in the tab bar.
 
@@ -65,7 +66,8 @@ The destination screen's `animation` decides the transition. Initially, every ta
 
 4. Tap `Second` in the tab bar, then tap `First`.
 
-   - [ ] The system transition is played when going to `First` (cross-fade on iOS 18 and 26).
+   - [ ] iOS 26: The system cross-fade is played when going to `First`.
+   - [ ] iOS 27+: `First` is shown instantly.
 
 ---
 
@@ -83,7 +85,8 @@ Use the buttons on the card, not the tab bar. The tabs keep the `animation` valu
 
 3. On `Third`, tap the `First` button.
 
-   - [ ] The system transition is played (cross-fade on iOS 18 and 26), since `First`'s `animation` was set to `'default'` in Dynamic change step 3.
+   - [ ] iOS 26: The system cross-fade is played, since `First`'s `animation` was set to `'default'` in Dynamic change step 3.
+   - [ ] iOS 27+: `First` is shown instantly.
 
 ---
 
@@ -91,7 +94,8 @@ Use the buttons on the card, not the tab bar. The tabs keep the `animation` valu
 
 1. Tap the `More` tab.
 
-   - [ ] The More list is shown using the system transition.
+   - [ ] iOS 26: The More list is shown with the system cross-fade.
+   - [ ] iOS 27+: The More list is shown instantly.
 
 2. Select `Fifth` from the More list.
 
@@ -99,4 +103,6 @@ Use the buttons on the card, not the tab bar. The tabs keep the `animation` valu
 
 3. Tap `First` in the tab bar, then tap `More` again.
 
-   - [ ] `Fifth` is shown within the More tab with the system transition (cross-fade on iOS 18 and 26), even though `Fifth` uses `animation: 'none'`. No crash and no visual glitch.
+   - [ ] iOS 26: `Fifth` is shown within the More tab with the system cross-fade, even though `Fifth` uses `animation: 'none'`.
+   - [ ] iOS 27+: `Fifth` is shown within the More tab instantly.
+   - [ ] No crash and no visual glitch.
