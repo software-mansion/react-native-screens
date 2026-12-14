@@ -8,7 +8,8 @@ work on iOS and Android.
 
 - `fabricexample://scenario/<key>` opens the scenario whose
   `scenarioDescription.key` is `<key>`.
-- `fabricexample://issue/<name>` opens an issue test, for example `Test432`.
+- `fabricexample://issue/<name>` opens an issue test. `<name>` is its export
+  name in `apps/src/tests/issue-tests/index.ts`, for example `Test432`.
 - `fabricexample://` opens the examples list.
 
 Keys and names are case-sensitive.
@@ -33,7 +34,7 @@ prompt.
 ### Argent
 
 Do not use `open-url` on iOS. iOS can show the "Open in “FabricExample”?"
-prompt, and an Argent test cannot tap it, so the link does not open.
+prompt. Argent selectors cannot see this prompt, so the test stops there.
 
 ```yaml
 steps:
@@ -79,7 +80,6 @@ await device.launchApp({
 
 On iOS:
 
-- If the app starts with a link and `-deepLink`, the link wins.
 - On iPad with several windows, a link in a running app opens in all windows.
   A link that starts the app opens in one window.
 - In a build with `RNS_USE_SCENE_DELEGATE=0`, only a link that starts the app
