@@ -32,7 +32,10 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
 
   NSMutableArray<UIBarButtonItem *> *_Nonnull _leadingBarButtonItems;
   NSMutableArray<UIBarButtonItem *> *_Nonnull _trailingBarButtonItems;
-  NSMutableDictionary<NSString *, UIBarButtonItem *> *_Nonnull _barButtonItemsByItemId;
+  // Keyed by the child view of the header config, so that a child keeps its bar button item across rebuilds and an
+  // unchanged item is not replaced (on iOS 26+ a replaced item fades out and in).
+  NSMapTable<id, UIBarButtonItem *> *_Nonnull _barButtonItemsByChild;
+  BOOL _needsItemFrameReport;
 }
 
 - (instancetype)initWithScreenController:(RNSStackScreenController *)controller
@@ -42,7 +45,7 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
     _trackerRegistry = [RNSStackHeaderMenuTrackerRegistry new];
     _leadingBarButtonItems = [NSMutableArray new];
     _trailingBarButtonItems = [NSMutableArray new];
-    _barButtonItemsByItemId = [NSMutableDictionary new];
+    _barButtonItemsByChild = [NSMapTable strongToStrongObjectsMapTable];
   }
   return self;
 }
@@ -68,9 +71,12 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
 
   RNSStackScreenController *controller = [self requireScreenController];
 
+  UINavigationItem *navItem = controller.navigationItem;
+  NSMapTable<id, UIBarButtonItem *> *previousBarButtonItems = _barButtonItemsByChild;
+  _barButtonItemsByChild = [NSMapTable strongToStrongObjectsMapTable];
   [_leadingBarButtonItems removeAllObjects];
   [_trailingBarButtonItems removeAllObjects];
-  [_barButtonItemsByItemId removeAllObjects];
+  NSMutableArray<NSString *> *presentItemIds = [NSMutableArray arrayWithObject:RNSTitleMenuTrackerItemId];
 
   UIView *titleView = nil;
   UIView *subtitleView = nil;
@@ -80,35 +86,46 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
     if ([child conformsToProtocol:@protocol(RNSStackHeaderItemDataProviding)]) {
       id<RNSStackHeaderItemDataProviding> item = (id<RNSStackHeaderItemDataProviding>)child;
 
+      if (item.itemId != nil) {
+        [presentItemIds addObject:item.itemId];
+      }
+
       switch (item.placement) {
         case RNSHeaderItemPlacementLeading:
-          [_leadingBarButtonItems addObject:[self buildBarButtonItemForItem:item]];
+          [_leadingBarButtonItems addObject:[self barButtonItemForItem:item reusingFrom:previousBarButtonItems]];
           break;
         case RNSHeaderItemPlacementTrailing:
-          [_trailingBarButtonItems addObject:[self buildBarButtonItemForItem:item]];
+          [_trailingBarButtonItems addObject:[self barButtonItemForItem:item reusingFrom:previousBarButtonItems]];
           break;
         case RNSHeaderItemPlacementTitle:
           if (item.customView != nil) {
-            titleView = [RNSStackHeaderContentFactory wrappedViewForHeaderItem:item
-                                                           frameChangeDelegate:_frameChangeDelegate];
+            titleView = [self wrappedViewForItem:item reusingView:navItem.titleView];
           }
           break;
         case RNSHeaderItemPlacementSubtitle:
-          if (item.customView != nil) {
-            subtitleView = [RNSStackHeaderContentFactory wrappedViewForHeaderItem:item
-                                                              frameChangeDelegate:_frameChangeDelegate];
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+          if (@available(iOS 26.0, *)) {
+            if (item.customView != nil) {
+              subtitleView = [self wrappedViewForItem:item reusingView:navItem.subtitleView];
+            }
           }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
           break;
         case RNSHeaderItemPlacementLargeSubtitle:
-          if (item.customView != nil) {
-            largeSubtitleView = [RNSStackHeaderContentFactory wrappedViewForHeaderItem:item
-                                                                   frameChangeDelegate:_frameChangeDelegate];
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+          if (@available(iOS 26.0, *)) {
+            if (item.customView != nil) {
+              largeSubtitleView = [self wrappedViewForItem:item reusingView:navItem.largeSubtitleView];
+            }
           }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
           break;
       }
     } else if ([child conformsToProtocol:@protocol(RNSStackHeaderItemSpacerDataProviding)]) {
       id<RNSStackHeaderItemSpacerDataProviding> spacer = (id<RNSStackHeaderItemSpacerDataProviding>)child;
-      UIBarButtonItem *barButtonItem = [RNSStackHeaderContentFactory spacerForHeaderSpacerItem:spacer];
+      UIBarButtonItem *barButtonItem = [previousBarButtonItems objectForKey:child]
+          ?: [RNSStackHeaderContentFactory spacerForHeaderSpacerItem:spacer];
+      [_barButtonItemsByChild setObject:barButtonItem forKey:child];
       switch (spacer.placement) {
         case RNSHeaderItemSpacerPlacementLeading:
           [_leadingBarButtonItems addObject:barButtonItem];
@@ -119,6 +136,10 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
       }
     }
   }
+
+  // Filtering is intentionally skipped on item unmount: React moves an item by unmounting and mounting it in one
+  // transaction, which would drop its state.
+  _trackerRegistry = [_trackerRegistry filterTrackersForItemIds:presentItemIds];
 
   [self applyConfigPropertiesForController:controller];
   [self applyItemsWithTitleView:titleView
@@ -159,81 +180,49 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
 }
 #endif // !TARGET_OS_TV
 
-/**
- Rebuilds an existing item: sets all props and applies the menu config.
- */
-- (void)rebuildItemWithId:(NSString *)itemId
+- (BOOL)updateItemWithId:(NSString *)itemId
 {
   if (_configDataProvider == nil || itemId == nil) {
-    return;
+    return YES;
   }
 
-  UIBarButtonItem *oldBarButtonItem = _barButtonItemsByItemId[itemId];
-
-  id<RNSStackHeaderItemDataProviding> targetItem = [self findItemWithId:itemId];
-  if (targetItem == nil) {
-    return;
+  id<RNSStackHeaderItemDataProviding> item = [self findItemWithId:itemId];
+  UIBarButtonItem *barButtonItem = item != nil ? [_barButtonItemsByChild objectForKey:item] : nil;
+  if (barButtonItem == nil) {
+    // Not in the bar yet, or a title, subtitle or large subtitle view: the next rebuild picks the change up.
+    return NO;
   }
 
-  RNSStackScreenController *controller = [self requireScreenController];
+  if (![self canUpdateBarButtonItem:barButtonItem inPlaceForItem:item]) {
+    [_barButtonItemsByChild removeObjectForKey:item];
+    return NO;
+  }
 
-  switch (targetItem.placement) {
-    case RNSHeaderItemPlacementLeading: {
-      UIBarButtonItem *newBarButtonItem = [self buildBarButtonItemForItem:targetItem];
-
-      if (oldBarButtonItem != nil) {
-        NSUInteger index = [_leadingBarButtonItems indexOfObject:oldBarButtonItem];
-        if (index != NSNotFound) {
-          _leadingBarButtonItems[index] = newBarButtonItem;
-        } else {
-          RNSLogW(@"[RNScreens] Item %@ not found for rebuild.", oldBarButtonItem);
-        }
-      }
-
-      [controller.navigationItem setLeftBarButtonItems:[_leadingBarButtonItems copy] animated:YES];
-      break;
-    }
-    case RNSHeaderItemPlacementTrailing: {
-      UIBarButtonItem *newBarButtonItem = [self buildBarButtonItemForItem:targetItem];
-
-      if (oldBarButtonItem != nil) {
-        NSUInteger index = [_trailingBarButtonItems indexOfObject:oldBarButtonItem];
-        if (index != NSNotFound) {
-          _trailingBarButtonItems[index] = newBarButtonItem;
-        } else {
-          RNSLogW(@"[RNScreens] Item %@ not found for rebuild.", oldBarButtonItem);
-        }
-      }
-
-      [controller.navigationItem setRightBarButtonItems:[_trailingBarButtonItems copy] animated:YES];
-      break;
-    }
-    case RNSHeaderItemPlacementTitle:
-      controller.navigationItem.titleView = targetItem.customView != nil
-          ? [RNSStackHeaderContentFactory wrappedViewForHeaderItem:targetItem frameChangeDelegate:_frameChangeDelegate]
-          : nil;
-      break;
-    case RNSHeaderItemPlacementSubtitle:
+  if (barButtonItem.customView == nil) {
+    [RNSStackHeaderContentFactory updateLabelBarButtonItem:barButtonItem
+                                             forHeaderItem:item
+                                  withHeaderEventsDelegate:_eventsDelegate
+                                           withImageLoader:_imageLoader];
+  }
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
-      if (@available(iOS 26.0, *)) {
-        controller.navigationItem.subtitleView = targetItem.customView != nil
-            ? [RNSStackHeaderContentFactory wrappedViewForHeaderItem:targetItem
-                                                 frameChangeDelegate:_frameChangeDelegate]
-            : nil;
-      }
-#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
-      break;
-    case RNSHeaderItemPlacementLargeSubtitle:
-#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
-      if (@available(iOS 26.0, *)) {
-        controller.navigationItem.largeSubtitleView = targetItem.customView != nil
-            ? [RNSStackHeaderContentFactory wrappedViewForHeaderItem:targetItem
-                                                 frameChangeDelegate:_frameChangeDelegate]
-            : nil;
-      }
-#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
-      break;
+  if (@available(iOS 26.0, *)) {
+    barButtonItem.hidesSharedBackground = item.hidesSharedBackground;
   }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+  if (@available(iOS 27.0, *)) {
+    barButtonItem.paddingRemoved = item.paddingRemoved;
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+
+  // A label that changed its width moves the other items.
+  _needsItemFrameReport = YES;
+  return YES;
+}
+
+- (void)invalidateSpacer:(id<RNSStackHeaderItemSpacerDataProviding>)spacer
+{
+  [_barButtonItemsByChild removeObjectForKey:spacer];
 }
 
 - (void)resetTrackerForItemWithId:(NSString *)itemId
@@ -241,12 +230,6 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   if (itemId != nil) {
     [_trackerRegistry resetTrackerForItemId:itemId];
   }
-}
-
-- (void)removeTrackersOfRemovedItems
-{
-  NSArray<NSString *> *presentIds = [_barButtonItemsByItemId.allKeys arrayByAddingObject:RNSTitleMenuTrackerItemId];
-  _trackerRegistry = [_trackerRegistry filterTrackersForItemIds:presentIds];
 }
 
 - (void)reapplyTitleMenu
@@ -318,7 +301,7 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
 
   [_leadingBarButtonItems removeAllObjects];
   [_trailingBarButtonItems removeAllObjects];
-  [_barButtonItemsByItemId removeAllObjects];
+  [_barButtonItemsByChild removeAllObjects];
   [_trackerRegistry clear];
 
   RNSStackScreenController *controller = [self requireScreenController];
@@ -376,13 +359,9 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
     return;
   }
 
-  UIBarButtonItem *barButtonItem = _barButtonItemsByItemId[itemId];
-  if (barButtonItem == nil) {
-    return;
-  }
-
   id<RNSStackHeaderItemDataProviding> item = [self findItemWithId:itemId];
-  if (item == nil) {
+  UIBarButtonItem *barButtonItem = item != nil ? [_barButtonItemsByChild objectForKey:item] : nil;
+  if (barButtonItem == nil) {
     return;
   }
 
@@ -414,13 +393,9 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
     return;
   }
 
-  UIBarButtonItem *barButtonItem = _barButtonItemsByItemId[itemId];
-  if (barButtonItem == nil) {
-    return;
-  }
-
   id<RNSStackHeaderItemDataProviding> item = [self findItemWithId:itemId];
-  if (item == nil) {
+  UIBarButtonItem *barButtonItem = item != nil ? [_barButtonItemsByChild objectForKey:item] : nil;
+  if (barButtonItem == nil) {
     return;
   }
 
@@ -551,17 +526,100 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
   navItem.leftItemsSupplementBackButton = YES;
 #endif // !TARGET_OS_TV
 
-  [navItem setLeftBarButtonItems:[_leadingBarButtonItems copy] animated:YES];
-  [navItem setRightBarButtonItems:[_trailingBarButtonItems copy] animated:YES];
+  if (![navItem.leftBarButtonItems ?: @[] isEqualToArray:_leadingBarButtonItems]) {
+    [navItem setLeftBarButtonItems:[_leadingBarButtonItems copy] animated:YES];
+    _needsItemFrameReport = YES;
+  }
+  if (![navItem.rightBarButtonItems ?: @[] isEqualToArray:_trailingBarButtonItems]) {
+    [navItem setRightBarButtonItems:[_trailingBarButtonItems copy] animated:YES];
+    _needsItemFrameReport = YES;
+  }
 
-  navItem.titleView = titleView;
+  if (navItem.titleView != titleView) {
+    navItem.titleView = titleView;
+    _needsItemFrameReport = YES;
+  }
 
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
   if (@available(iOS 26.0, *)) {
-    navItem.subtitleView = subtitleView;
-    navItem.largeSubtitleView = largeSubtitleView;
+    if (navItem.subtitleView != subtitleView) {
+      navItem.subtitleView = subtitleView;
+      _needsItemFrameReport = YES;
+    }
+    if (navItem.largeSubtitleView != largeSubtitleView) {
+      navItem.largeSubtitleView = largeSubtitleView;
+      _needsItemFrameReport = YES;
+    }
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+}
+
+/**
+ Returns the bar button item built for `item` in the previous rebuild, or a new one, and keeps it for the next rebuild.
+ */
+- (UIBarButtonItem *)barButtonItemForItem:(id<RNSStackHeaderItemDataProviding>)item
+                              reusingFrom:(NSMapTable<id, UIBarButtonItem *> *)previousBarButtonItems
+{
+  UIBarButtonItem *barButtonItem = [previousBarButtonItems objectForKey:item] ?: [self buildBarButtonItemForItem:item];
+  [_barButtonItemsByChild setObject:barButtonItem forKey:item];
+  return barButtonItem;
+}
+
+/**
+ Returns the view wrapping the custom view of `item`: `currentView` when it already wraps it, a new one otherwise.
+ */
+- (UIView *)wrappedViewForItem:(id<RNSStackHeaderItemDataProviding>)item reusingView:(nullable UIView *)currentView
+{
+  if (currentView != nil && item.customView.superview == currentView) {
+    return currentView;
+  }
+  return [RNSStackHeaderContentFactory wrappedViewForHeaderItem:item frameChangeDelegate:_frameChangeDelegate];
+}
+
+- (void)reportItemFramesIfNeeded
+{
+  if (!_needsItemFrameReport) {
+    return;
+  }
+  _needsItemFrameReport = NO;
+  RNSStackNavigationController *navController = [self getNavigationController];
+  if (navController == nil || navController.topViewController != _screenController) {
+    return;
+  }
+  [navController.navigationBar layoutIfNeeded];
+  [_frameChangeDelegate viewFrameDidChange:navController.navigationBar];
+}
+
+/**
+ Whether the properties of `item` can be applied to `barButtonItem` without building a new bar button item.
+ */
+- (BOOL)canUpdateBarButtonItem:(UIBarButtonItem *)barButtonItem inPlaceForItem:(id<RNSStackHeaderItemDataProviding>)item
+{
+  // An item switching between a label and a custom view is built again.
+  if ((barButtonItem.customView != nil) != (item.customView != nil)) {
+    return NO;
+  }
+
+  // The properties below are set only when the bar button item is built.
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  if (@available(iOS 26.0, *)) {
+    if (barButtonItem.identifier != item.identifier && ![barButtonItem.identifier isEqualToString:item.identifier]) {
+      return NO;
+    }
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
+  if (@available(iOS 27.0, *)) {
+    // UIKit ignores a new priority on an item that is already in the bar.
+    if (barButtonItem.visibilityPriority !=
+        RNSBarButtonItemVisibilityPriorityFromVisibilityPriority(item.visibilityPriority)) {
+      return NO;
+    }
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
+
+  return YES;
 }
 
 - (void)applyTitleMenuForController:(RNSStackScreenController *)controller
@@ -654,10 +712,6 @@ static UIBarButtonItemVisibilityPriority RNSBarButtonItemVisibilityPriorityFromV
                                    menuInvalidatedCallback:^{
                                      [weakSelf reapplyMenuRepresentationForItemWithId:capturedItemId];
                                    }];
-  }
-
-  if (item.itemId != nil) {
-    _barButtonItemsByItemId[item.itemId] = barButtonItem;
   }
 
   return barButtonItem;

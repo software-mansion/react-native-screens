@@ -24,6 +24,14 @@ NS_ASSUME_NONNULL_BEGIN
                                 withImageLoader:(id<RNSImageLoading>)imageLoader;
 
 /**
+ Applies the properties of `item` to a bar button item built for it earlier without a custom view.
+ */
++ (void)updateLabelBarButtonItem:(UIBarButtonItem *)barButtonItem
+                   forHeaderItem:(id<RNSStackHeaderItemDataProviding>)item
+        withHeaderEventsDelegate:(id<RNSStackHeaderEventsDelegate>)headerEventsDelegate
+                 withImageLoader:(id<RNSImageLoading>)imageLoader;
+
+/**
  Builds views that can be added to other areas of the header: titleView, subtitleView, largeSubtitleView.
  */
 + (UIView *)wrappedViewForHeaderItem:(id<RNSStackHeaderItemDataProviding>)item

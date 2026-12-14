@@ -128,8 +128,30 @@ namespace react = facebook::react;
     return;
   }
 
-  CGRect frameInNavBar = [self convertRect:self.bounds toView:view];
-  [_shadowStateProxy updateShadowStateWithFrame:frameInNavBar];
+  [_shadowStateProxy updateShadowStateWithFrame:[self frameInNavigationBar:view]];
+}
+
+// iOS 26+ animates bar items with temporary transforms, without a callback, and removes them when the animation ends.
+// Inside the bar the frame ignores all transforms, not only these, including ones set on the item itself; a view
+// outside the bar (the large subtitle view lives in the scroll view of the screen) keeps them.
+- (CGRect)frameInNavigationBar:(UIView *)navigationBar
+{
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  if (@available(iOS 26.0, *)) {
+    CGPoint origin = CGPointZero;
+    for (UIView *view = self; view != navigationBar; view = view.superview) {
+      if (view == nil) {
+        return [self convertRect:self.bounds toView:navigationBar];
+      }
+      CALayer *layer = view.layer;
+      origin.x += layer.position.x - layer.anchorPoint.x * layer.bounds.size.width - layer.bounds.origin.x;
+      origin.y += layer.position.y - layer.anchorPoint.y * layer.bounds.size.height - layer.bounds.origin.y;
+    }
+    return CGRect{{origin.x - navigationBar.bounds.origin.x, origin.y - navigationBar.bounds.origin.y},
+                  self.bounds.size};
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  return [self convertRect:self.bounds toView:navigationBar];
 }
 
 #pragma mark - RCTComponentViewProtocol

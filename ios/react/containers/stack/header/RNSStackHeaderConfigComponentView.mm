@@ -44,6 +44,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   RNSStackHeaderConfigShadowStateProxy *_Nonnull _shadowStateProxy;
   RNSStackHeaderConfigEventEmitter *_Nonnull _reactEventEmitter;
   NSMutableArray<id> *_children;
+  BOOL _needsRebuild;
   // Children unmounted in the current mounting transaction. React moves a child by unmounting and mounting it again.
   NSMutableSet<UIView *> *_childrenUnmountedInTransaction;
 }
@@ -55,6 +56,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
     _props = defaultProps;
     _children = [NSMutableArray new];
     _childrenUnmountedInTransaction = [NSMutableSet new];
+    _needsRebuild = NO;
     _shadowStateProxy = [[RNSStackHeaderConfigShadowStateProxy alloc] initWithHeaderConfigView:self];
     _reactEventEmitter = [RNSStackHeaderConfigEventEmitter new];
     _imageLoader = [RNSImageLoader new];
@@ -115,9 +117,16 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 {
   if (self.window != nil) {
     [[self requireNavigationController] setNavigationBarFrameChangeDelegate:self];
-    [self.headerCoordinator rebuild];
+    [self rebuildHeader];
   }
   [super didMoveToWindow];
+}
+
+- (void)rebuildHeader
+{
+  _needsRebuild = NO;
+  [self.headerCoordinator rebuild];
+  [self.headerCoordinator reportItemFramesIfNeeded];
 }
 
 #pragma mark - Child mounting
@@ -142,7 +151,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
     ((RNSStackHeaderItemSpacerComponentView *)childComponentView).invalidationDelegate = self;
   }
 
-  [self.headerCoordinator rebuild];
+  _needsRebuild = YES;
 }
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
@@ -157,7 +166,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 
   [_children removeObjectAtIndex:index];
   [_childrenUnmountedInTransaction addObject:childComponentView];
-  [self.headerCoordinator rebuild];
+  _needsRebuild = YES;
 }
 
 #pragma mark - RCTMountingTransactionObserving
@@ -165,10 +174,11 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 - (void)mountingTransactionDidMount:(const facebook::react::MountingTransaction &)transaction
                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
 {
-  if (_childrenUnmountedInTransaction.count > 0) {
-    [_childrenUnmountedInTransaction removeAllObjects];
-    // Not on unmount: a moved item is unmounted and mounted again in one transaction, and is back in the header now.
-    [self.headerCoordinator removeTrackersOfRemovedItems];
+  [_childrenUnmountedInTransaction removeAllObjects];
+  if (_needsRebuild) {
+    [self rebuildHeader];
+  } else {
+    [self.headerCoordinator reportItemFramesIfNeeded];
   }
 }
 
@@ -178,17 +188,19 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 {
   if (itemId == nil) {
     RCTLogWarn(@"[RNScreens] headerItemDidInvalidateWithId called with nil id, will run full header rebuild");
-    [self.headerCoordinator rebuild];
+    [self rebuildHeader];
     return;
   }
-  [self.headerCoordinator rebuildItemWithId:itemId];
+  if (![self.headerCoordinator updateItemWithId:itemId]) {
+    _needsRebuild = YES;
+  }
 }
 
 - (void)headerItemMenuDidChangeWithId:(NSString *)itemId
 {
   if (itemId == nil) {
     RCTLogWarn(@"[RNScreens] headerItemMenuDidChangeWithId called with nil id, will run full header rebuild");
-    [self.headerCoordinator rebuild];
+    [self rebuildHeader];
     return;
   }
   [self.headerCoordinator resetTrackerForItemWithId:itemId];
@@ -203,15 +215,16 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   if (itemId == nil) {
     RCTLogWarn(
         @"[RNScreens] headerItemMenuDidUpdateFromCommandWithId called with nil id, will run full header rebuild");
-    [self.headerCoordinator rebuild];
+    [self rebuildHeader];
     return;
   }
   [self.headerCoordinator reapplyMenuForItemWithId:itemId];
 }
 
-- (void)headerItemSpacerDidInvalidate
+- (void)headerItemSpacerDidInvalidate:(UIView *)headerItemSpacer
 {
-  [self.headerCoordinator rebuild];
+  [self.headerCoordinator invalidateSpacer:(RNSStackHeaderItemSpacerComponentView *)headerItemSpacer];
+  _needsRebuild = YES;
 }
 
 #pragma mark - RNSStackHeaderEventsDelegate
