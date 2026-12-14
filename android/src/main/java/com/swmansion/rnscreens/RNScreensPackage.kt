@@ -30,7 +30,8 @@ import com.swmansion.rnscreens.react.modals.sheet.host.SheetHostViewManager
 import com.swmansion.rnscreens.react.module.ScreensModule
 import com.swmansion.rnscreens.react.views.safearea.SafeAreaViewManager
 import com.swmansion.rnscreens.react.views.scrollviewmarker.ScrollViewMarkerViewManager
-import java.lang.ref.WeakReference
+import java.util.Collections
+import java.util.WeakHashMap
 
 // Fool autolinking for older versions that do not support BaseReactPackage.
 // public class RNScreensPackage implements TurboReactPackage {
@@ -46,14 +47,17 @@ class RNScreensPackage :
     // See: https://github.com/software-mansion/react-native-screens/pull/2169
     private var screenDummyLayoutHelper: ScreenDummyLayoutHelper? = null
 
-    private var setUpContext = WeakReference<ReactApplicationContext>(null)
+    // Contexts this package has set up already. They are held weakly, so the package does not
+    // keep a context alive.
+    private val setUpContexts: MutableSet<ReactApplicationContext> =
+        Collections.newSetFromMap(WeakHashMap<ReactApplicationContext, Boolean>())
 
     // React Native asks an on-demand package for its view manager names, or for one view manager,
     // instead of calling `createViewManagers`. Whichever comes first is the earliest we lay our hands
     // on react context, so each of them runs this setup, once per context.
     @Synchronized
     private fun setUpOnce(reactContext: ReactApplicationContext) {
-        if (setUpContext.get() === reactContext) return
+        if (reactContext in setUpContexts) return
 
         // This is called before FabricUIManger has finished initializing, not to mention
         // installing its C++ bindings - so we are safe in terms of creating this helper
@@ -66,7 +70,7 @@ class RNScreensPackage :
         InsetsObserverProxy.registerWithContext(reactContext)
 
         // Recorded last, so a setup that throws is retried on the next call.
-        setUpContext = WeakReference(reactContext)
+        setUpContexts.add(reactContext)
     }
 
     override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> {
