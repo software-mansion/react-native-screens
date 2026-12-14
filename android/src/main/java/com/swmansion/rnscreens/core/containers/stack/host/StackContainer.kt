@@ -66,7 +66,7 @@ internal class StackContainer(
      * FragmentManager, as it is committed immediately, while operations on FragmentManager are scheduled.
      *
      * Every change of the stack is a transition, committed through the manager and then reported with
-     * [notifyTransition].
+     * [notifyNavigationStateTransition].
      */
     private val navigationStateManager = StackNavigationStateManager()
 
@@ -112,7 +112,7 @@ internal class StackContainer(
      * Reports a transition committed through [navigationStateManager] to the observers. Must be called exactly once
      * per commit.
      */
-    private fun notifyTransition(
+    private fun notifyNavigationStateTransition(
         navState: StackNavigationState,
         actionOrigin: StackActionOrigin,
     ) {
@@ -326,7 +326,7 @@ internal class StackContainer(
         if (hasPendingOperations) {
             val navState = navigationStateManager.commitStack(nextStack, StackActionOrigin.PROGRAMMATIC_JS)
             writeTransitionContext(stackBeforeBatch)
-            notifyTransition(navState, StackActionOrigin.PROGRAMMATIC_JS)
+            notifyNavigationStateTransition(navState, StackActionOrigin.PROGRAMMATIC_JS)
         }
 
         pendingPopOperations.clear()
@@ -391,7 +391,7 @@ internal class StackContainer(
         }
         updateTopFragment()
 
-        notifyTransition(navState, StackActionOrigin.USER)
+        notifyNavigationStateTransition(navState, StackActionOrigin.USER)
     }
 
     private fun dumpStackModel() {
