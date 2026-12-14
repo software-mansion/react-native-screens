@@ -75,7 +75,8 @@ on the confirmed provenance.
    - [ ] One push animation from **D** to **F**. **E** never shows.
    - [ ] Back from **F** shows **E**.
 
-4. Press **Pop 2 (multi-pop)**, then **Pop 1**.
+4. Press **Push 1**, so that **F** is on top again, then **Pop 2 (multi-pop)**,
+   then **Pop 1**.
 
    - [ ] Each press runs one pop animation and logs one `changed` event.
    - [ ] The multi-pop logs `released: [E]` right after its `changed` event,
