@@ -74,6 +74,7 @@ await device.launchApp({
 - A JS reload opens the link that started the app. If the app started without
   a link, it shows the examples list.
 - An incorrect link shows the "Cannot open deep link" screen with the reason.
+  To get to the examples list, start the app again without a link.
 
 On iOS:
 
