@@ -13,13 +13,12 @@ NS_ASSUME_NONNULL_BEGIN
 @interface RNSStackAnimationMotionBinding : NSObject
 
 /**
- * Call once `view` is in the transition's container; a dim track adds its scrim as the last subview of `view` until
- * `restore`.
+ * Call once `view` is in the transition's `containerView`, while `containerView` is untransformed; a dim track adds
+ * its scrim as the last subview of `view` and a corner radius track clips `view` until `restore`.
  */
 - (instancetype)initWithMotion:(RNSStackAnimationMotionTimeline *)motion
                           view:(UIView *)view
-                 containerSize:(CGSize)containerSize
-               layoutDirection:(UIUserInterfaceLayoutDirection)layoutDirection;
+                 containerView:(UIView *)containerView;
 
 /**
  * Writes the values the view shows on screen to the properties the motion animates. Call outside any animation,

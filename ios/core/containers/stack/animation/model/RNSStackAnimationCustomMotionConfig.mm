@@ -10,6 +10,7 @@
                             scaleY:(nullable RNSStackAnimationScalarTrackConfig *)scaleY
                             rotate:(nullable RNSStackAnimationScalarTrackConfig *)rotate
                                dim:(nullable RNSStackAnimationDimTrackConfig *)dim
+                      cornerRadius:(nullable RNSStackAnimationCornerRadius *)cornerRadius
 {
   if (self = [super init]) {
     _translateX = translateX;
@@ -20,6 +21,7 @@
     _scaleY = scaleY;
     _rotate = rotate;
     _dim = dim;
+    _cornerRadius = cornerRadius;
   }
   return self;
 }

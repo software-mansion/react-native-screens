@@ -5,6 +5,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class RNSStackAnimationCornerRadius;
 @class RNSStackAnimationDimTrackConfig;
 @class RNSStackAnimationScalarTrackConfig;
 @class RNSStackAnimationTranslateTrackConfig;
@@ -22,6 +23,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, nullable) RNSStackAnimationScalarTrackConfig *scaleY;
 @property (nonatomic, readonly, nullable) RNSStackAnimationScalarTrackConfig *rotate;
 @property (nonatomic, readonly, nullable) RNSStackAnimationDimTrackConfig *dim;
+@property (nonatomic, readonly, nullable) RNSStackAnimationCornerRadius *cornerRadius;
 
 - (instancetype)initWithTranslateX:(nullable RNSStackAnimationTranslateTrackConfig *)translateX
                         translateY:(nullable RNSStackAnimationTranslateTrackConfig *)translateY
@@ -30,7 +32,8 @@ NS_ASSUME_NONNULL_BEGIN
                             scaleX:(nullable RNSStackAnimationScalarTrackConfig *)scaleX
                             scaleY:(nullable RNSStackAnimationScalarTrackConfig *)scaleY
                             rotate:(nullable RNSStackAnimationScalarTrackConfig *)rotate
-                               dim:(nullable RNSStackAnimationDimTrackConfig *)dim;
+                               dim:(nullable RNSStackAnimationDimTrackConfig *)dim
+                      cornerRadius:(nullable RNSStackAnimationCornerRadius *)cornerRadius;
 
 @end
 
