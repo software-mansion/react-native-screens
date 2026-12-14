@@ -11,6 +11,7 @@
 #import "RNSStackScreenController.h"
 #import "RNSViewControllerViewLifecycleEventsObserver.h"
 #import "RNSViewFrameChangeDelegate.h"
+#import "UIGestureRecognizer+RNSUtility.h"
 
 /**
  * The transition that shows a change of the stack. Only the tops of the two stacks decide it, see
@@ -494,23 +495,16 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
 - (void)cancelSwipeOfNavigationController:(nonnull UINavigationController *)navigationController
 {
 #if !TARGET_OS_TV
-  NSMutableArray<UIGestureRecognizer *> *recognizers = [NSMutableArray array];
   if (navigationController.interactivePopGestureRecognizer != nil) {
-    [recognizers addObject:navigationController.interactivePopGestureRecognizer];
+    [navigationController.interactivePopGestureRecognizer rnscreens_cancelRecognition];
   }
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
   if (@available(iOS 26.0, *)) {
     if (navigationController.interactiveContentPopGestureRecognizer != nil) {
-      [recognizers addObject:navigationController.interactiveContentPopGestureRecognizer];
+      [navigationController.interactiveContentPopGestureRecognizer rnscreens_cancelRecognition];
     }
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
-  for (UIGestureRecognizer *recognizer in recognizers) {
-    if (recognizer.enabled) {
-      recognizer.enabled = NO;
-      recognizer.enabled = YES;
-    }
-  }
 #endif // !TARGET_OS_TV
 }
 
