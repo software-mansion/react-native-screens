@@ -38,7 +38,7 @@ function StackScreen({
     <StackScreenIOSNativeComponent
       // @ts-ignore - debug only
       ref={componentRef}
-      style={StyleSheet.absoluteFill}
+      style={styles.screen}
       // Control
       activityMode={activityMode}
       screenKey={screenKey}
@@ -63,5 +63,16 @@ function StackScreen({
     </StackScreenIOSNativeComponent>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: {
+    ...StyleSheet.absoluteFill,
+    // Stack animations round the screen with the curve UIKit uses for its own
+    // cards. React Native rewrites the layer's corner curve on layout, and the
+    // curve cannot be animated. A transition ends with no clipping and no corner
+    // radius, so this style must not set `overflow` or `borderRadius`.
+    borderCurve: 'continuous',
+  },
+});
 
 export default StackScreen;

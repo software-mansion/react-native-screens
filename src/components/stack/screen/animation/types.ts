@@ -66,11 +66,14 @@ export type StackScreenAnimationLength = number | `${number}%`;
  *
  * @remarks
  * The following values are supported:
- * - a number — the radius in density-independent pixels.
+ * - a number — the radius in density-independent pixels (dp on Android,
+ *   points on iOS).
  * - `'system'` — the radius of the display's corners. On Android, only the
  *   corners where the screen meets a corner of the app's window are rounded,
  *   and the radius is `0` below Android 12 and in some window modes, such as a
- *   floating window.
+ *   floating window. On iOS, the corners are concentric with the screen's
+ *   container (see {@link https://developer.apple.com/documentation/uikit/uicornerradius-swift.struct/containerconcentric(minimum:) | containerConcentric}),
+ *   and the radius is `0` below iOS 26.
  */
 export type StackScreenAnimationCornerRadius = number | 'system';
 
@@ -458,7 +461,8 @@ export interface StackScreenAnimationDimTrack
  * A property without a track stays at rest; a motion without tracks is a
  * screen that stays put, like `'none'`. Scale and rotation apply about the
  * screen's center, then the translation. On iOS the navigation bar is not part
- * of the screen: it does not scale, turn or dim with it.
+ * of the screen: it does not scale, turn or dim with it, and it is not
+ * rounded.
  */
 export interface StackScreenAnimationCustomMotion {
   /**
@@ -529,7 +533,7 @@ export interface StackScreenAnimationCustomMotion {
    * @remarks
    * The `dim` scrim is rounded with the screen.
    *
-   * @platform android
+   * @platform android, ios
    */
   cornerRadius?: StackScreenAnimationCornerRadius | undefined;
 }

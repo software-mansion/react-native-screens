@@ -1,4 +1,5 @@
 #import "RNSStackAnimationCustomMotion.h"
+#import "RNSStackAnimationCornerRadius.h"
 #import "RNSStackAnimationCustomMotionConfig.h"
 #import "RNSStackAnimationEasing.h"
 #import "RNSStackAnimationLength.h"
@@ -27,6 +28,9 @@
   }
   if (config.dim != nil) {
     [tracks addObject:[self dimTrack:config.dim]];
+  }
+  if (config.cornerRadius != nil) {
+    [tracks addObject:[self cornerRadiusTrack:config.cornerRadius]];
   }
   return tracks;
 }
@@ -81,6 +85,15 @@
                                                      from:config.from != nil ? config.from.doubleValue : 0
                                                        to:config.to != nil ? config.to.doubleValue : 0
                                                    timing:[self timingForConfig:config.timing]];
+}
+
++ (RNSStackAnimationCornerRadiusTrack *)cornerRadiusTrack:(RNSStackAnimationCornerRadius *)radius
+{
+  RNSStackAnimationTiming *timing = [[RNSStackAnimationTiming alloc]
+      initWithStartMs:0
+           durationMs:0
+               easing:[RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear]];
+  return [[RNSStackAnimationCornerRadiusTrack alloc] initWithFrom:radius to:radius timing:timing];
 }
 
 // A track without an `easing` plays linearly: the one curve that means the same on every platform.

@@ -33,17 +33,12 @@
     [containerView addSubview:toView];
   }
 
-  CGSize containerSize = containerView.bounds.size;
-  UIUserInterfaceLayoutDirection layoutDirection = containerView.effectiveUserInterfaceLayoutDirection;
-  RNSStackAnimationMotionBinding *enterBinding =
-      [[RNSStackAnimationMotionBinding alloc] initWithMotion:_timeline.enter
-                                                        view:toView
-                                               containerSize:containerSize
-                                             layoutDirection:layoutDirection];
+  RNSStackAnimationMotionBinding *enterBinding = [[RNSStackAnimationMotionBinding alloc] initWithMotion:_timeline.enter
+                                                                                                   view:toView
+                                                                                          containerView:containerView];
   RNSStackAnimationMotionBinding *exitBinding = [[RNSStackAnimationMotionBinding alloc] initWithMotion:_timeline.exit
                                                                                                   view:fromView
-                                                                                         containerSize:containerSize
-                                                                                       layoutDirection:layoutDirection];
+                                                                                         containerView:containerView];
 
   [UIView performWithoutAnimation:^{
     [enterBinding writePresentedValues];

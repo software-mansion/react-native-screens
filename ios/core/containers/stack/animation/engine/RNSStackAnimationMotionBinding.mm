@@ -1,7 +1,10 @@
 #import "RNSStackAnimationMotionBinding.h"
 #import "RNSAssert.h"
+#import "RNSDefines.h"
+#import "RNSStackAnimationCornerRadius.h"
 #import "RNSStackAnimationLength.h"
 #import "RNSStackAnimationMotionTimeline.h"
+#import "RNSStackAnimationSystemCornerRadiusResolver.h"
 #import "RNSStackAnimationTiming.h"
 #import "RNSStackAnimationTrack.h"
 
@@ -23,18 +26,21 @@ static const double kRNSStackKeyframeStepMs = 8;
   // The last subview of the screen for the transition only, so the screen's transform and opacity apply to the scrim
   // and its content together, same as on Android.
   UIView *_Nullable _scrim;
+  BOOL _clipsToCorners;
+  BOOL _writesCornerConfiguration;
+  BOOL _animatesLayerCornerRadius;
+  CGFloat _layerCornerRadius;
 }
 
 - (instancetype)initWithMotion:(RNSStackAnimationMotionTimeline *)motion
                           view:(UIView *)view
-                 containerSize:(CGSize)containerSize
-               layoutDirection:(UIUserInterfaceLayoutDirection)layoutDirection
+                 containerView:(UIView *)containerView
 {
   if (self = [super init]) {
     _motion = motion;
     _view = view;
-    _containerSize = containerSize;
-    _isRightToLeft = layoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+    _containerSize = containerView.bounds.size;
+    _isRightToLeft = containerView.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
     for (RNSStackAnimationTrack *track in motion.tracks) {
       if ([track isKindOfClass:RNSStackAnimationTranslateTrack.class]) {
         _animatesTransform = YES;
@@ -61,10 +67,38 @@ static const double kRNSStackKeyframeStepMs = 8;
         // Relies on the screen's children being inserted by index: as the last subview, the scrim keeps their
         // indices, and a child inserted during the transition goes below it.
         [view addSubview:_scrim];
+      } else if ([track isKindOfClass:RNSStackAnimationCornerRadiusTrack.class]) {
+        [self clipToCornerRadius:static_cast<RNSStackAnimationCornerRadiusTrack *>(track).to
+                   containerView:containerView];
       }
     }
   }
   return self;
+}
+
+- (void)clipToCornerRadius:(RNSStackAnimationCornerRadius *)cornerRadius containerView:(UIView *)containerView
+{
+  RNSAssert(!_clipsToCorners, @"[RNScreens] A motion can round its screen with one track only.");
+  _clipsToCorners = YES;
+  _view.clipsToBounds = YES;
+#if RNS_STACK_CORNER_CONFIGURATION_AVAILABLE
+  if (@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)) {
+    // 'system' needs a corner configuration, and UIKit no longer draws a view's layer corner radius once it had one,
+    // so a number uses a configuration too.
+    UICornerConfiguration *configuration = cornerRadius.isSystem
+        ? [RNSStackAnimationSystemCornerRadiusResolver fixedCornerConfigurationFillingView:containerView]
+        : [UICornerConfiguration configurationWithUniformRadius:[UICornerRadius fixedRadius:cornerRadius.points]];
+    if (configuration != nil) {
+      _view.cornerConfiguration = configuration;
+      _writesCornerConfiguration = YES;
+    }
+    return;
+  }
+#endif // RNS_STACK_CORNER_CONFIGURATION_AVAILABLE
+  if (!cornerRadius.isSystem) {
+    _animatesLayerCornerRadius = YES;
+    _layerCornerRadius = cornerRadius.points;
+  }
 }
 
 - (void)writePresentedValues
@@ -182,6 +216,10 @@ static const double kRNSStackKeyframeStepMs = 8;
     _view.alpha = alpha;
   }
   _scrim.alpha = scrimAlpha;
+  if (_animatesLayerCornerRadius) {
+    // The layer's owner may reset the radius when it lays the screen out, so the animation carries it.
+    _view.layer.cornerRadius = _layerCornerRadius;
+  }
 }
 
 - (void)restore
@@ -193,6 +231,23 @@ static const double kRNSStackKeyframeStepMs = 8;
     _view.alpha = 1;
   }
   [_scrim removeFromSuperview];
+  if (_animatesLayerCornerRadius) {
+    _view.layer.cornerRadius = 0;
+  }
+#if RNS_STACK_CORNER_CONFIGURATION_AVAILABLE
+  if (@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)) {
+    if (_writesCornerConfiguration) {
+      // UIKit does not document that four nil radii are a view's default corners.
+      _view.cornerConfiguration = [UICornerConfiguration configurationWithTopLeftRadius:nil
+                                                                         topRightRadius:nil
+                                                                       bottomLeftRadius:nil
+                                                                      bottomRightRadius:nil];
+    }
+  }
+#endif // RNS_STACK_CORNER_CONFIGURATION_AVAILABLE
+  if (_clipsToCorners) {
+    _view.clipsToBounds = NO;
+  }
 }
 
 - (CGFloat)pointsForLength:(RNSStackAnimationLength *)length axis:(RNSStackAnimationAxis)axis

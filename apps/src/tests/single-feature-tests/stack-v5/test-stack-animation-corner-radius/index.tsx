@@ -84,7 +84,7 @@ const ANIMATION_OPTIONS = [
   },
 ] satisfies readonly AnimationPresetOption[];
 
-function TestStackAnimationCornerRadiusAndroid() {
+function TestStackAnimationCornerRadius() {
   return (
     <AnimationPresetPlayground
       animationOptions={ANIMATION_OPTIONS}
@@ -96,6 +96,6 @@ function TestStackAnimationCornerRadiusAndroid() {
 }
 
 export default createScenario(
-  TestStackAnimationCornerRadiusAndroid,
+  TestStackAnimationCornerRadius,
   scenarioDescription,
 );
