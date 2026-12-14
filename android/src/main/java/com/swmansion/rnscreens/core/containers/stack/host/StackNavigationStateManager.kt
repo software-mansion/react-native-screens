@@ -8,7 +8,10 @@ import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenFragment
  * provenance of the state and the series of transitions of the same origin that led to it.
  *
  * It never touches FragmentManager and never notifies anyone: the container runs the fragment operations and reports
- * what [commitStack] returns to its observers. The container keeps no copy of this state.
+ * the states its commits return to its observers. The container keeps no copy of this state.
+ *
+ * A request reaches the stack only through [commitRequest], which validates it before it commits. [commitStack] is for
+ * transitions that don't come from a request.
  */
 internal class StackNavigationStateManager {
     /**
@@ -57,8 +60,9 @@ internal class StackNavigationStateManager {
     private var seriesStartProvenance: Int = StackNavigationState.INITIAL_PROVENANCE
 
     /**
-     * Commits a transition: [stack] becomes the stack and the provenance grows by one. The provenance of the first
-     * state is an implementation detail.
+     * Commits a transition that doesn't come from a request, such as a native pop: [stack] becomes the stack and the
+     * provenance grows by one. The provenance of the first state is an implementation detail. Nothing is validated:
+     * a request goes through [commitRequest] instead.
      *
      * [stack] must not be empty, must not contain duplicates, and must not be mutated by the caller afterwards: the
      * manager keeps the reference.
@@ -89,6 +93,37 @@ internal class StackNavigationStateManager {
     }
 
     /**
+     * Evaluates [request] as [evaluateRequest] does and, if it is accepted, commits the requested stack as a
+     * transition of the request's origin, in one step.
+     *
+     * A screen that stays in the stack keeps its fragment. [createFragment] makes the fragment of a screen that
+     * enters it, from its item and its index in the requested stack.
+     *
+     * @return the rejection, with the state unchanged, or the committed state.
+     */
+    fun commitRequest(
+        request: StackNavigationStateUpdateRequest,
+        rejectStale: Boolean,
+        createFragment: (item: StackContainerItem, index: Int) -> StackScreenFragment,
+    ): StackNavigationStateRequestCommitResult {
+        evaluateRequest(request, rejectStale)?.let {
+            return StackNavigationStateRequestCommitResult.Rejected(it)
+        }
+
+        val fragmentsByItem = stack.associateBy { it.item }
+        val targetStack =
+            request.stack.mapIndexed { index, screenKey ->
+                val item = checkNotNull(findItem(screenKey)) { "[RNScreens] No item for accepted screen key $screenKey" }
+                fragmentsByItem[item] ?: createFragment(item, index)
+            }
+
+        return StackNavigationStateRequestCommitResult.Accepted(
+            commitStack(targetStack, request.actionOrigin),
+            request.actionOrigin,
+        )
+    }
+
+    /**
      * The provenance that a request of [actionOrigin] has to be based on, at least, not to be stale: the provenance
      * of the last state created by a transition of another origin.
      *
@@ -110,7 +145,8 @@ internal class StackNavigationStateManager {
     ): Boolean = navigationState.isNotEmpty() && baseProvenance < invalidatingProvenanceForOrigin(actionOrigin)
 
     /**
-     * Decides whether [request] can be applied to the current state.
+     * Decides whether [request] can be applied to the current state, without changing it: whether [commitRequest]
+     * would accept it now.
      *
      * The checks run in this order, and the first one that fails is reported:
      * 1. [StackNavigationStateRejectionReason.INVALID]: the requested stack is not a valid target (see

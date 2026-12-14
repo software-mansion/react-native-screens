@@ -136,15 +136,14 @@ internal class StackContainer(
         val request = pendingNavigationStateRequest ?: return
         pendingNavigationStateRequest = null
 
-        val rejection = navigationStateManager.evaluateRequest(request, rejectStaleNavigationStateUpdates)
-
-        if (rejection != null) {
-            rejectNavigationStateRequest(request, rejection)
+        if (navigationState.isEmpty()) {
+            applyFirstNavigationStateRequest(request, requireFragmentManager())
             return
         }
 
-        if (navigationState.isEmpty()) {
-            applyFirstNavigationStateRequest(request)
+        val rejection = navigationStateManager.evaluateRequest(request, rejectStaleNavigationStateUpdates)
+        if (rejection != null) {
+            rejectNavigationStateRequest(request, rejection)
             return
         }
 
@@ -156,10 +155,29 @@ internal class StackContainer(
     }
 
     /**
-     * Pushes the screens of the first request in a single batch, which commits the first state as a
-     * [StackActionOrigin.PROGRAMMATIC_JS] transition. Nothing animates, as there is no screen to transition from.
+     * Commits the first request, if it is accepted, and adds its screens in a single batch. Nothing animates, as
+     * there is no screen to transition from.
      */
-    private fun applyFirstNavigationStateRequest(request: StackNavigationStateUpdateRequest) {
+    private fun applyFirstNavigationStateRequest(
+        request: StackNavigationStateUpdateRequest,
+        fragmentManager: FragmentManager,
+    ) {
+        val stackBefore = stack
+        val result =
+            navigationStateManager.commitRequest(request, rejectStaleNavigationStateUpdates) { item, index ->
+                createFragmentForItem(item, canNavigateBack = index > 0)
+            }
+
+        val accepted =
+            when (result) {
+                is StackNavigationStateRequestCommitResult.Rejected -> {
+                    rejectNavigationStateRequest(request, result.rejection)
+                    return
+                }
+
+                is StackNavigationStateRequestCommitResult.Accepted -> result
+            }
+
         if (request.baseProvenance != StackNavigationState.INITIAL_PROVENANCE) {
             RNSLog.w(
                 TAG,
@@ -167,13 +185,40 @@ internal class StackContainer(
                     "got ${request.baseProvenance}",
             )
         }
-        request.stack.forEach { screenKey ->
-            enqueuePushOperation(
-                checkNotNull(navigationStateManager.findItem(screenKey)) {
-                    "[RNScreens] No item for accepted screen key $screenKey"
-                },
+
+        fragmentOps.clear()
+        // Top fragment is the primary navigation fragment, so it changes with the stack.
+        //
+        // This is added before other operations, to make sure that they are correctly classified
+        // as pop/non-pop by fragment manager.
+        // This relies on Fragment Manager internal behavior obviously. It classifies
+        // whole batch of transactions as "pop" (argument later passed to `onBackStackChange` commited)
+        // when last operation of the batch is "pop". Empty commit with only onCommit callback
+        // attached is not a "pop" commit, therefore JS-pop commits have not been properly
+        // recognized.
+        fragmentOps.add(
+            OnCommitCallbackOp(
+                { updateTopFragment() },
+                allowStateLoss = true,
+                flushSync = false,
+            ),
+        )
+        stack.forEachIndexed { index, fragment ->
+            fragmentOps.add(
+                AddAndSetAsPrimaryOp(
+                    fragment,
+                    containerViewId = this.id,
+                    addToBackStack = index > 0,
+                    coveredFragment = stack.getOrNull(index - 1),
+                ),
             )
         }
+
+        writeTransitionContext(stackBefore)
+        notifyNavigationStateTransition(accepted.navigationState, accepted.actionOrigin)
+
+        fragmentOpExecutor.executeOperations(fragmentManager, fragmentOps, flushSync = false)
+        dumpStackModel()
     }
 
     private fun rejectNavigationStateRequest(
@@ -203,11 +248,6 @@ internal class StackContainer(
     }
 
     // endregion
-
-    private val pendingPopOperations: MutableList<PopOperation> = arrayListOf()
-    private val pendingPushOperations: MutableList<PushOperation> = arrayListOf()
-    private val hasPendingOperations: Boolean
-        get() = pendingPushOperations.isNotEmpty() || pendingPopOperations.isNotEmpty()
 
     private val fragmentOpExecutor: FragmentOperationExecutor = FragmentOperationExecutor()
     private val fragmentOps: MutableList<FragmentOperation> = arrayListOf()
@@ -310,8 +350,8 @@ internal class StackContainer(
     // endregion
 
     /**
-     * Applies pending navigation operations and then pending header updates of the screens
-     * remaining in the stack.
+     * Handles the pending navigation state request and then applies pending header updates of the
+     * screens in the stack.
      */
     internal fun performContainerUpdateIfNeeded() {
         // If container update is requested before container is attached to window, we ignore
@@ -324,99 +364,7 @@ internal class StackContainer(
         if (!isUpdatePending) {
             handlePendingNavigationStateRequest()
         }
-        if (hasPendingOperations) {
-            performOperations(requireFragmentManager())
-        }
         stack.forEach { it.flushPendingHeaderUpdates() }
-    }
-
-    internal fun enqueuePushOperation(item: StackContainerItem) {
-        pendingPushOperations.add(PushOperation(item))
-    }
-
-    internal fun enqueuePopOperation(item: StackContainerItem) {
-        pendingPopOperations.add(PopOperation(item))
-    }
-
-    private fun performOperations(fragmentManager: FragmentManager) {
-        applyOperationsAndComputeFragmentManagerOperations()
-        fragmentOpExecutor.executeOperations(fragmentManager, fragmentOps, flushSync = false)
-
-        dumpStackModel()
-    }
-
-    private fun applyOperationsAndComputeFragmentManagerOperations() {
-        fragmentOps.clear()
-
-        // Handle pop operations first.
-        // We don't care about pop/push duplicates, as long as we don't let the main loop progress
-        // before we commit all the transactions, FragmentManager will handle that for us.
-
-        if (hasPendingOperations) {
-            // Top fragment is the primary navigation fragment. If we're going to change anything
-            // in stack model, then we also should update top fragment.
-            //
-            // This is added before other operations, to make sure that they are correctly classified
-            // as pop/non-pop by fragment manager.
-            // This relies on Fragment Manager internal behavior obviously. It classifies
-            // whole batch of transactions as "pop" (argument later passed to `onBackStackChange` commited)
-            // when last operation of the batch is "pop". Empty commit with only onCommit callback
-            // attached is not a "pop" commit, therefore JS-pop commits have not been properly
-            // recognized.
-            fragmentOps.add(
-                OnCommitCallbackOp(
-                    { updateTopFragment() },
-                    allowStateLoss = true,
-                    flushSync = false,
-                ),
-            )
-        }
-
-        val stackBeforeBatch = stack
-        val nextStack = stackBeforeBatch.toMutableList()
-
-        pendingPopOperations.forEach { operation ->
-            val fragment =
-                checkNotNull(nextStack.find { it.item === operation.item }) {
-                    "[RNScreens] Unable to find a fragment to pop"
-                }
-
-            check(nextStack.size > 1) {
-                "[RNScreens] Attempt to pop last screen from the stack"
-            }
-
-            fragmentOps.add(PopBackStackOp(fragment))
-
-            check(nextStack.removeAt(nextStack.lastIndex) === fragment) {
-                "[RNScreens] Attempt to pop non-top screen"
-            }
-        }
-
-        pendingPushOperations.forEach { operation ->
-            val newFragment =
-                createFragmentForItem(operation.item, canNavigateBack = nextStack.isNotEmpty())
-
-            fragmentOps.add(
-                AddAndSetAsPrimaryOp(
-                    newFragment,
-                    containerViewId = this.id,
-                    addToBackStack = nextStack.isNotEmpty(),
-                    coveredFragment = nextStack.lastOrNull(),
-                ),
-            )
-            nextStack.add(newFragment)
-        }
-
-        check(nextStack.isNotEmpty()) { "[RNScreens] Stack should never be empty after updates" }
-
-        if (hasPendingOperations) {
-            val navState = navigationStateManager.commitStack(nextStack, StackActionOrigin.PROGRAMMATIC_JS)
-            writeTransitionContext(stackBeforeBatch)
-            notifyNavigationStateTransition(navState, StackActionOrigin.PROGRAMMATIC_JS)
-        }
-
-        pendingPopOperations.clear()
-        pendingPushOperations.clear()
     }
 
     // region Transition provision
