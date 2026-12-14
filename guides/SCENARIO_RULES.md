@@ -49,9 +49,10 @@ CI (Lint workflow) runs `yarn sync-scenario-metadata --check`. It fails when a b
 is missing or does not match `scenario-description.ts`, when `scenario.md` is
 not formatted with Prettier, when `scenario.md` has a hand-written
 `## Details`, `## E2E test`, `## Prerequisites` or `**OS test creation
-version:**`, or when the metadata is inconsistent (e.g. an `osVersions` key not
-in `devices`, an iOS device without `'ios'` in `platforms`, or any of the
-[OS versions](#os-versions) errors). A few older test screens have no
+version:**`, or when the metadata is inconsistent (e.g. missing or empty
+`platforms` or `devices`, an `osVersions` key not in `devices`, an iOS device
+without `'ios'` in `platforms`, or any of the [OS versions](#os-versions)
+errors). A few older test screens have no
 `scenario.md` yet; they are listed in `SCENARIOS_WITHOUT_SCENARIO_MD` in
 `scripts/sync-scenario-metadata.cts`. Do not add new entries; remove an entry
 when you write its `scenario.md`.

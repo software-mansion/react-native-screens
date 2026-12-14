@@ -45,7 +45,7 @@ interface ScenarioDescription {
   name: string;
   key: string;
   details?: string;
-  platforms?: ('android' | 'ios')[];
+  platforms: ('android' | 'ios')[];
   devices: ScenarioDevice[];
   osVersions?: Partial<
     Record<ScenarioDevice, { createdOn: string[]; testOn: string[] }>
@@ -200,14 +200,19 @@ function validate(description: ScenarioDescription): string[] {
   const errors: string[] = [];
   const { devices, platforms, osVersions, deviceSetup } = description;
 
+  if (!Array.isArray(platforms) || platforms.length === 0) {
+    errors.push('`platforms` must list at least one platform');
+  }
   if (!Array.isArray(devices) || devices.length === 0) {
     errors.push('`devices` must list at least one device');
+  }
+  if (errors.length > 0) {
     return errors;
   }
   for (const device of devices) {
     if (!(device in DEVICE_LABELS)) {
       errors.push(`unknown device '${device}'`);
-    } else if (platforms && !platforms.includes(DEVICE_PLATFORMS[device])) {
+    } else if (!platforms.includes(DEVICE_PLATFORMS[device])) {
       errors.push(
         `device '${device}' requires platform '${DEVICE_PLATFORMS[device]}' in \`platforms\``,
       );
@@ -321,7 +326,7 @@ function renderMetadata(description: ScenarioDescription): string {
   const { osVersions, deviceSetup } = description;
   const devices = description.devices ?? [];
   const platforms = description.platforms
-    ?.map(platform => PLATFORM_LABELS[platform])
+    .map(platform => PLATFORM_LABELS[platform])
     .join(', ');
 
   const lines = [
@@ -330,7 +335,7 @@ function renderMetadata(description: ScenarioDescription): string {
     '| Field | Value |',
     '| ----- | ----- |',
     `| Key | \`${description.key}\` |`,
-    `| Platforms | ${platforms ?? '-'} |`,
+    `| Platforms | ${platforms} |`,
     `| E2E coverage | ${E2E_COVERAGE_LABELS[description.e2eCoverage]} |`,
     `| Smoke test | ${description.smokeTest ? 'Yes' : 'No'} |`,
     '',

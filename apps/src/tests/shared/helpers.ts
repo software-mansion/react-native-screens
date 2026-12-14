@@ -55,9 +55,10 @@ export interface ScenarioDescription {
    */
   details?: string;
   /**
-   * What platforms does this test cover.
+   * What platforms does this test cover. Every device in `devices` must belong
+   * to one of them.
    */
-  platforms?: ('android' | 'ios')[];
+  platforms: ('android' | 'ios')[];
   /**
    * Devices this scenario must be executed on. Only list a device when the
    * scenario.md describes how to run the test on it (shared steps or a
