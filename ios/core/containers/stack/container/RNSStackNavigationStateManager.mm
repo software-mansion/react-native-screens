@@ -219,14 +219,17 @@
     return [RNSStackNavigationStateRequestRejection emptyStack];
   }
 
+  // Every key is checked for duplicates before any key is resolved, in the same order as on Android.
   NSMutableSet<NSString *> *seenKeys = [NSMutableSet setWithCapacity:requestedKeys.count];
-  NSMutableArray<RNSStackScreenController *> *resolvedStack = [NSMutableArray arrayWithCapacity:requestedKeys.count];
   for (NSString *screenKey in requestedKeys) {
     if ([seenKeys containsObject:screenKey]) {
       return [RNSStackNavigationStateRequestRejection duplicateScreenKey:screenKey];
     }
     [seenKeys addObject:screenKey];
+  }
 
+  NSMutableArray<RNSStackScreenController *> *resolvedStack = [NSMutableArray arrayWithCapacity:requestedKeys.count];
+  for (NSString *screenKey in requestedKeys) {
     RNSStackScreenController *screenController = [self findItemWithScreenKey:screenKey];
     if (screenController == nil) {
       return [RNSStackNavigationStateRequestRejection missingScreen:screenKey];
