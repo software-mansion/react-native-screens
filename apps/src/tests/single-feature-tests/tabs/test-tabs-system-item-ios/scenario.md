@@ -218,13 +218,14 @@ smoke test.
 
    - [ ] The tab bar label reads `Custom`.
    - [ ] iOS 18 KI: Custom SF Symbol overrides may revert to the system icon in compactInline appearance.
-   - [ ] iOS 26: The icon changes to `house.fill`.
+   - [ ] iOS 26+: The icon changes to `house.fill`.
 
 3. Change systemItem to **search** and icon to **heart**. Keep title set to **custom**.
 
    - [ ] The tab bar label remains `Custom`.
    - [ ] iOS 18 KI: Custom SF Symbol overrides may revert to the system icon in compactInline appearance.
-   - [ ] iOS 26: The icon changes to `heart.fill`. No visible title label; the Search tab bar item is
+   - [ ] iOS 26+: The icon changes to `heart.fill`.
+   - [ ] iOS 26: No visible title label; the Search tab bar item is
          detached from the other items.
 
 4. Rotate the device back to portrait orientation.
