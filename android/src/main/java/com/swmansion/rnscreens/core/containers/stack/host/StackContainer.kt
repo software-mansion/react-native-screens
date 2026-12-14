@@ -9,6 +9,10 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.activity.BackEventCompat
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.OnBackPressedDispatcher
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.transition.Transition
@@ -84,6 +88,8 @@ internal class StackContainer(
 
     private val observerRegistry = StackNavigationStateObserverRegistry()
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+
     /**
      * Current navigation state of the container.
      * Returns [StackNavigationState.EMPTY] before the first transition.
@@ -136,10 +142,111 @@ internal class StackContainer(
      */
     private fun handlePendingNavigationStateRequest() {
         val request = pendingNavigationStateRequest ?: return
-        pendingNavigationStateRequest = null
 
+        if (isPredictiveBackHeld && cancelHeldPredictiveBackFor(request)) {
+            // The request stays pending: the next update re-evaluates it, unless a newer one supersedes it.
+            return
+        }
+
+        pendingNavigationStateRequest = null
         applyNavigationStateRequest(request, requireFragmentManager())
     }
+
+    // region Held predictive back
+
+    /**
+     * Whether a predictive back gesture of this container is held: true between FragmentManager's
+     * `onBackStackChangeStarted` for a pop of a fragment in the stack and the matching `onBackStackChangeCommitted` or
+     * `onBackStackChangeCancelled`. Any other pop gets those callbacks back to back, within one execution, so a
+     * request never sees it set for one.
+     */
+    private var isPredictiveBackHeld = false
+
+    /**
+     * Swallows the release of a held gesture this container cancelled, see [cancelHeldPredictiveBackFor].
+     */
+    private var heldBackReleaseSwallower: HeldBackReleaseSwallower? = null
+
+    /**
+     * Makes room for [request] while a predictive back gesture is held, if the request would be accepted. A rejected
+     * request leaves the gesture alone, and is rejected as usual.
+     *
+     * The recipe of the R2 spike:
+     * 1. the dispatcher cancels the gesture: FragmentManager reverses the popped record synchronously, without
+     *    animation, and the dispatcher drops it as its in-progress callback;
+     * 2. a one-shot callback, added last so it comes first, swallows the release that comes when the finger lifts,
+     *    which would otherwise pop whatever is on top by then. The system keeps showing its back arrow until then;
+     * 3. the request is applied on the next main-loop turn, never from inside the dispatcher call.
+     *
+     * @return whether the gesture was cancelled and the request has to wait for the next turn.
+     */
+    private fun cancelHeldPredictiveBackFor(request: StackNavigationStateUpdateRequest): Boolean {
+        if (navigationStateManager.evaluateRequest(request, rejectStaleNavigationStateUpdates) != null) {
+            return false
+        }
+        val dispatcher = onBackPressedDispatcherOrNull()
+        if (dispatcher == null) {
+            RNSLog.w(TAG, "[RNScreens] StackContainer [$id] can't cancel the held back gesture: no dispatcher")
+            return false
+        }
+
+        RNSLog.d(TAG, "StackContainer [$id] cancels the held back gesture for $request")
+        // Public, but annotated @VisibleForTesting. The alternative, removing FragmentManager's private in-progress
+        // callback, needs a handle on it.
+        @Suppress("VisibleForTests")
+        dispatcher.dispatchOnBackCancelled()
+        isPredictiveBackHeld = false
+        installHeldBackReleaseSwallower(dispatcher)
+        mainHandler.post(performContainerUpdateRunnable)
+        return true
+    }
+
+    private val performContainerUpdateRunnable = Runnable { performContainerUpdateIfNeeded() }
+
+    private fun onBackPressedDispatcherOrNull(): OnBackPressedDispatcher? =
+        (stack.lastOrNull()?.activity as? ComponentActivity)?.onBackPressedDispatcher
+
+    private fun installHeldBackReleaseSwallower(dispatcher: OnBackPressedDispatcher) {
+        heldBackReleaseSwallower?.remove()
+        heldBackReleaseSwallower = HeldBackReleaseSwallower().also { dispatcher.addCallback(it) }
+    }
+
+    /**
+     * Callbacks added after the swallower, such as the dismiss-prevention callback of a fragment the request added,
+     * take precedence over it, so it is moved back on top.
+     */
+    private fun reinstallHeldBackReleaseSwallowerIfNeeded() {
+        if (heldBackReleaseSwallower == null) {
+            return
+        }
+        onBackPressedDispatcherOrNull()?.let { installHeldBackReleaseSwallower(it) }
+    }
+
+    private inner class HeldBackReleaseSwallower : OnBackPressedCallback(true) {
+        override fun handleOnBackStarted(backEvent: BackEventCompat) {
+            // A new gesture started before the release of the cancelled one arrived. It is swallowed as a whole.
+            RNSLog.w(TAG, "[RNScreens] StackContainer [$id] swallows a back gesture started before a release")
+        }
+
+        override fun handleOnBackPressed() {
+            RNSLog.d(TAG, "StackContainer [$id] swallowed the release (commit) of the cancelled back gesture")
+            dispose()
+        }
+
+        override fun handleOnBackCancelled() {
+            RNSLog.d(TAG, "StackContainer [$id] swallowed the release (cancel) of the cancelled back gesture")
+            dispose()
+        }
+
+        private fun dispose() {
+            remove()
+            if (heldBackReleaseSwallower === this) {
+                heldBackReleaseSwallower = null
+            }
+        }
+    }
+
+    // endregion
 
     /**
      * Commits [request], if it is accepted, as a transition of the request's origin and applies it as one
@@ -207,7 +314,10 @@ internal class StackContainer(
         // recognized.
         fragmentOps.add(
             OnCommitCallbackOp(
-                { updateTopFragment() },
+                {
+                    updateTopFragment()
+                    reinstallHeldBackReleaseSwallowerIfNeeded()
+                },
                 allowStateLoss = true,
                 flushSync = false,
             ),
@@ -472,8 +582,6 @@ internal class StackContainer(
      */
     private val destroyedRetiringFragments: MutableList<StackScreenFragment> = arrayListOf()
 
-    private val releaseHandler = Handler(Looper.getMainLooper())
-
     private val releaseDestroyedFragmentsRunnable = Runnable { releaseDestroyedFragments() }
 
     /**
@@ -490,7 +598,7 @@ internal class StackContainer(
             return
         }
         if (destroyedRetiringFragments.isEmpty()) {
-            releaseHandler.post(releaseDestroyedFragmentsRunnable)
+            mainHandler.post(releaseDestroyedFragmentsRunnable)
         }
         destroyedRetiringFragments.add(fragment)
     }
@@ -581,6 +689,10 @@ internal class StackContainer(
             return
         }
 
+        if (pop) {
+            isPredictiveBackHeld = true
+        }
+
         // A pop FragmentManager starts itself (system back, predictive back) has no context yet.
         // The model changes only in `onBackStackChangeCommitted`, so its top is still the popped
         // fragment.
@@ -599,10 +711,16 @@ internal class StackContainer(
     // This is called before the special effects (animations) are dispatched, however mid transaction!
     // Therefore make sure to not execute any action that might cause synchronous transaction synchronously
     // from this callback.
+    override fun onBackStackChangeCancelled() {
+        isPredictiveBackHeld = false
+    }
+
     override fun onBackStackChangeCommitted(
         fragment: Fragment,
         pop: Boolean,
     ) {
+        isPredictiveBackHeld = false
+
         if (fragment !is StackScreenFragment) {
             Log.w(TAG, "[RNScreens] Unexpected type of fragment: ${fragment.javaClass.simpleName}")
             return
