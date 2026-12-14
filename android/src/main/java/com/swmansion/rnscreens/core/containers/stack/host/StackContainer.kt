@@ -3,6 +3,8 @@ package com.swmansion.rnscreens.core.containers.stack.host
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -457,6 +459,48 @@ internal class StackContainer(
         notifyNavigationStateTransition(navState, StackActionOrigin.USER)
     }
 
+    // region Release
+
+    /**
+     * Retiring fragments destroyed since the last [releaseDestroyedFragments].
+     */
+    private val destroyedRetiringFragments: MutableList<StackScreenFragment> = arrayListOf()
+
+    private val releaseHandler = Handler(Looper.getMainLooper())
+
+    private val releaseDestroyedFragmentsRunnable = Runnable { releaseDestroyedFragments() }
+
+    /**
+     * A screen that left the stack is released once FragmentManager destroys its fragment: after the transition that
+     * removed it was committed and reported, and, if the screen was visible, after its exit transition and
+     * `onDidDisappear`. A fragment in a running transition is not destroyed, so it is never released mid-transition.
+     *
+     * The release is posted, so that the screens FragmentManager destroys while executing one batch are reported
+     * together, and so that no event is emitted from inside FragmentManager.
+     */
+    override fun onFragmentDestroyed(fragment: StackScreenFragment) {
+        if (!navigationStateManager.isRetiring(fragment)) {
+            // A fragment still in the stack, e.g. one destroyed together with its activity.
+            return
+        }
+        if (destroyedRetiringFragments.isEmpty()) {
+            releaseHandler.post(releaseDestroyedFragmentsRunnable)
+        }
+        destroyedRetiringFragments.add(fragment)
+    }
+
+    private fun releaseDestroyedFragments() {
+        val releasedKeys = navigationStateManager.releaseFragments(destroyedRetiringFragments)
+        destroyedRetiringFragments.clear()
+        if (releasedKeys.isEmpty()) {
+            return
+        }
+        RNSLog.d(TAG, "StackContainer [$id] released $releasedKeys")
+        observerRegistry.emitOnScreensReleased(releasedKeys)
+    }
+
+    // endregion
+
     private fun dumpStackModel() {
         RNSLog.d(TAG, "StackContainer [$id] MODEL BEGIN")
         stack.forEach {
@@ -563,11 +607,8 @@ internal class StackContainer(
         // we need to check whether the fragment is actually being removed.
         // I avoid using `pop` parameter here, because transaction might not be classified as `pop`
         // and still include fragment removal operations.
-        if (fragment.isRemoving) {
-            delegate.get()?.onItemDismissCommitted(fragment.item)
-            if (stack.contains(fragment)) {
-                onNativeFragmentPop(fragment)
-            }
+        if (fragment.isRemoving && stack.contains(fragment)) {
+            onNativeFragmentPop(fragment)
         }
     }
 

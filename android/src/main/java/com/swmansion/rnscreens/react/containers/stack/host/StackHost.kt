@@ -17,7 +17,6 @@ import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationState
 import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateObserver
 import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateRejectionReason
 import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateUpdateRequest
-import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import com.swmansion.rnscreens.core.utils.RNSLog
 import com.swmansion.rnscreens.react.containers.stack.screen.StackScreen
 import com.swmansion.rnscreens.react.utils.FragmentManagerHelper
@@ -152,12 +151,6 @@ internal class StackHost(
     }
 
     // endregion
-
-    override fun onItemDismissCommitted(item: StackContainerItem) {
-        check(item is StackScreen) {
-            "[RNScreens] Unexpected stack item type: ${item.javaClass.simpleName}"
-        }
-    }
 
     override fun resolveFragmentManager(): FragmentManager =
         checkNotNull(FragmentManagerHelper.findFragmentManagerForView(this)) {

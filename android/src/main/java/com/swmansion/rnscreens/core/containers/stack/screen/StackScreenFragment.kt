@@ -105,6 +105,7 @@ internal class StackScreenFragment(
         headerCoordinatorLayout?.tearDown()
         headerCoordinatorLayout = null
         teardownPreventNativeDismissCallback()
+        delegate.get()?.onFragmentDestroyed(this)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
