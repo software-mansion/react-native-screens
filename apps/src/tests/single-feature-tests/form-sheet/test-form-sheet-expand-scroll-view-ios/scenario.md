@@ -27,7 +27,7 @@ Verify the `prefersScrollingExpandsWhenScrolledToEdge` property of the `FormShee
 - iOS only
 - The property only takes effect when scrolling starts exactly at the top edge of the `ScrollView` (content offset 0).
 - The list keeps its scroll position across dismiss/present – scroll back to the top before testing the edge behavior again.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width, not as a full-width bottom sheet.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen), not as a full-width bottom sheet.
 
 ## Steps
 

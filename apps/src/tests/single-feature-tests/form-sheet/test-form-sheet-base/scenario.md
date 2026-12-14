@@ -28,7 +28,7 @@ Verify the core present / resize / dismiss flow of `FormSheet` with two detents 
 - Content sizing differs between platforms and both behaviors are expected:
   - **iOS:** the content box is laid out to the _current_ detent, so the centered content re-centers every time the sheet settles at a different detent.
   - **Android:** the content box is laid out once to the _largest_ detent (minus system bars). At lower detents the sheet reveals only the top part of that box, which is why the content is anchored to the top – it stays visible at every detent and moves together with the sheet.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width, not as a full-width bottom sheet.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen), not as a full-width bottom sheet.
 
 ## Steps
 

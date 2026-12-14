@@ -25,7 +25,7 @@ Verify the presentation state machine of the `FormSheet` component with detents 
 
 ## Note
 
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width, not as a full-width bottom sheet.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen), not as a full-width bottom sheet.
 - **Android:** the content box is laid out to the largest detent and anchored to the top of the sheet.
 
 ## Steps

@@ -26,7 +26,7 @@ Verify the present / dismiss flow of several `FormSheet` components presented on
 ## Note
 
 - On Android the content of each sheet is anchored to the top, so the title and the buttons are reachable at the 0.4 detent (the content box is laid out to the largest detent); on iOS the content is centered within the current detent.
-- **iPad:** every sheet is presented as a centered floating panel with a fixed width.
+- **iPad:** every sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen).
 
 ## Steps
 

@@ -69,7 +69,7 @@ is a host-level setting: it is not per-route.
          hint text).
    - [ ] The container background remains blue.
    - [ ] **Android/iOS 18:** The tab bar is transparent, making the blue background visible behind the tabs.
-   - [ ] **iOS 26+:** The appearance of the tab bar area is identical to the previous step.
+   - [ ] **iOS 26+:** The blue color is still visible through the liquid glass tab bar.
 
 3. Tap the **Config** tab to switch back.
 
@@ -86,7 +86,7 @@ is a host-level setting: it is not per-route.
 
    - [ ] The container background remains yellow.
    - [ ] **Android/iOS 18:** The tab bar is transparent, making the yellow background visible behind the tabs.
-   - [ ] **iOS 26+:** The appearance of the tab bar area is identical to the previous step.
+   - [ ] **iOS 26+:** The yellow color is still visible through the liquid glass tab bar.
 
 ---
 

@@ -27,7 +27,7 @@ Verify the `onDetentChanged` event of the `FormSheet` component with detents `[0
 
 - The event reports the index within the `detents` array: `0` for 0.4, `1` for 0.7, `2` for 1.0. Opening the sheet resets the displayed value to `0`.
 - **Android:** the event is emitted when the Material sheet settles in a state (collapsed → `0`, half-expanded → `1`, expanded → `2`), not while dragging. The content box is laid out to the largest detent and anchored to the top, so the card moves together with the sheet.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width, not as a full-width bottom sheet.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen), not as a full-width bottom sheet.
 
 ## Steps
 

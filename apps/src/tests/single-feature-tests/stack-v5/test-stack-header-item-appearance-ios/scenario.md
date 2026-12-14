@@ -34,7 +34,8 @@ prominent button / back button text attributes configured via
    keeps e.g. the italic style of the buttons. A long press (~0.4 s) on the
    back button opens the back navigation menu (also on iOS 18), which ends
    the highlighted-state window — release before it appears.
-3. menu overflow doesn't appear on iOS 18 by default, some steps won't work
+3. The overflow menu does not appear on iOS 18 by default, so steps 8 and 9 are
+   for iOS 26 and newer only.
 
 `tintColor` is an item property, not part of the appearance — it updates at
 runtime on both iOS 26 and 27.
@@ -98,13 +99,13 @@ whole configuration as applied at attach time (no runtime changes involved).
    - [ ] Item "3" is displayed as a prominent item (tinted background; bold
          on iOS < 26) and item "4" as prominent disabled
 
-8. Tap "Push to overflow", then open the overflow menu
+8. iOS 26+ only: Tap "Push to overflow", then open the overflow menu
 
    - [ ] Items "1"-"4" are moved to the overflow menu
 
    - [ ] Items "Regular" and "Prominent" react to touches, whereas "Disabled" and "Prominent Disabled" don't
 
-9. Toggle off "Push to overflow"
+9. iOS 26+ only: Toggle off "Push to overflow"
 
    - [ ] Items "1"-"4" are back in the header
 

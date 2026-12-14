@@ -22,7 +22,7 @@ Verify what distinguishes `PageSheet` from `FormSheet`: the layout UIKit picks i
 
 ## Note
 
-- The described behavior is observed on iOS 26, use this version for testing. On iOS 27, FormSheet no longer appears centered.
+- The described behavior is observed on iOS 26, use this version for testing. On iOS 27, FormSheet is still centered horizontally, but it is near the bottom of the screen.
 
 ## Steps
 

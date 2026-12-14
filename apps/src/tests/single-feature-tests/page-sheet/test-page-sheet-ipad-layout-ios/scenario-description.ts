@@ -8,7 +8,7 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['ipad', 'iphone'],
   osVersions: {
-    // The FormSheet is centered only on iOS 26, not on iOS 27 (see Note): run
+    // On iOS 27 the FormSheet is near the bottom of the screen (see Note): run
     // on iOS 26 only.
     ipad: { createdOn: ['iOS 26'], testOn: ['iOS 26'] },
     iphone: { createdOn: ['iOS 26'], testOn: ['latest'] },

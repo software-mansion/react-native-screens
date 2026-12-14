@@ -26,7 +26,7 @@ Verify `nativeContainerStyle.backgroundColor` of the `FormSheet` component with 
 ## Note
 
 - The React content of the sheet has no background of its own, so the background is sampled from the native container background color.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width; there is no bottom safe area to cover, so the color simply fills the panel.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen); there is no bottom safe area to cover, so the color simply fills the panel.
 - **Android:** the sheet container is laid out behind the navigation bar, so the native color extends to the bottom edge of the screen while the React content stays above the bar. Content height changes are applied immediately, without animation.
 
 ## Steps

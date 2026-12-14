@@ -26,7 +26,7 @@ Verify the dismiss events of the `FormSheet` component with detents `[0.6, 1.0]`
 ## Note
 
 - Wait for the dismissal animation to finish before reading the log.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width; the backdrop is the dimmed area around the panel.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen); the backdrop is the dimmed area around the panel.
 
 ## Steps
 
