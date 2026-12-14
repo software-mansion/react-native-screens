@@ -17,6 +17,7 @@ import TestStackAnimationReplaceAndroid from './test-stack-animation-replace-and
 import TestStackSimpleNav from './test-stack-simple-nav';
 import TestStackSubviewsAndroid from './test-stack-subviews-android';
 import TestStackLiftOnScrollAndroid from './test-stack-lift-on-scroll-android';
+import TestStackHeaderToolbarClipsSubviewsAndroid from './test-stack-header-toolbar-clips-subviews-android';
 import TestStackSubviewsIOS from './test-stack-subviews-ios';
 import TestStackHeaderMenuIOS from './test-stack-header-menu-ios';
 import TestStackHeaderIconIOS from './test-stack-header-icon-ios';
@@ -68,6 +69,7 @@ export { default as TestStackAnimationReplaceAndroid } from './test-stack-animat
 export { default as TestStackSimpleNav } from './test-stack-simple-nav';
 export { default as TestStackSubviewsAndroid } from './test-stack-subviews-android';
 export { default as TestStackLiftOnScrollAndroid } from './test-stack-lift-on-scroll-android';
+export { default as TestStackHeaderToolbarClipsSubviewsAndroid } from './test-stack-header-toolbar-clips-subviews-android';
 export { default as TestStackSubviewsIOS } from './test-stack-subviews-ios';
 export { default as TestStackHeaderIconIOS } from './test-stack-header-icon-ios';
 export { default as TestStackHeaderItemIdentifierIOS } from './test-stack-header-item-identifier-ios';
@@ -118,6 +120,7 @@ const scenarios = {
   TestStackSimpleNav,
   TestStackSubviewsAndroid,
   TestStackLiftOnScrollAndroid,
+  TestStackHeaderToolbarClipsSubviewsAndroid,
   TestStackSubviewsIOS,
   TestStackHeaderMenuIOS,
   TestStackHeaderIconIOS,

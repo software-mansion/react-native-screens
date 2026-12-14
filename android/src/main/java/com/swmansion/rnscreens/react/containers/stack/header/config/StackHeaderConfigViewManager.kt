@@ -232,6 +232,13 @@ internal open class StackHeaderConfigViewManager :
 
     // endregion
 
+    override fun setToolbarClipsSubviews(
+        view: StackHeaderConfig,
+        value: Boolean,
+    ) {
+        view.toolbarClipsSubviews = value
+    }
+
     // region Text appearance
     // Font size arrives as a float defaulting to -1 (unset); non-positive means "use default".
 

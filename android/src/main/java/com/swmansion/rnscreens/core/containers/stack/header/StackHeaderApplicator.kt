@@ -86,6 +86,7 @@ internal class StackHeaderApplicator(
         config: StackHeaderConfigurationProviding,
     ) {
         val toolbar = appBar.toolbar
+        toolbar.clipChildren = config.toolbarClipsSubviews
 
         // Toolbar measures children in insertion order. Leading and trailing go first so the
         // title/center gets the remaining space.
