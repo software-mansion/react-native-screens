@@ -41,7 +41,7 @@ customisation is driven by `standardAppearance`.
 - On iOS 18: badges render the full `badgeValue` string without truncation;
   because the badge text color is white, any characters overflowing the badge's colored
   background will blend into a white screen background and become invisible.
-- On iOS 26: long badges render the `badgeValue` string with truncation, ending with "...".
+- On iOS 26+: long badges render the `badgeValue` string with truncation, ending with "...".
 
 `tabBarItemBadgeBackgroundColor`:
 
