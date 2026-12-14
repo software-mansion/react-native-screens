@@ -8,8 +8,7 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['iphone'],
   osVersions: {
-    // The Overflow menu subsection is run on iOS 26 only.
-    iphone: { createdOn: ['iOS 26'], testOn: ['iOS 26', 'latest'] },
+    iphone: { createdOn: ['iOS 26'], testOn: ['latest'] },
   },
   e2eCoverage: 'full',
   e2eCoverageDetails:

@@ -9,9 +9,9 @@
 | E2E coverage | Full                                    |
 | Smoke test   | No                                      |
 
-| Device | Test on            |
-| ------ | ------------------ |
-| iPhone | iOS 26, Latest iOS |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 **E2E coverage details:** All steps covered, including the iOS 26 toolbar overflow ("More") menu. The overflow-menu assertions rely on the private `_UIContextMenuCell` / `_UIContextMenuCellContentView` classes and the `OverflowBarButtonItem` accessibility identifier, none of which are set by react-native-screens itself - they're UIKit implementation details of the new iOS 26 toolbar and could change in a future point release.
 
@@ -35,9 +35,9 @@ This test focuses on the onPress callback on header items, its interaction with 
 
 ---
 
-### Overflow menu (iOS 26)
+### Overflow menu (iOS 26+)
 
-Run this subsection on iOS 26 only.
+Run this subsection on iOS 26 and newer.
 
 1. Click "Toggle items count (2/5)" three times to reach 5 items
    - [ ] Item 0 and Menu 1 are no longer visible in the header — they have been moved to the overflow menu
