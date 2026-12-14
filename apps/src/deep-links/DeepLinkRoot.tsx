@@ -9,8 +9,8 @@ type LinkState =
   | { status: 'pending' }
   | { status: 'resolved'; resolution: DeepLinkResolution; id: number };
 
-// The app root, not a stack screen, so split scenarios work. See
-// guides/DEEP_LINKS.md.
+// Renders the linked screen as the app root, not on a stack: the split
+// scenarios work only as the root. See guides/DEEP_LINKS.md.
 function DeepLinkScreen({
   component: Component,
 }: {
@@ -54,7 +54,8 @@ export function DeepLinkRoot({
 }) {
   const [state, setState] = useState<LinkState>({ status: 'pending' });
 
-  // Each shown root gets a new id, used as its key, so it always remounts.
+  // Each link gets a new id. The linked screen and the examples list use it as
+  // their key, so every link remounts them.
   const nextId = useRef(0);
 
   useEffect(() => {
