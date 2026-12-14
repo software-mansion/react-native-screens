@@ -171,8 +171,6 @@ format, `latest` in `createdOn`, or a `testOn` version not covered by
 - `SCENARIOS_WITH_UNCOVERED_TEST_ON` - existing scenarios with a `testOn`
   version not confirmed in `createdOn` yet. Run the scenario on that version,
   add it to `createdOn` and remove the entry.
-- `SCENARIOS_WITHOUT_CREATED_ON` - existing scenarios never confirmed on any
-  version (empty `createdOn`).
 
 Do not add new entries to these lists.
 

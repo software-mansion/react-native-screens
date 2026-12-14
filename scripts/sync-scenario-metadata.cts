@@ -152,13 +152,6 @@ const SCENARIOS_WITH_UNCOVERED_TEST_ON = new Set<string>([
   'single-feature-tests/stack-v5/test-stack-subviews-ios',
 ]);
 
-// Scenarios that were never confirmed on any OS version, so their `createdOn`
-// lists are empty, relative to testsRoot. Run the scenario, record the
-// versions in `createdOn` and remove the entry. Do not add new entries.
-const SCENARIOS_WITHOUT_CREATED_ON = new Set<string>([
-  'component-integration-tests/tabs-stack-v5/test-stack-tabs-tabs-in-stack-stable-enter-transition',
-]);
-
 function findScenarioDirs(dir: string): string[] {
   const result: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -203,11 +196,7 @@ function loadScenarioDescription(file: string): ScenarioDescription {
   return moduleExports.scenarioDescription;
 }
 
-// `allowEmptyCreatedOn` is set for SCENARIOS_WITHOUT_CREATED_ON.
-function validate(
-  description: ScenarioDescription,
-  { allowEmptyCreatedOn }: { allowEmptyCreatedOn: boolean },
-): string[] {
+function validate(description: ScenarioDescription): string[] {
   const errors: string[] = [];
   const { devices, platforms, osVersions, deviceSetup } = description;
 
@@ -255,10 +244,7 @@ function validate(
         errors.push(`\`osVersions.${device}.${list}\` must be a list`);
         continue;
       }
-      if (
-        listVersions.length === 0 &&
-        !(list === 'createdOn' && allowEmptyCreatedOn)
-      ) {
+      if (listVersions.length === 0) {
         errors.push(
           list === 'createdOn'
             ? `\`osVersions.${device}.createdOn\` is empty, add the OS versions the steps were confirmed on`
@@ -318,12 +304,6 @@ function findUncoveredTestOn(description: ScenarioDescription): string[] {
     }
   }
   return uncovered;
-}
-
-function hasEmptyCreatedOn(description: ScenarioDescription): boolean {
-  return Object.values(description.osVersions ?? {}).some(
-    versions => versions?.createdOn.length === 0,
-  );
 }
 
 // 'latest' in the Test on column, e.g. 'Latest iOS'.
@@ -474,10 +454,7 @@ function main(): void {
       continue;
     }
 
-    const knownWithoutCreatedOn = SCENARIOS_WITHOUT_CREATED_ON.has(testsDir);
-    const errors = validate(description, {
-      allowEmptyCreatedOn: knownWithoutCreatedOn,
-    });
+    const errors = validate(description);
     // Test screens without a scenario.md have no steps to confirm on an OS
     // version yet, so they need no `osVersions`.
     if (description.osVersions === undefined && !knownWithoutScenarioMd) {
@@ -492,11 +469,6 @@ function main(): void {
       continue;
     }
 
-    if (knownWithoutCreatedOn && !hasEmptyCreatedOn(description)) {
-      problems.push(
-        `${relativeDir}: every \`createdOn\` lists a version, remove it from SCENARIOS_WITHOUT_CREATED_ON`,
-      );
-    }
     const uncoveredTestOn = findUncoveredTestOn(description);
     if (SCENARIOS_WITH_UNCOVERED_TEST_ON.has(testsDir)) {
       if (uncoveredTestOn.length === 0) {
@@ -575,7 +547,6 @@ function main(): void {
     for (const [listName, list] of [
       ['SCENARIOS_WITHOUT_SCENARIO_MD', SCENARIOS_WITHOUT_SCENARIO_MD],
       ['SCENARIOS_WITH_UNCOVERED_TEST_ON', SCENARIOS_WITH_UNCOVERED_TEST_ON],
-      ['SCENARIOS_WITHOUT_CREATED_ON', SCENARIOS_WITHOUT_CREATED_ON],
     ] as const) {
       for (const testsDir of list) {
         if (!seenTestsDirs.has(testsDir)) {
