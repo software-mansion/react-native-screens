@@ -98,6 +98,7 @@ internal class StackScreenFragment(
     override fun onDestroyView() {
         super.onDestroyView()
         screenLifecycleEventEmitter = null
+        delegate.get()?.onFragmentViewDestroyed(this)
     }
 
     override fun onDestroy() {

@@ -15,4 +15,10 @@ internal interface StackScreenFragmentDelegate {
      * FragmentManager has finished with it: after its exit transition, and after its view was destroyed.
      */
     fun onFragmentDestroyed(fragment: StackScreenFragment)
+
+    /**
+     * Notifies the delegate that the fragment's view was destroyed. FragmentManager destroys the view of a fragment
+     * that leaves the top, whether it is removed or covered, only once its exit transition has ended.
+     */
+    fun onFragmentViewDestroyed(fragment: StackScreenFragment)
 }
