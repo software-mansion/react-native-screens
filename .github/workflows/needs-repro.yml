@@ -20,6 +20,7 @@ jobs:
         with:
           repository: 'software-mansion-labs/swmansion-bot'
           ref: b9b49d4de95b48a5a9688f94a7642b49f0e810c7 # stable
+          persist-credentials: false
 
       - uses: actions/cache@v4
         with:
