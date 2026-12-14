@@ -64,6 +64,7 @@ class SafeAreaView(
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
     private var providerId: String? = null
+    private var respondsToOnInsetsChange = false
     private var resolvedLayoutDirection = LAYOUT_DIRECTION_LTR
 
     private val isRtl: Boolean
@@ -322,6 +323,10 @@ class SafeAreaView(
             // Trigger a draw to recalculate insets.
             invalidate()
         }
+    }
+
+    fun setRespondsToOnInsetsChange(respondsToOnInsetsChange: Boolean) {
+        this.respondsToOnInsetsChange = respondsToOnInsetsChange
     }
 
     override fun onPreDraw(): Boolean {

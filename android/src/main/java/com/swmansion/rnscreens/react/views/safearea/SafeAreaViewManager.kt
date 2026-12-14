@@ -40,6 +40,13 @@ class SafeAreaViewManager :
         view.setProviderId(value)
     }
 
+    override fun setRespondsToOnInsetsChange(
+        view: SafeAreaView,
+        value: Boolean,
+    ) {
+        view.setRespondsToOnInsetsChange(value)
+    }
+
     override fun updateState(
         view: SafeAreaView,
         props: ReactStylesDiffMap?,
