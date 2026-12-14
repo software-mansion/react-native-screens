@@ -56,6 +56,7 @@ customisation is driven by `standardAppearance`.
   partially uses the normal state's background color. Additionally, if a tab on
   the left side has a long badge value, it can be affected as well, causing its
   color to partially break and incorrectly inherit the selected state's background color.
+  This does not occur on iOS 27.
 
 ---
 
@@ -111,7 +112,7 @@ customisation is driven by `standardAppearance`.
 
    - [ ] Tab3 is selected. The badge in the tab bar reads **NEW!**.
    - [ ] The selected tab badge pill is blue, other tabs badges pills are purple.
-   - [ ] On iOS 26 selected badge pill color is divided into selected (blue) and
+   - [ ] iOS 26 KI: The selected badge pill color is divided into selected (blue) and
          normal (purple), also Tab2 badge is affected and its badge color is partially blue
          (see KI from Note section)
 
