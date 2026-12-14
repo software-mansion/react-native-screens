@@ -59,9 +59,10 @@ class RNScreensPackage :
     private fun setUpOnce(reactContext: ReactApplicationContext) {
         if (reactContext in setUpContexts) return
 
-        // This is called before FabricUIManger has finished initializing, not to mention
-        // installing its C++ bindings - so we are safe in terms of creating this helper
-        // before RN starts creating shadow nodes.
+        // The helper has to exist before RN creates the first shadow node of our components.
+        // By the time RN calls us, FabricUIManager is initialized already. This is still early
+        // enough, because RN asks for our view manager names when JS reads `UIManager` at
+        // startup, which happens before JS renders the first screen.
         // See https://github.com/software-mansion/react-native-screens/pull/2169
         screenDummyLayoutHelper = ScreenDummyLayoutHelper(reactContext)
 
