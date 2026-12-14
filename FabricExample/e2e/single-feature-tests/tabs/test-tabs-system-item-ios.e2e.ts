@@ -5,11 +5,16 @@ import { selectSingleFeatureTestsScreen } from '@e2e/app/test-screen-navigation'
 import { tapWithinFrame } from '@e2e/framework/gestures';
 import { getMatches } from '@e2e/framework/matchers';
 import {
+  CLASS_NAME_UI_LABEL,
   CLASS_NAME_UI_TAB_BAR,
   CLASS_NAME_UI_TAB_BAR_BUTTON_LABEL,
 } from '@e2e/framework/native-classes-ios';
 import { describeIfIOS, isIOSVersionAtLeast } from '@e2e/framework/platform';
-import { tabBarButtonIOS } from '@e2e/framework/tab-bar';
+import {
+  CLASS_NAME_UI_TAB_BAR_BUTTON,
+  tabBarButtonIOS,
+} from '@e2e/framework/tab-bar';
+
 async function tapOptionButton(optionText: string) {
   await element(by.text(optionText)).tap();
 }
@@ -49,6 +54,27 @@ async function tapSystemIconOption() {
 // `test-tabs-search-tab-activation-ios` scenario.
 const shouldMoveTabBarItemOnRuntimeSearchSwitch =
   isIOSVersionAtLeast('26.0') && !isIOSVersionAtLeast('27.0');
+
+/**
+ * Asserts whether the search item draws `title` under its icon: hidden while
+ * the item is detached (iOS 26), shown while it stays inline (iOS 27+). The
+ * button's accessibility label is the same in both cases, and a detached button
+ * (on iOS 27 an invisible one) keeps a zero-sized label, so the label's size is
+ * what tells them apart. For iOS 26+ only.
+ */
+async function expectSearchItemTitle(title: string) {
+  const labels = await getMatches(
+    by
+      .type(CLASS_NAME_UI_LABEL)
+      .and(by.label(title))
+      .withAncestor(by.type(CLASS_NAME_UI_TAB_BAR_BUTTON)),
+    { orEmpty: true },
+  );
+  const isTitleShown = labels.some(
+    ({ frame }) => frame.width > 0 && frame.height > 0,
+  );
+  jestExpect(isTitleShown).toBe(!shouldMoveTabBarItemOnRuntimeSearchSwitch);
+}
 
 describeIfIOS('Tab Bar System Item', () => {
   beforeAll(async () => {
@@ -160,7 +186,9 @@ describeIfIOS('Tab Bar System Item', () => {
         element(by.id('clock.fill').and(by.label('clock'))).atIndex(0),
       ).not.toExist();
 
-      if (!isIOSVersionAtLeast(`26.0`)) {
+      if (isIOSVersionAtLeast(`26.0`)) {
+        await expectSearchItemTitle('Search');
+      } else {
         await expect(element(tabBarButtonIOS('Search'))).toBeVisible();
       }
 
@@ -358,6 +386,9 @@ describeIfIOS('Tab Bar System Item', () => {
 
       await expect(element(by.label('Search'))).not.toExist();
       await expect(element(tabBarButtonIOS('Custom'))).toExist();
+      if (isIOSVersionAtLeast('26.0')) {
+        await expectSearchItemTitle('Custom');
+      }
       await expect(
         element(by.id('heart').and(by.label('love'))).atIndex(0),
       ).toExist();
