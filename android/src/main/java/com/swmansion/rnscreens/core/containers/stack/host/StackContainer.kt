@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -169,7 +170,11 @@ internal class StackContainer(
     private var runningTransitionOutgoing: StackScreenFragment? = null
 
     private fun startTrackingRunningTransition() {
-        transitionContext?.let { runningTransitionOutgoing = it.outgoing }
+        transitionContext?.let {
+            runningTransitionOutgoing = it.outgoing
+            runningTransitionStartUptimeMs = SystemClock.uptimeMillis()
+        }
+        updateBackInterceptor()
     }
 
     override fun onFragmentViewDestroyed(fragment: StackScreenFragment) {
@@ -180,6 +185,7 @@ internal class StackContainer(
 
     private fun endTrackingRunningTransition() {
         runningTransitionOutgoing = null
+        updateBackInterceptor()
         if (pendingNavigationStateRequest != null) {
             // Never from inside FragmentManager.
             mainHandler.post(performContainerUpdateRunnable)
@@ -201,6 +207,62 @@ internal class StackContainer(
         val isPushOfOne = targetStack.size == currentStack.size + 1 && targetStack.subList(0, currentStack.size) == currentStack
         val isPopToBelow = currentStack.size > 1 && targetStack == currentStack.subList(0, currentStack.size - 1)
         return isPushOfOne || isPopToBelow
+    }
+
+    // endregion
+
+    // region System back during a change
+
+    /**
+     * Whether a batch of this stack was handed to FragmentManager and hasn't run yet.
+     */
+    private var isBatchPending = false
+
+    private var runningTransitionStartUptimeMs = 0L
+
+    /**
+     * Takes system back, and predictive back gestures, away from FragmentManager while a batch of this stack is
+     * pending or a transition of this stack runs, and ignores them, as UIKit ignores a back swipe during a
+     * transition.
+     *
+     * FragmentManager handles a back by running every pending transaction together with its own pop, and a
+     * predictive back start cancels the running transition's operations first. With this stack's transactions,
+     * that crashes ("The specified child already has a parent"), breaks the top-fragment invariant, or ends a removed
+     * screen's view lifecycle early, so the screen is never released.
+     */
+    private val backInterceptor =
+        object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                if (runningTransitionOutgoing != null &&
+                    SystemClock.uptimeMillis() - runningTransitionStartUptimeMs > RUNNING_TRANSITION_TIMEOUT_MS
+                ) {
+                    // The end of the transition was missed. Back must not stay blocked: stop tracking it and hand
+                    // the back over.
+                    RNSLog.w(TAG, "[RNScreens] StackContainer [$id] stops waiting for a transition that didn't end")
+                    endTrackingRunningTransition()
+                    onBackPressedDispatcherOrNull()?.onBackPressed()
+                    return
+                }
+                RNSLog.d(TAG, "StackContainer [$id] ignores a back during a change")
+            }
+        }
+
+    /**
+     * Enables [backInterceptor] while a batch is pending or a transition runs. It is added last when enabled, so it
+     * comes before FragmentManager and the screens' callbacks.
+     */
+    private fun updateBackInterceptor() {
+        val shouldIntercept = isBatchPending || runningTransitionOutgoing != null
+        if (shouldIntercept == backInterceptor.isEnabled) {
+            return
+        }
+        backInterceptor.remove()
+        backInterceptor.isEnabled = shouldIntercept
+        if (shouldIntercept) {
+            onBackPressedDispatcherOrNull()?.addCallback(backInterceptor)
+            // The release of a cancelled gesture still goes to the swallower.
+            reinstallHeldBackReleaseSwallowerIfNeeded()
+        }
     }
 
     // endregion
@@ -253,8 +315,12 @@ internal class StackContainer(
 
     private val performContainerUpdateRunnable = Runnable { performContainerUpdateIfNeeded() }
 
+    /**
+     * The activity's dispatcher, found through a fragment of the stack that is attached: a fragment the pending batch
+     * adds isn't yet.
+     */
     private fun onBackPressedDispatcherOrNull(): OnBackPressedDispatcher? =
-        (stack.lastOrNull()?.activity as? ComponentActivity)?.onBackPressedDispatcher
+        stack.firstNotNullOfOrNull { it.activity as? ComponentActivity }?.onBackPressedDispatcher
 
     private fun installHeldBackReleaseSwallower(dispatcher: OnBackPressedDispatcher) {
         heldBackReleaseSwallower?.remove()
@@ -365,6 +431,8 @@ internal class StackContainer(
         fragmentOps.add(
             OnCommitCallbackOp(
                 {
+                    isBatchPending = false
+                    updateBackInterceptor()
                     updateTopFragment()
                     reinstallHeldBackReleaseSwallowerIfNeeded()
                 },
@@ -404,6 +472,8 @@ internal class StackContainer(
         startTrackingRunningTransition()
         notifyNavigationStateTransition(accepted.navigationState, accepted.actionOrigin)
 
+        isBatchPending = true
+        updateBackInterceptor()
         fragmentOpExecutor.executeOperations(fragmentManager, fragmentOps, flushSync = false)
         dumpStackModel()
     }
@@ -497,6 +567,8 @@ internal class StackContainer(
         transitionContext = null
         // A detached container runs no transitions; a request waiting for one is applied on the next attach.
         runningTransitionOutgoing = null
+        isBatchPending = false
+        updateBackInterceptor()
         fragmentManager = null
         parentContainerRegistry.detach(this)
         colorSchemeCoordinator.teardown()
@@ -891,5 +963,10 @@ internal class StackContainer(
 
     companion object {
         const val TAG = "StackContainer"
+
+        /**
+         * Longer than any stack transition. If the end of a transition hasn't been seen by then, it was missed.
+         */
+        private const val RUNNING_TRANSITION_TIMEOUT_MS = 2000L
     }
 }
