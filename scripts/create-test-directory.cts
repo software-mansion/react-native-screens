@@ -64,7 +64,7 @@ export const scenarioDescription: ScenarioDescription = {
   // testOn: pick one (guides/SCENARIO_RULES.md, "OS versions"):
   // - same on newer releases: ['latest'],
   // - different on an older release: ['iOS 18', 'latest'],
-  // - only meaningful on an older release: ['iOS 18'].
+  // - the behavior exists only on an older release: ['iOS 18'].
   // Empty lists fail \`yarn sync-scenario-metadata --check\`.
   osVersions: {
     iphone: { createdOn: [], testOn: [] },

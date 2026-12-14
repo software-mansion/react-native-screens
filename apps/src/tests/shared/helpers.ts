@@ -24,7 +24,8 @@ export interface ScenarioOsVersions {
    * - behaves the same on newer releases: `['latest']`,
    * - behaves differently on an older release (the steps expect a different
    *   result there): `['iOS 18', 'latest']`,
-   * - makes sense only on an older release: `['iOS 18']`.
+   * - the tested behavior exists only on an older release: `['iOS 18']`. A
+   *   different result on a newer release is the previous case, not this one.
    *
    * Every version other than `'latest'` must be covered by `createdOn`: a
    * major by any `createdOn` version of that major (`'iOS 26'` or

@@ -130,23 +130,25 @@ Both lists use the same version format, for every device:
 
 **`createdOn`** - the versions the steps and expected results were actually
 checked on. Add a version when you confirm the scenario on it. Existing
-versions are never bumped or removed, so a new OS release does not require
-changing any scenario. `latest` is not allowed here.
+versions are never bumped or removed. `latest` is not allowed here.
 
 **`testOn`** - the versions a tester must run the scenario on. `latest` means
-the newest OS release at the time the scenario is run. It is not added by
-default: decide which of these cases the scenario is:
+the newest stable OS release (not a beta) at the time the scenario is run. It is
+not added by default: decide which of these cases the scenario is:
 
-| Scenario                                                 | `createdOn`            | `testOn`               |
-| -------------------------------------------------------- | ---------------------- | ---------------------- |
-| Behaves the same on newer releases.                      | `['iOS 26']`           | `['latest']`           |
-| Behaves differently on an older release (check it too).  | `['iOS 18', 'iOS 26']` | `['iOS 18', 'latest']` |
-| Makes sense only on an older release, not on newer ones. | `['iOS 18']`           | `['iOS 18']`           |
+| Scenario                                                | `createdOn`            | `testOn`               |
+| ------------------------------------------------------- | ---------------------- | ---------------------- |
+| Behaves the same on newer releases.                     | `['iOS 26']`           | `['latest']`           |
+| Behaves differently on an older release (check it too). | `['iOS 18', 'iOS 26']` | `['iOS 18', 'latest']` |
+| The tested behavior exists only on an older release.    | `['iOS 18']`           | `['iOS 18']`           |
 
 - "Behaves differently" means the steps expect a different result on that
   version (`iOS 18:` / `iOS 26+:` checkbox prefixes and version subsections,
   see [How to write OS and device differences](#how-to-write-os-and-device-differences)).
   A version that behaves the same as the newest one (e.g. iOS 26 next to iOS 27) is not listed: `latest` covers it.
+- A different result on a newer release is the second case, not the third. Keep
+  `latest` and write the new result in the steps. Leaving `latest` out means
+  nobody checks the feature on the newest OS.
 - A version from a step shared by several iOS devices (e.g. iPhone and iPad)
   goes into the `testOn` of each of them. A version from a checkbox or section
   for one device goes only into that device's `testOn`.
@@ -161,10 +163,27 @@ Release testing runs `latest` on the newest OS release and an older version on
 that version. When a result on `latest` is unexpected, compare it with the
 versions in `createdOn` to tell a regression from a change in the new OS.
 
+#### When a new OS release changes the result
+
+A new release needs no edits as long as the results stay the same. When a run
+on `latest` gives a different result:
+
+1. Decide whether it is a bug or a change in the OS. For a bug, report it and
+   leave the steps as they are.
+2. For a change in the OS, close the old prefix and add a new one: `iOS 26+:`
+   becomes `iOS 26:`, and `iOS 27+:` gets the new result. A step without a
+   prefix is split into the same two prefixes.
+3. Add the new version to `createdOn`.
+4. Add the previous version to `testOn` (`['iOS 26', 'latest']`) if its result
+   still has to be checked separately.
+
+#### CI check
+
 `yarn sync-scenario-metadata --check` fails on a missing `osVersions`, a
 device without `createdOn` or `testOn`, an empty list, a version in another
-format, `latest` in `createdOn`, or a `testOn` version not covered by
-`createdOn`. Exceptions, listed in `scripts/sync-scenario-metadata.cts`:
+format or listed twice, `latest` in `createdOn`, or a `testOn` version not
+covered by `createdOn`. Exceptions, listed in
+`scripts/sync-scenario-metadata.cts`:
 
 - `SCENARIOS_WITHOUT_SCENARIO_MD` - test screens without a `scenario.md` do not
   need `osVersions` (there are no steps to confirm yet). If they have it, it is
