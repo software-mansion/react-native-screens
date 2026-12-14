@@ -8,6 +8,11 @@ on:
     types: [created, edited]
   workflow_dispatch:
 
+# The scheduled run also closes pull requests that carry the label.
+permissions:
+  issues: write
+  pull-requests: write
+
 jobs:
   main:
     runs-on: ubuntu-latest
@@ -16,7 +21,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: 'software-mansion-labs/swmansion-bot'
-          ref: stable
+          ref: b9b49d4de95b48a5a9688f94a7642b49f0e810c7 # stable
+          persist-credentials: false
 
       - uses: actions/cache@v4
         with:
