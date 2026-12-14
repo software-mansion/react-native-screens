@@ -54,9 +54,11 @@ on the confirmed provenance.
   during a back swipe. An accepted request cancels a swipe the finger still
   holds and is applied when the swipe has snapped back. A rejected one leaves
   the swipe alone.
-- On Android the requests of steps 15 and 16 are applied right away, and a
-  request does not cancel a held predictive back gesture. These come in later
-  layers of the stack.
+- On Android, steps 17 to 20 need a held predictive back gesture, which only
+  runs when the app opts in with `android:enableOnBackInvokedCallback="true"`
+  in its manifest (see step 12). A cancelled gesture snaps back at once,
+  without an animation, and the system's back arrow stays on screen until the
+  finger lifts.
 
 ## Steps
 
