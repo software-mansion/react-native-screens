@@ -32,6 +32,9 @@ prompt.
 
 ### Argent
 
+Do not use `open-url` on iOS. iOS can show the "Open in “FabricExample”?"
+prompt, and an Argent test cannot tap it, so the link does not open.
+
 ```yaml
 steps:
   - launch:
@@ -46,14 +49,10 @@ steps:
       - await:
           visible: { id: root-screen-examples-scrollview }
           timeout: 30000
-      # Android only: on iOS, `-deepLink` above opens the link.
       - tool: open-url
         args: { url: fabricexample://scenario/<key> }
   - await: { visible: { id: <a testID on the linked screen> }, timeout: 30000 }
 ```
-
-Do not use `open-url` on iOS. iOS can show the "Open in “FabricExample”?"
-prompt, and an Argent test cannot tap it, so the link does not open.
 
 ### Detox
 
