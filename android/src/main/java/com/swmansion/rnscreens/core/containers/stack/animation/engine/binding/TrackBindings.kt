@@ -2,8 +2,10 @@ package com.swmansion.rnscreens.core.containers.stack.animation.engine.binding
 
 import android.view.View
 import android.view.ViewGroup
+import com.swmansion.rnscreens.core.containers.stack.animation.engine.CornerRadii
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.Interpolators
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.LayoutMetrics
+import com.swmansion.rnscreens.core.containers.stack.animation.model.CornerRadius
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Length
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Axis
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Track
@@ -12,6 +14,7 @@ import com.swmansion.rnscreens.core.containers.stack.animation.timeline.ViewProp
 internal fun bindTrack(
     track: Track,
     view: View,
+    container: View,
     metrics: LayoutMetrics,
 ): TrackBinding {
     val interpolator = Interpolators.of(track.timing.easing, view.context)
@@ -45,8 +48,20 @@ internal fun bindTrack(
                 timing = track.timing,
                 interpolator = interpolator,
             )
+        is Track.CornerRadius ->
+            CornerRadiusBinding(view, cornerRadii(track.to, container, metrics.density))
     }
 }
+
+private fun cornerRadii(
+    radius: CornerRadius,
+    container: View,
+    density: Float,
+): CornerRadii =
+    when (radius) {
+        is CornerRadius.Dp -> CornerRadii.uniform(radius.value * density)
+        CornerRadius.System -> CornerRadii.system(container)
+    }
 
 private fun translationSetter(axis: Axis): View.(Float) -> Unit =
     when (axis) {

@@ -27,6 +27,8 @@ type StackScreenAnimationEasing =
 
 type StackScreenAnimationLength = number | `${number}%`;
 
+type StackScreenAnimationCornerRadius = number | 'system';
+
 interface StackScreenAnimationTimingOptions {
   duration?: number | undefined;
   easing?: StackScreenAnimationEasing | undefined;
@@ -131,6 +133,7 @@ interface StackScreenAnimationCustomMotion {
   scaleY?: StackScreenAnimationTrack | undefined;
   rotate?: StackScreenAnimationTrack | undefined;
   dim?: StackScreenAnimationDimTrack | undefined;
+  cornerRadius?: StackScreenAnimationCornerRadius | undefined;
 }
 
 type StackScreenAnimationMotion =

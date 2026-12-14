@@ -2,10 +2,10 @@ package com.swmansion.rnscreens.core.containers.stack.animation.timeline
 
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Easing
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Length
+import com.swmansion.rnscreens.core.containers.stack.animation.model.CornerRadius as CornerRadiusValue
 
 /**
- * A value interpolated on the screen's timeline. A translation, a view property and a dim are
- * one kind of thing to the engine: a `from`, a `to`, a [Timing] and a target.
+ * A value interpolated on the screen's timeline.
  */
 internal sealed interface Track {
     val timing: Timing
@@ -37,6 +37,17 @@ internal sealed interface Track {
         val color: Int,
         val from: Float,
         val to: Float,
+        override val timing: Timing,
+    ) : Track {
+        override fun withTiming(timing: Timing): Track = copy(timing = timing)
+    }
+
+    /**
+     * The radius of the screen's corners, which clips the screen while the track's transition runs.
+     */
+    data class CornerRadius(
+        val from: CornerRadiusValue,
+        val to: CornerRadiusValue,
         override val timing: Timing,
     ) : Track {
         override fun withTiming(timing: Timing): Track = copy(timing = timing)
