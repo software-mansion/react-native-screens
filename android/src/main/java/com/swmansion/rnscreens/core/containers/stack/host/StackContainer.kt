@@ -232,7 +232,16 @@ internal class StackContainer(
      */
     private val backInterceptor =
         object : OnBackPressedCallback(false) {
+            override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                isBackInterceptorHoldingGesture = true
+            }
+
+            override fun handleOnBackCancelled() {
+                isBackInterceptorHoldingGesture = false
+            }
+
             override fun handleOnBackPressed() {
+                isBackInterceptorHoldingGesture = false
                 if (runningTransitionOutgoing != null &&
                     SystemClock.uptimeMillis() - runningTransitionStartUptimeMs > RUNNING_TRANSITION_TIMEOUT_MS
                 ) {
@@ -248,15 +257,29 @@ internal class StackContainer(
         }
 
     /**
+     * Whether a predictive back gesture started on [backInterceptor] and hasn't been released yet.
+     */
+    private var isBackInterceptorHoldingGesture = false
+
+    /**
      * Enables [backInterceptor] while a batch is pending or a transition runs. It is added last when enabled, so it
      * comes before FragmentManager and the screens' callbacks.
+     *
+     * A gesture that started during the change is ignored as a whole: if the change ends while the finger is still
+     * down, the dispatcher would hand the rest of the gesture to FragmentManager, whose release would pop, so the
+     * release goes to the swallower instead.
      */
     private fun updateBackInterceptor() {
         val shouldIntercept = isBatchPending || runningTransitionOutgoing != null
         if (shouldIntercept == backInterceptor.isEnabled) {
             return
         }
+        val isHoldingGesture = isBackInterceptorHoldingGesture
         backInterceptor.remove()
+        isBackInterceptorHoldingGesture = false
+        if (!shouldIntercept && isHoldingGesture) {
+            onBackPressedDispatcherOrNull()?.let { installHeldBackReleaseSwallower(it) }
+        }
         backInterceptor.isEnabled = shouldIntercept
         if (shouldIntercept) {
             onBackPressedDispatcherOrNull()?.addCallback(backInterceptor)
