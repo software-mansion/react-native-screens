@@ -188,7 +188,11 @@ internal class SheetAnimationCoordinator(
                         }
                     },
                 )
-                addUpdateListener { screen.translationY = it.animatedValue as Float }
+                addUpdateListener {
+                    screen.translationY = it.animatedValue as Float
+                    // Keep the footer pinned above the keyboard while the sheet slides under it.
+                    screen.footer?.updateKeyboardInset(lastKeyboardBottomOffset)
+                }
                 start()
             }
     }
@@ -236,7 +240,11 @@ internal class SheetAnimationCoordinator(
                         }
                     },
                 )
-                addUpdateListener { screen.translationY = it.animatedValue as Float }
+                addUpdateListener {
+                    screen.translationY = it.animatedValue as Float
+                    // Keep the footer pinned above the keyboard while the sheet slides under it.
+                    screen.footer?.updateKeyboardInset(lastKeyboardBottomOffset)
+                }
                 start()
             }
     }
@@ -383,6 +391,12 @@ internal class SheetAnimationCoordinator(
         // internal offsets with the new maxHeight. This prevents the sheet from snapping back
         // to its old position when the user starts a gesture.
         parent.requestLayout()
+
+        // The resize may have changed how much of the keyboard the sheet clears, so the footer's share changes too.
+        // An entry/exit animation owns translationY, so it is not the resting value yet.
+        if (!isSheetAnimationInProgress) {
+            footer?.updateKeyboardInset(lastKeyboardBottomOffset)
+        }
 
         // Notify that ShadowTree state should be updated, as the positioning of pressables
         // has changed due to the Y translation manipulation.

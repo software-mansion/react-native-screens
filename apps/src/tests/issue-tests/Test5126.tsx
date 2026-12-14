@@ -18,6 +18,10 @@ const SHEETS = {
     title: 'Open sheet (footer)',
     options: { unstable_sheetFooter: Footer },
   },
+  SheetWithFooterGrowing: {
+    title: 'Open sheet (footer, grows on type)',
+    options: { unstable_sheetFooter: Footer },
+  },
 } satisfies Record<
   string,
   { title: string; options: NativeStackNavigationOptions }
@@ -34,7 +38,9 @@ function Home({ navigation }: NativeStackScreenProps<ParamList, 'Home'>) {
       <Text>
         1. Open a sheet. 2. Tap the input. 3. Type one character: the sheet
         shrinks and BOTTOM should rest right above the keyboard. 4. Delete the
-        character: the sheet grows back to where it was after step 2.
+        character: the sheet grows back to where it was after step 2. The "grows
+        on type" sheet starts short and grows in step 3: FOOTER should stay
+        right above the keyboard.
       </Text>
       {(Object.keys(SHEETS) as SheetRoute[]).map(name => (
         <Button
@@ -47,10 +53,13 @@ function Home({ navigation }: NativeStackScreenProps<ParamList, 'Home'>) {
   );
 }
 
-function Sheet() {
+function Sheet({ route }: NativeStackScreenProps<ParamList, SheetRoute>) {
   const [text, setText] = useState('');
-  // Taller than the space above the keyboard while empty, short once the user types.
-  const rows = text.length === 0 ? 12 : 2;
+  // Taller than the space above the keyboard while empty, short once the user types
+  // (the other way round for the "grows on type" sheet).
+  const grows = route.name === 'SheetWithFooterGrowing';
+  const isShort = text.length > 0 !== grows;
+  const rows = isShort ? 2 : 12;
 
   return (
     <View style={styles.sheet} testID="sheet">
