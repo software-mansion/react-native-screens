@@ -170,5 +170,6 @@ on the confirmed provenance.
     the swipe just before the request is sent.
 
     - [ ] The swipe completes with a `changed` event with origin `user`.
-    - [ ] The request, sent while the swipe settles, is rejected as `stale`
-          once the swipe has ended.
+    - [ ] The request, sent while the swipe settles, is rejected once the
+          swipe has ended, as `invalid`: it names the swiped screen, which is
+          not released yet, and `invalid` is checked before `stale`.
