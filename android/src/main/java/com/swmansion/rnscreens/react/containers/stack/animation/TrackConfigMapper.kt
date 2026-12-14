@@ -4,6 +4,7 @@ import android.content.Context
 import com.facebook.react.bridge.Dynamic
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.ReadableType
+import com.swmansion.rnscreens.core.containers.stack.animation.model.CornerRadius
 import com.swmansion.rnscreens.core.containers.stack.animation.model.MotionConfig
 import com.swmansion.rnscreens.core.containers.stack.animation.model.TrackConfig
 import com.swmansion.rnscreens.core.containers.stack.animation.model.TrackTimingConfig
@@ -19,18 +20,31 @@ private const val KEY_SCALE_X = "scaleX"
 private const val KEY_SCALE_Y = "scaleY"
 private const val KEY_ROTATE = "rotate"
 private const val KEY_DIM = "dim"
+private const val KEY_CORNER_RADIUS = "cornerRadius"
 private const val KEY_FROM = "from"
 private const val KEY_TO = "to"
 private const val KEY_DURATION = "duration"
 private const val KEY_DELAY = "delay"
 private const val KEY_EASING = "easing"
 private const val KEY_COLOR = "color"
+private const val CORNER_RADIUS_SYSTEM = "system"
 
 internal fun parseCustomMotion(
     map: ReadableMap,
     context: Context,
 ): MotionConfig.Custom {
-    map.requireOnlyKeys(KEY_TYPE, KEY_TRANSLATE_X, KEY_TRANSLATE_Y, KEY_OPACITY, KEY_SCALE, KEY_SCALE_X, KEY_SCALE_Y, KEY_ROTATE, KEY_DIM)
+    map.requireOnlyKeys(
+        KEY_TYPE,
+        KEY_TRANSLATE_X,
+        KEY_TRANSLATE_Y,
+        KEY_OPACITY,
+        KEY_SCALE,
+        KEY_SCALE_X,
+        KEY_SCALE_Y,
+        KEY_ROTATE,
+        KEY_DIM,
+        KEY_CORNER_RADIUS,
+    )
     return MotionConfig.Custom(
         translateX = map.trackMap(KEY_TRANSLATE_X)?.let(::parseTranslateTrack),
         translateY = map.trackMap(KEY_TRANSLATE_Y)?.let(::parseTranslateTrack),
@@ -40,6 +54,7 @@ internal fun parseCustomMotion(
         scaleY = map.trackMap(KEY_SCALE_Y)?.let { parseScalarTrack(it, TrackConfig::Scalar) },
         rotate = map.trackMap(KEY_ROTATE)?.let { parseScalarTrack(it, TrackConfig::Scalar) },
         dim = map.trackMap(KEY_DIM)?.let { parseDimTrack(it, context) },
+        cornerRadius = map.optional(KEY_CORNER_RADIUS, ::parseCornerRadius),
     )
 }
 
@@ -78,6 +93,13 @@ private fun parseDimTrack(
         timing = parseTiming(map),
     )
 }
+
+private fun parseCornerRadius(value: Dynamic): CornerRadius =
+    when {
+        value.type == ReadableType.Number -> CornerRadius.Dp(value.asDouble().toFloat())
+        value.type == ReadableType.String && value.asString() == CORNER_RADIUS_SYSTEM -> CornerRadius.System
+        else -> throw IllegalArgumentException("[RNScreens] cornerRadius must be a number of dp or 'system'.")
+    }
 
 private fun parseTiming(map: ReadableMap): TrackTimingConfig {
     require(!map.isAbsent(KEY_DURATION)) { "[RNScreens] A track needs a duration." }

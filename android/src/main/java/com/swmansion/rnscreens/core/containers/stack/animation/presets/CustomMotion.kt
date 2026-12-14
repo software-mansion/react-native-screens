@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.core.containers.stack.animation.presets
 
+import com.swmansion.rnscreens.core.containers.stack.animation.model.CornerRadius
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Easing
 import com.swmansion.rnscreens.core.containers.stack.animation.model.EasingName
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Length
@@ -28,6 +29,7 @@ internal fun customMotionTracks(config: MotionConfig.Custom): List<Track> =
         addAll(scaleTracks(config.scale, config.scaleX, config.scaleY))
         config.rotate?.let { add(propertyTrack(it, ViewProperty.ROTATE)) }
         config.dim?.let { add(dimTrack(it)) }
+        config.cornerRadius?.let { add(cornerRadiusTrack(it)) }
     }
 
 private fun scaleTracks(
@@ -57,6 +59,9 @@ private fun propertyTrack(
 
 private fun dimTrack(config: TrackConfig.Dim): Track =
     Track.Dim(config.color ?: DIM_COLOR, config.from ?: DIM_REST_ALPHA, config.to ?: DIM_REST_ALPHA, timingOf(config.timing))
+
+private fun cornerRadiusTrack(radius: CornerRadius): Track =
+    Track.CornerRadius(from = radius, to = radius, timing = Timing(startMs = 0L, durationMs = 0L, easing = DEFAULT_EASING))
 
 private fun timingOf(config: TrackTimingConfig): Timing =
     Timing(startMs = config.delayMs, durationMs = config.durationMs, easing = config.easing ?: DEFAULT_EASING)

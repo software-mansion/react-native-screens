@@ -62,6 +62,19 @@ export type StackScreenAnimationEasing =
 export type StackScreenAnimationLength = number | `${number}%`;
 
 /**
+ * Radius of a screen's corners during a transition.
+ *
+ * @remarks
+ * The following values are supported:
+ * - a number — the radius in density-independent pixels.
+ * - `'system'` — the radius of the display's corners. On Android, only the
+ *   corners where the screen meets a corner of the app's window are rounded,
+ *   and the radius is `0` below Android 12 and in some window modes, such as a
+ *   floating window.
+ */
+export type StackScreenAnimationCornerRadius = number | 'system';
+
+/**
  * Timing options every preset except `'default'` and `'none'` accepts.
  *
  * @remarks
@@ -510,6 +523,15 @@ export interface StackScreenAnimationCustomMotion {
    * @platform android, ios
    */
   dim?: StackScreenAnimationDimTrack | undefined;
+  /**
+   * Rounds the screen's corners for the whole transition.
+   *
+   * @remarks
+   * The `dim` scrim is rounded with the screen.
+   *
+   * @platform android
+   */
+  cornerRadius?: StackScreenAnimationCornerRadius | undefined;
 }
 
 /**

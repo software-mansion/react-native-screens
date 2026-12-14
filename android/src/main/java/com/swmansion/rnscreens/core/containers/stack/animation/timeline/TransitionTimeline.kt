@@ -72,7 +72,8 @@ internal data class TransitionTimeline(
             exitTracks: List<Track>,
             exitZOrder: ZOrder,
         ): TransitionTimeline {
-            val tracks = enterTracks + exitTracks
+            // A corner radius does not move a screen, so it does not lengthen a transition without motion.
+            val tracks = (enterTracks + exitTracks).filterNot { it is Track.CornerRadius }
             val durationMs = if (tracks.isEmpty()) NONE_DURATION_MS else tracks.endMs.coerceAtLeast(MIN_DURATION_MS)
             return TransitionTimeline(
                 enter = MotionTimeline.spanning(enterTracks, durationMs),

@@ -42,6 +42,7 @@ export type {
   StackScreenAnimationEasingName,
   StackScreenAnimationBezier,
   StackScreenAnimationLength,
+  StackScreenAnimationCornerRadius,
 } from './screen';
 
 export type {
