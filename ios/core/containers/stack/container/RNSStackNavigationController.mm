@@ -1,4 +1,5 @@
 #import "RNSStackNavigationController.h"
+#import "NSArray+RNSUtility.h"
 #import "RNSContainer.h"
 #import "RNSDefines.h"
 #import "RNSLog.h"
@@ -424,10 +425,13 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
     return NO;
   }
   BOOL isPushOfOneScreen = stack.count == previous.count + 1 &&
-      [previous isEqualToArray:[stack subarrayWithRange:NSMakeRange(0, previous.count)]];
+      [previous rnscreens_isEqualToSubarrayOfArray:stack inRange:NSMakeRange(0, previous.count)];
+  if (isPushOfOneScreen) {
+    return YES;
+  }
   BOOL isPopOfOneScreen = stack.count + 1 == previous.count &&
-      [stack isEqualToArray:[previous subarrayWithRange:NSMakeRange(0, stack.count)]];
-  return isPushOfOneScreen || isPopOfOneScreen;
+      [stack rnscreens_isEqualToSubarrayOfArray:previous inRange:NSMakeRange(0, stack.count)];
+  return isPopOfOneScreen;
 }
 
 /**
