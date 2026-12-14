@@ -248,6 +248,16 @@
   }
 
   RNSStackScreenController *top = stack.lastObject;
+  if (self.topViewController != top) {
+    // The screen UIKit is about to pop is no longer on top of the stack: its pop is already committed. This happens on
+    // iOS 17, where UIKit defers a pop called during a running transition, returns nil, and calls this method again
+    // once the transition finishes (seen on the iOS 17.5 simulator, not on 18.6 or 26.5, see
+    // https://github.com/software-mansion/react-native-screens/pull/5363#discussion_r4892341060). Without this check
+    // the second call would commit the removal of one more screen.
+    // The pops to a given screen need no such check: on a repeated call their target is already committed.
+    return [super popViewControllerAnimated:animated];
+  }
+
   NSArray<RNSStackScreenController *> *target = [stack subarrayWithRange:NSMakeRange(0, stack.count - 1)];
 
   if ([self isSystemPopGestureBeginning]) {
