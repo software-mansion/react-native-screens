@@ -386,7 +386,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
     _waitingNavigationStateUpdateRequest = request;
     // An accepted request wins over a swipe the finger still holds. The cancelled swipe makes no transition, so the
     // request is still valid when it is applied, once the cancel animation has ended.
-    [self cancelHeldSwipe];
+    [self maybeCancelOngoingBackSwipe];
     [self applyWaitingRequestWhenPossible];
     return;
   }
@@ -404,7 +404,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
  *   from one of them makes it run both transitions (observed UIKit behaviour, not documented by Apple).
  * - Never during an interactive transition, such as a back swipe, held, being cancelled or settling after release:
  *   UIKit then commits a swiped pop the finger cancels, or replays the call after the gesture. A swipe the finger still
- *   holds is cancelled first, see `cancelHeldSwipe`.
+ *   holds is cancelled first, see `maybeCancelOngoingBackSwipe`.
  * - Never during a transition of an ancestor, such as the parent stack's pop of the screen that hosts this one: this
  *   stack's view is part of it, and UIKit reports unbalanced appearance transitions.
  * - During any other running transition of this stack, only a push of one screen or a pop to the screen directly
@@ -475,7 +475,7 @@ typedef NS_ENUM(NSInteger, RNSStackTransitionKind) {
  * An ancestor's other interactive transitions, such as a sheet's dismissal, can't be cancelled from code yet: the
  * request waits for them to end.
  */
-- (void)cancelHeldSwipe
+- (void)maybeCancelOngoingBackSwipe
 {
   id<UIViewControllerTransitionCoordinator> coordinator = [self runningTransitionCoordinator];
   if (coordinator == nil || !coordinator.isInteractive) {
