@@ -122,6 +122,9 @@ internal class TabsAppearanceApplicator(
             intArrayOf(), // normal
         )
 
+    // The hidden state the tab bar is in or is sliding towards; `null` until it is first applied.
+    private var tabBarHiddenTarget: Boolean? = null
+
     /**
      * Shows or hides the tab bar. When animated, the bar slides out below the bottom edge and
      * back in. The bar is drawn over the content (it's aligned to the bottom of the container's
@@ -137,11 +140,16 @@ internal class TabsAppearanceApplicator(
             bar.animate().cancel()
             bar.translationY = 0f
             bar.isVisible = !isTabBarHidden
+            tabBarHiddenTarget = isTabBarHidden
             return
         }
 
+        // Appearance updates call this again with the same target. Starting a new slide would cancel
+        // the running one, together with its end action, and restart the full duration.
+        if (isTabBarHidden == tabBarHiddenTarget) return
+        tabBarHiddenTarget = isTabBarHidden
+
         if (isTabBarHidden) {
-            if (!bar.isVisible) return
             bar
                 .animate()
                 .translationY(bar.height.toFloat())
