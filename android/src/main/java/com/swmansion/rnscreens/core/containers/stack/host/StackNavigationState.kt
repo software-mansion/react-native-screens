@@ -37,7 +37,7 @@ data class StackNavigationState(
  * @property baseProvenance Provenance of the state the request was derived from. Used for staleness detection.
  * @property actionOrigin Origin (actor) that issued the request.
  */
-data class StackNavigationStateRequest(
+data class StackNavigationStateUpdateRequest(
     val requestId: Int,
     val stack: List<String>,
     val baseProvenance: Int,

@@ -4,7 +4,7 @@ import com.facebook.react.bridge.ReactContext
 import com.swmansion.rnscreens.core.containers.stack.host.StackActionOrigin
 import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationState
 import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateRejectionReason
-import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateRequest
+import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateUpdateRequest
 import com.swmansion.rnscreens.react.common.event.BaseEventEmitter
 import com.swmansion.rnscreens.react.containers.stack.host.event.StackHostNativeDismissPreventedEvent
 import com.swmansion.rnscreens.react.containers.stack.host.event.StackHostNavStateChangedEvent
@@ -33,7 +33,7 @@ internal class StackHostEventEmitter(
      */
     fun emitOnNavStateRequestRejected(
         currentNavState: StackNavigationState,
-        rejectedRequest: StackNavigationStateRequest,
+        rejectedRequest: StackNavigationStateUpdateRequest,
         rejectionReason: StackNavigationStateRejectionReason,
     ) {
         reactEventDispatcher.dispatchEvent(

@@ -16,7 +16,7 @@ import com.swmansion.rnscreens.core.containers.stack.host.StackContainerParent
 import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationState
 import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateObserver
 import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateRejectionReason
-import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateRequest
+import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateUpdateRequest
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import com.swmansion.rnscreens.core.utils.RNSLog
 import com.swmansion.rnscreens.react.containers.stack.screen.StackScreen
@@ -83,7 +83,7 @@ internal class StackHost(
         renderedScreens.clear()
     }
 
-    internal fun updateJSNavigationStateRequest(request: StackNavigationStateRequest) {
+    internal fun updateJSNavigationStateRequest(request: StackNavigationStateUpdateRequest) {
         container.setPendingNavigationStateRequest(request)
     }
 
@@ -104,7 +104,7 @@ internal class StackHost(
 
     override fun onNavigationStateUpdateRejected(
         currentNavState: StackNavigationState,
-        rejectedRequest: StackNavigationStateRequest,
+        rejectedRequest: StackNavigationStateUpdateRequest,
         reason: StackNavigationStateRejectionReason,
     ) {
         eventEmitter.emitOnNavStateRequestRejected(currentNavState, rejectedRequest, reason)

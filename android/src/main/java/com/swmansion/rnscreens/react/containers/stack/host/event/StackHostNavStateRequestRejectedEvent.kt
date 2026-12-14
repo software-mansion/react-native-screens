@@ -5,7 +5,7 @@ import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.events.Event
 import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationState
 import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateRejectionReason
-import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateRequest
+import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateUpdateRequest
 import com.swmansion.rnscreens.react.common.event.NamingAwareEventType
 
 /**
@@ -18,7 +18,7 @@ internal class StackHostNavStateRequestRejectedEvent(
     surfaceId: Int,
     viewId: Int,
     val currentNavState: StackNavigationState,
-    val rejectedRequest: StackNavigationStateRequest,
+    val rejectedRequest: StackNavigationStateUpdateRequest,
     val rejectionReason: StackNavigationStateRejectionReason,
 ) : Event<StackHostNavStateRequestRejectedEvent>(surfaceId, viewId),
     NamingAwareEventType {

@@ -11,7 +11,7 @@ import com.facebook.react.viewmanagers.RNSStackHostManagerDelegate
 import com.facebook.react.viewmanagers.RNSStackHostManagerInterface
 import com.swmansion.rnscreens.core.common.colorscheme.ColorScheme
 import com.swmansion.rnscreens.core.containers.stack.host.StackActionOrigin
-import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateRequest
+import com.swmansion.rnscreens.core.containers.stack.host.StackNavigationStateUpdateRequest
 import com.swmansion.rnscreens.react.containers.stack.host.event.StackHostNativeDismissPreventedEvent
 import com.swmansion.rnscreens.react.containers.stack.host.event.StackHostNavStateChangedEvent
 import com.swmansion.rnscreens.react.containers.stack.host.event.StackHostNavStateRequestRejectedEvent
@@ -107,7 +107,7 @@ internal class StackHostViewManager :
                 requireNotNull(stackArray.getString(index)) { "[RNScreens] navStateRequest.stack must hold strings" }
             }
         view.updateJSNavigationStateRequest(
-            StackNavigationStateRequest(
+            StackNavigationStateUpdateRequest(
                 requestId = requestMap.getInt("requestId"),
                 stack = stack,
                 baseProvenance = requestMap.getInt("baseProvenance"),

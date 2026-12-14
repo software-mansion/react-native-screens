@@ -79,7 +79,7 @@ internal class StackContainer(
      * The last request handed to the container that was not handled yet. Not evaluated yet: the container
      * does not apply requests so far.
      */
-    private var pendingNavigationStateRequest: StackNavigationStateRequest? = null
+    private var pendingNavigationStateRequest: StackNavigationStateUpdateRequest? = null
 
     private val observerRegistry = StackNavigationStateObserverRegistry()
 
@@ -104,7 +104,7 @@ internal class StackContainer(
     /**
      * Hands a navigation state request to the container. A newer request supersedes one that was not handled yet.
      */
-    internal fun setPendingNavigationStateRequest(request: StackNavigationStateRequest) {
+    internal fun setPendingNavigationStateRequest(request: StackNavigationStateUpdateRequest) {
         pendingNavigationStateRequest = request
     }
 

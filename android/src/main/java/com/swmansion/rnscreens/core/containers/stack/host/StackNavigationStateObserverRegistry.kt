@@ -50,7 +50,7 @@ internal class StackNavigationStateObserverRegistry {
 
     fun emitOnNavigationStateUpdateRejected(
         currentNavState: StackNavigationState,
-        rejectedRequest: StackNavigationStateRequest,
+        rejectedRequest: StackNavigationStateUpdateRequest,
         reason: StackNavigationStateRejectionReason,
     ) {
         emitSignal { observer -> observer.onNavigationStateUpdateRejected(currentNavState, rejectedRequest, reason) }

@@ -30,7 +30,7 @@ interface StackNavigationStateObserver {
      */
     fun onNavigationStateUpdateRejected(
         currentNavState: StackNavigationState,
-        rejectedRequest: StackNavigationStateRequest,
+        rejectedRequest: StackNavigationStateUpdateRequest,
         reason: StackNavigationStateRejectionReason,
     )
 
