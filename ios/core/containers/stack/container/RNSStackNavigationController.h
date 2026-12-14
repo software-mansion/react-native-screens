@@ -131,6 +131,15 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (BOOL)isBaseProvenance:(int)baseProvenance staleForOrigin:(RNSStackActionOrigin)origin;
 
+#if !TARGET_OS_TV
+/**
+ * Writes the back-button config of every screen in the stack onto the navigation item of the screen below it. The
+ * controller calls it before it shows a committed stack to UIKit; a screen calls it when its config changes. Native
+ * pops don't need it: every screen that stays keeps the same screen below it.
+ */
+- (void)applyBackButtonConfigs;
+#endif // !TARGET_OS_TV
+
 /**
  * Called by the controller's `delegate` when UIKit has shown a view controller, at the end of every transition.
  */

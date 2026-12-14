@@ -241,6 +241,10 @@ RNS_IGNORE_SUPER_CALL_END
     _controller.headerCoordinator.frameChangeDelegate = _headerConfig;
     _controller.headerCoordinator.eventsDelegate = _headerConfig;
     _controller.headerCoordinator.imageLoader = _headerConfig.imageLoader;
+    // Fabric mounts the header config after its props are set, so the config has not reached the navigation item yet.
+    // A screen in the middle of a multi-push never loads its view, and its title is still needed by the back button
+    // of the screen above.
+    [_controller.headerCoordinator applyConfigProperties];
   }
   [super mountChildComponentView:childComponentView index:index];
 }
