@@ -143,14 +143,67 @@ internal class StackContainer(
     private fun handlePendingNavigationStateRequest() {
         val request = pendingNavigationStateRequest ?: return
 
-        if (isPredictiveBackHeld && cancelHeldPredictiveBackFor(request)) {
-            // The request stays pending: the next update re-evaluates it, unless a newer one supersedes it.
-            return
+        // A request that would be rejected is rejected right away. One that would be accepted may have to wait; it
+        // stays pending then, is evaluated again when it is applied, and a newer request supersedes it.
+        if (navigationStateManager.evaluateRequest(request, rejectStaleNavigationStateUpdates) == null) {
+            if (isPredictiveBackHeld && cancelHeldPredictiveBack()) {
+                return
+            }
+            if (!canApplyStackChangeNow(request.stack)) {
+                RNSLog.d(TAG, "StackContainer [$id] waits for the running transition to apply $request")
+                return
+            }
         }
 
         pendingNavigationStateRequest = null
         applyNavigationStateRequest(request, requireFragmentManager())
     }
+
+    // region Running transition
+
+    /**
+     * The screen that left the top in the latest transition of this stack, until FragmentManager has destroyed its
+     * view, which it does once the screen's exit transition has ended, whether the screen was popped, removed or
+     * covered. `null` while no transition of this stack runs.
+     */
+    private var runningTransitionOutgoing: StackScreenFragment? = null
+
+    private fun startTrackingRunningTransition() {
+        transitionContext?.let { runningTransitionOutgoing = it.outgoing }
+    }
+
+    override fun onFragmentViewDestroyed(fragment: StackScreenFragment) {
+        if (fragment === runningTransitionOutgoing) {
+            endTrackingRunningTransition()
+        }
+    }
+
+    private fun endTrackingRunningTransition() {
+        runningTransitionOutgoing = null
+        if (pendingNavigationStateRequest != null) {
+            // Never from inside FragmentManager.
+            mainHandler.post(performContainerUpdateRunnable)
+        }
+    }
+
+    /**
+     * Whether a change of the stack to [targetStack] can be applied now, or has to wait for the running transition
+     * to end. The one place that decides it, so custom transitions can extend it.
+     *
+     * While a transition of this stack runs, only a push of one screen and a pop to the screen directly below are
+     * applied at once, as on iOS. Any other change would cut the running transition short, so it waits.
+     */
+    private fun canApplyStackChangeNow(targetStack: List<String>): Boolean {
+        if (runningTransitionOutgoing == null) {
+            return true
+        }
+        val currentStack = navigationState.stack
+        val isPushOfOne = targetStack.size == currentStack.size + 1 && targetStack.subList(0, currentStack.size) == currentStack
+        val isPopToBelow = currentStack.size > 1 && targetStack == currentStack.subList(0, currentStack.size - 1)
+        return isPushOfOne || isPopToBelow
+    }
+
+    // endregion
 
     // region Held predictive back
 
@@ -163,13 +216,13 @@ internal class StackContainer(
     private var isPredictiveBackHeld = false
 
     /**
-     * Swallows the release of a held gesture this container cancelled, see [cancelHeldPredictiveBackFor].
+     * Swallows the release of a held gesture this container cancelled, see [cancelHeldPredictiveBack].
      */
     private var heldBackReleaseSwallower: HeldBackReleaseSwallower? = null
 
     /**
-     * Makes room for [request] while a predictive back gesture is held, if the request would be accepted. A rejected
-     * request leaves the gesture alone, and is rejected as usual.
+     * Makes room for an accepted request while a predictive back gesture is held. A rejected request leaves the
+     * gesture alone, and is rejected as usual.
      *
      * The recipe of the R2 spike:
      * 1. the dispatcher cancels the gesture: FragmentManager reverses the popped record synchronously, without
@@ -180,17 +233,14 @@ internal class StackContainer(
      *
      * @return whether the gesture was cancelled and the request has to wait for the next turn.
      */
-    private fun cancelHeldPredictiveBackFor(request: StackNavigationStateUpdateRequest): Boolean {
-        if (navigationStateManager.evaluateRequest(request, rejectStaleNavigationStateUpdates) != null) {
-            return false
-        }
+    private fun cancelHeldPredictiveBack(): Boolean {
         val dispatcher = onBackPressedDispatcherOrNull()
         if (dispatcher == null) {
             RNSLog.w(TAG, "[RNScreens] StackContainer [$id] can't cancel the held back gesture: no dispatcher")
             return false
         }
 
-        RNSLog.d(TAG, "StackContainer [$id] cancels the held back gesture for $request")
+        RNSLog.d(TAG, "StackContainer [$id] cancels the held back gesture")
         // Public, but annotated @VisibleForTesting. The alternative, removing FragmentManager's private in-progress
         // callback, needs a handle on it.
         @Suppress("VisibleForTests")
@@ -351,6 +401,7 @@ internal class StackContainer(
         nextStack.forEachIndexed { index, fragment -> fragment.canNavigateBack = index > 0 }
 
         writeTransitionContext(stackBefore)
+        startTrackingRunningTransition()
         notifyNavigationStateTransition(accepted.navigationState, accepted.actionOrigin)
 
         fragmentOpExecutor.executeOperations(fragmentManager, fragmentOps, flushSync = false)
@@ -444,6 +495,8 @@ internal class StackContainer(
         super.onDetachedFromWindow()
         requireFragmentManager().removeOnBackStackChangedListener(this)
         transitionContext = null
+        // A detached container runs no transitions; a request waiting for one is applied on the next attach.
+        runningTransitionOutgoing = null
         fragmentManager = null
         parentContainerRegistry.detach(this)
         colorSchemeCoordinator.teardown()
@@ -564,6 +617,8 @@ internal class StackContainer(
 
         // System back and a committed predictive back gesture are user actions.
         val navState = navigationStateManager.commitStack(stack - fragment, StackActionOrigin.USER)
+        // onBackStackChangeStarted wrote the pop's context.
+        startTrackingRunningTransition()
 
         // The primary navigation fragment should be updated when popping backstack by FragmentManager
         // reversing the back stack record. At this point we need to just update the top fragment.
@@ -593,6 +648,10 @@ internal class StackContainer(
      * together, and so that no event is emitted from inside FragmentManager.
      */
     override fun onFragmentDestroyed(fragment: StackScreenFragment) {
+        // Its view is destroyed first, but the fragment may never have had one.
+        if (fragment === runningTransitionOutgoing) {
+            endTrackingRunningTransition()
+        }
         if (!navigationStateManager.isRetiring(fragment)) {
             // A fragment still in the stack, e.g. one destroyed together with its activity.
             return
@@ -814,6 +873,7 @@ internal class StackContainer(
         val stackBefore = stack
         val navState = navigationStateManager.commitStack(stackBefore.dropLast(1), StackActionOrigin.USER)
         writeTransitionContext(stackBefore)
+        startTrackingRunningTransition()
         notifyNavigationStateTransition(navState, StackActionOrigin.USER)
 
         // Mirrors FragmentManager's internal OnBackPressedCallback, which also runs popBackStackImmediate.
