@@ -22,6 +22,7 @@ let headerSearchPaths: [String] = [
     "ios/core/modals/sheet",
     "ios/core/scroll-view",
     "ios/core/utils",
+    "ios/core/views/safe-area",
     "ios/core/views/scroll-to-top-guard",
     "ios/legacy",
     "ios/legacy/events",
