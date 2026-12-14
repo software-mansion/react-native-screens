@@ -14,7 +14,7 @@
 | iPhone        | iOS 18, Latest iOS | Portrait orientation; it is the primary verification surface (stacked layout). |
 | Android phone | Latest Android     | -                                                                              |
 
-**E2E coverage details:** Not automated. All observable outcomes are purely visual (color, typography, pixel position of a label). Detox does not expose color or font attributes of native tab bar items, so automated assertion is not feasible.
+**E2E coverage details:** The Argent screenshot test runs on iPhone and Android phone. Not covered: the focused title color on Android, which needs hardware keyboard focus.
 
 <!-- scenario-metadata:end -->
 

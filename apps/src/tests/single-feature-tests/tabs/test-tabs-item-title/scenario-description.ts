@@ -21,6 +21,6 @@ export const scenarioDescription: ScenarioDescription = {
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
-    'Not automated. All observable outcomes are purely visual (color, typography, pixel position of a label). Detox does not expose color or font attributes of native tab bar items, so automated assertion is not feasible.',
+    'The Argent screenshot test runs on iPhone and Android phone. Not covered: the focused title color on Android, which needs hardware keyboard focus.',
   smokeTest: false,
 };
