@@ -289,7 +289,7 @@
   }
 #endif // DEBUG
   [_observerRegistry emitRejectedStateUpdate:request
-                                currentState:_stateManager.navigationState
+                                currentState:_stateManager.navigationState ?: RNSStackNavigationState.emptyState
                                   withReason:rejection.reason
                                       sender:self];
 }

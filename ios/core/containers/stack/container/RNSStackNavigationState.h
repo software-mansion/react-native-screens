@@ -61,7 +61,7 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRejectionReason) {
 @interface RNSStackNavigationState : NSObject
 
 /**
- * Screen keys of the screens in the stack, bottom to top. Never empty.
+ * Screen keys of the screens in the stack, bottom to top. Never empty, except in `emptyState`.
  */
 @property (nonatomic, copy, readonly) NSArray<NSString *> *stack;
 
@@ -73,6 +73,13 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRejectionReason) {
 - (instancetype)initWithStack:(NSArray<NSString *> *)stack provenance:(int)provenance;
 
 + (instancetype)stateWithStack:(NSArray<NSString *> *)stack provenance:(int)provenance;
+
+/**
+ * The state of a container that has no state yet: an empty stack with `RNSStackNavigationStateInitialProvenance`. It is
+ * never reported as a transition, only as the current state when the first request is rejected. Always the same
+ * instance.
+ */
+@property (class, nonatomic, readonly) RNSStackNavigationState *emptyState;
 
 @end
 
@@ -145,12 +152,13 @@ typedef NS_ENUM(NSInteger, RNSStackNavigationStateRejectionReason) {
            withContext:(RNSStackNavigationStateUpdateContext *)context;
 
 /**
- * Called when the container rejects a navigation state update. The state stays unchanged. `currentNavState` is nil
- * when the container has no state yet, i.e. the rejected request was the first one.
+ * Called when the container rejects a navigation state update. The state stays unchanged. `currentNavState` is
+ * `RNSStackNavigationState.emptyState` when the container has no state yet, i.e. the rejected request was the first
+ * one.
  */
 - (void)stackContainer:(RNSStackNavigationController *)stackContainer
     rejectedStateUpdate:(RNSStackNavigationStateUpdateRequest *)rejectedRequest
-           currentState:(nullable RNSStackNavigationState *)currentNavState
+           currentState:(RNSStackNavigationState *)currentNavState
              withReason:(RNSStackNavigationStateRejectionReason)reason;
 
 /**

@@ -41,13 +41,10 @@ namespace react = facebook::react;
 - (BOOL)emitOnNavStateRequestRejected:(OnNavStateRequestRejectedPayload)payload
 {
   if (_reactEventEmitter != nullptr) {
-    // Before the first state, the current stack is reported as empty, with the initial provenance.
     RNSStackNavigationState *currentNavState = payload.currentNavState;
     _reactEventEmitter->onNavStateRequestRejected(
-        {.stack = currentNavState != nil
-             ? rnscreens::conversion::RNSStdStringVectorFromNSStringArray(currentNavState.stack)
-             : std::vector<std::string>{},
-         .provenance = currentNavState != nil ? currentNavState.provenance : RNSStackNavigationStateInitialProvenance,
+        {.stack = rnscreens::conversion::RNSStdStringVectorFromNSStringArray(currentNavState.stack),
+         .provenance = currentNavState.provenance,
          .rejectedStack = rnscreens::conversion::RNSStdStringVectorFromNSStringArray(payload.rejectedRequest.stack),
          .rejectedBaseProvenance = payload.rejectedRequest.baseProvenance,
          .rejectionReason = rnscreens::conversion::

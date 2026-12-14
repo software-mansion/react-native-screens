@@ -18,6 +18,17 @@ const int RNSStackNavigationStateInitialProvenance = -1;
   return [[RNSStackNavigationState alloc] initWithStack:stack provenance:provenance];
 }
 
++ (RNSStackNavigationState *)emptyState
+{
+  static RNSStackNavigationState *emptyState;
+  static dispatch_once_t onceToken;
+  dispatch_once(&onceToken, ^{
+    emptyState = [[RNSStackNavigationState alloc] initWithStack:@[]
+                                                     provenance:RNSStackNavigationStateInitialProvenance];
+  });
+  return emptyState;
+}
+
 @end
 
 @implementation RNSStackNavigationStateUpdateRequest

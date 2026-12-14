@@ -261,7 +261,7 @@ namespace react = facebook::react;
 
 - (void)stackContainer:(nonnull RNSStackNavigationController *)stackContainer
     rejectedStateUpdate:(nonnull RNSStackNavigationStateUpdateRequest *)rejectedRequest
-           currentState:(nullable RNSStackNavigationState *)currentNavState
+           currentState:(nonnull RNSStackNavigationState *)currentNavState
              withReason:(RNSStackNavigationStateRejectionReason)reason
 {
   [self.reactEventEmitter emitOnNavStateRequestRejected:{.currentNavState = currentNavState,

@@ -54,7 +54,7 @@
 }
 
 - (void)emitRejectedStateUpdate:(RNSStackNavigationStateUpdateRequest *)rejectedRequest
-                   currentState:(nullable RNSStackNavigationState *)currentNavState
+                   currentState:(RNSStackNavigationState *)currentNavState
                      withReason:(RNSStackNavigationStateRejectionReason)reason
                          sender:(RNSStackNavigationController *)sender
 {
