@@ -1,5 +1,6 @@
 #import "RNSSafeAreaProviderComponentView.h"
 #import <React/RCTConversions.h>
+#import <React/UIView+React.h>
 #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
 #import <react/renderer/components/rnscreens/Props.h>
 #import "RNSContainerHelpers.h"
@@ -42,19 +43,11 @@ static CGFloat RNSAdditionalInset(CGFloat customSafeAreaInset, CGFloat safeAreaI
 - (void)didMoveToWindow
 {
   [super didMoveToWindow];
-  if (self.window == nil) {
-    return;
+  if (self.window != nil && _controller.parentViewController == nil) {
+    [RNSContainerHelpers addChildViewController:_controller
+                       toViewControllerManaging:self.reactSuperview
+                              withContainerView:self];
   }
-
-  UIViewController *parentViewController = [RNSContainerHelpers findParentViewControllerCandidateFromView:self];
-  if (parentViewController == nil || _controller.parentViewController == parentViewController) {
-    return;
-  }
-
-  [self detachControllerFromParentViewController];
-  [parentViewController addChildViewController:_controller];
-  [self addSubview:_controller.view];
-  [_controller didMoveToParentViewController:parentViewController];
 }
 
 - (void)detachControllerFromParentViewController
