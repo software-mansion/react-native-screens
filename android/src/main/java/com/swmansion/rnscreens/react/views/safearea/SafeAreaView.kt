@@ -213,14 +213,14 @@ class SafeAreaView(
         return consumedInsets
     }
 
-    private fun updateInsetsIfNeeded() {
+    private fun updateInsetsIfNeeded(): Boolean {
         if (getStateWrapper() == null) {
-            return
+            return false
         }
 
         val geometry = readSafeAreaGeometry()
         if (geometry == lastSafeAreaGeometry && !needsInsetsUpdate) {
-            return
+            return false
         }
         lastSafeAreaGeometry = geometry
 
@@ -237,11 +237,13 @@ class SafeAreaView(
                 if (insetType.containsSystem()) systemInsets else EdgeInsets.ZERO,
             )
 
-        if (insets != shadowStateInsets || needsInsetsUpdate) {
-            needsInsetsUpdate = false
-            shadowStateInsets = insets
-            updateState(insets)
+        if (insets == shadowStateInsets && !needsInsetsUpdate) {
+            return false
         }
+        needsInsetsUpdate = false
+        shadowStateInsets = insets
+        updateState(insets)
+        return true
     }
 
     private fun readSafeAreaGeometry() =
@@ -318,11 +320,21 @@ class SafeAreaView(
     override fun onPreDraw(): Boolean {
         // A view between this one and the provider can move without a change of this view's frame,
         // so the position is read before each draw.
-        updateInsetsIfNeeded()
+        //
+        // The padding can make this view larger, and then a larger part of the inset overlaps it.
+        // The calculation is repeated until the insets do not change, so the steps are not drawn.
+        repeat(MAX_INSETS_UPDATES_PER_DRAW) {
+            if (!updateInsetsIfNeeded()) {
+                return true
+            }
+        }
         return true
     }
 
     companion object {
         const val TAG = "SafeAreaView"
+
+        // For a layout in which the insets never settle. The next draw continues.
+        private const val MAX_INSETS_UPDATES_PER_DRAW = 10
     }
 }
