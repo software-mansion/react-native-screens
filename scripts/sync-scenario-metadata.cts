@@ -79,19 +79,39 @@ const DEVICE_PLATFORMS: Record<ScenarioDevice, 'ios' | 'android'> = {
 
 const PLATFORM_LABELS = { ios: 'iOS', android: 'Android' } as const;
 
-// One OS version format per platform for both `createdOn` and `testOn`, also
-// for iPad and iPhone Duo (no 'iPadOS'). A version is the major ('iOS 26', not
-// 'iOS 26.0'; 'API Level 36'), with a minor ('iOS 26.1', 'API Level 36.1') only
-// when the tested behavior is specific to that release. No patch versions.
+// OS version formats per platform, also for iPad and iPhone Duo (no 'iPadOS').
+// No patch versions. The two lists differ in precision (RFC-1076):
+// - `createdOn`: the exact version the steps were confirmed on, major and minor
+//   as the device reports it ('iOS 26.2', 'iOS 27.0', 'API Level 36.1'). A major
+//   alone ('iOS 26') is accepted too: entries recorded before this rule have
+//   no minor.
+// - `testOn`: only as precise as needed. The major ('iOS 26', not 'iOS 26.0';
+//   'API Level 36'), with a minor ('iOS 26.1') only when a result is known to
+//   differ on that release.
 const OS_VERSION_FORMATS = {
   ios: {
-    pattern: /^iOS [1-9]\d*(\.[1-9]\d*)?$/,
-    format: "'iOS <major>' or 'iOS <major>.<minor>' (e.g. 'iOS 26')",
+    createdOn: {
+      pattern: /^iOS [1-9]\d*(\.(0|[1-9]\d*))?$/,
+      format:
+        "'iOS <major>.<minor>', the exact version the steps were confirmed on (e.g. 'iOS 26.2')",
+    },
+    testOn: {
+      pattern: /^iOS [1-9]\d*(\.[1-9]\d*)?$/,
+      format:
+        "'iOS <major>' (e.g. 'iOS 26'), or 'iOS <major>.<minor>' when a result differs on that release",
+    },
   },
   android: {
-    pattern: /^API Level [1-9]\d*(\.[1-9]\d*)?$/,
-    format:
-      "'API Level <number>' or 'API Level <number>.<minor>' (e.g. 'API Level 36')",
+    createdOn: {
+      pattern: /^API Level [1-9]\d*(\.(0|[1-9]\d*))?$/,
+      format:
+        "'API Level <number>.<minor>', the exact version the steps were confirmed on (e.g. 'API Level 36.1')",
+    },
+    testOn: {
+      pattern: /^API Level [1-9]\d*(\.[1-9]\d*)?$/,
+      format:
+        "'API Level <number>' (e.g. 'API Level 36'), or 'API Level <number>.<minor>' when a result differs on that release",
+    },
   },
 } as const;
 
@@ -241,8 +261,8 @@ function validate(description: ScenarioDescription): string[] {
     if (!platform || !versions) {
       continue;
     }
-    const { pattern, format } = OS_VERSION_FORMATS[platform];
     for (const list of ['createdOn', 'testOn'] as const) {
+      const { pattern, format } = OS_VERSION_FORMATS[platform][list];
       const listVersions: unknown = versions[list];
       if (!Array.isArray(listVersions)) {
         errors.push(`\`osVersions.${device}.${list}\` must be a list`);
@@ -251,7 +271,7 @@ function validate(description: ScenarioDescription): string[] {
       if (listVersions.length === 0) {
         errors.push(
           list === 'createdOn'
-            ? `\`osVersions.${device}.createdOn\` is empty, add the OS versions the steps were confirmed on`
+            ? `\`osVersions.${device}.createdOn\` is empty, add the exact OS versions the steps were confirmed on`
             : `\`osVersions.${device}.testOn\` is empty, add 'latest' and/or the older OS versions whose expected results differ`,
         );
       }
@@ -259,7 +279,7 @@ function validate(description: ScenarioDescription): string[] {
         if (version === LATEST) {
           if (list === 'createdOn') {
             errors.push(
-              `\`osVersions.${device}.createdOn\` has '${LATEST}', record the actual OS version the steps were confirmed on`,
+              `\`osVersions.${device}.createdOn\` has '${LATEST}', record the exact OS version the steps were confirmed on`,
             );
           }
           continue;
@@ -281,8 +301,8 @@ function validate(description: ScenarioDescription): string[] {
 }
 
 // Whether a `createdOn` version covers a `testOn` version: a major by any
-// `createdOn` version of that major ('iOS 26' by 'iOS 26' or 'iOS 26.1'), a
-// '<major>.<minor>' only by that exact version.
+// `createdOn` version of that major ('iOS 26' by 'iOS 26', 'iOS 26.0' or
+// 'iOS 26.2'), a '<major>.<minor>' only by that exact version.
 function coversTestOnVersion(createdOn: string, testOn: string): boolean {
   return createdOn === testOn || createdOn.startsWith(`${testOn}.`);
 }
