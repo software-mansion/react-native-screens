@@ -26,6 +26,7 @@ import com.swmansion.rnscreens.react.containers.tabs.host.TabsHostViewManager
 import com.swmansion.rnscreens.react.containers.tabs.screen.TabsScreenViewManager
 import com.swmansion.rnscreens.react.modals.sheet.contentwrapper.SheetContentWrapperViewManager
 import com.swmansion.rnscreens.react.modals.sheet.host.SheetHostViewManager
+import com.swmansion.rnscreens.react.modals.sheet.sourceview.SheetSourceViewViewManager
 import com.swmansion.rnscreens.react.module.ScreensModule
 import com.swmansion.rnscreens.react.views.safearea.SafeAreaViewManager
 import com.swmansion.rnscreens.react.views.scrollviewmarker.ScrollViewMarkerViewManager
@@ -74,6 +75,7 @@ class RNScreensPackage : BaseReactPackage() {
             StackHeaderSubviewViewManager(),
             SheetHostViewManager(),
             SheetContentWrapperViewManager(),
+            SheetSourceViewViewManager(),
         )
     }
 

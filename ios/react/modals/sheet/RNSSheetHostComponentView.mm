@@ -8,6 +8,8 @@
 #import "RNSSheetHostShadowStateProxy.h"
 #import "RNSSheetProviders.h"
 
+#import "RNSSheetSourceViewRegistry.h"
+
 #import "RNSConversions-Sheet.h"
 #import "RNSDefines.h"
 
@@ -25,7 +27,8 @@ namespace react = facebook::react;
                                          RNSSheetContentWrapperDelegate,
                                          RNSSheetPresentationProvider,
                                          RNSSheetAppearanceProvider,
-                                         RNSSheetBehaviorProvider>
+                                         RNSSheetBehaviorProvider,
+                                         RNSSheetSourceViewRegistryObserver>
 @end
 
 @implementation RNSSheetHostComponentView {
@@ -49,6 +52,7 @@ namespace react = facebook::react;
   BOOL _preventNativeDismiss;
   UIColor *_Nullable _nativeContainerBackgroundColor;
   UIVisualEffect *_Nullable _backgroundEffect;
+  NSString *_Nullable _sourceViewId;
 
   CGFloat _reactContentsHeight;
 }
@@ -68,6 +72,8 @@ namespace react = facebook::react;
 
   _reactEventEmitter = [RNSSheetHostEventEmitter new];
   _shadowStateProxy = [RNSSheetHostShadowStateProxy new];
+
+  [RNSSheetSourceViewRegistry.sharedRegistry addObserver:self];
 }
 
 - (void)resetProps
@@ -93,6 +99,7 @@ namespace react = facebook::react;
   _preventNativeDismiss = NO;
   _nativeContainerBackgroundColor = nil;
   _backgroundEffect = nil;
+  _sourceViewId = nil;
 
   _reactContentsHeight = 0.0;
 }
@@ -122,6 +129,25 @@ namespace react = facebook::react;
 - (nullable UIWindow *)hostWindow
 {
   return self.window;
+}
+
+#pragma mark - RNSSheetAppearanceProvider
+
+- (nullable UIView *)sourceView
+{
+  return _sourceViewId != nil ? [RNSSheetSourceViewRegistry.sharedRegistry sourceViewWithId:_sourceViewId] : nil;
+}
+
+#pragma mark - RNSSheetSourceViewRegistryObserver
+
+- (void)sourceViewRegistryDidChangeSourceViewWithId:(NSString *)sourceViewId
+{
+  if ([sourceViewId isEqualToString:_sourceViewId]) {
+    [_controller setNeedsAppearanceUpdate];
+    // Flushed here, not only at the end of the mounting transaction: a source view also enters or leaves the window
+    // without one, e.g. when a split column hides.
+    [_controller flushPendingUpdates];
+  }
 }
 
 #pragma mark - RNSSheetBehaviorProvider
@@ -356,6 +382,12 @@ namespace react = facebook::react;
   }
 #endif // !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(26_1)
 
+  if (oldComponentProps.sourceViewId != newComponentProps.sourceViewId) {
+    _sourceViewId =
+        newComponentProps.sourceViewId.empty() ? nil : RCTNSStringFromString(newComponentProps.sourceViewId);
+    [_controller setNeedsAppearanceUpdate];
+  }
+
   if (oldComponentProps.initialDetentIndex != newComponentProps.initialDetentIndex) {
     _initialDetentIndex = newComponentProps.initialDetentIndex;
   }
@@ -365,6 +397,8 @@ namespace react = facebook::react;
 
 - (void)invalidate
 {
+  [RNSSheetSourceViewRegistry.sharedRegistry removeObserver:self];
+
   if (_touchHandler != nil) {
     [_touchHandler detachFromView:_controller.contentView];
     _touchHandler = nil;
