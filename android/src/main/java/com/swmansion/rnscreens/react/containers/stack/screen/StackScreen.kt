@@ -217,7 +217,9 @@ internal class StackScreen(
         // Scroll-away padding adds both insets to the bottom padding and moves the content view
         // down by the top inset. A content view that is added later is not moved yet.
         val contentView = scrollView.getChildAt(0) ?: return
-        val isPaddingApplied = scrollView.paddingBottom == top + bottom
+        val isPaddingApplied =
+            scrollView.reactScrollViewScrollState.scrollAwayPaddingTop == top &&
+                scrollView.paddingBottom == top + bottom
         // Without a top inset, the translation can come from the app.
         val isContentViewMoved = top == 0 || contentView.translationY == top.toFloat()
         if (isPaddingApplied && isContentViewMoved) {
