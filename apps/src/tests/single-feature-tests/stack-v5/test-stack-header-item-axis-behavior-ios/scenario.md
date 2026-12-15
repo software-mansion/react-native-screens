@@ -76,7 +76,7 @@ device is unfolded and closed.
 
 ### Unfolding
 
-1. Open the device fully with the screen shown.
+1. Open the device fully.
 
    - [ ] The search icon is in the horizontal bar and the square is in the
          vertical bar.
@@ -109,7 +109,7 @@ device is unfolded and closed.
    - [ ] The square is in the horizontal bar and the search icon is in the
          vertical bar.
 
-2. Close the device with the screen shown.
+2. Close the device.
 
    - [ ] The square is in the horizontal bar and the search icon is in the
          vertical bar, as in Baseline step 1.
