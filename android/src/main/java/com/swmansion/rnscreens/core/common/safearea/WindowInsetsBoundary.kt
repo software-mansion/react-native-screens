@@ -1,10 +1,19 @@
 package com.swmansion.rnscreens.core.common.safearea
 
 /**
- * A view whose edges replace the edges of the window for its descendants: the window insets
- * they get are measured from the edges of this view.
+ * Marks a view that can end outside the window and that adds the part outside the window to the
+ * window inset of its descendants on that edge.
  *
- * Such a view can end outside the window. Then the inset on that edge also covers the part
- * outside the window.
+ * A descendant needs only the part of an inset that overlaps it: the inset minus its distance from
+ * the edge where the inset starts. Usually that is the edge of the window. The increased inset
+ * starts at the edge of this view, so the distance from the window gives too much.
+ *
+ * For example, an expanded inline app bar moves the bottom of the screen content 70 dp below the
+ * window. With a navigation bar of 48 dp, the content gets a bottom inset of 118 dp. A view 40 dp
+ * above the bottom of the content needs 118 - 40 = 78 dp. Measured from the window, it would get
+ * all 118 dp, because it ends 30 dp below the window.
+ *
+ * This view can also end inside the window. Then the distance from the window is the correct one.
+ * Thus a descendant calculates both and uses the smaller result.
  */
 internal interface WindowInsetsBoundary
