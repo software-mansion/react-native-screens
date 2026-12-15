@@ -95,6 +95,8 @@ class SafeAreaView(
 
     override fun onDetachedFromWindow() {
         provider.get()?.removeOnInterfaceInsetsChangeListener(this)
+        provider.clear()
+        providerInterfaceInsets = EdgeInsets.ZERO
         windowInsetsBoundary.clear()
 
         viewTreeObserver.removeOnPreDrawListener(this)
