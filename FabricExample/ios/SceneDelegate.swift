@@ -34,11 +34,22 @@
         factory.devMenuConfiguration = devMenuConfiguration
       #endif
 
-      factory.startReactNative(
-        withModuleName: "FabricExample",
-        in: window,
-        connectionOptions: connectionOptions
-      )
+      // Use the app delegate's launch URL only if the scene has no URL of its own.
+      // The app has no user activities, so skipping `connectionOptions` is safe.
+      let launchURL = AppDelegate.takeLaunchURL()
+      if connectionOptions.urlContexts.isEmpty, let launchURL {
+        factory.startReactNative(
+          withModuleName: "FabricExample",
+          in: window,
+          launchOptions: [UIApplication.LaunchOptionsKey.url: launchURL]
+        )
+      } else {
+        factory.startReactNative(
+          withModuleName: "FabricExample",
+          in: window,
+          connectionOptions: connectionOptions
+        )
+      }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
