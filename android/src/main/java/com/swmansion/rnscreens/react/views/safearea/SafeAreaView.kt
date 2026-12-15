@@ -128,6 +128,9 @@ class SafeAreaView(
     }
 
     override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
+        // The provider can call this before or during a layout, so the position of this view can be
+        // out of date here. The listeners need the insets measured from the edges of this view.
+        // So updateInsetsIfNeeded calculates them before the next draw and notifies the listeners.
         providerInterfaceInsets = newInterfaceInsets
     }
 
