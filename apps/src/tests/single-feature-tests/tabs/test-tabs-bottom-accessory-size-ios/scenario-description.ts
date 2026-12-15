@@ -11,8 +11,8 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['ipad', 'iphone-duo'],
   osVersions: {
-    ipad: { createdOn: ['iOS 27'], testOn: ['latest'] },
-    'iphone-duo': { createdOn: ['iOS 27'], testOn: ['latest'] },
+    ipad: { createdOn: ['iOS 27.0'], testOn: ['latest'] },
+    'iphone-duo': { createdOn: ['iOS 27.1'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'App in full screen, portrait orientation at launch.',

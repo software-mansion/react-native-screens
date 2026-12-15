@@ -7,7 +7,7 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['ipad'],
   osVersions: {
-    ipad: { createdOn: ['iOS 27'], testOn: ['latest'] },
+    ipad: { createdOn: ['iOS 27.2'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'Portrait, full screen.',

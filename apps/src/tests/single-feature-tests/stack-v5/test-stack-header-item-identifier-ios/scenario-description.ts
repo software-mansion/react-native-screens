@@ -10,7 +10,7 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['iphone'],
   osVersions: {
-    iphone: { createdOn: ['iOS 26'], testOn: ['latest'] },
+    iphone: { createdOn: ['iOS 26.0'], testOn: ['latest'] },
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:

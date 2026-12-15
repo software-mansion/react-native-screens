@@ -10,8 +10,8 @@ export const scenarioDescription: ScenarioDescription = {
   osVersions: {
     // The FormSheet is close to the middle of the screen on iOS 26 and near the
     // bottom on iOS 27+ ("iOS 26:" / "iOS 27+:" in the steps).
-    ipad: { createdOn: ['iOS 26'], testOn: ['iOS 26', 'latest'] },
-    iphone: { createdOn: ['iOS 26'], testOn: ['latest'] },
+    ipad: { createdOn: ['iOS 26.1'], testOn: ['iOS 26', 'latest'] },
+    iphone: { createdOn: ['iOS 26.1'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'App in full-screen mode (regular width and regular height size classes). Primary target of the scenario.',

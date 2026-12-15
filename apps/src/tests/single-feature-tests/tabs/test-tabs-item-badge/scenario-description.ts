@@ -12,7 +12,7 @@ export const scenarioDescription: ScenarioDescription = {
     // "iOS 26+" in the steps), so iOS 18 is checked separately next to the
     // newest release.
     iphone: {
-      createdOn: ['iOS 18', 'iOS 26', 'iOS 27'],
+      createdOn: ['iOS 18.6', 'iOS 26.5', 'iOS 27.0'],
       testOn: ['iOS 18', 'latest'],
     },
     'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },

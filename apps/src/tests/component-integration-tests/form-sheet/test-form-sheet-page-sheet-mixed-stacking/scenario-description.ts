@@ -8,11 +8,11 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['android', 'ios'],
   devices: ['iphone', 'ipad', 'android-phone'],
   osVersions: {
-    iphone: { createdOn: ['iOS 26'], testOn: ['latest'] },
+    iphone: { createdOn: ['iOS 26.1'], testOn: ['latest'] },
     // The FormSheet panel is close to the middle of the screen on iOS 26 and
     // near the bottom on iOS 27 (see Note), so iOS 26 is checked next to the
     // newest release.
-    ipad: { createdOn: ['iOS 26'], testOn: ['iOS 26', 'latest'] },
+    ipad: { createdOn: ['iOS 26.1'], testOn: ['iOS 26', 'latest'] },
     'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
   },
   deviceSetup: {

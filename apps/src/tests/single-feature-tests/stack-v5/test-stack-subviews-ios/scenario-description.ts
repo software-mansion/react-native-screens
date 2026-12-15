@@ -9,8 +9,8 @@ export const scenarioDescription: ScenarioDescription = {
   osVersions: {
     // Some expected results differ on iOS 18 ("on iOS 18" / "on iOS 26+"
     // checkboxes), so iOS 18 is checked next to the newest release.
-    iphone: { createdOn: ['iOS 26'], testOn: ['iOS 18', 'latest'] },
-    ipad: { createdOn: ['iOS 26'], testOn: ['latest'] },
+    iphone: { createdOn: ['iOS 26.4'], testOn: ['iOS 18', 'latest'] },
+    ipad: { createdOn: ['iOS 26.4'], testOn: ['latest'] },
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
