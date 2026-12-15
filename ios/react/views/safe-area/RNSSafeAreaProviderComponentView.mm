@@ -33,7 +33,6 @@ static CGFloat RNSAdditionalInset(CGFloat customSafeAreaInset, CGFloat safeAreaI
     _controller = [[RNSSafeAreaProviderController alloc] init];
     _controller.delegate = self;
     _controller.view.frame = self.bounds;
-    [self addSubview:_controller.view];
   }
   return self;
 }
@@ -54,6 +53,7 @@ static CGFloat RNSAdditionalInset(CGFloat customSafeAreaInset, CGFloat safeAreaI
 
   [self detachControllerFromParentViewController];
   [parentViewController addChildViewController:_controller];
+  [self addSubview:_controller.view];
   [_controller didMoveToParentViewController:parentViewController];
 }
 
@@ -64,6 +64,7 @@ static CGFloat RNSAdditionalInset(CGFloat customSafeAreaInset, CGFloat safeAreaI
   }
 
   [_controller willMoveToParentViewController:nil];
+  [_controller.view removeFromSuperview];
   [_controller removeFromParentViewController];
 }
 
