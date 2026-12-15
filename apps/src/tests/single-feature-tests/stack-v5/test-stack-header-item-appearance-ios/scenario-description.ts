@@ -10,7 +10,10 @@ export const scenarioDescription: ScenarioDescription = {
   osVersions: {
     // Expected results differ between iOS 18, iOS 26 and iOS 27, so the older
     // versions are checked next to the newest release.
-    iphone: { createdOn: ['iOS 26'], testOn: ['iOS 18', 'iOS 26', 'latest'] },
+    iphone: {
+      createdOn: ['iOS 18', 'iOS 26', 'iOS 27'],
+      testOn: ['iOS 18', 'iOS 26', 'latest'],
+    },
   },
   deviceSetup: {
     iphone: 'A Pro Max model.',

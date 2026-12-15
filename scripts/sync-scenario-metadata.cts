@@ -148,7 +148,6 @@ const SCENARIOS_WITHOUT_SCENARIO_MD = new Set([
 // entries.
 const SCENARIOS_WITH_UNCOVERED_TEST_ON = new Set<string>([
   'single-feature-tests/stack-v5/test-stack-back-button-ios',
-  'single-feature-tests/stack-v5/test-stack-header-item-appearance-ios',
   'single-feature-tests/stack-v5/test-stack-subviews-ios',
 ]);
 
