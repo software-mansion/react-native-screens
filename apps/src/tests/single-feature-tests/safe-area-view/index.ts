@@ -7,6 +7,7 @@ import TestSavNested from './test-sav-nested';
 import TestSavLateMountAndroid from './test-sav-late-mount-android';
 import TestSavOnInsetsChange from './test-sav-on-insets-change';
 import TestSavPosition from './test-sav-position';
+import TestSavProviderAdditionalInsets from './test-sav-provider-additional-insets';
 import TestSavProviderId from './test-sav-provider-id';
 import TestSavProviderIdOverflow from './test-sav-provider-id-overflow';
 import TestSavProviderIdScroll from './test-sav-provider-id-scroll';
@@ -21,6 +22,7 @@ export { default as TestSavNested } from './test-sav-nested';
 export { default as TestSavLateMountAndroid } from './test-sav-late-mount-android';
 export { default as TestSavOnInsetsChange } from './test-sav-on-insets-change';
 export { default as TestSavPosition } from './test-sav-position';
+export { default as TestSavProviderAdditionalInsets } from './test-sav-provider-additional-insets';
 export { default as TestSavProviderId } from './test-sav-provider-id';
 export { default as TestSavProviderIdOverflow } from './test-sav-provider-id-overflow';
 export { default as TestSavProviderIdScroll } from './test-sav-provider-id-scroll';
@@ -34,6 +36,7 @@ const scenarios = {
   TestSavLateMountAndroid,
   TestSavOnInsetsChange,
   TestSavPosition,
+  TestSavProviderAdditionalInsets,
   TestSavProviderId,
   TestSavProviderIdOverflow,
   TestSavProviderIdScroll,
