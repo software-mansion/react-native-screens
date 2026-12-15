@@ -14,7 +14,7 @@ function findScenario(key: string): Scenario | undefined {
 }
 
 function findIssueTest(name: string): React.ComponentType | undefined {
-  // `Object.keys` skips the non-enumerable `__esModule` marker of the module object.
+  // `Object.keys` skips the non-enumerable `__esModule`.
   return Object.keys(Tests.Issue).includes(name)
     ? (Tests.Issue[name as keyof typeof Tests.Issue] as React.ComponentType)
     : undefined;
@@ -25,10 +25,7 @@ export type DeepLinkResolution =
   | { type: 'examples-list' }
   | { type: 'error'; message: string };
 
-/**
- * Maps a FabricExample deep link to what the app shows. The link format is
- * described in guides/DEEP_LINKS.md.
- */
+/** Maps a deep link to what the app shows, see guides/DEEP_LINKS.md. */
 export function resolveDeepLink(
   url: string | null | undefined,
 ): DeepLinkResolution {

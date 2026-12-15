@@ -5,8 +5,7 @@ const EXAMPLES_HEADER_ID = 'root-screen-examples-header';
 const ERROR_ID = 'deep-link-error';
 const ERROR_MESSAGE_ID = 'deep-link-error-message';
 
-// A cross-platform scenario and issue test, each with a testID on its first screen
-// that no other test screen uses.
+// Cross-platform tests whose first screen has a unique testID.
 const SCENARIO_URL = 'fabricexample://scenario/test-tabs-lifecycle-events';
 const SCENARIO_CONTENT_ID = 'tabContent-TabA';
 const ISSUE_URL = 'fabricexample://issue/Test432';
@@ -23,8 +22,7 @@ describe('Deep links', () => {
     await expect(element(by.id(ISSUE_CONTENT_ID))).toBeVisible();
   });
 
-  // iOS gives `fabricexample://` to the app as `fabricexample:///`. Detox gives
-  // the launch link unchanged, so the test uses the form that iOS sends.
+  // iOS sends `fabricexample://` as `fabricexample:///`, Detox does not.
   it('should open the examples list from the root link', async () => {
     await device.launchApp({ newInstance: true, url: 'fabricexample:///' });
     await expect(element(by.id(EXAMPLES_HEADER_ID))).toBeVisible();
@@ -72,8 +70,7 @@ describeIfIOS('Deep links: link as the -deepLink launch argument', () => {
   });
 });
 
-// On iOS, Detox sends `device.openURL` to the app delegate. This app takes
-// links in the scene delegate, so the link does not get to the app.
+// On iOS, Detox sends `device.openURL` to the app delegate, which ignores it.
 describeIfAndroid('Deep links: link opened while the app runs', () => {
   beforeAll(async () => {
     await device.launchApp({ newInstance: true });

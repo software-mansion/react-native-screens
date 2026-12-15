@@ -9,8 +9,7 @@ type LinkState =
   | { status: 'pending' }
   | { status: 'resolved'; resolution: DeepLinkResolution; id: number };
 
-// Renders the linked screen as the app root, not on a stack: the split
-// scenarios work only as the root. See guides/DEEP_LINKS.md.
+// The app root, not a stack screen, so the split scenarios work.
 function DeepLinkScreen({
   component: Component,
 }: {
@@ -43,9 +42,8 @@ function DeepLinkError({ message }: { message: string }) {
 }
 
 /**
- * Renders the screen a `fabricexample://` deep link points to, or `fallback`
- * (the examples list). See guides/DEEP_LINKS.md for the link format and
- * behaviour.
+ * Renders the screen of a `fabricexample://` link, or `fallback` without a link.
+ * See guides/DEEP_LINKS.md.
  */
 export function DeepLinkRoot({
   fallback: Fallback,
@@ -54,8 +52,7 @@ export function DeepLinkRoot({
 }) {
   const [state, setState] = useState<LinkState>({ status: 'pending' });
 
-  // Each link gets a new id. The linked screen and the examples list use it as
-  // their key, so every link remounts them.
+  // A new key for each link, so every link remounts the screen.
   const nextId = useRef(0);
 
   useEffect(() => {
@@ -70,8 +67,7 @@ export function DeepLinkRoot({
       }
     };
 
-    // A link received while the launch URL is still being read is the newer one;
-    // the launch URL must not replace it.
+    // A link that comes before `getInitialURL` resolves is newer, so it wins.
     let hasReceivedLink = false;
     const openInitial = (url: string | null | undefined) => {
       if (!hasReceivedLink) {
@@ -93,8 +89,7 @@ export function DeepLinkRoot({
     };
   }, []);
 
-  // Render nothing until the launch URL is known, so a test launched with a link
-  // never sees (or taps into) the examples list first.
+  // Render nothing until the launch URL is known, so the list never shows first.
   if (state.status === 'pending') {
     return null;
   }

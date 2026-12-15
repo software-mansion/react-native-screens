@@ -17,8 +17,7 @@ featureFlags.stable.debugLogging = true;
 // uncaught errors still open the full-screen LogBox.
 LogBox.ignoreAllLogs();
 
-// Opens the screen a `fabricexample://` link points to, see
-// guides/DEEP_LINKS.md.
+// Opens the screen of a `fabricexample://` link, see guides/DEEP_LINKS.md.
 export default function FabricExampleApp() {
   return <DeepLinkRoot fallback={App} />;
 }

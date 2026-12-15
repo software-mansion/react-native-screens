@@ -3,8 +3,7 @@ import { enableFreeze } from 'react-native-screens';
 
 import Example from './Example';
 
-// In FabricExample, a deep link opens a single test screen without editing
-// this file, see guides/DEEP_LINKS.md.
+// In FabricExample, a deep link can open a test screen, see guides/DEEP_LINKS.md.
 //
 // import { TestTabsSimpleNav as Example } from './src/tests/single-feature-tests';
 // import { TestTabsInStackStableEnterTransition as Example } from './src/tests/component-integration-tests';
