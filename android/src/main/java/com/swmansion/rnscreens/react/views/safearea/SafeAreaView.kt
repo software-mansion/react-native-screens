@@ -155,35 +155,18 @@ class SafeAreaView(
                 insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()),
             )
 
-        var shouldConsumeDisplayCutout = false
+        val consumedSystemBarsInsets =
+            getConsumedInsetsFromSelectedEdges(insets.getInsets(WindowInsetsCompat.Type.systemBars()))
+        val consumedDisplayCutoutInsets =
+            getConsumedInsetsFromSelectedEdges(insets.getInsets(WindowInsetsCompat.Type.displayCutout()))
+        val shouldConsumeDisplayCutout = consumedDisplayCutoutInsets == Insets.NONE
+
         var consumedInsets =
             WindowInsetsCompat
                 .Builder(insets)
-                .apply {
-                    val consumedSystemBarsInsets =
-                        getConsumedInsetsFromSelectedEdges(
-                            insets.getInsets(
-                                WindowInsetsCompat.Type.systemBars(),
-                            ),
-                        )
-
-                    val consumedDisplayCutoutInsets =
-                        getConsumedInsetsFromSelectedEdges(
-                            insets.getInsets(
-                                WindowInsetsCompat.Type.displayCutout(),
-                            ),
-                        )
-                    shouldConsumeDisplayCutout = consumedDisplayCutoutInsets == Insets.NONE
-
-                    setInsets(
-                        WindowInsetsCompat.Type.systemBars(),
-                        consumedSystemBarsInsets,
-                    )
-                    setInsets(
-                        WindowInsetsCompat.Type.displayCutout(),
-                        consumedDisplayCutoutInsets,
-                    )
-                }.build()
+                .setInsets(WindowInsetsCompat.Type.systemBars(), consumedSystemBarsInsets)
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), consumedDisplayCutoutInsets)
+                .build()
 
         // On Android versions prior to R, setInsets(WindowInsetsCompat.Type.displayCutout(), ...)
         // does not work. We need to use previous API.
