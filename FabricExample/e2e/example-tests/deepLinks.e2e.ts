@@ -85,4 +85,11 @@ describeIfAndroid('Deep links: link opened while the app runs', () => {
     await expect(element(by.id(ISSUE_CONTENT_ID))).toBeVisible();
     await expect(element(by.id(EXAMPLES_HEADER_ID))).not.toExist();
   });
+
+  it('should replace the linked screen with the examples list on the root link', async () => {
+    await expect(element(by.id(ISSUE_CONTENT_ID))).toBeVisible();
+    await device.openURL({ url: 'fabricexample://' });
+    await expect(element(by.id(EXAMPLES_HEADER_ID))).toBeVisible();
+    await expect(element(by.id(ISSUE_CONTENT_ID))).not.toExist();
+  });
 });
