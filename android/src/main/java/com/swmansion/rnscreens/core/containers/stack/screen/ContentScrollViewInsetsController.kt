@@ -41,8 +41,12 @@ internal class ContentScrollViewInsetsController(
             return null
         }
 
-        // A scroll view in a nested stack has its insets from the wrapper of its own screen.
-        return item.findContentScrollView()?.takeIf { it.findAncestorStackScreenWrapper() === wrapper }
+        val scrollView = item.findContentScrollView() ?: return null
+
+        // The scroll view can be in a stack nested in this screen. Then the wrapper of the nested
+        // screen sets its insets.
+        val nearestWrapper = scrollView.findAncestorStackScreenWrapper()
+        return scrollView.takeIf { nearestWrapper === wrapper }
     }
 
     /**
