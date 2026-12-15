@@ -58,6 +58,7 @@ namespace react = facebook::react;
   _respondsToOnPress = NO;
   _hidesSharedBackground = NO;
   _visibilityPriority = RNSHeaderItemVisibilityPriorityStandard;
+  _axisBehavior = RNSHeaderItemAxisBehaviorAutomatic;
   _paddingRemoved = NO;
 }
 
@@ -308,6 +309,17 @@ RNS_IGNORE_SUPER_CALL_END
       needsUpdate = YES;
     }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
+  }
+
+  if (oldItemProps.axisBehavior != newItemProps.axisBehavior) {
+    _axisBehavior = rnscreens::conversion::RNSHeaderItemAxisBehaviorFromReactRNSStackHeaderItemIOSAxisBehavior(
+        newItemProps.axisBehavior);
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+    // The item is invalidated only on iOS 27.1+, where the axis behavior is actually applied.
+    if (@available(iOS 27.1, *)) {
+      needsUpdate = YES;
+    }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
   }
 
   if (oldItemProps.paddingRemoved != newItemProps.paddingRemoved) {

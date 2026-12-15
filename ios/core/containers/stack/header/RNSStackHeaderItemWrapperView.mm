@@ -53,16 +53,18 @@
   }
 }
 
+/**
+ Returns the navigation bar of the navigation controller that shows this item. The item is not always inside that bar:
+ on iPhone Duo it can be shown in the vertical bar instead, so the bar can't be found by looking at superviews.
+ */
 - (nullable UINavigationBar *)findNavigationBar
 {
-  UIView *current = self.superview;
-  while (current != nil) {
-    if ([current isKindOfClass:UINavigationBar.class]) {
-      return (UINavigationBar *)current;
-    }
-    current = current.superview;
+  // Go up through superviews; after the navigation controller's root view comes the navigation controller itself.
+  UIResponder *responder = self.nextResponder;
+  while (responder != nil && ![responder isKindOfClass:UINavigationController.class]) {
+    responder = responder.nextResponder;
   }
-  return nil;
+  return ((UINavigationController *)responder).navigationBar;
 }
 
 @end
