@@ -49,7 +49,7 @@ smoke test.
   dark blue.
 - iOS 26: The `systemItem 'search'` tab bar item is detached from the other items
   and has no label.
-- iOS 27: The `systemItem 'search'` tab bar item is not detached; it keeps its
+- iOS 27+: The `systemItem 'search'` tab bar item is not detached; it keeps its
   position and shows its label like any other item.
 - iOS 18 KI: SystemItem icon is not overridden for the compactInline
   (landscape orientation on iPhone Pro) tab bar appearance.

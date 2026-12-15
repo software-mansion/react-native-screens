@@ -25,7 +25,7 @@ Verify the `preferredCornerRadius` property of the `FormSheet` component with de
 
 ## Note
 
-- **iOS 18:** the radius affects the **top** corners of the sheet. **iOS 26:** the radius affects **all** corners.
+- **iOS 18:** the radius affects the **top** corners of the sheet. **iOS 26+:** the radius affects **all** corners.
 - **iPad:** the sheet is presented as a floating panel, so the radius affects **all four** corners.
 - **Android:** rounded-corner clipping is applied only on API level 33+; the radius affects the **top** corners. Known limitation: updating the radius while the sheet is fully expanded to the top of the screen (1.0) makes the corners flat, change the radius at the 0.6 detent.
 
