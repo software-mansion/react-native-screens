@@ -213,12 +213,14 @@ internal class StackScreen(
             return
         }
 
+        // Called before each draw, so it returns early when the insets are already applied.
         // Scroll-away padding adds both insets to the bottom padding and moves the content view
-        // down by the top inset. It does not move a content view that is added later, so the
-        // applied insets are read from the views.
+        // down by the top inset. A content view that is added later is not moved yet.
         val contentView = scrollView.getChildAt(0) ?: return
+        val isPaddingApplied = scrollView.paddingBottom == top + bottom
+        // Without a top inset, the translation can come from the app.
         val isContentViewMoved = top == 0 || contentView.translationY == top.toFloat()
-        if (scrollView.paddingBottom == top + bottom && isContentViewMoved) {
+        if (isPaddingApplied && isContentViewMoved) {
             return
         }
 
