@@ -40,6 +40,17 @@ class SafeAreaProviderView(
 
     private var dispatchedSystemInsets = EdgeInsets.ZERO
 
+    private var additionalInsets = AdditionalSafeAreaInsets.ZERO
+    private var additionalInsetsMode = AdditionalSafeAreaInsetsMode.ADDITIVE
+
+    internal fun setAdditionalSafeAreaInsets(insets: AdditionalSafeAreaInsets) {
+        additionalInsets = insets
+    }
+
+    internal fun setAdditionalSafeAreaInsetsMode(mode: AdditionalSafeAreaInsetsMode) {
+        additionalInsetsMode = mode
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         viewTreeObserver.addOnPreDrawListener(this)

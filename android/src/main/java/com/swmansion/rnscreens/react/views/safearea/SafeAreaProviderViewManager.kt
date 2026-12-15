@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.react.views.safearea
 
+import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.ViewGroupManager
@@ -25,6 +26,20 @@ class SafeAreaProviderViewManager :
         value: String?,
     ) {
         view.safeAreaProviderId = value
+    }
+
+    override fun setAdditionalSafeAreaInsets(
+        view: SafeAreaProviderView,
+        value: ReadableMap?,
+    ) {
+        view.setAdditionalSafeAreaInsets(AdditionalSafeAreaInsets.fromProp(value))
+    }
+
+    override fun setAdditionalSafeAreaInsetsMode(
+        view: SafeAreaProviderView,
+        value: ReadableMap?,
+    ) {
+        view.setAdditionalSafeAreaInsetsMode(AdditionalSafeAreaInsetsMode.fromProp(value))
     }
 
     companion object {
