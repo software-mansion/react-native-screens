@@ -49,32 +49,28 @@ internal class ContentScrollViewInsetsController(
         return scrollView.takeIf { nearestWrapper === wrapper }
     }
 
-    /**
-     * An inline collapsing app bar collapses before the scroll view reaches its end. Thus the
-     * bottom insets are measured from the bottom edge of [wrapper], also while it ends below the
-     * window.
-     */
     private fun resolveInsetsOverlapping(
         scrollView: View,
         wrapper: StackScreenWrapper,
     ): EdgeInsets {
-        val interfaceInsets =
-            wrapper.getInterfaceInsets().let { it.copy(bottom = it.bottom - wrapper.heightBelowCoordinatorLayout()) }
+        val positionInWrapper = scrollView.positionIn(wrapper) ?: return EdgeInsets.ZERO
+        val positionInRoot = scrollView.positionIn(wrapper.rootView) ?: return EdgeInsets.ZERO
+
+        // An inline app bar collapses before the scroll view reaches its end, and the scroll view
+        // moves up by this height. Thus the bottom insets are calculated for that position.
+        val collapseHeight = wrapper.heightBelowCoordinatorLayout()
+
+        val interfaceInsets = wrapper.getInterfaceInsets().let { it.copy(bottom = it.bottom - collapseHeight) }
         val systemInsets =
             ViewCompat
                 .getRootWindowInsets(wrapper)
                 ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                 ?.let { EdgeInsets.fromInsets(it) } ?: EdgeInsets.ZERO
-
-        val positionInWrapper = scrollView.positionIn(wrapper)
-        val positionInRoot = scrollView.positionIn(wrapper.rootView)
+        val positionInWindow = positionInRoot.copy(fromBottom = positionInRoot.fromBottom + collapseHeight)
 
         return EdgeInsets.max(
-            positionInWrapper?.let { interfaceInsets.overlapping(it) } ?: interfaceInsets,
-            EdgeInsets.min(
-                positionInRoot?.let { systemInsets.overlapping(it) } ?: systemInsets,
-                positionInWrapper?.let { systemInsets.overlapping(it) } ?: systemInsets,
-            ),
+            interfaceInsets.overlapping(positionInWrapper),
+            systemInsets.overlapping(positionInWindow),
         )
     }
 
