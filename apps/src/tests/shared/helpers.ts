@@ -6,21 +6,25 @@ export type ScenarioDevice =
   | 'android-tablet';
 
 /**
- * OS versions of one device. Both lists use the same format, for every device:
- * `'iOS <major>'` (also iPad and iPhone Duo, not `'iPadOS'`) or
- * `'API Level <n>'`. Add the minor (`'iOS 26.1'`, `'API Level 36.1'`) only
- * when the tested behavior is specific to that release. No patch versions.
+ * OS versions of one device, written as `'iOS <version>'` (also iPad and
+ * iPhone Duo, not `'iPadOS'`) or `'API Level <version>'`. No patch versions.
+ * The two lists differ in precision.
  */
 export interface ScenarioOsVersions {
   /**
-   * OS versions the steps and expected results were confirmed on. Add a
-   * version when you confirm the scenario on it; existing versions are never
-   * bumped or removed. `'latest'` is not allowed here.
+   * OS versions the steps and expected results were confirmed on. Use the
+   * exact version, major and minor as the device or simulator reports it
+   * (`'iOS 26.2'`, `'API Level 36.1'`). Existing entries with only a major
+   * (`'iOS 26'`) stay as they are. Add a version when you confirm the scenario
+   * on it; existing versions are never bumped or removed. `'latest'` is not
+   * allowed here.
    */
   createdOn: string[];
   /**
-   * OS versions a tester must run the scenario on. `'latest'` is the newest
-   * OS release at the time the scenario is run. Pick one of:
+   * OS versions a tester must run the scenario on, only as precise as needed:
+   * `'latest'` (the newest OS release at the time the scenario is run) or the
+   * major (`'iOS 18'`, not `'iOS 18.0'`); a minor (`'iOS 26.1'`) only when a
+   * result is known to differ on that release. Pick one of:
    * - behaves the same on newer releases: `['latest']`,
    * - behaves differently on an older release (the steps expect a different
    *   result there): `['iOS 18', 'latest']`,
@@ -29,7 +33,7 @@ export interface ScenarioOsVersions {
    *
    * Every version other than `'latest'` must be covered by `createdOn`: a
    * major by any `createdOn` version of that major (`'iOS 26'` or
-   * `'iOS 26.1'`), a `<major>.<minor>` by that exact version. A version from a
+   * `'iOS 26.2'`), a `<major>.<minor>` by that exact version. A version from a
    * step shared by several iOS devices goes into the `testOn` of each of them.
    * A minimum version the feature needs is not written separately.
    */
@@ -85,9 +89,9 @@ export interface ScenarioDescription {
    * osVersions: {
    *   // iOS 18 renders the full badge value, iOS 26+ truncates it, so iOS 18
    *   // is checked separately next to the newest release.
-   *   iphone: { createdOn: ['iOS 18', 'iOS 26', 'iOS 27'], testOn: ['iOS 18', 'latest'] },
+   *   iphone: { createdOn: ['iOS 18.6', 'iOS 26.2', 'iOS 27.1'], testOn: ['iOS 18', 'latest'] },
    *   // Nothing depends on the API level: only the newest release.
-   *   'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
+   *   'android-phone': { createdOn: ['API Level 36.1'], testOn: ['latest'] },
    * },
    * ```
    */

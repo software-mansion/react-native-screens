@@ -70,12 +70,12 @@ export const scenarioDescription: ScenarioDescription = {
     // iOS 18 renders the full badge value, iOS 26+ truncates it ("iOS 18:" /
     // "iOS 26+:" in the steps), so iOS 18 is checked next to the newest release.
     iphone: {
-      createdOn: ['iOS 18', 'iOS 26', 'iOS 27'],
+      createdOn: ['iOS 18.6', 'iOS 26.2', 'iOS 27.1'],
       testOn: ['iOS 18', 'latest'],
     },
     // The Duo-only steps do not depend on the OS version.
-    'iphone-duo': { createdOn: ['iOS 27'], testOn: ['latest'] },
-    'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
+    'iphone-duo': { createdOn: ['iOS 27.1'], testOn: ['latest'] },
+    'android-phone': { createdOn: ['API Level 36.1'], testOn: ['latest'] },
   },
   deviceSetup: {
     'iphone-duo':
@@ -120,13 +120,18 @@ on iPhone and/or Android phone only.
 
 ### OS versions
 
-Both lists use the same version format, for every device:
+Versions are written as `'iOS <version>'` for every iOS device (including iPad
+and iPhone Duo, not `'iPadOS 26'`) and `'API Level <version>'` for Android. No
+patch versions. The two lists differ in precision:
 
-- iOS (including iPad and iPhone Duo): the major version, `'iOS 26'` (not
-  `'iOS 26.0'` or `'iPadOS 26'`).
-- Android: the API level, `'API Level 36'`.
-- Add the minor (`'iOS 26.1'`, `'API Level 36.1'`) only when the tested
-  behavior is specific to that release. No patch versions.
+- `createdOn`: the exact version, major and minor as the device or simulator
+  reports it (`'iOS 26.2'`, `'API Level 36.1'`). It is the reference point if
+  an earlier minor behaves differently.
+- `testOn`: only as precise as needed. Usually `latest` or the major
+  (`'iOS 26'`, not `'iOS 26.0'`); a minor (`'iOS 26.1'`) only when a result is
+  known to differ on that release.
+
+Existing `createdOn` entries with only a major (`'iOS 26'`) stay as they are.
 
 **`createdOn`** - the versions the steps and expected results were actually
 checked on. Add a version when you confirm the scenario on it. Existing
@@ -136,11 +141,11 @@ versions are never bumped or removed. `latest` is not allowed here.
 the newest stable OS release (not a beta) at the time the scenario is run. It is
 not added by default: decide which of these cases the scenario is:
 
-| Scenario                                                | `createdOn`            | `testOn`               |
-| ------------------------------------------------------- | ---------------------- | ---------------------- |
-| Behaves the same on newer releases.                     | `['iOS 26']`           | `['latest']`           |
-| Behaves differently on an older release (check it too). | `['iOS 18', 'iOS 26']` | `['iOS 18', 'latest']` |
-| The tested behavior exists only on an older release.    | `['iOS 18']`           | `['iOS 18']`           |
+| Scenario                                                | `createdOn`                | `testOn`               |
+| ------------------------------------------------------- | -------------------------- | ---------------------- |
+| Behaves the same on newer releases.                     | `['iOS 26.2']`             | `['latest']`           |
+| Behaves differently on an older release (check it too). | `['iOS 18.6', 'iOS 26.2']` | `['iOS 18', 'latest']` |
+| The tested behavior exists only on an older release.    | `['iOS 18.6']`             | `['iOS 18']`           |
 
 - "Behaves differently" means the steps expect a different result on that
   version (`iOS 18:` / `iOS 26+:` checkbox prefixes and version subsections,
@@ -156,7 +161,7 @@ not added by default: decide which of these cases the scenario is:
   anywhere separately: `testOn` already says which versions to run on.
 - **Every `testOn` version other than `latest` must be covered by
   `createdOn`**: a major by any `createdOn` version of that major (`'iOS 26'`
-  or `'iOS 26.1'`), a `<major>.<minor>` by that exact version. `latest` is not
+  or `'iOS 26.2'`), a `<major>.<minor>` by that exact version. `latest` is not
   checked against `createdOn`.
 
 Release testing runs `latest` on the newest OS release and an older version on
@@ -173,7 +178,8 @@ on `latest` gives a different result:
 2. For a change in the OS, close the old prefix and add a new one: `iOS 26+:`
    becomes `iOS 26:`, and `iOS 27+:` gets the new result. A step without a
    prefix is split into the same two prefixes.
-3. Add the new version to `createdOn`.
+3. Add the exact version you checked the new result on to `createdOn` (e.g.
+   `'iOS 27.1'`).
 4. Add the previous version to `testOn` (`['iOS 26', 'latest']`) if its result
    still has to be checked separately.
 
