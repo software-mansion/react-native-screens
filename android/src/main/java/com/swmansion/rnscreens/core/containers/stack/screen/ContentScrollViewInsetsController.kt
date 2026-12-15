@@ -1,4 +1,4 @@
-package com.swmansion.rnscreens.core.containers.stack.header
+package com.swmansion.rnscreens.core.containers.stack.screen
 
 import android.view.View
 import android.view.ViewGroup
@@ -7,7 +7,6 @@ import androidx.core.view.WindowInsetsCompat
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
-import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import java.lang.ref.WeakReference
 
 /**

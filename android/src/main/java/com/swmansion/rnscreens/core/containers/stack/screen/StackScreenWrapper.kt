@@ -1,4 +1,4 @@
-package com.swmansion.rnscreens.core.containers.stack.header
+package com.swmansion.rnscreens.core.containers.stack.screen
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -12,6 +12,7 @@ import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
+import com.swmansion.rnscreens.core.containers.stack.header.StackHeaderCoordinatorLayout
 import java.lang.ref.WeakReference
 import kotlin.math.max
 
