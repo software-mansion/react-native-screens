@@ -113,8 +113,7 @@ export interface FormSheetPropsIOS {
    * It takes effect only while the sheet is narrower than the presenting
    * view: on iPad, on an unfolded iPhone Duo, or on iPhone in a compact-height
    * environment when `prefersEdgeAttachedInCompactHeight` and
-   * `widthFollowsPreferredContentSizeWhenEdgeAttached` are `true`. It can be
-   * changed while the sheet is presented.
+   * `widthFollowsPreferredContentSizeWhenEdgeAttached` are `true`.
    *
    * @defaultValue `'automatic'`
    * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/preferredplacement | UISheetPresentationController.preferredPlacement}

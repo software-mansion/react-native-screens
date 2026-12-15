@@ -46,7 +46,6 @@ namespace react = facebook::react;
   BOOL _prefersEdgeAttachedInCompactHeight;
   CGSize _preferredContentSize;
   BOOL _widthFollowsPreferredContentSizeWhenEdgeAttached;
-  NSInteger _preferredPlacement;
   BOOL _preventNativeDismiss;
   UIColor *_Nullable _nativeContainerBackgroundColor;
   UIVisualEffect *_Nullable _backgroundEffect;
@@ -86,7 +85,11 @@ namespace react = facebook::react;
   _prefersEdgeAttachedInCompactHeight = NO;
   _preferredContentSize = CGSizeZero;
   _widthFollowsPreferredContentSizeWhenEdgeAttached = NO;
-  _preferredPlacement = 0; // UISheetPresentationControllerPlacementAutomatic
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
+  if (@available(iOS 27.0, *)) {
+    _preferredPlacement = UISheetPresentationControllerPlacementAutomatic;
+  }
+#endif // Check for iOS >= 27 && !TARGET_OS_VISION && !TARGET_OS_TV
   _preventNativeDismiss = NO;
   _nativeContainerBackgroundColor = nil;
   _backgroundEffect = nil;

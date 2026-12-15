@@ -1,6 +1,7 @@
 #pragma once
 
 #import <UIKit/UIKit.h>
+#import "RNSDefines.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -37,7 +38,9 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (CGSize)preferredContentSize;
 - (BOOL)widthFollowsPreferredContentSizeWhenEdgeAttached;
-- (NSInteger)preferredPlacement;
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
+- (UISheetPresentationControllerPlacement)preferredPlacement API_AVAILABLE(ios(27.0));
+#endif // Check for iOS >= 27 && !TARGET_OS_VISION && !TARGET_OS_TV
 - (BOOL)preventNativeDismiss;
 /**
  * Height of the sheet's content, used by the `kRNSSheetFitToContents` detent. A value of 0 or less means the

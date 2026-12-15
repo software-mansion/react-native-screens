@@ -12,7 +12,7 @@
 | Device     | Test on  | Setup                                                                                         |
 | ---------- | -------- | --------------------------------------------------------------------------------------------- |
 | iPhone     | iOS 27.3 | Rotation not locked.                                                                          |
-| iPhone Duo | iOS 27.3 | Starts closed.                                                                                |
+| iPhone Duo | iOS 27.3 | Fully open.                                                                                   |
 | iPad       | iOS 27.3 | App in full-screen mode (regular width and regular height size classes). Rotation not locked. |
 
 <!-- scenario-metadata:end -->
@@ -23,10 +23,6 @@ Verify the `ios.preferredPlacement` prop of `FormSheet` and `PageSheet`. A
 sheet narrower than the screen sits at the left edge for `leading`, in the
 middle for `center` and at the right edge for `trailing`, whether the value is
 set before opening or while the sheet is open.
-
-## E2E test
-
-TBD
 
 ## Note
 
@@ -67,8 +63,8 @@ TBD
 
 ### PageSheet
 
-1. Tap "Dismiss", tap "automatic", rotate the iPad to landscape, tap
-   "leading", then tap "Open PageSheet".
+1. Tap "Dismiss", rotate the iPad to landscape, tap "leading", then tap "Open
+   PageSheet".
 
    - [ ] A sheet titled "PageSheet: leading" opens at the left edge of the screen.
 
@@ -76,9 +72,10 @@ TBD
 
    - [ ] The sheet moves to the right edge of the screen.
 
-3. Tap "Dismiss", tap "automatic", then rotate the iPad to portrait.
+3. Rotate the iPad to portrait.
 
-   - [ ] The screen shows "Placement: automatic".
+   - [ ] iPad Pro 11-inch: the sheet spans the full width of the screen.
+   - [ ] iPad Pro 13-inch: the sheet stays at the right edge of the screen.
 
 ## Steps - iPhone
 
@@ -93,10 +90,10 @@ TBD
 
 ### Landscape
 
-1. Tap "Dismiss", rotate the iPhone to landscape, then tap "Open FormSheet".
+1. Rotate the iPhone to landscape.
 
-   - [ ] A narrow sheet attached to the bottom edge opens at the left edge of
-         the screen, titled "FormSheet: leading".
+   - [ ] The sheet narrows, stays attached to the bottom edge and moves to the
+         left edge of the screen; the title reads "FormSheet: leading".
 
 2. In the sheet, tap "automatic".
 
@@ -106,16 +103,16 @@ TBD
 
    - [ ] The sheet moves to the right edge of the screen.
 
-4. Tap "Dismiss", tap "automatic", then rotate the iPhone to portrait.
+4. Rotate the iPhone to portrait.
 
-   - [ ] The screen shows "Placement: automatic".
+   - [ ] The sheet spans the full width of the screen.
 
 ## Steps - iPhone Duo
 
 ### Unfolded
 
-1. Open the device fully, launch the app, navigate to the **Preferred
-   Placement (iOS)** screen, tap "trailing", then tap "Open FormSheet".
+1. Launch the app, navigate to the **Preferred Placement (iOS)** screen, tap
+   "trailing", then tap "Open FormSheet".
 
    - [ ] A small panel titled "FormSheet: trailing" opens at the right edge of
          the screen.
@@ -141,6 +138,6 @@ TBD
 
    - [ ] The sheet moves to the right edge of the screen.
 
-7. Tap "Dismiss", tap "automatic", then close the device.
+7. Tap "Dismiss", then tap "automatic".
 
    - [ ] The screen shows "Placement: automatic".

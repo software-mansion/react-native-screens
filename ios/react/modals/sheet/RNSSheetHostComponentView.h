@@ -1,5 +1,6 @@
 #pragma once
 
+#import "RNSDefines.h"
 #import "RNSReactBaseView.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -23,7 +24,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) BOOL prefersEdgeAttachedInCompactHeight;
 @property (nonatomic, readonly) CGSize preferredContentSize;
 @property (nonatomic, readonly) BOOL widthFollowsPreferredContentSizeWhenEdgeAttached;
-@property (nonatomic, readonly) NSInteger preferredPlacement;
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
+@property (nonatomic, readonly) UISheetPresentationControllerPlacement preferredPlacement API_AVAILABLE(ios(27.0));
+#endif // Check for iOS >= 27 && !TARGET_OS_VISION && !TARGET_OS_TV
 @property (nonatomic, readonly) BOOL preventNativeDismiss;
 @property (nonatomic, readonly, nullable) UIColor *nativeContainerBackgroundColor;
 @property (nonatomic, readonly, nullable) UIVisualEffect *backgroundEffect;

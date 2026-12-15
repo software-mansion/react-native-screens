@@ -14,7 +14,7 @@ export const scenarioDescription: ScenarioDescription = {
   },
   deviceSetup: {
     iphone: 'Rotation not locked.',
-    'iphone-duo': 'Starts closed.',
+    'iphone-duo': 'Fully open.',
     ipad: 'App in full-screen mode (regular width and regular height size classes). Rotation not locked.',
   },
   e2eCoverage: 'tbd',
