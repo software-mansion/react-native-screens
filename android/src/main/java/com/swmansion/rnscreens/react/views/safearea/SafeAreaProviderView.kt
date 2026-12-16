@@ -13,6 +13,7 @@ import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProviderIdentifying
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.findWindowInsetsBoundary
+import com.swmansion.rnscreens.core.common.safearea.isConnectedToRootView
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.utils.dpToPx
@@ -104,6 +105,10 @@ class SafeAreaProviderView(
     // This view can move in the ancestor provider without a change of its frame, so the insets
     // are calculated before each draw.
     override fun onPreDraw(): Boolean {
+        if (!isConnectedToRootView()) {
+            return true
+        }
+
         val newInterfaceInsets = resolveInterfaceInsets()
         if (newInterfaceInsets != interfaceInsets) {
             interfaceInsets = newInterfaceInsets

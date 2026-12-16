@@ -36,6 +36,15 @@ internal fun View.positionIn(ancestor: View): PositionInAncestor? {
 }
 
 /**
+ * Whether the root view is an ancestor of this view.
+ *
+ * While a screen closes or gets covered, its view is in an overlay that is not connected to the
+ * root view. A view in that overlay has no position in the window, and the providers above the
+ * screen are not its ancestors.
+ */
+internal fun View.isConnectedToRootView(): Boolean = positionIn(rootView) != null
+
+/**
  * The part of these insets that overlaps a view, on each edge.
  *
  * @receiver insets measured from the edges of an ancestor of the view

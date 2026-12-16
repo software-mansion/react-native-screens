@@ -12,6 +12,7 @@ import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListe
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.isConnectedToRootView
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.containers.stack.header.StackHeaderCoordinatorLayout
@@ -94,6 +95,10 @@ internal class StackScreenWrapper(
     // The app bar and the position of the stack in the ancestor provider can change without
     // a change of this view's frame, so the insets are calculated before each draw.
     override fun onPreDraw(): Boolean {
+        if (!isConnectedToRootView()) {
+            return true
+        }
+
         val newInterfaceInsets = resolveInterfaceInsets()
         if (newInterfaceInsets != interfaceInsets) {
             interfaceInsets = newInterfaceInsets

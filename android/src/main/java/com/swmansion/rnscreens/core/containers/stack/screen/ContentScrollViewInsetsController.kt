@@ -23,9 +23,8 @@ internal class ContentScrollViewInsetsController(
     internal fun update(wrapper: StackScreenWrapper) {
         val scrollView = findScrollViewToInset(wrapper)
 
-        val previousScrollView = scrollViewWithInsets.get()
-        if (previousScrollView !== scrollView) {
-            previousScrollView?.let { item.setContentScrollViewInsets(it, 0, 0) }
+        if (scrollViewWithInsets.get() !== scrollView) {
+            reset()
             scrollViewWithInsets = WeakReference(scrollView)
         }
         if (scrollView == null) {
@@ -34,6 +33,11 @@ internal class ContentScrollViewInsetsController(
 
         val insets = resolveInsetsOverlapping(scrollView, wrapper)
         item.setContentScrollViewInsets(scrollView, insets.top.toInt(), insets.bottom.toInt())
+    }
+
+    internal fun reset() {
+        scrollViewWithInsets.get()?.let { item.setContentScrollViewInsets(it, 0, 0) }
+        scrollViewWithInsets.clear()
     }
 
     private fun findScrollViewToInset(wrapper: StackScreenWrapper): ViewGroup? {
