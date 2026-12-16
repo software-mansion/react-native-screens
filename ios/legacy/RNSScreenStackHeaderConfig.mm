@@ -942,6 +942,20 @@ RNS_IGNORE_SUPER_CALL_END
     // back button title should be not visible next to back button,
     // but it should still appear in back menu
     prevItem.backButtonDisplayMode = UINavigationItemBackButtonDisplayModeMinimal;
+
+    if (config.disableBackButtonMenu) {
+      // The system back button always has the menu, only a custom item can hide it.
+      // A custom item ignores `backButtonDisplayMode`, so it gets no title to stay icon-only.
+      RNSBackBarButtonItem *backBarButtonItem = [[RNSBackBarButtonItem alloc] initWithTitle:@""
+                                                                                      style:UIBarButtonItemStylePlain
+                                                                                     target:nil
+                                                                                     action:nil];
+      [backBarButtonItem setMenuHidden:YES];
+      prevItem.backBarButtonItem = backBarButtonItem;
+    } else {
+      // Drop an item left over from earlier customization, so the system back button is used again.
+      prevItem.backBarButtonItem = nil;
+    }
   }
 #endif
 }
