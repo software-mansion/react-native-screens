@@ -8,10 +8,8 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['iphone'],
   osVersions: {
-    // iOS 26 plays the system cross-fade, iOS 27+ switches tabs instantly
-    // ("iOS 26:" / "iOS 27+:" in the steps). iOS 18 behaves like iOS 26.
     iphone: {
-      createdOn: ['iOS 26.5', 'iOS 27'],
+      createdOn: ['iOS 18.6', 'iOS 26.5', 'iOS 27'],
       testOn: ['iOS 26', 'latest'],
     },
   },
