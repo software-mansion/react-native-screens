@@ -42,7 +42,7 @@ internal sealed class StackHeaderAppBarLayout(
         context: Context,
     ) : StackHeaderAppBarLayout(context) {
         override val toolbar =
-            MaterialToolbar(context).apply {
+            StackHeaderSmallToolbar(context).apply {
                 elevation = 0f
                 layoutParams = LayoutParams(MATCH_PARENT, WRAP_CONTENT)
             }
