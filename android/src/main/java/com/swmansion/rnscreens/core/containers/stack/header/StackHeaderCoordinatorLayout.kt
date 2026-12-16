@@ -17,6 +17,7 @@ import com.google.android.material.appbar.AppBarLayout
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeCoordinator
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeListener
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeProviding
+import com.swmansion.rnscreens.core.common.safearea.ScrollViewInsetsApplicator
 import com.swmansion.rnscreens.core.containers.stack.header.appbar.StackHeaderAppBarLayout
 import com.swmansion.rnscreens.core.containers.stack.header.appbar.StackHeaderScrollingViewBehavior
 import com.swmansion.rnscreens.core.containers.stack.header.config.OnHeaderConfigurationAttachListener
@@ -42,6 +43,7 @@ internal class StackHeaderCoordinatorLayout(
     private val canNavigateBack: Boolean,
     private val updateBatchStateProvider: WeakReference<StackUpdateBatchStateProviding>,
     parentColorSchemeProvider: WeakReference<ColorSchemeProviding>,
+    scrollViewInsetsApplicator: ScrollViewInsetsApplicator,
     private val backPressHandler: StackHeaderBackPressHandler,
 ) : CoordinatorLayout(context),
     ColorSchemeProviding {
@@ -504,7 +506,7 @@ internal class StackHeaderCoordinatorLayout(
         stackScreenWrapper =
             StackScreenWrapper(
                 context,
-                ContentScrollViewInsetsController(item),
+                ContentScrollViewInsetsController(item, scrollViewInsetsApplicator),
                 appBarBottom = { appBarLayout?.bottom ?: 0 },
             ).apply { addView(item.view) }
         addView(

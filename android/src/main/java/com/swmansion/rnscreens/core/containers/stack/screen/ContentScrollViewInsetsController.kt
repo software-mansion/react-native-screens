@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
+import com.swmansion.rnscreens.core.common.safearea.ScrollViewInsetsApplicator
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import java.lang.ref.WeakReference
@@ -15,6 +16,7 @@ import java.lang.ref.WeakReference
  */
 internal class ContentScrollViewInsetsController(
     private val item: StackContainerItem,
+    private val insetsApplicator: ScrollViewInsetsApplicator,
 ) {
     // The scroll view whose insets were set. It gets 0 when it is no longer the content scroll
     // view, or when the screen turns the insets off.
@@ -36,11 +38,11 @@ internal class ContentScrollViewInsetsController(
         }
 
         val insets = resolveInsetsOverlapping(scrollView, wrapper)
-        item.setContentScrollViewInsets(scrollView, insets.top.toInt(), insets.bottom.toInt())
+        insetsApplicator.applyInsets(scrollView, insets.top.toInt(), insets.bottom.toInt())
     }
 
     private fun resetInsets() {
-        scrollViewWithInsets.get()?.let { item.setContentScrollViewInsets(it, 0, 0) }
+        scrollViewWithInsets.get()?.let { insetsApplicator.applyInsets(it, 0, 0) }
         scrollViewWithInsets.clear()
     }
 
