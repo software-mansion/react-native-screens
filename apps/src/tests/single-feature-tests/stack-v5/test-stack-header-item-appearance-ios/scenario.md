@@ -89,8 +89,8 @@ whole configuration as applied at attach time (no runtime changes involved).
 
    - [ ] The items are styled as in steps 1-2 (fresh attach)
 
-   - [ ] The back button title is deep pink; on iOS 26+ the title shows
-         when device is horizontal, standard is italics, edge is regular font
+   - [ ] The back button title is deep pink; standard is italics, edge is
+         regular font
 
 6. Rotate back to portrait. Pop to the first screen. Scroll away from the edge,
    toggle "Style buttons (red italic)" off
