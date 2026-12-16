@@ -87,7 +87,7 @@ const PLATFORM_LABELS = { ios: 'iOS', android: 'Android' } as const;
 // - `createdOn`: the exact version the steps were confirmed on, as the
 //   simulator or emulator shows it. That is the major alone when no minor is
 //   shown ('API Level 36'), or when the minor was not recorded ('iOS 27').
-// - `testOn`: only as precise as needed. A major is any release of that
+// - `testOn`: only as precise as needed. A major is the newest release of that
 //   major; a minor ('iOS 26.0', 'iOS 26.1') only when a result is known to
 //   differ on that release.
 const OS_VERSION_FORMATS = {

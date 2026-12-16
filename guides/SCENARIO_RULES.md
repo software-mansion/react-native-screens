@@ -128,8 +128,8 @@ patch versions. The two lists differ in precision:
   is the major and minor (`'iOS 26.2'`, `'iOS 27.0'`, `'API Level 36.1'`), or
   the major alone when no minor is shown (`'API Level 36'`).
 - `testOn`: only as precise as needed. Usually `latest` or the major
-  (`'iOS 26'`, any iOS 26 release). Write a minor (`'iOS 26.0'`, `'iOS 26.1'`)
-  only when a result is known to differ on that release.
+  (`'iOS 26'`, the newest iOS 26 release). Write a minor (`'iOS 26.0'`,
+  `'iOS 26.1'`) only when a result is known to differ on that release.
 
 **`createdOn`** - the versions the steps and expected results were actually
 checked on. Add a version when you confirm the scenario on it. Existing
