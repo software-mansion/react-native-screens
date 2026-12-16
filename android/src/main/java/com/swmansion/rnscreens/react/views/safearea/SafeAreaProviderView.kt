@@ -63,6 +63,11 @@ class SafeAreaProviderView(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+
+        if (!isConnectedToRootView()) {
+            return
+        }
+
         viewTreeObserver.addOnPreDrawListener(this)
 
         val provider = findAncestorSafeAreaProvider()
@@ -105,10 +110,6 @@ class SafeAreaProviderView(
     // This view can move in the ancestor provider without a change of its frame, so the insets
     // are calculated before each draw.
     override fun onPreDraw(): Boolean {
-        if (!isConnectedToRootView()) {
-            return true
-        }
-
         val newInterfaceInsets = resolveInterfaceInsets()
         if (newInterfaceInsets != interfaceInsets) {
             interfaceInsets = newInterfaceInsets

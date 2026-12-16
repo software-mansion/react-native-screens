@@ -55,6 +55,11 @@ internal class StackScreenWrapper(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+
+        if (!isConnectedToRootView()) {
+            return
+        }
+
         viewTreeObserver.addOnPreDrawListener(this)
 
         val provider = findAncestorSafeAreaProvider()
@@ -95,10 +100,6 @@ internal class StackScreenWrapper(
     // The app bar and the position of the stack in the ancestor provider can change without
     // a change of this view's frame, so the insets are calculated before each draw.
     override fun onPreDraw(): Boolean {
-        if (!isConnectedToRootView()) {
-            return true
-        }
-
         val newInterfaceInsets = resolveInterfaceInsets()
         if (newInterfaceInsets != interfaceInsets) {
             interfaceInsets = newInterfaceInsets

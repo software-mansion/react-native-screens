@@ -41,6 +41,9 @@ internal fun View.positionIn(ancestor: View): PositionInAncestor? {
  * While a screen closes or gets covered, its view is in an overlay that is not connected to the
  * root view. A view in that overlay has no position in the window, and the providers above the
  * screen are not its ancestors.
+ *
+ * A view is attached again each time it enters or leaves the overlay, so it is sufficient to check
+ * this in `onAttachedToWindow`.
  */
 internal fun View.isConnectedToRootView(): Boolean = positionIn(rootView) != null
 
