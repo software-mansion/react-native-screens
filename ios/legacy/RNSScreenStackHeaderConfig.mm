@@ -24,6 +24,7 @@
 #import "RNSScreen.h"
 #import "RNSSearchBar.h"
 #import "UINavigationBar+RNSUtility.h"
+#import "UIView+RNSUtility.h"
 
 namespace react = facebook::react;
 
@@ -1070,6 +1071,49 @@ RNS_IGNORE_SUPER_CALL_END
 
   if (!isGoingToBeRemoved) {
     [self updateViewControllerIfNeeded];
+  }
+}
+
+- (void)mountingTransactionWillMount:(const facebook::react::MountingTransaction &)transaction
+                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
+{
+  // Clear any UINavigationBar accessibilityContainer set by UIKit on header subview descendants
+  // before Fabric detaches them bottom-up and returns them to the recycle pool.
+  BOOL hasHeaderSubviewChildren = NO;
+  for (RNSScreenStackHeaderSubview *subview in _reactSubviews) {
+    if (subview.subviews.count > 0) {
+      hasHeaderSubviewChildren = YES;
+      break;
+    }
+  }
+  if (!hasHeaderSubviewChildren) {
+    return;
+  }
+
+  NSMutableSet<NSNumber *> *unmountedTags = nil;
+  for (const auto &mutation : transaction.getMutations()) {
+    if (mutation.type == react::ShadowViewMutation::Remove || mutation.type == react::ShadowViewMutation::Delete) {
+      if (unmountedTags == nil) {
+        unmountedTags = [NSMutableSet new];
+      }
+      [unmountedTags addObject:@(mutation.oldChildShadowView.tag)];
+    }
+  }
+  if (unmountedTags == nil) {
+    return;
+  }
+
+  BOOL isConfigUnmounted = self.tag != 0 && [unmountedTags containsObject:@(self.tag)];
+  for (RNSScreenStackHeaderSubview *subview in _reactSubviews) {
+    if (isConfigUnmounted || (subview.tag != 0 && [unmountedTags containsObject:@(subview.tag)])) {
+      for (UIView *child in subview.subviews) {
+        [child rnscreens_clearAccessibilityContainerRecursively];
+      }
+    } else {
+      for (UIView *child in subview.subviews) {
+        [child rnscreens_clearAccessibilityContainerForTags:unmountedTags];
+      }
+    }
   }
 }
 
