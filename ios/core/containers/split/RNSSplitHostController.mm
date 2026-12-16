@@ -19,6 +19,9 @@
 @implementation RNSSplitHostController {
   BOOL _needsChildViewControllersUpdate;
 
+  // Below iOS 17 the layout direction is overridden through the parent view controller.
+  BOOL _isLayoutDirectionUpdateAwaitingParent;
+
   RNSSplitAppearanceCoordinator *_splitAppearanceCoordinator;
   RNSSplitAppearanceApplicator *_splitAppearanceApplicator;
 
@@ -44,11 +47,24 @@
     _splitAppearanceApplicator = [RNSSplitAppearanceApplicator new];
     _fixedColumnsCount = numberOfColumns;
     _needsChildViewControllersUpdate = NO;
+    _isLayoutDirectionUpdateAwaitingParent = NO;
 
     self.delegate = self;
   }
 
   return self;
+}
+
+#pragma mark - UIKit callbacks
+
+- (void)didMoveToParentViewController:(UIViewController *)parent
+{
+  [super didMoveToParentViewController:parent];
+
+  if (parent != nil && _isLayoutDirectionUpdateAwaitingParent) {
+    _isLayoutDirectionUpdateAwaitingParent = NO;
+    [_splitAppearanceApplicator updateLayoutDirectionFor:self.appearanceProvider withController:self];
+  }
 }
 
 #pragma mark - Signals
@@ -84,6 +100,22 @@
 - (void)setNeedsOrientationUpdate
 {
   [_splitAppearanceCoordinator needs:RNSSplitAppearanceUpdateFlagsOrientationUpdate];
+}
+
+- (void)setNeedsLayoutDirectionUpdate
+{
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
+  if (@available(iOS 17.0, *)) {
+    [_splitAppearanceCoordinator needs:RNSSplitAppearanceUpdateFlagsLayoutDirectionUpdate];
+    return;
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
+
+  if (self.parentViewController != nil) {
+    [_splitAppearanceCoordinator needs:RNSSplitAppearanceUpdateFlagsLayoutDirectionUpdate];
+  } else {
+    _isLayoutDirectionUpdateAwaitingParent = YES;
+  }
 }
 
 #pragma mark - Updating

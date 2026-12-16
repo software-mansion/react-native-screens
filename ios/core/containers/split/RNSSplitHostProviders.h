@@ -42,6 +42,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (RNSOrientation)orientation;
 - (UIUserInterfaceStyle)colorScheme;
+- (UITraitEnvironmentLayoutDirection)layoutDirection;
 
 @end
 

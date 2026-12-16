@@ -45,6 +45,8 @@ type SplitViewOrientation =
 
 type SplitViewColorScheme = 'inherit' | 'light' | 'dark';
 
+type SplitViewLayoutDirection = 'inherit' | 'ltr' | 'rtl';
+
 type SplitViewPrimaryBackgroundStyle = 'default' | 'none' | 'sidebar';
 
 type SplitViewTopColumnForCollapsing =
@@ -83,6 +85,7 @@ interface NativeProps extends ViewProps {
   columnMetrics?: ColumnMetrics | undefined;
   orientation?: CT.WithDefault<SplitViewOrientation, 'inherit'>;
   colorScheme?: CT.WithDefault<SplitViewColorScheme, 'inherit'>;
+  layoutDirection?: CT.WithDefault<SplitViewLayoutDirection, 'inherit'>;
   primaryBackgroundStyle?: CT.WithDefault<
     SplitViewPrimaryBackgroundStyle,
     'default'

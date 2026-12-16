@@ -47,6 +47,16 @@
       updateCallback:^{
         [splitHostController.orientationDelegate containerDidRequestOrientationUpdate:splitHostController];
       }];
+
+  [appearanceCoordinator updateIfNeeded:RNSSplitAppearanceUpdateFlagsLayoutDirectionUpdate
+                         updateCallback:^{
+                           auto strongSelf = weakSelf;
+                           if (strongSelf == nil) {
+                             return;
+                           }
+
+                           [strongSelf updateLayoutDirectionFor:provider withController:splitHostController];
+                         }];
 }
 
 /**
@@ -165,6 +175,23 @@
                        withController:(RNSSplitHostController *)splitHostController
 {
   splitHostController.preferredDisplayMode = provider.preferredDisplayMode;
+}
+
+- (void)updateLayoutDirectionFor:(id<RNSSplitHostAppearanceProvider>)provider
+                  withController:(RNSSplitHostController *)splitHostController
+{
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
+  if (@available(iOS 17.0, *)) {
+    splitHostController.traitOverrides.layoutDirection = provider.layoutDirection;
+    return;
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
+
+  RNSAssert(splitHostController.parentViewController != nil,
+            @"[RNScreens] Expected non-null parent view controller for layout direction update.");
+  [splitHostController.parentViewController
+      setOverrideTraitCollection:[UITraitCollection traitCollectionWithLayoutDirection:provider.layoutDirection]
+          forChildViewController:splitHostController];
 }
 
 - (void)validateColumnConstraintsWithMinWidth:(CGFloat)minWidth maxWidth:(CGFloat)maxWidth

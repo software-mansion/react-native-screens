@@ -11,4 +11,5 @@ typedef NS_OPTIONS(uint8_t, RNSSplitAppearanceUpdateFlags) {
   RNSSplitAppearanceUpdateFlagsSecondaryScreenNavBarUpdate = 1 << 1,
   RNSSplitAppearanceUpdateFlagsDisplayModeUpdate = 1 << 2,
   RNSSplitAppearanceUpdateFlagsOrientationUpdate = 1 << 3,
+  RNSSplitAppearanceUpdateFlagsLayoutDirectionUpdate = 1 << 4,
 };
