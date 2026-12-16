@@ -77,6 +77,11 @@ class SearchBarView(
                 searchViewFormatter =
                     SearchViewFormatter(newSearchView)
             }
+            newSearchView.onUiNightModeChange = {
+                searchViewFormatter?.applyThemeDefaults()
+                // Explicit colors win over the theme's.
+                setSearchViewProps()
+            }
             setSearchViewProps()
             if (autoFocus) {
                 screenStackFragment?.searchView?.focus()
