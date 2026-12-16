@@ -28,12 +28,12 @@ prominent button / back button text attributes configured via
    runtime reassignment of `standardAppearance` / `scrollEdgeAppearance` and
    standard <-> scroll-edge transitions for already-attached bar button items.
    After toggling any style preset, double tap Use text items.
-2. **Unset backButton attributes inherit the buttons style** (verified on
-   iOS 18, 26 and 27). UIKit derives `backButtonAppearance` from
-   `buttonAppearance`, so a backButton appearance that sets only the color
-   keeps e.g. the italic style of the buttons. A long press (~0.4 s) on the
-   back button opens the back navigation menu (also on iOS 18), which ends
-   the highlighted-state window — release before it appears.
+2. **Unset backButton attributes inherit the buttons style.** UIKit derives
+   `backButtonAppearance` from `buttonAppearance`, so a backButton appearance
+   that sets only the color keeps e.g. the italic style of the buttons. A long
+   press (~0.4 s) on the back button opens the back navigation menu (also on
+   iOS 18), which ends the highlighted-state window — release before it
+   appears.
 3. The overflow menu does not appear on iOS 18 by default, so steps 8 and 9 are
    for iOS 26 and newer only.
 
@@ -52,8 +52,9 @@ whole configuration as applied at attach time (no runtime changes involved).
 
    - [ ] "cc" is teal with the default font (prominent buttons style)
 
-   - [ ] iOS 26+: "cc" is shown in a tinted bubble (iOS 18: there is no
-         bubble)
+   - [ ] iOS 26+: "cc" is shown in a bubble with the default tint
+
+   - [ ] iOS 18: "cc" has no bubble
 
    - [ ] Disabled items "bb" and "dd" are red (iOS 26+: additionally dimmed
          with a gray tint; iOS 18: full color)
