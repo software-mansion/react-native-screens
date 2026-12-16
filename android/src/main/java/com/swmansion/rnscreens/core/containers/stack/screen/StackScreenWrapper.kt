@@ -1,4 +1,4 @@
-package com.swmansion.rnscreens.core.containers.stack.header
+package com.swmansion.rnscreens.core.containers.stack.screen
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -12,6 +12,7 @@ import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
+import com.swmansion.rnscreens.core.containers.stack.header.StackHeaderCoordinatorLayout
 import java.lang.ref.WeakReference
 import kotlin.math.max
 
@@ -31,6 +32,7 @@ import kotlin.math.max
 @SuppressLint("ViewConstructor")
 internal class StackScreenWrapper(
     context: Context,
+    private val contentScrollViewInsetsController: ContentScrollViewInsetsController,
     private val appBarBottom: () -> Int,
 ) : FrameLayout(context),
     SafeAreaProvider,
@@ -85,6 +87,7 @@ internal class StackScreenWrapper(
             interfaceInsets = newInterfaceInsets
             interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(newInterfaceInsets) }
         }
+        contentScrollViewInsetsController.update(this)
         return true
     }
 
@@ -100,12 +103,15 @@ internal class StackScreenWrapper(
         val inheritedOverlap = (inheritedInsets.top - top).coerceAtLeast(0f)
         val appBarOverlap = (appBarBottom() - top).coerceAtLeast(0).toFloat()
 
-        // Below an expanded inline collapsing app bar this view ends below the coordinator layout.
-        val heightBelowCoordinatorLayout = (bottom - coordinatorLayout.height).coerceAtLeast(0)
-
         return inheritedInsets.copy(
             top = max(inheritedOverlap, appBarOverlap),
-            bottom = inheritedInsets.bottom + heightBelowCoordinatorLayout,
+            bottom = inheritedInsets.bottom + heightBelowCoordinatorLayout(),
         )
+    }
+
+    // Below an expanded inline collapsing app bar this view ends below the coordinator layout.
+    internal fun heightBelowCoordinatorLayout(): Int {
+        val coordinatorLayout = parent as? View ?: return 0
+        return (bottom - coordinatorLayout.height).coerceAtLeast(0)
     }
 }

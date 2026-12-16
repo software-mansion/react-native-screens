@@ -25,7 +25,9 @@ import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderCo
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderDelegate
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderInvalidationFlags
 import com.swmansion.rnscreens.core.containers.stack.host.StackUpdateBatchStateProviding
+import com.swmansion.rnscreens.core.containers.stack.screen.ContentScrollViewInsetsController
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
+import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenWrapper
 import java.lang.ref.WeakReference
 
 /**
@@ -500,8 +502,11 @@ internal class StackHeaderCoordinatorLayout(
         // height) with Y=0. If we wrap StackScreen in another view, as Y is relative to
         // parent view, value set by Yoga will be correct.
         stackScreenWrapper =
-            StackScreenWrapper(context, appBarBottom = { appBarLayout?.bottom ?: 0 })
-                .apply { addView(item.view) }
+            StackScreenWrapper(
+                context,
+                ContentScrollViewInsetsController(item),
+                appBarBottom = { appBarLayout?.bottom ?: 0 },
+            ).apply { addView(item.view) }
         addView(
             stackScreenWrapper,
             LayoutParams(MATCH_PARENT, MATCH_PARENT),

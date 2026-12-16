@@ -179,6 +179,13 @@ internal class StackScreenViewManager :
             }
     }
 
+    override fun setAutomaticallyAdjustsContentScrollViewInsets(
+        view: StackScreen,
+        value: Boolean,
+    ) {
+        view.automaticallyAdjustsContentScrollViewInsets = value
+    }
+
     override fun setReportsFrameToShadowTree(
         view: StackScreen,
         value: Boolean,
