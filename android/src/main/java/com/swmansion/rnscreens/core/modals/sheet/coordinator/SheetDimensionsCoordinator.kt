@@ -1,7 +1,9 @@
 package com.swmansion.rnscreens.core.modals.sheet.coordinator
 
+import android.os.Build
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.swmansion.rnscreens.core.modals.sheet.dialog.SheetAvailableHeightProvider
@@ -46,8 +48,30 @@ internal class SheetDimensionsCoordinator(
                 lastImeInset = imeInset
                 invalidateGeometry()
             }
-            insets
+            withoutTopAndBottomSystemInsets(insets)
         }
+    }
+
+    // The sheet keeps its content between the top and the bottom system insets, so the views in
+    // the content get 0 on these edges.
+    private fun withoutTopAndBottomSystemInsets(insets: WindowInsetsCompat): WindowInsetsCompat {
+        val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+        val displayCutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+        val horizontalDisplayCutout = Insets.of(displayCutout.left, 0, displayCutout.right, 0)
+
+        val horizontalInsets =
+            WindowInsetsCompat
+                .Builder(insets)
+                .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(systemBars.left, 0, systemBars.right, 0))
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), horizontalDisplayCutout)
+                .build()
+
+        // On Android versions prior to R, setInsets(WindowInsetsCompat.Type.displayCutout(), ...)
+        // does not work. We need to use previous API.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && horizontalDisplayCutout == Insets.NONE) {
+            return horizontalInsets.consumeDisplayCutout()
+        }
+        return horizontalInsets
     }
 
     override fun onContentHeightChanged(newHeight: Int) {
