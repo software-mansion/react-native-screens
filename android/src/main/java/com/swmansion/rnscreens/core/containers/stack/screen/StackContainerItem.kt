@@ -25,6 +25,11 @@ internal interface StackContainerItem : ContainerItem {
      */
     val animation: StackAnimationConfig
 
+    /**
+     * The `backGestureAnimation` prop value; `null` follows [animation].
+     */
+    val backGestureAnimation: StackAnimationConfig?
+
     val replaceAnimation: StackTransitionKind
 
     /**

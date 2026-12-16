@@ -1,6 +1,9 @@
 import React from 'react';
 import { processColor } from 'react-native';
-import type { StackScreenAnimation as NativeAnimation } from '../../../fabric/stack/StackScreenAnimationTypes';
+import type {
+  StackScreenAnimation as NativeAnimation,
+  StackScreenBackGestureAnimation as NativeBackGestureAnimation,
+} from '../../../fabric/stack/StackScreenAnimationTypes';
 import { useRenderDebugInfo } from '../../../private';
 import type { NativeEventHandler } from '../../shared/types';
 import type {
@@ -10,12 +13,17 @@ import type {
 import type {
   StackScreenAnimation,
   StackScreenAnimationMotion,
+  StackScreenBackGestureAnimation,
   StackScreenAnimationTransition,
 } from './animation';
 
 type StackScreenConfig = Pick<
   StackScreenProps,
-  'screenKey' | 'onDismiss' | 'onNativeDismiss' | 'animation'
+  | 'screenKey'
+  | 'onDismiss'
+  | 'onNativeDismiss'
+  | 'animation'
+  | 'backGestureAnimation'
 >;
 
 export function useStackScreen({
@@ -23,6 +31,7 @@ export function useStackScreen({
   onDismiss,
   onNativeDismiss,
   animation,
+  backGestureAnimation,
 }: StackScreenConfig) {
   const onDismissWrapper = React.useCallback<
     NativeEventHandler<OnDismissEventPayload>
@@ -46,7 +55,17 @@ export function useStackScreen({
     [animation],
   );
 
-  return { componentRef, onDismissWrapper, nativeAnimation };
+  const nativeBackGestureAnimation = React.useMemo(
+    () => parseBackGestureAnimationToNativeProp(backGestureAnimation),
+    [backGestureAnimation],
+  );
+
+  return {
+    componentRef,
+    onDismissWrapper,
+    nativeAnimation,
+    nativeBackGestureAnimation,
+  };
 }
 
 type NativeTransition = Extract<NativeAnimation, { type: 'custom' }>['push'];
@@ -68,6 +87,19 @@ function parseAnimationToNativeProp(
     push: parseTransitionToNativeProp(animation.push),
     pop: parseTransitionToNativeProp(animation.pop),
   };
+}
+
+function parseBackGestureAnimationToNativeProp(
+  animation: StackScreenBackGestureAnimation | undefined,
+): NativeBackGestureAnimation | undefined {
+  if (
+    animation == null ||
+    typeof animation !== 'object' ||
+    animation.type !== 'custom'
+  ) {
+    return animation;
+  }
+  return { ...animation, pop: parseTransitionToNativeProp(animation.pop) };
 }
 
 function parseTransitionToNativeProp(

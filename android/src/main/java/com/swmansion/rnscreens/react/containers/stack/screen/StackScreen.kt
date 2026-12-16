@@ -66,6 +66,11 @@ internal class StackScreen(
      */
     override var animation: StackAnimationConfig = StackAnimationConfig.DEFAULT
 
+    /**
+     * Read when a system back starts, so a change applies from the next one.
+     */
+    override var backGestureAnimation: StackAnimationConfig? = null
+
     override var replaceAnimation: StackTransitionKind = StackTransitionKind.POP
 
     var screenKey: String? = null
