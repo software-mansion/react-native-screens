@@ -38,7 +38,7 @@ prominent button / back button text attributes configured via
    for iOS 26 and newer only.
 
 `tintColor` is an item property, not part of the appearance — it updates at
-runtime on iOS 18, 26 and 27.
+runtime.
 
 ## Steps
 
@@ -52,8 +52,11 @@ whole configuration as applied at attach time (no runtime changes involved).
 
    - [ ] "cc" is teal with the default font (prominent buttons style)
 
-   - [ ] Disabled items "bb" and "dd" are red (iOS 26/27 additionally dim
-         them with a gray tint; iOS 18 shows the full color)
+   - [ ] iOS 26+: "cc" is shown in a tinted bubble (iOS 18: there is no
+         bubble)
+
+   - [ ] Disabled items "bb" and "dd" are red (iOS 26+: additionally dimmed
+         with a gray tint; iOS 18: full color)
 
 2. Scroll the content away from the top
 
