@@ -79,8 +79,8 @@ namespace react = facebook::react;
 
   _controller = [[RNSTabBarController alloc] initWithTabsHostComponentView:self];
   [[maybe_unused]] BOOL didRegisterObserver = [_controller addNavigationStateObserver:self];
-  RCTAssert(didRegisterObserver,
-            @"[RNScreens] Failed to register RNSTabsHostComponentView as navigation state observer");
+  RCTAssert(
+      didRegisterObserver, @"[RNScreens] Failed to register RNSTabsHostComponentView as navigation state observer");
 
   _reactSubviews = [NSMutableArray new];
   _reactEventEmitter = [RNSTabsHostEventEmitter new];
@@ -88,6 +88,8 @@ namespace react = facebook::react;
   _hasModifiedTabsScreensInCurrentTransaction = NO;
   _hasModifiedBottomAccessoryInCurrentTransation = NO;
   _needsTabBarAppearanceUpdate = NO;
+  _lastLayoutFrameInWindow = CGRectNull;
+  _lastLayoutWindow = nil;
 
 #if RNS_TABS_BOTTOM_ACCESSORY_AVAILABLE
   _bottomAccessoryWrapperView = nil;
@@ -418,9 +420,8 @@ namespace react = facebook::react;
   [self refreshLayoutAfterHostMovement];
 }
 
-// Moving an ancestor does not dirty the tabs controller's local bounds. On iOS 26+,
-// floating bars can consequently retain geometry from an intermediate position.
-// Refresh only after the host changes its position or size in the window.
+// Moving an ancestor does not dirty the local bounds of the tabs controller.
+// Refresh its native chrome only after observing movement in the same window.
 - (void)refreshLayoutAfterHostMovement
 {
 #if !TARGET_OS_TV && !TARGET_OS_VISION
@@ -428,25 +429,37 @@ namespace react = facebook::react;
     UIWindow *window = self.window;
     if (window == nil) {
       _lastLayoutWindow = nil;
+      _lastLayoutFrameInWindow = CGRectNull;
+      return;
+    }
+    if (!_controller.isViewLoaded) {
       return;
     }
     CGRect frame = [self convertRect:self.bounds toView:window];
-    if (window == _lastLayoutWindow && CGRectEqualToRect(frame, _lastLayoutFrameInWindow)) {
+    if (window != _lastLayoutWindow || CGRectIsNull(_lastLayoutFrameInWindow)) {
+      _lastLayoutWindow = window;
+      _lastLayoutFrameInWindow = frame;
       return;
     }
-    _lastLayoutWindow = window;
+    if (CGRectEqualToRect(frame, _lastLayoutFrameInWindow)) {
+      return;
+    }
     _lastLayoutFrameInWindow = frame;
-    [self invalidateLayoutInSubtree:_controller.view];
+    [self invalidateChromeLayoutInSubtree:_controller.view];
     [_controller.view layoutIfNeeded];
   }
-#endif
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
 }
 
-- (void)invalidateLayoutInSubtree:(UIView *)view
+- (void)invalidateChromeLayoutInSubtree:(UIView *)view
 {
+  // Tab screen and bottom-accessory roots own React content, not controller chrome.
+  if ([_reactSubviews containsObject:view]) {
+    return;
+  }
   [view setNeedsLayout];
   for (UIView *child in view.subviews) {
-    [self invalidateLayoutInSubtree:child];
+    [self invalidateChromeLayoutInSubtree:child];
   }
 }
 
@@ -553,8 +566,8 @@ namespace react = facebook::react;
              withReason:(RNSTabsNavigationStateRejectionReason)reason
 {
   RCTAssert(currentNavState.selectedScreenKey != nil, @"[RNScreens] Current state screenKey MUST NOT be nil");
-  RCTAssert(rejectedRequest.selectedScreenKey != nil,
-            @"[RNScreens] Rejected request selectedScreenKey MUST NOT be nil");
+  RCTAssert(
+      rejectedRequest.selectedScreenKey != nil, @"[RNScreens] Rejected request selectedScreenKey MUST NOT be nil");
 
   [self.reactEventEmitter emitOnTabSelectionRejected:{.currentNavState = currentNavState,
                                                       .rejectedRequest = rejectedRequest,
@@ -567,25 +580,27 @@ namespace react = facebook::react;
 {
   RCTAssert(tabsContainer != nil, @"[RNScreens] Expected NON NIL tabsContainer");
   RCTAssert(preventedScreenKey != nil, @"[RNScreens] Expected NON NIL preventedScreenKey");
-  RCTAssert(currentNavState != nil && currentNavState.selectedScreenKey != nil,
-            @"[RNScreens] Expected NON NIL nav state & selectedScreenKey");
+  RCTAssert(
+      currentNavState != nil && currentNavState.selectedScreenKey != nil,
+      @"[RNScreens] Expected NON NIL nav state & selectedScreenKey");
 
   [self.reactEventEmitter emitOnTabSelectionPrevented:{
                                                           .currentNavState = currentNavState,
                                                           .preventedScreenKey = preventedScreenKey,
-  }];
+                                                      }];
 }
 
 - (void)tabsContainer:(nonnull RNSTabBarController *)tabsContainer
     didSelectMoreTabWithCurrentState:(nonnull RNSTabsNavigationState *)currentNavState
 {
   RCTAssert(tabsContainer != nil, @"[RNScreens] Expected NON NIL tabsContainer");
-  RCTAssert(currentNavState != nil && currentNavState.selectedScreenKey != nil,
-            @"[RNScreens] Expected NON NIL nav state & selectedScreenKey");
+  RCTAssert(
+      currentNavState != nil && currentNavState.selectedScreenKey != nil,
+      @"[RNScreens] Expected NON NIL nav state & selectedScreenKey");
 
   [self.reactEventEmitter emitOnMoreTabSelected:{
                                                     .currentNavState = currentNavState,
-  }];
+                                                }];
 }
 
 #pragma mark - Dynamic frameworks support
