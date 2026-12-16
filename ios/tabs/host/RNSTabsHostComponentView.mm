@@ -49,6 +49,8 @@ namespace react = facebook::react;
   BOOL _hasModifiedTabsScreensInCurrentTransaction;
   BOOL _hasModifiedBottomAccessoryInCurrentTransation;
   BOOL _needsTabBarAppearanceUpdate;
+  CGRect _lastLayoutFrameInWindow;
+  __weak UIWindow *_lastLayoutWindow;
 
   RNSTabsNavigationStateUpdateRequest *_Nullable _navStateRequest;
 
@@ -413,6 +415,39 @@ namespace react = facebook::react;
     [self updateContainer];
   }
   [_controller reactMountingTransactionDidMount];
+  [self refreshLayoutAfterHostMovement];
+}
+
+// Moving an ancestor does not dirty the tabs controller's local bounds. On iOS 26+,
+// floating bars can consequently retain geometry from an intermediate position.
+// Refresh only after the host changes its position or size in the window.
+- (void)refreshLayoutAfterHostMovement
+{
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+  if (@available(iOS 26.0, *)) {
+    UIWindow *window = self.window;
+    if (window == nil) {
+      _lastLayoutWindow = nil;
+      return;
+    }
+    CGRect frame = [self convertRect:self.bounds toView:window];
+    if (window == _lastLayoutWindow && CGRectEqualToRect(frame, _lastLayoutFrameInWindow)) {
+      return;
+    }
+    _lastLayoutWindow = window;
+    _lastLayoutFrameInWindow = frame;
+    [self invalidateLayoutInSubtree:_controller.view];
+    [_controller.view layoutIfNeeded];
+  }
+#endif
+}
+
+- (void)invalidateLayoutInSubtree:(UIView *)view
+{
+  [view setNeedsLayout];
+  for (UIView *child in view.subviews) {
+    [self invalidateLayoutInSubtree:child];
+  }
 }
 
 #pragma mark - Common
