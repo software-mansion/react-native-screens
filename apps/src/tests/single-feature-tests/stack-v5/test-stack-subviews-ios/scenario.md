@@ -36,7 +36,7 @@ removed and resized.
 - on iOS 26, view may move to overflow menu if there is no space for them, iOS 18 tries to render all of them (including the header)
 - spacers on iOS 26 work only to split the glass "bubble" around the item, setting width only works on iOS < 26
 - the difference between `flexible` sizing (applied to trailing items) and `fixed` sizing (applied to leading items) is only visible on iOS **below 26.0**
-- `subtitle`, `largeSubtitle` is only supported on iOS 26
+- `subtitle` and `largeSubtitle` are supported since iOS 26
 - custom view buttons don't move to overflow menu (native behavior); one needs to specify `menuRepresentation` for them (not implemented yet)
 - items are collapsed in the order: title, trailing buttons (one by one), leading buttons (all at once); this is in line with native behavior
 - on iOS 26, the title (both regular and custom) moves from center to the leading edge if trailing buttons would otherwise touch it
@@ -73,7 +73,7 @@ Run Baseline steps 1-3 from `## Steps` first.
 
 3. Set subtitle to `view`. Verify layout.
 
-   - [ ] on iOS 26+, position of items on device matches element tree.
+   - [ ] iOS 26+: Position of items on device matches element tree.
 
 4. Click on header items to resize and force other items to move. Verify layout.
 
@@ -97,13 +97,13 @@ Run Baseline steps 1-3 from `## Steps` first.
 
 9. Set title to `long` and `largeTitle` to `short`. Scroll to reveal large title.
 
-   - [ ] on iOS 18, largeTitle should be long
+   - [ ] iOS 18: largeTitle should be long
 
-   - [ ] on iOS 26+, largeTitle should be short
+   - [ ] iOS 26+: largeTitle should be short
 
 10. Set `largeTitle` to `none`.
 
-    - [ ] on iOS 26+, largeTitle should be long
+    - [ ] iOS 26+: largeTitle should be long
 
 11. Enable `prompt`. Verify layout.
 
