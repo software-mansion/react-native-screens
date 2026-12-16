@@ -49,6 +49,8 @@ namespace react = facebook::react;
   BOOL _hasModifiedTabsScreensInCurrentTransaction;
   BOOL _hasModifiedBottomAccessoryInCurrentTransation;
   BOOL _needsTabBarAppearanceUpdate;
+  CGRect _lastLayoutFrameInWindow;
+  __weak UIWindow *_lastLayoutWindow;
 
   RNSTabsNavigationStateUpdateRequest *_Nullable _navStateRequest;
 
@@ -86,6 +88,8 @@ namespace react = facebook::react;
   _hasModifiedTabsScreensInCurrentTransaction = NO;
   _hasModifiedBottomAccessoryInCurrentTransation = NO;
   _needsTabBarAppearanceUpdate = NO;
+  _lastLayoutFrameInWindow = CGRectNull;
+  _lastLayoutWindow = nil;
 
 #if RNS_TABS_BOTTOM_ACCESSORY_AVAILABLE
   _bottomAccessoryWrapperView = nil;
@@ -413,6 +417,72 @@ namespace react = facebook::react;
     [self updateContainer];
   }
   [_controller reactMountingTransactionDidMount];
+  [self refreshLayoutAfterHostMovement];
+}
+
+// Moving an ancestor does not dirty the local bounds of the tabs controller.
+// Refresh its native chrome only after observing movement in the same window.
+- (void)refreshLayoutAfterHostMovement
+{
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+  if (@available(iOS 26.0, *)) {
+    UIWindow *window = self.window;
+    if (window == nil) {
+      _lastLayoutWindow = nil;
+      _lastLayoutFrameInWindow = CGRectNull;
+      return;
+    }
+    if (!_controller.isViewLoaded) {
+      return;
+    }
+    CGRect frame = [self convertRect:self.bounds toView:window];
+    if (window != _lastLayoutWindow || CGRectIsNull(_lastLayoutFrameInWindow)) {
+      _lastLayoutWindow = window;
+      _lastLayoutFrameInWindow = frame;
+      return;
+    }
+    if (CGRectEqualToRect(frame, _lastLayoutFrameInWindow)) {
+      return;
+    }
+    _lastLayoutFrameInWindow = frame;
+    [self refreshChromeLayoutInController:_controller];
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
+}
+
+- (void)refreshChromeLayoutInController:(UIViewController *)controller
+{
+  if (!controller.isViewLoaded) {
+    return;
+  }
+
+  if ([controller isKindOfClass:UITabBarController.class] || [controller isKindOfClass:UINavigationController.class]) {
+    // Child controller roots and the bottom accessory own content. A tab root can
+    // also contain a navigation controller, whose chrome is refreshed separately.
+    NSMutableSet<UIView *> *contentRoots = [NSMutableSet setWithArray:_reactSubviews];
+    for (UIViewController *child in controller.childViewControllers) {
+      if (child.isViewLoaded) {
+        [contentRoots addObject:child.view];
+      }
+    }
+    [self invalidateChromeLayoutInSubtree:controller.view excludingContentRoots:contentRoots];
+    [controller.view layoutIfNeeded];
+  }
+
+  for (UIViewController *child in controller.childViewControllers) {
+    [self refreshChromeLayoutInController:child];
+  }
+}
+
+- (void)invalidateChromeLayoutInSubtree:(UIView *)view excludingContentRoots:(NSSet<UIView *> *)contentRoots
+{
+  if ([contentRoots containsObject:view]) {
+    return;
+  }
+  [view setNeedsLayout];
+  for (UIView *child in view.subviews) {
+    [self invalidateChromeLayoutInSubtree:child excludingContentRoots:contentRoots];
+  }
 }
 
 #pragma mark - Common
