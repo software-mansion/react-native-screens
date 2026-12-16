@@ -3,7 +3,7 @@ import type { ViewProps } from 'react-native';
 /**
  * Props for {@link SheetSourceView}.
  */
-export interface SheetSourceViewProps {
+export interface SheetSourceViewProps extends ViewProps {
   /**
    * Identifier a sheet refers to in its `ios.sourceViewId` to anchor to this
    * view.
@@ -15,17 +15,4 @@ export interface SheetSourceViewProps {
    * @platform ios
    */
   id: string;
-  /**
-   * Content of the source view. The sheet anchors to the view's frame, which
-   * wraps its content.
-   *
-   * @platform android, ios
-   */
-  children?: ViewProps['children'] | undefined;
-  /**
-   * Style of the source view.
-   *
-   * @platform android, ios
-   */
-  style?: ViewProps['style'] | undefined;
 }

@@ -53,6 +53,7 @@ namespace react = facebook::react;
   UIColor *_Nullable _nativeContainerBackgroundColor;
   UIVisualEffect *_Nullable _backgroundEffect;
   NSString *_Nullable _sourceViewId;
+  BOOL _isInMountingTransaction;
 
   CGFloat _reactContentsHeight;
 }
@@ -67,6 +68,8 @@ namespace react = facebook::react;
 
 - (void)initState
 {
+  // A view mounted in a transaction gets no `mountingTransactionWillMount` for it, only the `DidMount`.
+  _isInMountingTransaction = YES;
   [self resetProps];
   [self setupController];
 
@@ -144,9 +147,11 @@ namespace react = facebook::react;
 {
   if ([sourceViewId isEqualToString:_sourceViewId]) {
     [_controller setNeedsAppearanceUpdate];
-    // Flushed here, not only at the end of the mounting transaction: a source view also enters or leaves the window
-    // without one, e.g. when a split column hides.
-    [_controller flushPendingUpdates];
+    // A source view also enters or leaves the window outside a mounting transaction, e.g. when a split column hides;
+    // inside one, the flush at its end applies the change.
+    if (!_isInMountingTransaction) {
+      [_controller flushPendingUpdates];
+    }
   }
 }
 
@@ -414,9 +419,16 @@ namespace react = facebook::react;
 
 #pragma mark - RCTMountingTransactionObserving
 
+- (void)mountingTransactionWillMount:(const facebook::react::MountingTransaction &)transaction
+                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
+{
+  _isInMountingTransaction = YES;
+}
+
 - (void)mountingTransactionDidMount:(const facebook::react::MountingTransaction &)transaction
                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
 {
+  _isInMountingTransaction = NO;
   [_controller flushPendingUpdates];
 }
 

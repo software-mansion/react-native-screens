@@ -8,6 +8,6 @@ interface NativeProps extends ViewProps {
   sourceViewId?: string | undefined;
 }
 
-export default codegenNativeComponent<NativeProps>(
-  'RNSSheetSourceView',
-) as HostComponent<NativeProps>;
+export default codegenNativeComponent<NativeProps>('RNSSheetSourceView', {
+  excludedPlatforms: ['android'],
+}) as HostComponent<NativeProps>;

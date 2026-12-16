@@ -134,12 +134,11 @@ export interface FormSheetPropsIOS {
    * The position of the source view is used even when the source view is
    * clipped, for example scrolled out of sight in a `ScrollView`.
    *
-   * The source view must be in the same window as the sheet, for example on
-   * the presenting screen or in another sheet. While no source view with this
-   * `id` is in the window, for example when it is unmounted, its screen is
-   * covered by a pushed screen, its tab is not selected or its split column is
-   * hidden, the sheet uses the default placement. While the sheet is
-   * anchored, `preferredPlacement` is ignored.
+   * The source view must be in the same window as the sheet. While no source
+   * view with this `id` is in the window, for example when it is unmounted,
+   * its screen is covered by a pushed screen, its tab is not selected or its
+   * split column is hidden, the sheet uses the default placement. While the
+   * sheet is anchored, `preferredPlacement` is ignored.
    *
    * While the sheet is open, it moves when this prop changes, when the source
    * view enters or leaves the window, and, without animation, when the source

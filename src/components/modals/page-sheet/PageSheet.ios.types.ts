@@ -62,4 +62,21 @@ export interface PageSheetPropsIOS {
    * @platform ios >= 27
    */
   preferredPlacement?: PageSheetPreferredPlacement | undefined;
+
+  /**
+   * `id` of the {@link SheetSourceView} the sheet anchors to.
+   *
+   * @remarks
+   * The sheet moves towards the source view, as far as the screen edges allow.
+   * On iPad a page sheet is almost as tall as the screen, so it moves only
+   * horizontally. While the sheet spans the width of the screen, as on iPhone,
+   * it has no effect. Otherwise it behaves like `ios.sourceViewId` of
+   * {@link FormSheet}, including the caution about changing it while the sheet
+   * dismisses.
+   *
+   * @defaultValue The sheet uses the default placement.
+   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/sourceview | UISheetPresentationController.sourceView}
+   * @platform ios
+   */
+  sourceViewId?: string | undefined;
 }
