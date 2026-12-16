@@ -45,7 +45,9 @@ removed and resized.
 - the test adds an option for changing the hit slop, but this remains to be handled in the future on the native side (TODO)
 - for now, large subtitle view on iOS 26 doesn't respond to clicks (TODO)
 
-## Steps - iPhone
+## Steps
+
+### Baseline
 
 1. Open Dev Console
 
@@ -55,55 +57,63 @@ removed and resized.
 
    - [ ] Position of items on device matches element tree.
 
-4. Click "Toggle leading/trailing items count" to add items. Verify layout.
+## Steps - iPhone
+
+Run Baseline steps 1-3 from `## Steps` first.
+
+### Header items and title
+
+1. Click "Toggle leading/trailing items count" to add items. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-5. Set title to `view`. Verify layout.
+2. Set title to `view`. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-6. Set subtitle to `view`. Verify layout.
+3. Set subtitle to `view`. Verify layout.
 
    - [ ] on iOS 26+, position of items on device matches element tree.
 
-7. Click on header items to resize and force other items to move. Verify layout.
+4. Click on header items to resize and force other items to move. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-8. Rotate the screen to landscape. Verify layout.
+5. Rotate the screen to landscape. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-9. Rotate the screen back to portrait. Verify layout.
+6. Rotate the screen back to portrait. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-10. Click "Toggle leading items count" to remove all leading items. Verify layout.
+7. Click "Toggle leading items count" to remove all leading items. Verify layout.
 
-    - [ ] Position of items on device matches element tree.
+   - [ ] Position of items on device matches element tree.
 
-11. Click "large header enabled" to show large header. You may need to scroll down.
+8. Click "large header enabled" to show large header. You may need to scroll down.
 
-    - [ ] Regular title is removed whenever large title shows and item positions match element tree. You may need to remove some items to give space for the regular title.
+   - [ ] Regular title is removed whenever large title shows and item positions match element tree. You may need to remove some items to give space for the regular title.
 
-12. Set title to `long` and `largeTitle` to `short`. Scroll to reveal large title.
+9. Set title to `long` and `largeTitle` to `short`. Scroll to reveal large title.
 
-    - [ ] on iOS 18, largeTitle should be long
+   - [ ] on iOS 18, largeTitle should be long
 
-    - [ ] on iOS 26+, largeTitle should be short
+   - [ ] on iOS 26+, largeTitle should be short
 
-13. Set `largeTitle` to `none`.
+10. Set `largeTitle` to `none`.
 
     - [ ] on iOS 26+, largeTitle should be long
 
-14. Enable `prompt`. Verify layout.
+11. Enable `prompt`. Verify layout.
 
     - [ ] Prompt text shows above the title and the navigation bar grows in height.
 
     - [ ] Position of items on device matches element tree.
 
-## hidesSharedBackground (iOS 26+)
+---
+
+### hidesSharedBackground (iOS 26+)
 
 1. Reload the application (dev console causes some layout-related callbacks to trigger which may hide regressions)
 
@@ -111,11 +121,13 @@ removed and resized.
 
    - [ ] Glass bubble is gone on all items. They may shift slightly (few pixels).
 
-3. Repeat main steps 4 - 10 on iPhone.
+3. Repeat iPhone, Header items and title steps 1-7.
 
    - [ ] No change in the behavior
 
-## paddingRemoved (iOS 27+)
+---
+
+### paddingRemoved (iOS 27+)
 
 1. Reload the application (dev console causes some layout-related callbacks to trigger which may hide regressions)
 
@@ -145,18 +157,14 @@ removed and resized.
 
 ## Steps - iPad
 
-1. Open Dev Console
+Run Baseline steps 1-3 from `## Steps` first.
 
-2. Reload the application (dev console causes some layout-related callbacks to trigger which may hide regressions)
+### Title view and resizing
 
-3. Verify first layout.
-
-   - [ ] Position of items on device matches element tree.
-
-4. Set title to `view`. Verify layout.
+1. Set title to `view`. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-5. Resize the application. Verify layout.
+2. Resize the application. Verify layout.
 
    - [ ] Position of items on device matches element tree.
