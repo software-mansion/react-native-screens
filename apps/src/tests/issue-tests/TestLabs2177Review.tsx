@@ -29,6 +29,7 @@ type StackParamList = {
   ModalB: undefined;
   SheetA: undefined;
   SheetB: undefined;
+  SheetFull: undefined;
 };
 
 type RouteName = keyof StackParamList;
@@ -193,6 +194,24 @@ function Details() {
         onPress={() => navigation.navigate('ModalA')}
       />
       <Button
+        testID="case-h"
+        title="2h. Sheet Full + Sheet B (two navigate calls)"
+        onPress={() => {
+          navigation.navigate('SheetFull');
+          navigation.navigate('SheetB');
+        }}
+      />
+      <Button
+        testID="case-h-ref"
+        title="2h-ref. Sheet Full only (reference)"
+        onPress={() => navigation.navigate('SheetFull')}
+      />
+      <Button
+        testID="case-i"
+        title="2i. Sheet A only (control)"
+        onPress={() => navigation.navigate('SheetA')}
+      />
+      <Button
         testID="clear-events"
         title="Clear event log"
         onPress={clearEvents}
@@ -232,11 +251,17 @@ function InsertBelowButtons() {
 }
 
 function ModalA() {
+  const navigation = useStackNavigation();
   return (
     <View style={[styles.backdrop, styles.top]}>
       <View style={[styles.card, styles.cardA]}>
         <Text style={styles.title}>Modal A</Text>
         <EventsFor name="ModalA" />
+        <Button
+          testID="open-modal-b"
+          title="Open Modal B"
+          onPress={() => navigation.navigate('ModalB')}
+        />
         <CommonButtons name="ModalA" />
       </View>
     </View>
@@ -257,11 +282,27 @@ function ModalB() {
 }
 
 function SheetA() {
+  const navigation = useStackNavigation();
   return (
     <View style={[styles.sheet, styles.cardA]}>
       <Text style={styles.title}>Sheet A</Text>
       <EventsFor name="SheetA" />
+      <Button
+        testID="open-sheet-b"
+        title="Open Sheet B"
+        onPress={() => navigation.navigate('SheetB')}
+      />
       <CommonButtons name="SheetA" />
+    </View>
+  );
+}
+
+function SheetFull() {
+  return (
+    <View style={[styles.sheet, styles.cardFull]}>
+      <Text style={styles.title}>Sheet Full</Text>
+      <EventsFor name="SheetFull" />
+      <CommonButtons name="SheetFull" />
     </View>
   );
 }
@@ -321,6 +362,15 @@ export default function TestLabs2177Review() {
             sheetAllowedDetents: [0.45],
           }}
         />
+        <Stack.Screen
+          name="SheetFull"
+          component={SheetFull}
+          options={{
+            presentation: 'formSheet',
+            headerShown: false,
+            sheetAllowedDetents: [1.0],
+          }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -376,5 +426,8 @@ const styles = StyleSheet.create({
   },
   cardB: {
     backgroundColor: 'lightskyblue',
+  },
+  cardFull: {
+    backgroundColor: 'palegreen',
   },
 });
