@@ -9,11 +9,11 @@
 | E2E coverage | TBD                                         |
 | Smoke test   | No                                          |
 
-| Device        | Test on            | Setup                                                                    |
-| ------------- | ------------------ | ------------------------------------------------------------------------ |
-| iPhone        | Latest iOS         | -                                                                        |
-| iPad          | iOS 26, Latest iOS | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | Latest Android     | -                                                                        |
+| Device        | Test on        | Setup                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------ |
+| iPhone        | Latest iOS     | -                                                                        |
+| iPad          | Latest iOS     | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android | -                                                                        |
 
 <!-- scenario-metadata:end -->
 
