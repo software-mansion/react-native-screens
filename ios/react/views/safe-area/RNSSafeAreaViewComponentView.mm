@@ -71,7 +71,7 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
 
       if (!_isProviderFoundById) {
         RCTLogError(
-            @"[RNScreens] SafeAreaView found no ancestor with the safeAreaProviderId \"%@\". It gets its insets from the nearest provider.",
+            @"[RNScreens] SafeAreaView found no ancestor with the safeAreaProviderId \"%@\". It gets its default insets.",
             _providerId);
       }
     }
