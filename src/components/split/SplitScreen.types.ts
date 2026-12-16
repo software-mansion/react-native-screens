@@ -76,6 +76,20 @@ export interface SplitColumnProps extends ViewProps {
    * @platform ios
    */
   onWillDisappear?: NativeEventHandler<EmptyEventPayload> | undefined;
+  /**
+   * Id that a `SafeAreaView` inside the column can pass as `providerId` to get
+   * its insets from the column.
+   *
+   * @remarks
+   * The insets of the column are the insets for its position in the window. A
+   * navigation bar inside the column is not a part of them.
+   *
+   * The id cannot be changed after the column is mounted. A later change is
+   * ignored, with a warning in development.
+   *
+   * @platform ios
+   */
+  safeAreaProviderId?: string | undefined;
 }
 
 /**
@@ -129,4 +143,18 @@ export interface SplitInspectorProps extends ViewProps {
    * @platform ios >= 26
    */
   onWillDisappear?: NativeEventHandler<EmptyEventPayload> | undefined;
+  /**
+   * Id that a `SafeAreaView` inside the inspector can pass as `providerId` to
+   * get its insets from the inspector.
+   *
+   * @remarks
+   * The insets of the inspector are the insets for its position in the window.
+   * A navigation bar inside the inspector is not a part of them.
+   *
+   * The id cannot be changed after the inspector is mounted. A later change is
+   * ignored, with a warning in development.
+   *
+   * @platform ios >= 26
+   */
+  safeAreaProviderId?: string | undefined;
 }

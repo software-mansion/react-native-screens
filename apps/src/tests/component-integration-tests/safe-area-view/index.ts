@@ -1,4 +1,5 @@
 import type { ScenarioGroup } from '@apps/tests/shared/helpers';
+import TestSavSplitSavInColumnsSavInSplitIOS from './test-sav-split-sav-in-columns-sav-in-split-ios';
 import TestSavStackSavBelowHeaderSavInStackIOS from './test-sav-stack-sav-below-header-sav-in-stack-ios';
 import TestSavStackSavBelowInlineHeaderSavInStackAndroid from './test-sav-stack-sav-below-inline-header-sav-in-stack-android';
 import TestSavStackSavBelowOverlayHeaderSavInStackAndroid from './test-sav-stack-sav-below-overlay-header-sav-in-stack-android';
@@ -6,6 +7,7 @@ import TestSavStackSavFollowsHeaderSavInStackIOS from './test-sav-stack-sav-foll
 import TestSavStackSavInNestedStackSavInStackAndroid from './test-sav-stack-sav-in-nested-stack-sav-in-stack-android';
 import TestSavStackSavInNestedTabsSavInStackAndroid from './test-sav-stack-sav-in-nested-tabs-sav-in-stack-android';
 
+export { default as TestSavSplitSavInColumnsSavInSplitIOS } from './test-sav-split-sav-in-columns-sav-in-split-ios';
 export { default as TestSavStackSavBelowHeaderSavInStackIOS } from './test-sav-stack-sav-below-header-sav-in-stack-ios';
 export { default as TestSavStackSavBelowInlineHeaderSavInStackAndroid } from './test-sav-stack-sav-below-inline-header-sav-in-stack-android';
 export { default as TestSavStackSavBelowOverlayHeaderSavInStackAndroid } from './test-sav-stack-sav-below-overlay-header-sav-in-stack-android';
@@ -14,6 +16,7 @@ export { default as TestSavStackSavInNestedStackSavInStackAndroid } from './test
 export { default as TestSavStackSavInNestedTabsSavInStackAndroid } from './test-sav-stack-sav-in-nested-tabs-sav-in-stack-android';
 
 const scenarios = {
+  TestSavSplitSavInColumnsSavInSplitIOS,
   TestSavStackSavBelowHeaderSavInStackIOS,
   TestSavStackSavBelowInlineHeaderSavInStackAndroid,
   TestSavStackSavBelowOverlayHeaderSavInStackAndroid,
