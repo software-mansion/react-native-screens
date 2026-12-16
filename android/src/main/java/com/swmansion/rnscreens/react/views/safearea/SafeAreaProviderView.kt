@@ -2,19 +2,16 @@ package com.swmansion.rnscreens.react.views.safearea
 
 import android.annotation.SuppressLint
 import android.view.View
-import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import androidx.core.view.WindowInsetsCompat
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.view.ReactViewGroup
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
+import com.swmansion.rnscreens.core.common.safearea.InheritedInterfaceInsetsController
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProviderIdentifying
-import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.findWindowInsetsBoundary
-import com.swmansion.rnscreens.core.common.safearea.isConnectedToRootView
-import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.utils.dpToPx
 import java.lang.ref.WeakReference
@@ -29,15 +26,10 @@ class SafeAreaProviderView(
     reactContext: ThemedReactContext,
 ) : ReactViewGroup(reactContext),
     SafeAreaProvider,
-    SafeAreaProviderIdentifying,
-    OnInterfaceInsetsChangeListener,
-    ViewTreeObserver.OnPreDrawListener {
+    SafeAreaProviderIdentifying {
     override var safeAreaProviderId: String? = null
 
-    private var ancestorProvider = WeakReference<SafeAreaProvider>(null)
-
-    // Measured from the edges of the ancestor provider.
-    private var ancestorInterfaceInsets = EdgeInsets.ZERO
+    private val inheritedInterfaceInsetsController = InheritedInterfaceInsetsController(this, ::updateInterfaceInsets)
 
     // Measured from the edges of this view.
     private var interfaceInsets = EdgeInsets.ZERO
@@ -63,30 +55,14 @@ class SafeAreaProviderView(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-
-        if (!isConnectedToRootView()) {
-            return
-        }
-
-        viewTreeObserver.addOnPreDrawListener(this)
-
-        val provider = findAncestorSafeAreaProvider()
-        provider?.addOnInterfaceInsetsChangeListener(this)
-        ancestorProvider = WeakReference(provider)
-        ancestorInterfaceInsets = provider?.getInterfaceInsets() ?: EdgeInsets.ZERO
+        inheritedInterfaceInsetsController.onViewAttachedToWindow()
         windowInsetsBoundary = WeakReference(findWindowInsetsBoundary(parent))
     }
 
     override fun onDetachedFromWindow() {
-        ancestorProvider.get()?.removeOnInterfaceInsetsChangeListener(this)
-        ancestorProvider.clear()
+        inheritedInterfaceInsetsController.onViewDetachedFromWindow()
         windowInsetsBoundary.clear()
-        viewTreeObserver.removeOnPreDrawListener(this)
         super.onDetachedFromWindow()
-    }
-
-    override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
-        ancestorInterfaceInsets = newInterfaceInsets
     }
 
     override fun addOnInterfaceInsetsChangeListener(listener: OnInterfaceInsetsChangeListener) {
@@ -107,21 +83,16 @@ class SafeAreaProviderView(
         return super.dispatchApplyWindowInsets(insets)
     }
 
-    // This view can move in the ancestor provider without a change of its frame, so the insets
-    // are calculated before each draw.
-    override fun onPreDraw(): Boolean {
+    private fun updateInterfaceInsets() {
         val newInterfaceInsets = resolveInterfaceInsets()
         if (newInterfaceInsets != interfaceInsets) {
             interfaceInsets = newInterfaceInsets
             interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(newInterfaceInsets) }
         }
-        return true
     }
 
     private fun resolveInterfaceInsets(): EdgeInsets {
-        val positionInAncestor = (ancestorProvider.get() as? View)?.let { positionIn(it) }
-        val interfaceInsetsFromParent =
-            positionInAncestor?.let { ancestorInterfaceInsets.overlapping(it) } ?: ancestorInterfaceInsets
+        val interfaceInsetsFromParent = inheritedInterfaceInsetsController.insetsOverlapping(this)
 
         if (customSafeAreaInsets == AdditionalSafeAreaInsets.ZERO) {
             return interfaceInsetsFromParent

@@ -7,7 +7,6 @@ import android.view.Gravity
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ScrollView
@@ -25,11 +24,9 @@ import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeCoordinator
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeListener
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeProviding
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
+import com.swmansion.rnscreens.core.common.safearea.InheritedInterfaceInsetsController
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
-import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
-import com.swmansion.rnscreens.core.common.safearea.overlapping
-import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.common.text.FontResolver
 import com.swmansion.rnscreens.core.containers.common.Container
 import com.swmansion.rnscreens.core.containers.common.ContainerItem
@@ -69,8 +66,6 @@ class TabsContainer internal constructor(
     TabsContainerItemDelegate,
     TabsScreenFragmentDelegate,
     SafeAreaProvider,
-    OnInterfaceInsetsChangeListener,
-    ViewTreeObserver.OnPreDrawListener,
     View.OnLayoutChangeListener {
     init {
         id = viewIdProvider.generateViewId()
@@ -175,12 +170,10 @@ class TabsContainer internal constructor(
 
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
-    private var ancestorProvider = WeakReference<SafeAreaProvider>(null)
+    private val inheritedInterfaceInsetsController =
+        InheritedInterfaceInsetsController(this, ::updateInheritedInterfaceInsets)
 
-    // Measured from the edges of the ancestor provider.
-    private var ancestorInterfaceInsets = EdgeInsets.ZERO
-
-    // The part of ancestorInterfaceInsets that overlaps this view.
+    // The part of the insets of the ancestor provider that overlaps this view.
     private var inheritedInterfaceInsets = EdgeInsets.ZERO
 
     private var dispatchedSystemInsets = EdgeInsets.ZERO
@@ -335,17 +328,11 @@ class TabsContainer internal constructor(
             applyDayNightUiMode(uiNightMode)
         }
 
-        val provider = findAncestorSafeAreaProvider()
-        provider?.addOnInterfaceInsetsChangeListener(this)
-        ancestorProvider = WeakReference(provider)
-        ancestorInterfaceInsets = provider?.getInterfaceInsets() ?: EdgeInsets.ZERO
-        viewTreeObserver.addOnPreDrawListener(this)
+        inheritedInterfaceInsetsController.onViewAttachedToWindow()
     }
 
     override fun onDetachedFromWindow() {
-        viewTreeObserver.removeOnPreDrawListener(this)
-        ancestorProvider.get()?.removeOnInterfaceInsetsChangeListener(this)
-        ancestorProvider.clear()
+        inheritedInterfaceInsetsController.onViewDetachedFromWindow()
         super.onDetachedFromWindow()
         teardownFragmentManager()
         parentContainerRegistry.detach(this)
@@ -422,22 +409,12 @@ class TabsContainer internal constructor(
 
     override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
 
-    override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
-        ancestorInterfaceInsets = newInterfaceInsets
-    }
-
-    // The position of this view in the ancestor provider can change without a change of this
-    // view's frame, so the inherited insets are calculated before each draw.
-    override fun onPreDraw(): Boolean {
-        val ancestorView = ancestorProvider.get() as? View
-        val positionInAncestor = ancestorView?.let { positionIn(it) }
-        val newInheritedInsets =
-            positionInAncestor?.let { ancestorInterfaceInsets.overlapping(it) } ?: ancestorInterfaceInsets
+    private fun updateInheritedInterfaceInsets() {
+        val newInheritedInsets = inheritedInterfaceInsetsController.insetsOverlapping(this)
         if (newInheritedInsets != inheritedInterfaceInsets) {
             inheritedInterfaceInsets = newInheritedInsets
             updateInterfaceInsets()
         }
-        return true
     }
 
     override fun getResolvedUiNightMode() = colorSchemeCoordinator.getResolvedUiNightMode()
