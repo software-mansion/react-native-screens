@@ -51,10 +51,11 @@ export interface SafeAreaViewProps extends ViewProps {
    * The view gets the insets of that ancestor for its own position. The
    * providers between the view and that ancestor are skipped.
    *
-   * When no ancestor has this id, the view gets its insets from the nearest
-   * provider and an error is reported in development.
+   * When no ancestor has this id, the view gets its default insets and an
+   * error is reported in development.
    *
-   * @defaultValue The view gets its insets from the nearest provider.
+   * @defaultValue On Android the insets of the nearest provider, on iOS the
+   * view's own `safeAreaInsets` from UIKit.
    * @platform android, ios
    */
   providerId?: string | undefined;
