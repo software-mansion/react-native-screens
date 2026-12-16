@@ -360,6 +360,38 @@ class SheetDelegate(
         }
     }
 
+    /**
+     * Re-applies the bottom sheet behaviour after `sheetAllowedDetents` changed at runtime.
+     *
+     * Updating `screen.sheetDetents` only changes the index to state lookup. Without this call
+     * the live [BottomSheetBehavior] keeps the snaps of the previous detents, for example the
+     * collapsed snap after `[0.5, 1]` shrank to `[1]`. A drag can then settle the sheet in a
+     * state that the new detents array has no index for.
+     */
+    internal fun onDetentsChanged() {
+        val behavior = sheetBehavior ?: return
+        configureBottomSheetBehaviour(behavior, keyboardState)
+        // With the keyboard visible, configureBottomSheetBehaviour only adds the keyboard
+        // callback for a single detent. It leaves skipCollapsed and the peek height of the
+        // previous detents in place. A single detent has only the expanded state.
+        if (screen.sheetDetents.count == 1 && keyboardState is KeyboardVisible) {
+            val containerHeight = tryResolveMaxFormSheetHeight() ?: return
+            val height =
+                if (screen.isSheetFitToContents()) {
+                    screen.sheetDetents.maxAllowedHeightForFitToContents(screen)
+                } else {
+                    screen.sheetDetents.maxAllowedHeight(containerHeight)
+                }
+            behavior.useSingleDetent(
+                maxAllowedHeight = height,
+                forceExpandedState =
+                    behavior.state == BottomSheetBehavior.STATE_COLLAPSED ||
+                        behavior.state == BottomSheetBehavior.STATE_HALF_EXPANDED,
+                enableManualInsetsAdjustmentWorkaround = screen.sheetShouldOverflowTopInset,
+            )
+        }
+    }
+
     // This is listener function, not the view's.
     override fun onApplyWindowInsets(
         v: View,

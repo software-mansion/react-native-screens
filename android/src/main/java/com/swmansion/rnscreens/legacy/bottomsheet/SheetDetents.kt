@@ -32,6 +32,8 @@ class SheetDetents(
 
     internal val count: Int get() = rawDetents.size
 
+    internal fun hasSameValues(other: List<Double>): Boolean = rawDetents == other
+
     internal fun at(index: Int): Double = rawDetents[index]
 
     internal fun shortest(): Double = rawDetents.first()
