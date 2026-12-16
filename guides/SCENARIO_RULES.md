@@ -126,7 +126,9 @@ patch versions. The two lists differ in precision:
 
 - `createdOn`: the exact version, as the simulator or emulator shows it. That
   is the major and minor (`'iOS 26.2'`, `'iOS 27.0'`, `'API Level 36.1'`), or
-  the major alone when no minor is shown (`'API Level 36'`).
+  the major alone when no minor is shown (`'API Level 36'`). Some older
+  scenarios hold an iOS major alone (`'iOS 27'`) because their minor was not
+  recorded. Do not write that form in a new scenario.
 - `testOn`: only as precise as needed. Usually `latest` or the major
   (`'iOS 26'`, the newest iOS 26 release). Write a minor (`'iOS 26.0'`,
   `'iOS 26.1'`) only when a result is known to differ on that release.

@@ -13,14 +13,17 @@ export type ScenarioDevice =
 export interface ScenarioOsVersions {
   /**
    * Exact versions the steps and expected results were confirmed on
-   * (`'iOS 26.2'`, `'API Level 36'`). `'latest'` is not allowed here.
+   * (`'iOS 26.2'`, `'API Level 36'`). Some older scenarios hold an iOS major
+   * alone (`'iOS 27'`) because their minor was not recorded. `'latest'` is not
+   * allowed here.
    */
   createdOn: string[];
   /**
    * Versions a tester must run the scenario on: `'latest'` (the newest OS
-   * release), a major (`'iOS 18'`, the newest release of that major), or a
-   * minor (`'iOS 26.1'`) when a result differs on that release. Every version
-   * other than `'latest'` must be covered by `createdOn`.
+   * release), a major (`'iOS 18'`, the newest release of that major) or a
+   * minor (`'iOS 26.1'`). Use a minor only when a result differs on that
+   * release. Every version other than `'latest'` must be covered by
+   * `createdOn`.
    */
   testOn: ('latest' | (string & {}))[];
 }
@@ -63,8 +66,7 @@ export interface ScenarioDescription {
   devices: ScenarioDevice[];
   /**
    * OS versions per device, required for every device in `devices` (and only
-   * those). See {@link ScenarioOsVersions} and the "OS versions" section of
-   * guides/SCENARIO_RULES.md.
+   * those). See {@link ScenarioOsVersions}.
    *
    * Optional only for test screens without a scenario.md yet
    * (`SCENARIOS_WITHOUT_SCENARIO_MD` in scripts/sync-scenario-metadata.cts).
