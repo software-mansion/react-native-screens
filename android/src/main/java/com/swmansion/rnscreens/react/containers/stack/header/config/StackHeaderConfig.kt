@@ -282,6 +282,9 @@ internal class StackHeaderConfig(
     override var trailingSubview: StackHeaderSubview? by invalidatingProperty(null, StackHeaderInvalidationFlags.SUBVIEWS)
         private set
 
+    override var toolbarClipsSubviews: Boolean by invalidatingProperty(true, StackHeaderInvalidationFlags.SUBVIEWS)
+        internal set
+
     override fun onStackHeaderSubviewChanged() {
         invalidate(StackHeaderInvalidationFlags.SUBVIEWS)
     }
