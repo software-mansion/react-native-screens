@@ -10,7 +10,7 @@ export const scenarioDescription: ScenarioDescription = {
   osVersions: {
     // The FormSheet is close to the middle of the screen on iOS 26 and near the
     // bottom on iOS 27+ ("iOS 26:" / "iOS 27+:" in the steps).
-    ipad: { createdOn: ['iOS 26.1', 'iOS 27.0'], testOn: ['iOS 26', 'latest'] },
+    ipad: { createdOn: ['iOS 26.1', 'iOS 27'], testOn: ['iOS 26', 'latest'] },
     iphone: { createdOn: ['iOS 26.1'], testOn: ['latest'] },
   },
   deviceSetup: {
