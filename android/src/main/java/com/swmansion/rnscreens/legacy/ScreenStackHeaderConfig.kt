@@ -369,7 +369,10 @@ class ScreenStackHeaderConfig(
         // Subviews attached or re-attached while the search bar action view is expanded must
         // respect the search-driven hidden state (SearchBarView applies it only at open/close
         // time); conversely a stale pin from a previous search session must not survive here.
-        val isSearchBarExpanded = screenFragment?.searchView?.isIconified == false
+        // Only a search bar that is still in the header hides the other items: right after the search
+        // bar is removed, the fragment may still hold its expanded search view until the next menu update.
+        val hasSearchBar = configSubviews.any { it.type === ScreenStackHeaderSubview.Type.SEARCH_BAR }
+        val isSearchBarExpanded = hasSearchBar && screenFragment?.searchView?.isIconified == false
 
         var i = 0
         val size = configSubviews.size
