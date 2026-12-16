@@ -6,40 +6,21 @@ export type ScenarioDevice =
   | 'android-tablet';
 
 /**
- * OS versions of one device, written as `'iOS <version>'` (also iPad and
- * iPhone Duo, not `'iPadOS'`) or `'API Level <version>'`. No patch versions.
- * The two lists differ in precision.
+ * OS versions of one device: `'iOS <version>'` (also for iPad and iPhone Duo)
+ * or `'API Level <version>'`. For the rules, see the "OS versions" section of
+ * guides/SCENARIO_RULES.md.
  */
 export interface ScenarioOsVersions {
   /**
-   * OS versions the steps and expected results were confirmed on. Use the
-   * exact version, as the simulator or emulator shows it: the major and minor
-   * (`'iOS 26.2'`, `'iOS 27.0'`), or the major alone when no minor is shown
-   * (`'API Level 36'`). Add a version when you confirm the scenario on it;
-   * existing versions are never bumped or removed. `'latest'` is not allowed
-   * here.
+   * Exact versions the steps and expected results were confirmed on
+   * (`'iOS 26.2'`, `'API Level 36'`). `'latest'` is not allowed here.
    */
   createdOn: string[];
   /**
-   * OS versions a tester must run the scenario on. Make a version only as
-   * precise as needed:
-   * - `'latest'` is the newest OS release at the time the scenario is run.
-   * - A major (`'iOS 18'`) is any release of that major.
-   * - Write a minor (`'iOS 26.0'`, `'iOS 26.1'`) only when a result is known
-   *   to differ on that release.
-   *
-   * Pick one of:
-   * - behaves the same on newer releases: `['latest']`,
-   * - behaves differently on an older release (the steps expect a different
-   *   result there): `['iOS 18', 'latest']`,
-   * - the tested behavior exists only on an older release: `['iOS 18']`. A
-   *   different result on a newer release is the previous case, not this one.
-   *
-   * Every version other than `'latest'` must be covered by `createdOn`: a
-   * major by any `createdOn` version of that major (`'iOS 26'` or
-   * `'iOS 26.2'`), a `<major>.<minor>` by that exact version. A version from a
-   * step shared by several iOS devices goes into the `testOn` of each of them.
-   * A minimum version the feature needs is not written separately.
+   * Versions a tester must run the scenario on: `'latest'` (the newest OS
+   * release), a major (`'iOS 18'`, the newest release of that major), or a
+   * minor (`'iOS 26.1'`) when a result differs on that release. Every version
+   * other than `'latest'` must be covered by `createdOn`.
    */
   testOn: ('latest' | (string & {}))[];
 }
@@ -87,17 +68,6 @@ export interface ScenarioDescription {
    *
    * Optional only for test screens without a scenario.md yet
    * (`SCENARIOS_WITHOUT_SCENARIO_MD` in scripts/sync-scenario-metadata.cts).
-   *
-   * @example
-   * ```ts
-   * osVersions: {
-   *   // iOS 18 renders the full badge value, iOS 26+ truncates it, so iOS 18
-   *   // is checked separately next to the newest release.
-   *   iphone: { createdOn: ['iOS 18.6', 'iOS 26.5', 'iOS 27.0'], testOn: ['iOS 18', 'latest'] },
-   *   // Nothing depends on the API level: only the newest release.
-   *   'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
-   * },
-   * ```
    */
   osVersions?: Partial<Record<ScenarioDevice, ScenarioOsVersions>>;
   /**
