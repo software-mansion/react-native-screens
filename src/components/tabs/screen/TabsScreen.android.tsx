@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useSafeAreaProviderId } from '../../safe-area/useSafeAreaProviderId';
 import {
   ImageResolvedAssetSource,
   StyleSheet,
@@ -49,6 +50,10 @@ function TabsScreen(props: TabsScreenProps) {
       screenKey: filteredBaseProps.screenKey,
     });
 
+  const initialSafeAreaProviderId = useSafeAreaProviderId(
+    filteredBaseProps.safeAreaProviderId,
+  );
+
   const iconProps = parseIconsToNativeProps(
     android?.icon,
     android?.selectedIcon,
@@ -63,6 +68,7 @@ function TabsScreen(props: TabsScreenProps) {
       {...lifecycleCallbacks}
       {...iconProps}
       {...filteredBaseProps}
+      safeAreaProviderId={initialSafeAreaProviderId}
       // Android-specific
       standardAppearance={mapAppearanceToNativeProps(
         android?.standardAppearance,

@@ -3,6 +3,7 @@
 package com.swmansion.rnscreens.core.common.safearea
 
 import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import kotlin.math.max
 import kotlin.math.min
 
@@ -21,6 +22,11 @@ data class EdgeInsets(
                 insets.top.toFloat(),
                 insets.right.toFloat(),
                 insets.bottom.toFloat(),
+            )
+
+        fun fromSystemBarsAndDisplayCutout(insets: WindowInsetsCompat) =
+            fromInsets(
+                insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()),
             )
 
         fun max(

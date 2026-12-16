@@ -1,7 +1,5 @@
 package com.swmansion.rnscreens.core.common.safearea
 
-import android.view.View
-
 /**
  * Allows containers that obscure some part of its children views to provide safe area.
  *
@@ -36,12 +34,16 @@ interface SafeAreaProvider {
      * @returns `EdgeInsets` describing the current **interface** safe area insets.
      */
     fun getInterfaceInsets(): EdgeInsets
-}
 
-internal fun View.findAncestorSafeAreaProvider(): SafeAreaProvider? {
-    var ancestor = parent
-    while (ancestor != null && ancestor !is SafeAreaProvider) {
-        ancestor = ancestor.parent
-    }
-    return ancestor as? SafeAreaProvider
+    /**
+     * Responsible for providing the **system** insets (system bars and display cutout) that
+     * this provider dispatches to its children.
+     *
+     * A view that gets its insets from the nearest provider has them from the dispatch. A view
+     * that names a provider further up reads them here, because the views between them can
+     * consume a part of the dispatched insets.
+     *
+     * @returns `EdgeInsets` describing the **system** insets this provider last dispatched.
+     */
+    fun getDispatchedSystemInsets(): EdgeInsets
 }

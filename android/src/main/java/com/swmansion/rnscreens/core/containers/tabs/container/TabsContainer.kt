@@ -183,6 +183,8 @@ class TabsContainer internal constructor(
     // The part of ancestorInterfaceInsets that overlaps this view.
     private var inheritedInterfaceInsets = EdgeInsets.ZERO
 
+    private var dispatchedSystemInsets = EdgeInsets.ZERO
+
     internal var tabBarHidden: Boolean by Delegates.observable(false) { _, oldValue, newValue ->
         if (newValue != oldValue) {
             updateInterfaceInsets()
@@ -365,6 +367,9 @@ class TabsContainer internal constructor(
             return insets
         }
 
+        dispatchedSystemInsets =
+            EdgeInsets.fromSystemBarsAndDisplayCutout(WindowInsetsCompat.toWindowInsetsCompat(insets, this))
+
         for (child in children) {
             if (child === bottomNavigationView) {
                 val insetsForBottomNavigationView = getInsetsForBottomNavigationView(insets)
@@ -414,6 +419,8 @@ class TabsContainer internal constructor(
     }
 
     override fun getInterfaceInsets(): EdgeInsets = resolveInterfaceInsets()
+
+    override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
 
     override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
         ancestorInterfaceInsets = newInterfaceInsets
