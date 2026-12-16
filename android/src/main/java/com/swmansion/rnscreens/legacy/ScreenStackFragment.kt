@@ -37,6 +37,7 @@ import com.swmansion.rnscreens.legacy.bottomsheet.ScrollStopsAtTopBottomSheetBeh
 import com.swmansion.rnscreens.legacy.bottomsheet.SheetDelegate
 import com.swmansion.rnscreens.legacy.bottomsheet.usesFormSheetPresentation
 import com.swmansion.rnscreens.legacy.events.ScreenDismissedEvent
+import com.swmansion.rnscreens.legacy.events.ScreenNativeDismissCancelledEvent
 import com.swmansion.rnscreens.legacy.stack.views.ScreensCoordinatorLayout
 import com.swmansion.rnscreens.legacy.utils.DeviceUtils
 import com.swmansion.rnscreens.legacy.utils.resolveBackgroundColor
@@ -183,6 +184,17 @@ class ScreenStackFragment :
                 .getEventDispatcherForReactTag(reactContext, screen.id)
                 ?.dispatchEvent(ScreenDismissedEvent(surfaceId, screen.id))
         }
+    }
+
+    /**
+     * Notifies JS that the screen has not been dismissed natively, because it prevents native dismissal.
+     */
+    internal fun dispatchNativeDismissCancelledEvent() {
+        val reactContext = screen.reactContext
+        val surfaceId = UIManagerHelper.getSurfaceId(reactContext)
+        UIManagerHelper
+            .getEventDispatcherForReactTag(reactContext, screen.id)
+            ?.dispatchEvent(ScreenNativeDismissCancelledEvent(surfaceId, screen.id))
     }
 
     internal fun onSheetCornerRadiusChange() {
