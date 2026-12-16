@@ -272,6 +272,9 @@ namespace react = facebook::react;
   // Set in `navigationController:interactionControllerForAnimationController:` and cleared when the scheduled cancel
   // is sent. The cancelled transition itself may still be running after that.
   __weak UIViewController *_destinationOfCancelledPop;
+  // Set when a back swipe was not started because the top screen prevents its native dismissal, in this stack or in
+  // a stack nested in it. Until the next touch sequence starts, no recognizer of this stack starts a back swipe.
+  BOOL _backSwipePreventedInTouchSequence;
   __weak RNSScreenStackManager *_manager;
   BOOL _updateScheduled;
 }
@@ -967,6 +970,39 @@ RNS_IGNORE_SUPER_CALL_END
 
 - (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer
 {
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+  if (_backSwipePreventedInTouchSequence) {
+    return NO;
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
+
+  if (![self shouldBeginBackGesture:gestureRecognizer]) {
+    return NO;
+  }
+
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+  UIView *topView = _controller.topViewController.view;
+  if ([topView isKindOfClass:[RNSScreenView class]] && static_cast<RNSScreenView *>(topView).preventNativeDismiss) {
+    // The pop of a screen that prevents its native dismissal never completes: we cancel it, or we push the screen
+    // back after the pop. Either way the screen moves before JS hears about the attempt. So we don't let the swipe
+    // start the pop. The screen stays in place and JS is notified once per touch sequence, as it is for a tap on
+    // the back button. Stacks above this one must not take the same swipe as theirs.
+    _isFullWidthSwipingWithPanGesture = NO;
+    for (UIView *view = self; view != nil; view = view.superview) {
+      if ([view isKindOfClass:[RNSScreenStackView class]]) {
+        static_cast<RNSScreenStackView *>(view)->_backSwipePreventedInTouchSequence = YES;
+      }
+    }
+    [static_cast<RNSScreenView *>(topView) notifyDismissCancelledWithDismissCount:1];
+    return NO;
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
+
+  return YES;
+}
+
+- (BOOL)shouldBeginBackGesture:(UIGestureRecognizer *)gestureRecognizer
+{
   if (_disableSwipeBack) {
     return NO;
   }
@@ -1344,6 +1380,23 @@ RNS_IGNORE_SUPER_CALL_END
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch;
 {
   return [self gestureRecognizer:gestureRecognizer shouldReceivePressOrTouchEvent:touch];
+}
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveEvent:(UIEvent *)event
+{
+  // A touch sequence starts when no finger is down yet. A finger that joins later is a part of the same sequence.
+  NSSet<UITouch *> *touches = event.allTouches;
+  BOOL startsTouchSequence = touches.count > 0;
+  for (UITouch *touch in touches) {
+    if (touch.phase != UITouchPhaseBegan) {
+      startsTouchSequence = NO;
+      break;
+    }
+  }
+  if (startsTouchSequence) {
+    _backSwipePreventedInTouchSequence = NO;
+  }
+  return YES;
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
