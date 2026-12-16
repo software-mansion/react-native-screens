@@ -70,12 +70,12 @@ export const scenarioDescription: ScenarioDescription = {
     // iOS 18 renders the full badge value, iOS 26+ truncates it ("iOS 18:" /
     // "iOS 26+:" in the steps), so iOS 18 is checked next to the newest release.
     iphone: {
-      createdOn: ['iOS 18.6', 'iOS 26.2', 'iOS 27.1'],
+      createdOn: ['iOS 18.6', 'iOS 26.5', 'iOS 27.0'],
       testOn: ['iOS 18', 'latest'],
     },
     // The Duo-only steps do not depend on the OS version.
     'iphone-duo': { createdOn: ['iOS 27.1'], testOn: ['latest'] },
-    'android-phone': { createdOn: ['API Level 36.1'], testOn: ['latest'] },
+    'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
   },
   deviceSetup: {
     'iphone-duo':
@@ -120,18 +120,16 @@ on iPhone and/or Android phone only.
 
 ### OS versions
 
-Versions are written as `'iOS <version>'` for every iOS device (including iPad
-and iPhone Duo, not `'iPadOS 26'`) and `'API Level <version>'` for Android. No
+Write a version as `'iOS <version>'` for every iOS device (including iPad and
+iPhone Duo, not `'iPadOS 26'`) and as `'API Level <version>'` for Android. No
 patch versions. The two lists differ in precision:
 
-- `createdOn`: the exact version, major and minor as the device or simulator
-  reports it (`'iOS 26.2'`, `'API Level 36.1'`). It is the reference point if
-  an earlier minor behaves differently.
+- `createdOn`: the exact version, as the simulator or emulator shows it. That
+  is the major and minor (`'iOS 26.2'`, `'iOS 27.0'`, `'API Level 36.1'`), or
+  the major alone when no minor is shown (`'API Level 36'`).
 - `testOn`: only as precise as needed. Usually `latest` or the major
-  (`'iOS 26'`, not `'iOS 26.0'`); a minor (`'iOS 26.1'`) only when a result is
-  known to differ on that release.
-
-Existing `createdOn` entries with only a major (`'iOS 26'`) stay as they are.
+  (`'iOS 26'`, any iOS 26 release). Write a minor (`'iOS 26.0'`, `'iOS 26.1'`)
+  only when a result is known to differ on that release.
 
 **`createdOn`** - the versions the steps and expected results were actually
 checked on. Add a version when you confirm the scenario on it. Existing

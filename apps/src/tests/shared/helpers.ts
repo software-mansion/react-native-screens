@@ -13,18 +13,22 @@ export type ScenarioDevice =
 export interface ScenarioOsVersions {
   /**
    * OS versions the steps and expected results were confirmed on. Use the
-   * exact version, major and minor as the device or simulator reports it
-   * (`'iOS 26.2'`, `'API Level 36.1'`). Existing entries with only a major
-   * (`'iOS 26'`) stay as they are. Add a version when you confirm the scenario
-   * on it; existing versions are never bumped or removed. `'latest'` is not
-   * allowed here.
+   * exact version, as the simulator or emulator shows it: the major and minor
+   * (`'iOS 26.2'`, `'iOS 27.0'`), or the major alone when no minor is shown
+   * (`'API Level 36'`). Add a version when you confirm the scenario on it;
+   * existing versions are never bumped or removed. `'latest'` is not allowed
+   * here.
    */
   createdOn: string[];
   /**
-   * OS versions a tester must run the scenario on, only as precise as needed:
-   * `'latest'` (the newest OS release at the time the scenario is run) or the
-   * major (`'iOS 18'`, not `'iOS 18.0'`); a minor (`'iOS 26.1'`) only when a
-   * result is known to differ on that release. Pick one of:
+   * OS versions a tester must run the scenario on. Make a version only as
+   * precise as needed:
+   * - `'latest'` is the newest OS release at the time the scenario is run.
+   * - A major (`'iOS 18'`) is any release of that major.
+   * - Write a minor (`'iOS 26.0'`, `'iOS 26.1'`) only when a result is known
+   *   to differ on that release.
+   *
+   * Pick one of:
    * - behaves the same on newer releases: `['latest']`,
    * - behaves differently on an older release (the steps expect a different
    *   result there): `['iOS 18', 'latest']`,
@@ -89,9 +93,9 @@ export interface ScenarioDescription {
    * osVersions: {
    *   // iOS 18 renders the full badge value, iOS 26+ truncates it, so iOS 18
    *   // is checked separately next to the newest release.
-   *   iphone: { createdOn: ['iOS 18.6', 'iOS 26.2', 'iOS 27.1'], testOn: ['iOS 18', 'latest'] },
+   *   iphone: { createdOn: ['iOS 18.6', 'iOS 26.5', 'iOS 27.0'], testOn: ['iOS 18', 'latest'] },
    *   // Nothing depends on the API level: only the newest release.
-   *   'android-phone': { createdOn: ['API Level 36.1'], testOn: ['latest'] },
+   *   'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
    * },
    * ```
    */
