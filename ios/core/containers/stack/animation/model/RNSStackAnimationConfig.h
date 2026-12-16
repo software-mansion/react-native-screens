@@ -5,7 +5,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- * What a screen asked for through its `animation` prop.
+ * What a screen asked for through its `animation` or `backGestureAnimation` prop.
  */
 @protocol RNSStackAnimationConfig <NSObject>
 

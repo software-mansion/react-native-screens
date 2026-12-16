@@ -21,15 +21,22 @@ function StackScreen({
   // Configuration
   preventNativeDismiss,
   animation,
+  backGestureAnimation,
   replaceAnimation,
   // Platform-specific
   ios,
 }: StackScreenProps) {
-  const { componentRef, onDismissWrapper, nativeAnimation } = useStackScreen({
+  const {
+    componentRef,
+    onDismissWrapper,
+    nativeAnimation,
+    nativeBackGestureAnimation,
+  } = useStackScreen({
     screenKey,
     onDismiss,
     onNativeDismiss,
     animation,
+    backGestureAnimation,
   });
 
   const isSplitColumnContent = React.useContext(SplitColumnMarkerContext);
@@ -52,6 +59,7 @@ function StackScreen({
       // Configuration
       preventNativeDismiss={preventNativeDismiss}
       animation={nativeAnimation}
+      backGestureAnimation={nativeBackGestureAnimation}
       replaceAnimation={replaceAnimation}
       // Platform-specific
       backGestureEnabled={ios?.backGestureEnabled}

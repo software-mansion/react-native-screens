@@ -31,6 +31,29 @@ static NSString *const kPercentSuffix = @"%";
       ?: RNSStackAnimationPresetConfig.defaultConfig;
 }
 
++ (nullable id<RNSStackAnimationConfig>)backGestureAnimationConfigFromProp:(nullable id)value
+{
+  if (value == nil) {
+    return nil;
+  }
+  if ([value isKindOfClass:NSDictionary.class] && [value[kTypeKey] isEqual:kTypeCustom]) {
+    return [self backGestureCustomConfigFromDictionary:value];
+  }
+  return [self configFromValue:value level:RNSStackAnimationPresetLevelAnimation];
+}
+
+// A back gesture never pushes, so `push` is rejected like any unknown key.
++ (nullable RNSStackAnimationCustomConfig *)backGestureCustomConfigFromDictionary:(NSDictionary *)map
+{
+  if (![self dictionary:map hasOnlyKeys:@[ kTypeKey, kPopKey ]]) {
+    return nil;
+  }
+  id pop = [self partFromValue:map[kPopKey] level:RNSStackAnimationPresetLevelTransition];
+  return pop == nil
+      ? nil
+      : [[RNSStackAnimationCustomConfig alloc] initWithPush:RNSStackAnimationPresetConfig.noneConfig pop:pop];
+}
+
 // Every level is written the same way: a preset name, `{ type: 'preset', name, ...options }` or `{ type: 'custom',
 // ...the next level }`. nil after a warning.
 + (nullable id)configFromValue:(id)value level:(RNSStackAnimationPresetLevel)level
@@ -256,7 +279,7 @@ static NSString *const kPercentSuffix = @"%";
 
 + (nullable id)rejectWithReason:(NSString *)reason
 {
-  RNSLogW(@"%@ Falling back to the default animation.", reason);
+  RNSLogW(@"%@ The prop falls back to its default.", reason);
   return nil;
 }
 

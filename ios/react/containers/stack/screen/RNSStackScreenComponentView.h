@@ -32,6 +32,7 @@ typedef NS_ENUM(int, RNSStackScreenActivityMode) {
 @property (nonatomic, strong, readonly, nullable) NSString *screenKey;
 @property (nonatomic, readonly) RNSStackScreenActivityMode activityMode;
 @property (nonatomic, strong, readonly, nonnull) id<RNSStackAnimationConfig> animation;
+@property (nonatomic, strong, readonly, nullable) id<RNSStackAnimationConfig> backGestureAnimation;
 @property (nonatomic, readonly) RNSStackAnimationTransitionKind replaceAnimation;
 @property (nonatomic, readonly) BOOL backGestureEnabled;
 @property (nonatomic, readonly) BOOL fullScreenBackGestureEnabled;

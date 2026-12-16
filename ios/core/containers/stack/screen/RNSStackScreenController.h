@@ -50,6 +50,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, nonnull) id<RNSStackAnimationConfig> animation;
 
 /**
+ * nil follows `animation`.
+ */
+@property (nonatomic, readonly, nullable) id<RNSStackAnimationConfig> backGestureAnimation;
+
+/**
  * The transition a replace plays when this screen is the one replacing the top: its own push transition, or the
  * pop transition of the screen it replaces.
  */

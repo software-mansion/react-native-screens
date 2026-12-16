@@ -721,14 +721,14 @@ export interface StackScreenBackGestureAnimationCustom {
   /**
    * Discriminator of the object.
    *
-   * @platform android
+   * @platform android, ios
    */
   type: 'custom';
   /**
    * Transition the back gesture plays when it pops the screen.
    *
    * @defaultValue `'none'`
-   * @platform android
+   * @platform android, ios
    */
   pop?: StackScreenAnimationTransition | undefined;
 }
