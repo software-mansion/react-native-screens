@@ -82,10 +82,11 @@ const PLATFORM_LABELS = { ios: 'iOS', android: 'Android' } as const;
 // OS version formats per platform, also for iPad and iPhone Duo (no 'iPadOS').
 // Both lists take a major ('iOS 26', 'API Level 36') or a major with a minor
 // ('iOS 26.2', 'iOS 27.0', 'API Level 36.1'). No patch versions. The lists
-// differ in what the author writes (RFC-1076), so each has its own message:
+// differ in what the author writes (guides/SCENARIO_RULES.md, "OS versions"),
+// so each has its own message:
 // - `createdOn`: the exact version the steps were confirmed on, as the
 //   simulator or emulator shows it. That is the major alone when no minor is
-//   shown ('API Level 36').
+//   shown ('API Level 36'), or when the minor was not recorded ('iOS 27').
 // - `testOn`: only as precise as needed. A major is any release of that
 //   major; a minor ('iOS 26.0', 'iOS 26.1') only when a result is known to
 //   differ on that release.
@@ -94,18 +95,18 @@ const OS_VERSION_FORMATS = {
     pattern: /^iOS [1-9]\d*(\.(0|[1-9]\d*))?$/,
     format: {
       createdOn:
-        "'iOS <major>.<minor>' (e.g. 'iOS 26.2'), the exact version the steps were confirmed on; 'iOS <major>' alone is also accepted",
+        "'iOS <major>.<minor>' (e.g. 'iOS 26.2'), the exact version the steps were confirmed on",
       testOn:
-        "'iOS <major>' (e.g. 'iOS 26') or 'iOS <major>.<minor>' (e.g. 'iOS 26.5')",
+        "'latest', 'iOS <major>' (e.g. 'iOS 26') or 'iOS <major>.<minor>' (e.g. 'iOS 26.5')",
     },
   },
   android: {
     pattern: /^API Level [1-9]\d*(\.(0|[1-9]\d*))?$/,
     format: {
       createdOn:
-        "'API Level <number>.<minor>' (e.g. 'API Level 36.1'), the exact version the steps were confirmed on; 'API Level <number>' alone is also accepted",
+        "'API Level <major>' (e.g. 'API Level 36'), or 'API Level <major>.<minor>' (e.g. 'API Level 36.1') when the emulator shows a minor",
       testOn:
-        "'API Level <number>' (e.g. 'API Level 36') or 'API Level <number>.<minor>' (e.g. 'API Level 36.1')",
+        "'latest', 'API Level <major>' (e.g. 'API Level 36') or 'API Level <major>.<minor>' (e.g. 'API Level 36.1')",
     },
   },
 } as const;
