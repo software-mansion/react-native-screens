@@ -16,6 +16,8 @@ type Content = 'static' | 'list';
 
 const CONTENTS: Content[] = ['static', 'list'];
 
+const SPACE_BELOW_THE_BAR = 40;
+
 const LARGE_HEADER_ROUTE_NAME = 'LargeHeader';
 
 const ROUTE_CONFIGS: StackRouteConfig[] = [
@@ -38,6 +40,7 @@ const ROUTE_CONFIGS: StackRouteConfig[] = [
 function HeaderScreen({ pushedRouteName }: { pushedRouteName?: string }) {
   const { push } = useStackNavigationContext();
   const [content, setContent] = useState<Content>('static');
+  const [spaceBelow, setSpaceBelow] = useState(0);
   const [appliedTop, setAppliedTop] = useState<number>();
   const [bottomSafeAreaHeight, setBottomSafeAreaHeight] = useState<number>();
   const [bottomBarHeight, setBottomBarHeight] = useState<number>();
@@ -76,6 +79,14 @@ function HeaderScreen({ pushedRouteName }: { pushedRouteName?: string }) {
             onValueChange={setContent}
             items={CONTENTS}
           />
+          <Button
+            title={`Space below the bar: ${spaceBelow}`}
+            onPress={() =>
+              setSpaceBelow(current =>
+                current === 0 ? SPACE_BELOW_THE_BAR : 0,
+              )
+            }
+          />
           {pushedRouteName !== undefined && (
             <Button
               title="Push the large header screen"
@@ -86,7 +97,7 @@ function HeaderScreen({ pushedRouteName }: { pushedRouteName?: string }) {
       </SafeAreaView>
       <SafeAreaView
         edges={{ bottom: 'additive' }}
-        style={styles.bottomSafeArea}
+        style={[styles.bottomSafeArea, { bottom: spaceBelow }]}
         onLayout={e => setBottomSafeAreaHeight(e.nativeEvent.layout.height)}>
         <Text
           style={styles.bottomBar}

@@ -27,6 +27,10 @@ bar** in a `SafeAreaView` with the bottom edge enabled. The green readouts
 The `content` picker switches between `static`, a screen with the panel and the
 bottom bar only, and `list`, a list behind them.
 
+The **Space below the bar** button moves the `SafeAreaView` of the bottom bar
+40 dp up from the bottom of the content. The view then gets only the part of
+the bottom inset that still reaches it.
+
 ## Note
 
 - The bottom inset depends on the navigation mode of the device, so the steps
@@ -37,6 +41,8 @@ bottom bar only, and `list`, a list behind them.
   the navigation bar.
 - A picker stays open after a selection.
 - Scroll the list back to the top before changing `content`.
+- The steps of the section **Space below the bar** need a `B` of 40 or more,
+  which is the case with 3-button navigation.
 
 ## Steps
 
@@ -103,3 +109,38 @@ bottom bar only, and `list`, a list behind them.
 
    - [ ] The first screen is shown with its small header, **applied top** 0
          and **applied bottom** `B`.
+
+---
+
+### Space below the bar
+
+1. On the first screen tap **Space below the bar: 0**.
+
+   - [ ] The button shows **Space below the bar: 40**.
+   - [ ] The bottom bar is at the same place, right above the navigation bar,
+         and **applied bottom** shows `B` − 40.
+
+2. Tap **Space below the bar: 40**.
+
+   - [ ] The button shows **Space below the bar: 0**, the bottom bar is at the
+         same place and **applied bottom** shows `B`.
+
+3. Tap **Push the large header screen**, then **Space below the bar: 0**.
+
+   - [ ] The bottom bar is at the same place, right above the navigation bar,
+         and **applied bottom** shows `L` − 40.
+
+4. Select **content: list** and scroll the list down slowly by several rows.
+
+   - [ ] With the header collapsed the bottom bar is at the same place and
+         **applied bottom** shows `B` − 40.
+
+5. Scroll the list back to the top.
+
+   - [ ] The large title is back, the bottom bar is at the same place and
+         **applied bottom** shows `L` − 40.
+
+6. Tap **Space below the bar: 40**.
+
+   - [ ] The bottom bar is at the same place and **applied bottom** shows
+         `L`.
