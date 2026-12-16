@@ -370,25 +370,62 @@ class SheetDelegate(
      */
     internal fun onDetentsChanged() {
         val behavior = sheetBehavior ?: return
-        configureBottomSheetBehaviour(behavior, keyboardState)
-        // With the keyboard visible, configureBottomSheetBehaviour only adds the keyboard
-        // callback for a single detent. It leaves skipCollapsed and the peek height of the
-        // previous detents in place. A single detent has only the expanded state.
-        if (screen.sheetDetents.count == 1 && keyboardState is KeyboardVisible) {
-            val containerHeight = tryResolveMaxFormSheetHeight() ?: return
-            val height =
-                if (screen.isSheetFitToContents()) {
-                    screen.sheetDetents.maxAllowedHeightForFitToContents(screen)
-                } else {
-                    screen.sheetDetents.maxAllowedHeight(containerHeight)
-                }
-            behavior.useSingleDetent(
-                maxAllowedHeight = height,
-                forceExpandedState =
-                    behavior.state == BottomSheetBehavior.STATE_COLLAPSED ||
-                        behavior.state == BottomSheetBehavior.STATE_HALF_EXPANDED,
-                enableManualInsetsAdjustmentWorkaround = screen.sheetShouldOverflowTopInset,
-            )
+        // The retained index can exceed the new array, e.g. index 2 after [0.25, 0.5, 1] became [0.5, 1].
+        lastStableDetentIndex = lastStableDetentIndex.coerceAtMost(screen.sheetDetents.count - 1)
+        configureBottomSheetBehaviour(behavior, keyboardState, lastStableDetentIndex)
+        if (keyboardState is KeyboardVisible) {
+            refreshKeyboardVisibleMetrics(behavior)
+        }
+    }
+
+    // With the keyboard visible, configureBottomSheetBehaviour does not pass heights to the
+    // behaviour, so the peek height, max height and offsets of the previous detents stay.
+    // The current state is kept, except a state that the new detents do not have.
+    private fun refreshKeyboardVisibleMetrics(behavior: BottomSheetBehavior<Screen>) {
+        val containerHeight = tryResolveMaxFormSheetHeight() ?: return
+        when (screen.sheetDetents.count) {
+            1 -> {
+                val height =
+                    if (screen.isSheetFitToContents()) {
+                        screen.sheetDetents.maxAllowedHeightForFitToContents(screen)
+                    } else {
+                        screen.sheetDetents.maxAllowedHeight(containerHeight)
+                    }
+                behavior.useSingleDetent(
+                    maxAllowedHeight = height,
+                    forceExpandedState =
+                        behavior.state == BottomSheetBehavior.STATE_COLLAPSED ||
+                            behavior.state == BottomSheetBehavior.STATE_HALF_EXPANDED,
+                    enableManualInsetsAdjustmentWorkaround = screen.sheetShouldOverflowTopInset,
+                )
+            }
+
+            2 ->
+                behavior.useTwoDetents(
+                    state =
+                        if (behavior.state == BottomSheetBehavior.STATE_HALF_EXPANDED) {
+                            BottomSheetBehavior.STATE_EXPANDED
+                        } else {
+                            null
+                        },
+                    firstHeight = screen.sheetDetents.firstHeight(containerHeight),
+                    maxAllowedHeight = screen.sheetDetents.maxAllowedHeight(containerHeight),
+                    enableManualInsetsAdjustmentWorkaround = screen.sheetShouldOverflowTopInset,
+                )
+
+            3 ->
+                behavior.useThreeDetents(
+                    firstHeight = screen.sheetDetents.firstHeight(containerHeight),
+                    halfExpandedRatio = screen.sheetDetents.halfExpandedRatio(),
+                    maxAllowedHeight = screen.sheetDetents.maxAllowedHeight(containerHeight),
+                    expandedOffsetFromTop =
+                        screen.sheetDetents.expandedOffsetFromTop(
+                            containerHeight,
+                            lastTopInset,
+                            screen.sheetShouldOverflowTopInset,
+                        ),
+                    enableManualInsetsAdjustmentWorkaround = screen.sheetShouldOverflowTopInset,
+                )
         }
     }
 
