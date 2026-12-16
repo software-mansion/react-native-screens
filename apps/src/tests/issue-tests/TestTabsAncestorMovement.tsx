@@ -19,6 +19,35 @@ import {
   type TabsHostNavStateRequest,
 } from 'react-native-screens';
 
+function NestedStackTab({ title }: { title: string }) {
+  const [headerPresses, setHeaderPresses] = useState(0);
+
+  return (
+    <ScreenStack style={styles.root}>
+      <Screen activityState={2} isNativeStack style={styles.root}>
+        <ScreenStackHeaderConfig
+          title={title}
+          headerLeftBarButtonItems={[
+            {
+              type: 'button',
+              title: `${title} header action`,
+              accessibilityLabel: `${title} header action`,
+              icon: { type: 'sfSymbol', name: 'line.3.horizontal' },
+              onPress: () => setHeaderPresses(count => count + 1),
+            },
+          ]}
+        />
+        <View style={styles.content}>
+          <Text>{title} tab</Text>
+          <Text>
+            {title} header presses: {headerPresses}
+          </Text>
+        </View>
+      </Screen>
+    </ScreenStack>
+  );
+}
+
 function MovingTabs() {
   const { width } = useWindowDimensions();
   const offset = useSharedValue(0);
@@ -43,8 +72,9 @@ function MovingTabs() {
           Page width: {pageWidth}; requested tab: {nav.selectedScreenKey}
         </Text>
         <Text>
-          Translate, then select a tab and return. The rail must finish aligned
-          without hiding it or changing page width.
+          Translate, then select a tab and return. Both the rail and nested
+          header button must finish aligned without changing page width. Press
+          the header button to check that its touch target follows it.
         </Text>
         <Button
           title="Translate right"
@@ -86,17 +116,13 @@ function MovingTabs() {
               screenKey="first"
               title="First"
               ios={{ icon: { type: 'sfSymbol', name: 'house' } }}>
-              <View style={styles.content}>
-                <Text>First tab</Text>
-              </View>
+              <NestedStackTab title="First" />
             </Tabs.Screen>
             <Tabs.Screen
               screenKey="second"
               title="Second"
               ios={{ icon: { type: 'sfSymbol', name: 'book' } }}>
-              <View style={styles.content}>
-                <Text>Second tab</Text>
-              </View>
+              <NestedStackTab title="Second" />
             </Tabs.Screen>
           </Tabs.Host>
         </Animated.View>

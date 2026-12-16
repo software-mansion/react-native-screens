@@ -445,21 +445,43 @@ namespace react = facebook::react;
       return;
     }
     _lastLayoutFrameInWindow = frame;
-    [self invalidateChromeLayoutInSubtree:_controller.view];
-    [_controller.view layoutIfNeeded];
+    [self refreshChromeLayoutInController:_controller];
   }
 #endif // !TARGET_OS_TV && !TARGET_OS_VISION
 }
 
-- (void)invalidateChromeLayoutInSubtree:(UIView *)view
+- (void)refreshChromeLayoutInController:(UIViewController *)controller
 {
-  // Tab screen and bottom-accessory roots own React content, not controller chrome.
-  if ([_reactSubviews containsObject:view]) {
+  if (!controller.isViewLoaded) {
+    return;
+  }
+
+  if ([controller isKindOfClass:UITabBarController.class] || [controller isKindOfClass:UINavigationController.class]) {
+    // Child controller roots and the bottom accessory own content. A tab root can
+    // also contain a navigation controller, whose chrome is refreshed separately.
+    NSMutableSet<UIView *> *contentRoots = [NSMutableSet setWithArray:_reactSubviews];
+    for (UIViewController *child in controller.childViewControllers) {
+      if (child.isViewLoaded) {
+        [contentRoots addObject:child.view];
+      }
+    }
+    [self invalidateChromeLayoutInSubtree:controller.view excludingContentRoots:contentRoots];
+    [controller.view layoutIfNeeded];
+  }
+
+  for (UIViewController *child in controller.childViewControllers) {
+    [self refreshChromeLayoutInController:child];
+  }
+}
+
+- (void)invalidateChromeLayoutInSubtree:(UIView *)view excludingContentRoots:(NSSet<UIView *> *)contentRoots
+{
+  if ([contentRoots containsObject:view]) {
     return;
   }
   [view setNeedsLayout];
   for (UIView *child in view.subviews) {
-    [self invalidateChromeLayoutInSubtree:child];
+    [self invalidateChromeLayoutInSubtree:child excludingContentRoots:contentRoots];
   }
 }
 
