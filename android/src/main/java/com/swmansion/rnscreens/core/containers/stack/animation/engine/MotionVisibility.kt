@@ -16,6 +16,8 @@ internal class MotionVisibility(
     internal val timeline: MotionTimeline,
     isAppearing: Boolean,
     internal val exitZOrder: ZOrder,
+    private val popAnimationChoice: PopAnimationChoice? = null,
+    private val backGesturePop: BackGesturePop? = null,
 ) : Visibility() {
     init {
         mode = if (isAppearing) MODE_IN else MODE_OUT
@@ -64,7 +66,9 @@ internal class MotionVisibility(
         sceneRoot: ViewGroup,
     ): Animator {
         val container = sceneRoot.containerOrSelf()
-        return createTimelineAnimator(view, timeline, container, LayoutMetrics.of(view, container), rootTransition)
+        val metrics = LayoutMetrics.of(view, container)
+        return backGesturePop?.let { createUnchosenPopAnimator(view, timeline, it, container, metrics, rootTransition) }
+            ?: createTimelineAnimator(view, timeline, container, metrics, rootTransition, popAnimationChoice)
     }
 
     /**

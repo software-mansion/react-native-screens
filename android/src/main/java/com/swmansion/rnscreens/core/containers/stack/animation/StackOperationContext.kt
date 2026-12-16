@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.core.containers.stack.animation
 
+import com.swmansion.rnscreens.core.containers.stack.animation.engine.PopAnimationChoice
 import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenFragment
 
 /**
@@ -11,4 +12,6 @@ internal class StackOperationContext(
     internal val outgoing: StackScreenFragment,
     /** The top after the operation. */
     internal val incoming: StackScreenFragment,
+    /** The choice of this pop when FragmentManager started it itself; `null` for the container's own operations. */
+    internal val popAnimationChoice: PopAnimationChoice? = null,
 )

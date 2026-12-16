@@ -20,13 +20,20 @@ function StackScreen({
   // Configuration
   preventNativeDismiss,
   animation,
+  backGestureAnimation,
   replaceAnimation,
 }: StackScreenProps) {
-  const { componentRef, onDismissWrapper, nativeAnimation } = useStackScreen({
+  const {
+    componentRef,
+    onDismissWrapper,
+    nativeAnimation,
+    nativeBackGestureAnimation,
+  } = useStackScreen({
     screenKey,
     onDismiss,
     onNativeDismiss,
     animation,
+    backGestureAnimation,
   });
 
   return (
@@ -47,6 +54,7 @@ function StackScreen({
       // Configuration
       preventNativeDismiss={preventNativeDismiss}
       animation={nativeAnimation}
+      backGestureAnimation={nativeBackGestureAnimation}
       replaceAnimation={replaceAnimation}>
       {children}
     </StackScreenAndroidNativeComponent>

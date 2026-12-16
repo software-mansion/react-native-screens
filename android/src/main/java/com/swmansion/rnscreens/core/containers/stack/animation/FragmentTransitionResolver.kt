@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.core.containers.stack.animation
 
+import com.swmansion.rnscreens.core.containers.stack.animation.engine.BackGesturePop
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.MotionVisibility
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.StackFragmentTransitionSlot
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackTransitionKind
@@ -28,8 +29,27 @@ internal fun resolveFragmentTransition(
         return null
     }
     val timeline = timelineOf(context)
-    val motion = if (slot.isAppearing) timeline.enter else timeline.exit
-    return MotionVisibility(motion, slot.isAppearing, timeline.exitZOrder)
+    return MotionVisibility(
+        timeline.motionOf(slot),
+        slot.isAppearing,
+        timeline.exitZOrder,
+        popAnimationChoice = context.popAnimationChoice,
+        backGesturePop =
+            backGestureTimelineOf(context)?.let {
+                BackGesturePop(it.motionOf(slot), checkNotNull(context.popAnimationChoice))
+            },
+    )
+}
+
+private fun TransitionTimeline.motionOf(slot: StackFragmentTransitionSlot) = if (slot.isAppearing) enter else exit
+
+// AndroidX does not document this order: FragmentManager commits every pop it starts before it asks for the
+// transitions, except one prepared for the system back.
+private fun backGestureTimelineOf(context: StackOperationContext): TransitionTimeline? {
+    val choice = context.popAnimationChoice ?: return null
+    if (choice.isBackGestureAnimation != null) return null
+    val config = context.outgoing.item.backGestureAnimation ?: return null
+    return transitionTimelineOf(config, StackTransitionKind.POP)
 }
 
 private fun timelineOf(context: StackOperationContext): TransitionTimeline =
