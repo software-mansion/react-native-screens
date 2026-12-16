@@ -551,6 +551,15 @@ RNS_IGNORE_SUPER_CALL_END
   }
 }
 
+- (void)setPreventNativeDismiss:(BOOL)preventNativeDismiss
+{
+  if (_preventNativeDismiss == preventNativeDismiss) {
+    return;
+  }
+  _preventNativeDismiss = preventNativeDismiss;
+  [RNSScreenStackHeaderConfig updateBackActionOfViewController:_controller];
+}
+
 - (void)notifyDismissCancelledWithDismissCount:(int)dismissCount
 {
   // If screen is already unmounted then there will be no event emitter

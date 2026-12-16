@@ -831,6 +831,8 @@ RNS_IGNORE_SUPER_CALL_END
   navitem.rightBarButtonItems = [config barButtonItemsFromConfigs:config.headerRightBarButtonItems
                                                  withCurrentItems:navitem.rightBarButtonItems];
 
+  [self updateBackActionOfViewController:vc];
+
   // Setting navigation bar visibility is split to mitigate iOS 26 bug with bar button items
   // (setting nav bar visibility should be done after `navitem.*BarButtonItems`).
   RCTAssert(shouldHide == NO, @"[RNScreens] RNSScreenStackHeaderConfig: expected shouldHide to be NO.");
@@ -944,6 +946,40 @@ RNS_IGNORE_SUPER_CALL_END
     prevItem.backButtonDisplayMode = UINavigationItemBackButtonDisplayModeMinimal;
   }
 #endif
+}
+
++ (void)updateBackActionOfViewController:(UIViewController *)vc
+{
+#if !TARGET_OS_TV
+  if (@available(iOS 16.0, *)) {
+    UINavigationItem *navitem = vc.navigationItem;
+    UINavigationController *navctr = (UINavigationController *)vc.parentViewController;
+    RNSScreenView *screenView =
+        [vc.view isKindOfClass:[RNSScreenView class]] ? static_cast<RNSScreenView *>(vc.view) : nil;
+
+    // UIKit adds a back button to an item that has `backAction` and no back button of its own.
+    // We only want to replace the action of the button that is already there.
+    NSUInteger index =
+        [navctr isKindOfClass:[UINavigationController class]] ? [navctr.viewControllers indexOfObject:vc] : NSNotFound;
+    BOOL hasBackButton = index != NSNotFound && index > 0 && !navitem.hidesBackButton &&
+        (navitem.leftBarButtonItems.count == 0 || navitem.leftItemsSupplementBackButton);
+
+    if (hasBackButton && screenView.preventNativeDismiss) {
+      if (navitem.backAction == nil) {
+        // Without the action, a tap on the back button starts a pop that the stack cancels right away
+        // (see `navigationController:interactionControllerForAnimationController:` in `RNSScreenStackView`).
+        // On iOS 26 the navigation bar shows the title of the screen below inside that pop. With the action,
+        // the tap starts no pop: the screen only notifies JS, as it does after a cancelled pop.
+        __weak RNSScreenView *weakScreenView = screenView;
+        navitem.backAction = [UIAction actionWithHandler:^(__kindof UIAction *_Nonnull action) {
+          [weakScreenView notifyDismissCancelledWithDismissCount:1];
+        }];
+      }
+    } else if (navitem.backAction != nil) {
+      navitem.backAction = nil;
+    }
+  }
+#endif // !TARGET_OS_TV
 }
 
 - (void)applySemanticContentAttributeIfNeededToNavCtrl:(UINavigationController *)navCtrl
