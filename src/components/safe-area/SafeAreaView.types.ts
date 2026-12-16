@@ -32,6 +32,8 @@ export type SafeAreaViewInsets = Readonly<Record<SafeAreaViewEdge, number>>;
 export type SafeAreaViewInsetsChangeEvent = Readonly<{
   /**
    * The full inset of each edge.
+   *
+   * @platform android, ios
    */
   total: SafeAreaViewInsets;
 }>;
