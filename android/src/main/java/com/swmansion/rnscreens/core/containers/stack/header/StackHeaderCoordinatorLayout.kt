@@ -490,6 +490,7 @@ internal class StackHeaderCoordinatorLayout(
     // region Init
 
     internal var stackScreenWrapper: StackScreenWrapper
+    private val contentScrollViewInsetsController = ContentScrollViewInsetsController(item)
 
     init {
         // Needed when Transition API is in use to ensure that shadows do not disappear,
@@ -504,7 +505,7 @@ internal class StackHeaderCoordinatorLayout(
         stackScreenWrapper =
             StackScreenWrapper(
                 context,
-                ContentScrollViewInsetsController(item),
+                contentScrollViewInsetsController,
                 appBarBottom = { appBarLayout?.bottom ?: 0 },
             ).apply { addView(item.view) }
         addView(
@@ -525,6 +526,7 @@ internal class StackHeaderCoordinatorLayout(
         pendingFlags = StackHeaderInvalidationFlags.NONE
         removeHeader()
 
+        contentScrollViewInsetsController.reset()
         stackScreenWrapper.removeView(item.view)
 
         currentProvider?.setConfigurationObserver(null)

@@ -13,6 +13,7 @@ import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProviderIdentifying
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.findWindowInsetsBoundary
+import com.swmansion.rnscreens.core.common.safearea.isConnectedToRootView
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.utils.dpToPx
@@ -62,6 +63,11 @@ class SafeAreaProviderView(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+
+        if (!isConnectedToRootView()) {
+            return
+        }
+
         viewTreeObserver.addOnPreDrawListener(this)
 
         val provider = findAncestorSafeAreaProvider()

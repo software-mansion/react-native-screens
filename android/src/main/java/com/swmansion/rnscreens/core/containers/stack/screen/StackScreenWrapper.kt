@@ -12,6 +12,7 @@ import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListe
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.isConnectedToRootView
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.containers.stack.header.StackHeaderCoordinatorLayout
@@ -54,6 +55,11 @@ internal class StackScreenWrapper(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+
+        if (!isConnectedToRootView()) {
+            return
+        }
+
         viewTreeObserver.addOnPreDrawListener(this)
 
         val provider = findAncestorSafeAreaProvider()

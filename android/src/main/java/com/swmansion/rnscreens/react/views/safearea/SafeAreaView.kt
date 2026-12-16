@@ -22,6 +22,7 @@ import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListe
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.findWindowInsetsBoundary
+import com.swmansion.rnscreens.core.common.safearea.isConnectedToRootView
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
@@ -83,7 +84,9 @@ class SafeAreaView(
     }
 
     override fun onAttachedToWindow() {
-        viewTreeObserver.addOnPreDrawListener(this)
+        if (isConnectedToRootView()) {
+            viewTreeObserver.addOnPreDrawListener(this)
+        }
 
         // The initial props are set before the view is attached, so the requests from
         // the prop setters cause no dispatch of the insets.
@@ -95,6 +98,10 @@ class SafeAreaView(
     }
 
     private fun updateProvider() {
+        if (!isConnectedToRootView()) {
+            return
+        }
+
         provider.get()?.removeOnInterfaceInsetsChangeListener(this)
 
         val providerWithId = providerId?.let { findAncestorSafeAreaProvider(it) }
