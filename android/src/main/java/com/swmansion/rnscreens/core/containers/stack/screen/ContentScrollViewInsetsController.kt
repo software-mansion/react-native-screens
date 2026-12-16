@@ -20,7 +20,7 @@ internal class ContentScrollViewInsetsController(
     // view, or when the screen turns the insets off.
     private var scrollViewWithInsets = WeakReference<ViewGroup>(null)
 
-    internal fun update(wrapper: StackScreenWrapper) {
+    internal fun applyInsets(wrapper: StackScreenWrapper) {
         val scrollView = findScrollViewToInset(wrapper)
 
         val previousScrollView = scrollViewWithInsets.get()

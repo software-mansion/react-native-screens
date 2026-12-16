@@ -87,7 +87,7 @@ internal class StackScreenWrapper(
             interfaceInsets = newInterfaceInsets
             interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(newInterfaceInsets) }
         }
-        contentScrollViewInsetsController.update(this)
+        contentScrollViewInsetsController.applyInsets(this)
         return true
     }
 
