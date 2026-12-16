@@ -5,13 +5,14 @@
 | Field        | Value                               |
 | ------------ | ----------------------------------- |
 | Key          | `test-stack-back-gesture-animation` |
-| Platforms    | Android                             |
+| Platforms    | Android, iOS                        |
 | E2E coverage | Incomplete                          |
 | Smoke test   | No                                  |
 
-| Device        | Test on      | Setup                                                                                                                                                                                                                                                                                                                                                            |
-| ------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Android phone | API Level 37 | Gesture navigation enabled. System animations on (Settings → Accessibility → Color and motion → Remove animations is off). Run the screen directly: in `apps/App.tsx` import and render `TestStackBackGestureAnimation` as the root component instead of `Example` (opened through the in-app menu, system back leaves the screen instead of popping the stack). |
+| Device        | Test on            | Setup                                                                                                                                                                                                                                                                                                                                                            |
+| ------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iPhone        | iOS 18.6, iOS 27.2 | System animations on (Settings → Accessibility → Motion → Reduce Motion is off).                                                                                                                                                                                                                                                                                 |
+| Android phone | API Level 37       | Gesture navigation enabled. System animations on (Settings → Accessibility → Color and motion → Remove animations is off). Run the screen directly: in `apps/App.tsx` import and render `TestStackBackGestureAnimation` as the root component instead of `Example` (opened through the in-app menu, system back leaves the screen instead of popping the stack). |
 
 **E2E coverage details:** No step is automated. For manual testing perform all steps. The interactive back gesture and the shape of a transition are not assertable with Detox.
 
@@ -19,12 +20,12 @@
 
 ## Description
 
-Verify the `backGestureAnimation` prop of `Stack.Screen` on Android: the back
-gesture plays the prop's pop, while the header back arrow and a pop from the
-screen play the pop of `animation`. Pass: each back plays its own pop to
-completion, and a screen without the prop follows `animation` under the
-gesture. The system back button is covered by Stack Back Gesture Animation
-System Button (Android).
+Verify the `backGestureAnimation` prop of `Stack.Screen`: the back gesture plays
+the prop's pop, while the header back button and a pop from the screen play the
+pop of `animation`. Pass: each back plays its own pop to completion, and a
+screen without the prop follows `animation` under the gesture. The Android
+system back button is covered by Stack Back Gesture Animation System Button
+(Android).
 
 ## Note
 
@@ -34,16 +35,17 @@ System Button (Android).
 
 ### Baseline
 
-1. Launch the screen directly (see Setup).
+1. Launch the app and navigate to the **Stack Back Gesture Animation** screen
+   (on Android, launch the screen directly, see Setup).
 
    - [ ] The screen reads "Name: Home" and shows "Push Blue", "Push Red",
-         "Push Purple" and "Push Green".
+         "Push Purple", "Push Green" and "Push Navy".
 
 ---
 
 ### Gesture and buttons
 
-1. Tap "Push Blue", then swipe in from the left screen edge to
+1. Tap "Push Blue", then swipe in from the left screen edge past
    the middle and hold.
 
    - [ ] "Blue" reads "animation: slide down" and "backGestureAnimation: fade
@@ -55,7 +57,7 @@ System Button (Android).
 
    - [ ] "Blue" fades out completely and "Home" is shown.
 
-3. Tap "Push Blue", then tap the back arrow in the header of "Blue".
+3. Tap "Push Blue", then tap the back button in the header of "Blue".
 
    - [ ] "Blue" slides down to the bottom edge at full size and opacity.
 
@@ -68,7 +70,7 @@ System Button (Android).
 
    - [ ] "Blue" is fully shown, at full size and opacity.
 
-6. Tap the back arrow in the header of "Blue".
+6. Tap the back button in the header of "Blue".
 
    - [ ] "Blue" slides down to the bottom edge.
 
@@ -76,7 +78,7 @@ System Button (Android).
 
 ### Not set follows animation
 
-1. Tap "Push Red", then swipe in from the left screen edge to
+1. Tap "Push Red", then swipe in from the left screen edge past
    the middle and hold.
 
    - [ ] "Red" reads "backGestureAnimation: not set".
@@ -90,12 +92,13 @@ System Button (Android).
 
 ### Rounded corners and dim
 
-1. Tap "Push Purple", then swipe in from the left screen edge to
+1. Tap "Push Purple", then swipe in from the left screen edge past
    the middle and hold.
 
    - [ ] "Purple" moves to the right as the finger moves.
-   - [ ] The corners of "Purple" are rounded (square on a display without
-         rounded corners).
+   - [ ] Android, iOS 26 and later: the corners of "Purple" are rounded
+         (square on a display without rounded corners).
+   - [ ] iOS 18: the corners of "Purple" are square.
    - [ ] "Home" is darkened.
    - [ ] "Home" gets lighter as "Purple" moves right.
 
@@ -103,17 +106,19 @@ System Button (Android).
 
    - [ ] "Purple" leaves to the right and "Home" is shown at full brightness.
 
-3. Tap "Push Purple", then tap the back arrow in the header of "Purple".
+3. Tap "Push Purple", then tap the back button in the header of "Purple".
 
-   - [ ] "Purple" plays the default animation: it moves a short way to the right
-         while it fades out.
-   - [ ] "Home" is shown at full brightness throughout.
+   - [ ] Android: "Purple" plays the default animation: it moves a short way to
+         the right while it fades out.
+   - [ ] Android: "Home" is shown at full brightness throughout.
+   - [ ] iOS: "Purple" slides out to the right while "Home" comes in from the
+         left.
 
 ---
 
 ### None
 
-1. Tap "Push Green", then swipe in from the left screen edge to
+1. Tap "Push Green", then swipe in from the left screen edge past
    the middle and hold.
 
    - [ ] "Green" stays in place, fully shown.
@@ -127,7 +132,7 @@ System Button (Android).
 ### Changing the prop
 
 1. Tap "Push Blue", tap "Gesture: slide right", then swipe in from the left
-   screen edge to the middle and hold.
+   screen edge past the middle and hold.
 
    - [ ] "Blue" reads "backGestureAnimation: slide right".
    - [ ] "Blue" moves to the right as the finger moves.
@@ -137,7 +142,7 @@ System Button (Android).
    - [ ] "Blue" leaves to the right and "Home" is shown.
 
 3. Tap "Push Blue", tap "Gesture: not set", then swipe in from the left screen
-   edge to the middle and hold.
+   edge past the middle and hold.
 
    - [ ] "Blue" reads "backGestureAnimation: not set".
    - [ ] "Blue" moves down as the finger moves.
@@ -145,3 +150,37 @@ System Button (Android).
 4. Release the finger.
 
    - [ ] "Blue" slides down to the bottom edge and "Home" is shown.
+
+## Steps - iOS
+
+### System swipe on a custom screen
+
+1. Tap "Push Navy", then swipe in from the left screen edge to the middle and
+   hold.
+
+   - [ ] "Navy" reads "animation: slide down" and "backGestureAnimation:
+         default".
+   - [ ] The left edge of "Navy" stays under the finger, with "Home" to its
+         left.
+
+2. Move the finger to the right screen edge and release.
+
+   - [ ] Only "Home" is shown.
+
+3. Tap "Push Navy", then tap the back button in the header of "Navy".
+
+   - [ ] "Navy" slides down to the bottom edge.
+
+---
+
+### Content swipe
+
+1. iOS 26 and later: tap "Push Blue", press the screen below the buttons, a
+   quarter of the width from the left screen edge, drag right to the middle of
+   the screen and hold.
+
+   - [ ] "Blue" fades and shrinks as the finger moves.
+
+2. iOS 26 and later: move the finger to the right screen edge and release.
+
+   - [ ] Only "Home" is shown.

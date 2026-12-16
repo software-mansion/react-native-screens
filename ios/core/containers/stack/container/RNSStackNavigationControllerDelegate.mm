@@ -19,6 +19,16 @@ static RNSStackScreenController *_Nullable RNSStackScreenControllerOrNil(UIViewC
                                                               fromViewController:(UIViewController *)fromVC
                                                                 toViewController:(UIViewController *)toVC
 {
+#if !TARGET_OS_TV
+  if (_interactivePopTransition != nil && operation == UINavigationControllerOperationPop) {
+    // The tracks' curves sit in the keyframes, out of reach of the interactive transition's linear timing: an eased
+    // screen would drift from the finger and ease twice after the release. UIKit's back swipe keeps the screen under
+    // the finger.
+    return
+        [[RNSStackAnimationResolver backGesturePopTransitionTimelineForOutgoing:RNSStackScreenControllerOrNil(fromVC)]
+            withEasing:[RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear]];
+  }
+#endif // !TARGET_OS_TV
   RNSStackAnimationTransitionKind kind = operation == UINavigationControllerOperationPop
       ? RNSStackAnimationTransitionKindPop
       : RNSStackAnimationTransitionKindPush;
@@ -40,14 +50,6 @@ static RNSStackScreenController *_Nullable RNSStackScreenControllerOrNil(UIViewC
     _transitionAnimator = nil;
     return nil;
   }
-#if !TARGET_OS_TV
-  if (_interactivePopTransition != nil) {
-    // The tracks' curves sit in the keyframes, out of reach of the interactive transition's linear timing: an eased
-    // screen would drift from the finger and ease twice after the release. UIKit's back swipe keeps the screen under
-    // the finger.
-    timeline = [timeline withEasing:[RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear]];
-  }
-#endif // !TARGET_OS_TV
   // A static timeline gets here with pops UIKit starts itself (back button, back menu, tvOS Menu). The container
   // applies its own static changes without animation, see `applyStackModel:`.
   _transitionAnimator =

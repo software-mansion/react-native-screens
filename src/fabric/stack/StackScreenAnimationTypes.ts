@@ -1,8 +1,8 @@
 import type { ProcessedColorValue } from 'react-native';
 
-// Types of the `animation` prop of both stack screen specs and of the
-// `backGestureAnimation` prop of the Android spec. Codegen reads the props as
-// `UnsafeMixed`, so the types can live outside the spec files.
+// Types of the `animation` and `backGestureAnimation` props of both stack
+// screen specs. Codegen reads the props as `UnsafeMixed`, so the types can live
+// outside the spec files.
 
 type StackScreenAnimationBezier = [number, number, number, number];
 

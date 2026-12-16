@@ -93,6 +93,13 @@ export interface StackScreenAnimationTimingOptions {
    * On a whole animation it replaces the longer of the push and pop transitions
    * and rescales both by the same factor.
    *
+   * On Android, a pop by predictive back does not run for this duration. The
+   * duration and the delays only set when each part of the pop happens relative
+   * to the others: the gesture moves through them, and after the release
+   * Android finishes the pop in about half a second. A back key and a tap on
+   * the back button of three-button navigation pop the same way. This is a
+   * platform limitation.
+   *
    * @defaultValue The preset's own duration.
    * @platform android, ios
    */
@@ -347,7 +354,9 @@ export interface StackScreenAnimationTrackTiming {
    *
    * @remarks
    * Whole milliseconds, at least 1. The transition lasts until the longest track
-   * of either screen ends, and both screens stay in place that long.
+   * of either screen ends, and both screens stay in place that long. On
+   * Android, a pop by predictive back does not run for this duration; see
+   * {@link StackScreenAnimationTimingOptions.duration}.
    *
    * @platform android, ios
    */
@@ -721,14 +730,14 @@ export interface StackScreenBackGestureAnimationCustom {
   /**
    * Discriminator of the object.
    *
-   * @platform android
+   * @platform android, ios
    */
   type: 'custom';
   /**
    * Transition the back gesture plays when it pops the screen.
    *
    * @defaultValue `'none'`
-   * @platform android
+   * @platform android, ios
    */
   pop?: StackScreenAnimationTransition | undefined;
 }

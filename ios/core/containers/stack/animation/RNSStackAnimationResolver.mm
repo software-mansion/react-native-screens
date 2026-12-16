@@ -17,4 +17,13 @@
   return [RNSStackAnimationPresets transitionTimelineForConfig:config kind:kind];
 }
 
++ (nullable RNSStackAnimationTransitionTimeline *)backGesturePopTransitionTimelineForOutgoing:
+    (nullable RNSStackScreenController *)outgoing
+{
+  id<RNSStackContainerItemConfigProviding> configProvider = outgoing.configProvider;
+  id<RNSStackAnimationConfig> config = configProvider.backGestureAnimation ?: configProvider.animation
+      ?: RNSStackAnimationPresetConfig.defaultConfig;
+  return [RNSStackAnimationPresets transitionTimelineForConfig:config kind:RNSStackAnimationTransitionKindPop];
+}
+
 @end

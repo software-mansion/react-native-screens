@@ -49,14 +49,14 @@
 
 #if !TARGET_OS_TV
 /**
- * Edge pop recognizer of the screens whose pop the stack plays itself. UIKit's `interactivePopGestureRecognizer` keeps
- * the other screens.
+ * Edge pop recognizer of the screens whose swipe pop the stack plays itself. UIKit's `interactivePopGestureRecognizer`
+ * keeps the other screens.
  */
 @property (nonatomic, readonly, nonnull) RNSStackEdgePopGestureRecognizer *customTransitionEdgePopGestureRecognizer;
 
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
 /**
- * Content pop recognizer of the screens whose pop the stack plays itself. UIKit's
+ * Content pop recognizer of the screens whose swipe pop the stack plays itself. UIKit's
  * `interactiveContentPopGestureRecognizer` keeps the other screens.
  */
 @property (nonatomic, readonly, nonnull)
@@ -87,7 +87,7 @@
 - (BOOL)isCancelledSwipePopCustom;
 
 /**
- * Whether the pop of the two screens a back swipe would pop now is a transition the stack plays itself.
+ * Whether the top screen's config asks for a back swipe pop that the stack plays itself.
  */
 - (BOOL)isSwipePopCustom;
 

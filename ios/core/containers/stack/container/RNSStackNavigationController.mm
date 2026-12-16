@@ -618,13 +618,11 @@
 - (nullable RNSStackAnimationTransitionTimeline *)swipePopTransitionTimeline
 {
   // UIKit's list ends with the pair a swipe pops, also while a push or a programmatic pop runs (undocumented).
-  NSArray<UIViewController *> *shown = self.viewControllers;
+  NSArray<RNSStackScreenController *> *shown = static_cast<NSArray<RNSStackScreenController *> *>(self.viewControllers);
   if (shown.count < 2) {
     return nil;
   }
-  return [_navigationControllerDelegate transitionTimelineForOperation:UINavigationControllerOperationPop
-                                                    fromViewController:shown[shown.count - 1]
-                                                      toViewController:shown[shown.count - 2]];
+  return [RNSStackAnimationResolver backGesturePopTransitionTimelineForOutgoing:shown.lastObject];
 }
 
 - (void)observePopGesture:(nonnull UIGestureRecognizer *)recognizer

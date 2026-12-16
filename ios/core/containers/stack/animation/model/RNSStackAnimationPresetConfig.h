@@ -26,7 +26,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithName:(RNSStackAnimationPresetName)name options:(RNSStackAnimationPresetOptions *)options;
 
 /**
- * The preset named `string` in the `animation` prop, without options; nil for any other string.
+ * The preset named `string` in an animation prop, without options; nil for any other string.
  */
 + (nullable RNSStackAnimationPresetConfig *)configNamed:(NSString *)string;
 
