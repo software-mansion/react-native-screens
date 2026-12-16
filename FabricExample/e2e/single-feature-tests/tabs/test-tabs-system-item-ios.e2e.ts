@@ -14,7 +14,6 @@ import {
   getTabBarAttributes,
   tabBarButtonIOS,
 } from '@e2e/framework/tab-bar';
-
 async function tapOptionButton(optionText: string) {
   await element(by.text(optionText)).tap();
 }
@@ -63,24 +62,17 @@ const shouldMoveTabBarItemOnRuntimeSearchSwitch =
   isIOSVersionAtLeast('26.0') && !isIOSVersionAtLeast('27.0');
 
 /**
- * Asserts whether the search item draws `title` under its icon: hidden while
- * the item is detached (iOS 26), shown while it stays inline (iOS 27+). The
- * button's accessibility label is the same in both cases, and a detached button
- * (on iOS 27 an invisible one) keeps a zero-sized label, so the label's size is
- * what tells them apart. For iOS 26+ only.
+ * Whether the search item draws `title` under its icon. A detached item keeps
+ * a zero-sized label, so the size of the label tells the two states apart.
  */
-async function expectSearchItemTitle(title: string) {
+async function isSearchItemTitleShown(title: string): Promise<boolean> {
   const labels = await getMatches(
     by
       .type(CLASS_NAME_UI_LABEL)
       .and(by.label(title))
       .withAncestor(by.type(CLASS_NAME_UI_TAB_BAR_BUTTON)),
-    { orEmpty: true },
   );
-  const isTitleShown = labels.some(
-    ({ frame }) => frame.width > 0 && frame.height > 0,
-  );
-  jestExpect(isTitleShown).toBe(!shouldMoveTabBarItemOnRuntimeSearchSwitch);
+  return labels.some(({ frame }) => frame.width > 0 && frame.height > 0);
 }
 
 describeIfIOS('Tab Bar System Item', () => {
@@ -194,7 +186,9 @@ describeIfIOS('Tab Bar System Item', () => {
       ).not.toExist();
 
       if (isIOSVersionAtLeast(`26.0`)) {
-        await expectSearchItemTitle('Search');
+        jestExpect(await isSearchItemTitleShown('Search')).toBe(
+          !shouldMoveTabBarItemOnRuntimeSearchSwitch,
+        );
       } else {
         await expect(element(tabBarButtonIOS('Search'))).toBeVisible();
       }
@@ -394,7 +388,9 @@ describeIfIOS('Tab Bar System Item', () => {
       await expect(element(by.label('Search'))).not.toExist();
       await expect(element(tabBarButtonIOS('Custom'))).toExist();
       if (isIOSVersionAtLeast('26.0')) {
-        await expectSearchItemTitle('Custom');
+        jestExpect(await isSearchItemTitleShown('Custom')).toBe(
+          !shouldMoveTabBarItemOnRuntimeSearchSwitch,
+        );
       }
       await expect(
         element(by.id('heart').and(by.label('love'))).atIndex(0),
