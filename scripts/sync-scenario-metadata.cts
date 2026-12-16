@@ -80,37 +80,32 @@ const DEVICE_PLATFORMS: Record<ScenarioDevice, 'ios' | 'android'> = {
 const PLATFORM_LABELS = { ios: 'iOS', android: 'Android' } as const;
 
 // OS version formats per platform, also for iPad and iPhone Duo (no 'iPadOS').
-// No patch versions. The two lists differ in precision (RFC-1076):
-// - `createdOn`: the exact version the steps were confirmed on, major and minor
-//   as the device reports it ('iOS 26.2', 'iOS 27.0', 'API Level 36.1'). A major
-//   alone ('iOS 26') is accepted too: entries recorded before this rule have
-//   no minor.
-// - `testOn`: only as precise as needed. The major ('iOS 26', not 'iOS 26.0';
-//   'API Level 36'), with a minor ('iOS 26.1') only when a result is known to
+// Both lists take a major ('iOS 26', 'API Level 36') or a major with a minor
+// ('iOS 26.2', 'iOS 27.0', 'API Level 36.1'). No patch versions. The lists
+// differ in what the author writes (RFC-1076), so each has its own message:
+// - `createdOn`: the exact version the steps were confirmed on, as the
+//   simulator or emulator shows it. That is the major alone when no minor is
+//   shown ('API Level 36').
+// - `testOn`: only as precise as needed. A major is any release of that
+//   major; a minor ('iOS 26.0', 'iOS 26.1') only when a result is known to
 //   differ on that release.
 const OS_VERSION_FORMATS = {
   ios: {
-    createdOn: {
-      pattern: /^iOS [1-9]\d*(\.(0|[1-9]\d*))?$/,
-      format:
-        "'iOS <major>.<minor>', the exact version the steps were confirmed on (e.g. 'iOS 26.2')",
-    },
-    testOn: {
-      pattern: /^iOS [1-9]\d*(\.[1-9]\d*)?$/,
-      format:
-        "'iOS <major>' (e.g. 'iOS 26'), or 'iOS <major>.<minor>' when a result differs on that release",
+    pattern: /^iOS [1-9]\d*(\.(0|[1-9]\d*))?$/,
+    format: {
+      createdOn:
+        "'iOS <major>.<minor>' (e.g. 'iOS 26.2'), the exact version the steps were confirmed on; 'iOS <major>' alone is also accepted",
+      testOn:
+        "'iOS <major>' (e.g. 'iOS 26') or 'iOS <major>.<minor>' (e.g. 'iOS 26.5')",
     },
   },
   android: {
-    createdOn: {
-      pattern: /^API Level [1-9]\d*(\.(0|[1-9]\d*))?$/,
-      format:
-        "'API Level <number>.<minor>', the exact version the steps were confirmed on (e.g. 'API Level 36.1')",
-    },
-    testOn: {
-      pattern: /^API Level [1-9]\d*(\.[1-9]\d*)?$/,
-      format:
-        "'API Level <number>' (e.g. 'API Level 36'), or 'API Level <number>.<minor>' when a result differs on that release",
+    pattern: /^API Level [1-9]\d*(\.(0|[1-9]\d*))?$/,
+    format: {
+      createdOn:
+        "'API Level <number>.<minor>' (e.g. 'API Level 36.1'), the exact version the steps were confirmed on; 'API Level <number>' alone is also accepted",
+      testOn:
+        "'API Level <number>' (e.g. 'API Level 36') or 'API Level <number>.<minor>' (e.g. 'API Level 36.1')",
     },
   },
 } as const;
@@ -261,8 +256,8 @@ function validate(description: ScenarioDescription): string[] {
     if (!platform || !versions) {
       continue;
     }
+    const { pattern, format } = OS_VERSION_FORMATS[platform];
     for (const list of ['createdOn', 'testOn'] as const) {
-      const { pattern, format } = OS_VERSION_FORMATS[platform][list];
       const listVersions: unknown = versions[list];
       if (!Array.isArray(listVersions)) {
         errors.push(`\`osVersions.${device}.${list}\` must be a list`);
@@ -286,7 +281,7 @@ function validate(description: ScenarioDescription): string[] {
         }
         if (typeof version !== 'string' || !pattern.test(version)) {
           errors.push(
-            `\`osVersions.${device}.${list}\` has '${version}', use the format ${format}`,
+            `\`osVersions.${device}.${list}\` has '${version}', use the format ${format[list]}`,
           );
         }
       }
