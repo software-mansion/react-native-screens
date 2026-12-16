@@ -323,8 +323,9 @@ export interface ScreenProps extends ViewProps {
   onHeaderBackButtonClicked?: (() => void) | undefined;
   /**
    * An internal callback called when screen is dismissed by gesture or by native header back button and `preventNativeDismiss` is set to `true`.
+   * On Android, it is called only for a screen with `formSheet` presentation, when the sheet is swiped down or the area outside of it is tapped.
    *
-   * @platform ios
+   * @platform android, ios
    */
   onNativeDismissCancelled?:
     | ((e: NativeSyntheticEvent<{ dismissCount: number }>) => void)
@@ -353,9 +354,10 @@ export interface ScreenProps extends ViewProps {
     | undefined;
   /**
    * Boolean indicating whether to prevent current screen from being dismissed.
+   * On Android, it works only when `stackPresentation` is set to `formSheet`.
    * Defaults to `false`.
    *
-   * @platform ios
+   * @platform android, ios
    */
   preventNativeDismiss?: boolean | undefined;
   ref?: React.Ref<React.ComponentRef<typeof View>> | undefined;

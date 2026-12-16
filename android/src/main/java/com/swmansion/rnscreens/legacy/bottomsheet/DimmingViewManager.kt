@@ -163,7 +163,12 @@ class DimmingViewManager(
                 )
             setOnClickListener {
                 if (screen.sheetClosesOnTouchOutside) {
-                    (screen.fragment as ScreenStackFragment).dismissSelf()
+                    val fragment = screen.fragment as ScreenStackFragment
+                    if (screen.preventNativeDismiss) {
+                        fragment.dispatchNativeDismissCancelledEvent()
+                    } else {
+                        fragment.dismissSelf()
+                    }
                 }
             }
         }

@@ -104,6 +104,11 @@ class SheetDelegate(
     }
 
     private fun onSheetStateChanged(newState: Int) {
+        if (shouldDismissSheetInState(newState) && screen.preventNativeDismiss) {
+            cancelNativeDismiss()
+            return
+        }
+
         val isStable = SheetUtils.isStateStable(newState)
 
         if (isStable) {
@@ -119,6 +124,12 @@ class SheetDelegate(
         if (shouldDismissSheetInState(newState)) {
             stackFragment.dismissSelf()
         }
+    }
+
+    // The sheet returns to its last stable detent and JS is notified of the dismissal attempt.
+    private fun cancelNativeDismiss() {
+        sheetBehavior?.state = lastStableState
+        stackFragment.dispatchNativeDismissCancelledEvent()
     }
 
     private fun preserveBackgroundFocus() {
@@ -500,17 +511,41 @@ class SheetDelegate(
     }
 
     private inner class SheetStateObserver : BottomSheetBehavior.BottomSheetCallback() {
+        @BottomSheetBehavior.State
+        private var lastState: Int = lastStableState
+
+        // Top of the sheet at the moment the user released it, kept until the first frame of the settle.
+        // Material doesn't expose the state it settles to, but that frame shows which way the sheet goes.
+        private var sheetTopOnRelease: Int? = null
+
         override fun onStateChanged(
             bottomSheet: View,
             newState: Int,
         ) {
+            val isRelease =
+                lastState == BottomSheetBehavior.STATE_DRAGGING && newState == BottomSheetBehavior.STATE_SETTLING
+            sheetTopOnRelease = if (isRelease) bottomSheet.top else null
+            lastState = newState
+
             this@SheetDelegate.onSheetStateChanged(newState)
         }
 
         override fun onSlide(
             bottomSheet: View,
             slideOffset: Float,
-        ) = Unit
+        ) {
+            val topOnRelease = sheetTopOnRelease ?: return
+            sheetTopOnRelease = null
+
+            // Only hiding settles the sheet downwards below its lowest detent. Material reports
+            // STATE_HIDDEN only after the sheet left the screen, so the sheet is caught here.
+            val skipsCollapsed = sheetBehavior?.skipCollapsed ?: return
+            val isHiding = bottomSheet.top > topOnRelease && (skipsCollapsed || slideOffset < 0f)
+
+            if (isHiding && screen.preventNativeDismiss) {
+                cancelNativeDismiss()
+            }
+        }
     }
 
     internal data class SheetAnimationContext(
