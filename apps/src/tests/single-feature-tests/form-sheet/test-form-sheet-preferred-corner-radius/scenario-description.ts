@@ -8,8 +8,6 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['android', 'ios'],
   devices: ['iphone', 'ipad', 'android-phone'],
   osVersions: {
-    // The radius affects the top corners on iOS 18 and all corners on iOS 26+,
-    // so iOS 18 is checked next to the newest release.
     iphone: {
       createdOn: ['iOS 18.6', 'iOS 26.5'],
       testOn: ['iOS 18', 'latest'],

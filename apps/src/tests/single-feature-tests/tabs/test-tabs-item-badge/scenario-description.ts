@@ -8,10 +8,6 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios', 'android'],
   devices: ['iphone', 'android-phone'],
   osVersions: {
-    // iOS 18 renders the full badge value, iOS 26+ truncates it ("iOS 18" /
-    // "iOS 26+" in the steps), so iOS 18 is checked separately next to the
-    // newest release. iOS 26 has a badge color known issue that does not
-    // occur on iOS 27 ("iOS 26 KI:" in the steps), so it is checked too.
     iphone: {
       createdOn: ['iOS 18.6', 'iOS 26.5', 'iOS 27.0'],
       testOn: ['iOS 18', 'iOS 26', 'latest'],

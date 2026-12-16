@@ -7,8 +7,6 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['iphone', 'ipad'],
   osVersions: {
-    // Some expected results differ on iOS 18 ("on iOS 18" / "on iOS 26+"
-    // checkboxes), so iOS 18 is checked next to the newest release.
     iphone: { createdOn: ['iOS 26.4'], testOn: ['iOS 18', 'latest'] },
     ipad: { createdOn: ['iOS 26.4'], testOn: ['latest'] },
   },
