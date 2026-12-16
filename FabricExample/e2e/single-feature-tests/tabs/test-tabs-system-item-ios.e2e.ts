@@ -2,7 +2,6 @@ import { expect as jestExpect } from '@jest/globals';
 import { device, expect, element, by } from 'detox';
 import type { NativeMatcher } from 'detox/detox';
 import { selectSingleFeatureTestsScreen } from '@e2e/app/test-screen-navigation';
-import { tapWithinFrame } from '@e2e/framework/gestures';
 import { getMatches } from '@e2e/framework/matchers';
 import {
   CLASS_NAME_UI_LABEL,
@@ -12,6 +11,7 @@ import {
 import { describeIfIOS, isIOSVersionAtLeast } from '@e2e/framework/platform';
 import {
   CLASS_NAME_UI_TAB_BAR_BUTTON,
+  getTabBarAttributes,
   tabBarButtonIOS,
 } from '@e2e/framework/tab-bar';
 
@@ -26,14 +26,21 @@ async function getTabBarItemFrameX(tabLabel: string): Promise<number> {
 }
 
 /**
- * Taps the first tab bar item matched by `matcher`. On iOS 26+ the tap goes by
- * coordinates: Detox's visibility check intermittently rejects the Liquid
- * Glass `_UITabButton` ("View is not hittable at its visible point").
+ * Taps the first tab bar item matched by `matcher`. On iOS 26+ the tap goes to
+ * the item's center as a point of the `UITabBar`: Detox intermittently finds
+ * the Liquid Glass `_UITabButton` not hittable, and `device.tap(point)` starts
+ * an XCUITest runner for each call, which is slow and intermittently fails.
  */
 async function tapTabBarItem(matcher: NativeMatcher) {
   if (isIOSVersionAtLeast('26.0')) {
     const [item] = await getMatches(matcher);
-    await tapWithinFrame(item.frame);
+    const tabBar = await getTabBarAttributes();
+    await element(by.type(CLASS_NAME_UI_TAB_BAR))
+      .atIndex(0)
+      .tap({
+        x: item.frame.x - tabBar.frame.x + item.frame.width / 2,
+        y: item.frame.y - tabBar.frame.y + item.frame.height / 2,
+      });
   } else {
     await element(matcher).atIndex(0).tap();
   }
