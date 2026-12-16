@@ -10,6 +10,15 @@ import type {
 
 type EdgeMode = 'off' | 'additive' | 'maximum';
 
+type InsetsChangeEvent = Readonly<{
+  total: Readonly<{
+    top: CT.Double;
+    bottom: CT.Double;
+    start: CT.Double;
+    end: CT.Double;
+  }>;
+}>;
+
 export interface NativeProps extends ViewProps {
   edges?:
     | Readonly<{
@@ -20,6 +29,8 @@ export interface NativeProps extends ViewProps {
       }>
     | undefined;
   providerId?: string | undefined;
+  respondsToOnInsetsChange?: CT.WithDefault<boolean, false>;
+  onInsetsChange?: CT.DirectEventHandler<InsetsChangeEvent> | undefined;
 }
 
 export default codegenNativeComponent<NativeProps>('RNSSafeAreaView', {
