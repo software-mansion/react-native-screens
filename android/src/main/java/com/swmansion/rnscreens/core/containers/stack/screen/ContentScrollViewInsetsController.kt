@@ -21,11 +21,14 @@ internal class ContentScrollViewInsetsController(
     private var scrollViewWithInsets = WeakReference<ViewGroup>(null)
 
     internal fun applyInsets(wrapper: StackScreenWrapper) {
-        val scrollView = findScrollViewToInset(wrapper)
+        if (!item.automaticallyAdjustsContentScrollViewInsets) {
+            resetInsets()
+            return
+        }
 
-        val previousScrollView = scrollViewWithInsets.get()
-        if (previousScrollView !== scrollView) {
-            previousScrollView?.let { item.setContentScrollViewInsets(it, 0, 0) }
+        val scrollView = findScrollViewToInset(wrapper)
+        if (scrollViewWithInsets.get() !== scrollView) {
+            resetInsets()
             scrollViewWithInsets = WeakReference(scrollView)
         }
         if (scrollView == null) {
@@ -36,11 +39,12 @@ internal class ContentScrollViewInsetsController(
         item.setContentScrollViewInsets(scrollView, insets.top.toInt(), insets.bottom.toInt())
     }
 
-    private fun findScrollViewToInset(wrapper: StackScreenWrapper): ViewGroup? {
-        if (!item.automaticallyAdjustsContentScrollViewInsets) {
-            return null
-        }
+    private fun resetInsets() {
+        scrollViewWithInsets.get()?.let { item.setContentScrollViewInsets(it, 0, 0) }
+        scrollViewWithInsets.clear()
+    }
 
+    private fun findScrollViewToInset(wrapper: StackScreenWrapper): ViewGroup? {
         val scrollView = item.findContentScrollView() ?: return null
 
         // The scroll view can be in a stack nested in this screen. Then the wrapper of the nested
