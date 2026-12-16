@@ -19,6 +19,7 @@ import TestFormSheetOnDetentChanged from './test-form-sheet-on-detent-changed';
 import TestFormSheetOrientationChange from './test-form-sheet-orientation-change';
 import TestFormSheetPreferredContentSize from './test-form-sheet-preferred-content-size-ios';
 import TestFormSheetPreferredCornerRadius from './test-form-sheet-preferred-corner-radius';
+import TestFormSheetPreferredPlacement from './test-form-sheet-preferred-placement-ios';
 import TestFormSheetPresentationState from './test-form-sheet-presentation-state';
 import TestFormSheetPreventNativeDismiss from './test-form-sheet-prevent-native-dismiss';
 import TestFormSheetScrollStopsAtTop from './test-form-sheet-scroll-stops-at-top';
@@ -43,6 +44,7 @@ export { default as TestFormSheetOnDetentChanged } from './test-form-sheet-on-de
 export { default as TestFormSheetOrientationChange } from './test-form-sheet-orientation-change';
 export { default as TestFormSheetPreferredContentSize } from './test-form-sheet-preferred-content-size-ios';
 export { default as TestFormSheetPreferredCornerRadius } from './test-form-sheet-preferred-corner-radius';
+export { default as TestFormSheetPreferredPlacement } from './test-form-sheet-preferred-placement-ios';
 export { default as TestFormSheetPresentationState } from './test-form-sheet-presentation-state';
 export { default as TestFormSheetPreventNativeDismiss } from './test-form-sheet-prevent-native-dismiss';
 export { default as TestFormSheetScrollStopsAtTop } from './test-form-sheet-scroll-stops-at-top';
@@ -66,6 +68,7 @@ const scenarios = {
   TestFormSheetOrientationChange,
   TestFormSheetPreferredContentSize,
   TestFormSheetPreferredCornerRadius,
+  TestFormSheetPreferredPlacement,
   TestFormSheetPresentationState,
   TestFormSheetPreventNativeDismiss,
   TestFormSheetScrollStopsAtTop,

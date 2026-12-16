@@ -12,6 +12,7 @@ export type {
 export type {
   // iOS
   PageSheetBackgroundEffect,
+  PageSheetPreferredPlacement,
   PageSheetPropsIOS,
 } from './PageSheet.ios.types';
 

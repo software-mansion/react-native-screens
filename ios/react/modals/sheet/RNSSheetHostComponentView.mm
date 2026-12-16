@@ -85,6 +85,11 @@ namespace react = facebook::react;
   _prefersEdgeAttachedInCompactHeight = NO;
   _preferredContentSize = CGSizeZero;
   _widthFollowsPreferredContentSizeWhenEdgeAttached = NO;
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
+  if (@available(iOS 27.0, *)) {
+    _preferredPlacement = UISheetPresentationControllerPlacementAutomatic;
+  }
+#endif // Check for iOS >= 27 && !TARGET_OS_VISION && !TARGET_OS_TV
   _preventNativeDismiss = NO;
   _nativeContainerBackgroundColor = nil;
   _backgroundEffect = nil;
@@ -305,6 +310,15 @@ namespace react = facebook::react;
         static_cast<BOOL>(newComponentProps.widthFollowsPreferredContentSizeWhenEdgeAttached);
     [_controller setNeedsBehaviorUpdate];
   }
+
+#if !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+  if (@available(iOS 27.0, *)) {
+    if (oldComponentProps.preferredPlacement != newComponentProps.preferredPlacement) {
+      _preferredPlacement = rnscreens::conversion::RNSSheetPlacementFromHostProp(newComponentProps.preferredPlacement);
+      [_controller setNeedsBehaviorUpdate];
+    }
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
 
   if (oldComponentProps.preventNativeDismiss != newComponentProps.preventNativeDismiss) {
     _preventNativeDismiss = static_cast<BOOL>(newComponentProps.preventNativeDismiss);

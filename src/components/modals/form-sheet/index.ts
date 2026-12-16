@@ -12,6 +12,7 @@ export type {
 export type {
   // iOS
   FormSheetBackgroundEffect,
+  FormSheetPreferredPlacement,
   FormSheetPreferredContentSizeIOS,
   FormSheetPropsIOS,
 } from './FormSheet.ios.types';
