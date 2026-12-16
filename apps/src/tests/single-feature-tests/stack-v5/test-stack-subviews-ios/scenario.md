@@ -33,17 +33,17 @@ removed and resized.
 
 ### Known Issues/Important Observations
 
-- on iOS 26, view may move to overflow menu if there is no space for them, iOS 18 tries to render all of them (including the header)
-- spacers on iOS 26 work only to split the glass "bubble" around the item, setting width only works on iOS < 26
+- on iOS 26+, view may move to overflow menu if there is no space for them, iOS 18 tries to render all of them (including the header)
+- spacers on iOS 26+ work only to split the glass "bubble" around the item, setting width only works on iOS < 26
 - the difference between `flexible` sizing (applied to trailing items) and `fixed` sizing (applied to leading items) is only visible on iOS **below 26.0**
 - `subtitle` and `largeSubtitle` are supported since iOS 26
 - custom view buttons don't move to overflow menu (native behavior); one needs to specify `menuRepresentation` for them (not implemented yet)
 - items are collapsed in the order: title, trailing buttons (one by one), leading buttons (all at once); this is in line with native behavior
-- on iOS 26, the title (both regular and custom) moves from center to the leading edge if trailing buttons would otherwise touch it
+- on iOS 26+, the title (both regular and custom) moves from center to the leading edge if trailing buttons would otherwise touch it
 - the regular title seems to take up space even if large title is enabled on iOS 18 (if set to custom view, it is still rendered)
 - on iOS 27+, the custom views may poke out of the liquid glass bubble. This is especially visible with rectangular views and `paddingRemoved`
 - the test adds an option for changing the hit slop, but this remains to be handled in the future on the native side (TODO)
-- for now, large subtitle view on iOS 26 doesn't respond to clicks (TODO)
+- for now, large subtitle view on iOS 26 doesn't respond to clicks (TODO); on iOS 27 it responds
 
 ## Steps
 
