@@ -55,8 +55,7 @@ export interface PageSheetPropsIOS {
    *
    * @remarks
    * It takes effect only while the sheet is narrower than the presenting
-   * view, for example on iPad Pro 13-inch, on iPad Pro 11-inch in landscape,
-   * or on an unfolded iPhone Duo.
+   * view.
    *
    * @defaultValue `'automatic'`
    * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/preferredplacement | UISheetPresentationController.preferredPlacement}

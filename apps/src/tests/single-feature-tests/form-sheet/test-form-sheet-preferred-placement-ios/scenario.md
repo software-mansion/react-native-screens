@@ -74,8 +74,8 @@ set before opening or while the sheet is open.
 
 3. Rotate the iPad to portrait.
 
-   - [ ] iPad Pro 11-inch: the sheet spans the full width of the screen.
-   - [ ] iPad Pro 13-inch: the sheet stays at the right edge of the screen.
+   - [ ] Depending on the screen size, the sheet either spans the full width
+         of the screen or stays at the right edge.
 
 ## Steps - iPhone
 
@@ -111,8 +111,9 @@ set before opening or while the sheet is open.
 
 ### Unfolded
 
-1. Launch the app, navigate to the **Preferred Placement (iOS)** screen, tap
-   "trailing", then tap "Open FormSheet".
+1. Launch the app with the device in the fully opened pose (see device setup),
+   navigate to the **Preferred Placement (iOS)** screen, tap "trailing", then
+   tap "Open FormSheet".
 
    - [ ] A small panel titled "FormSheet: trailing" opens at the right edge of
          the screen.
