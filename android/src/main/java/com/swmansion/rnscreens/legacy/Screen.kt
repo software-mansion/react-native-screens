@@ -36,8 +36,6 @@ import com.swmansion.rnscreens.legacy.bottomsheet.SheetAnimationCoordinator
 import com.swmansion.rnscreens.legacy.bottomsheet.SheetDetents
 import com.swmansion.rnscreens.legacy.bottomsheet.fitToContentsSheetHeight
 import com.swmansion.rnscreens.legacy.bottomsheet.isSheetFitToContents
-import com.swmansion.rnscreens.legacy.bottomsheet.resolveClampedHeight
-import com.swmansion.rnscreens.legacy.bottomsheet.updateMetrics
 import com.swmansion.rnscreens.legacy.bottomsheet.useSingleDetent
 import com.swmansion.rnscreens.legacy.bottomsheet.usesFormSheetPresentation
 import com.swmansion.rnscreens.legacy.events.HeaderHeightChangeEvent
@@ -174,7 +172,7 @@ class Screen(
                 } else if (sheetDefaultResizeAnimationEnabled) {
                     sheetAnimationCoordinator.updateSheetContentHeightWithAnimation(sheetBehavior, height)
                 } else {
-                    updateSheetContentHeightWithoutAnimation(sheetBehavior, height)
+                    sheetAnimationCoordinator.updateSheetContentHeightWithoutAnimation(sheetBehavior, height)
                 }
             }
         }
@@ -186,26 +184,6 @@ class Screen(
         headerHeight: Int,
     ) {
         updateState(width, height, headerHeight)
-    }
-
-    private fun updateSheetContentHeightWithoutAnimation(
-        behavior: BottomSheetBehavior<Screen>,
-        height: Int,
-    ) {
-        /*
-         * We're just updating sheets height and forcing Screen layout to be updated immediately.
-         * This allows custom animators in RN to work, as we do not interfere with these animations
-         * and we're just reacting to the sheet's content size changes.
-         */
-        val clampedHeight = resolveClampedHeight(height, this.translationY)
-        behavior.updateMetrics(clampedHeight)
-        layout(this.left, this.bottom - clampedHeight, this.right, this.bottom)
-
-        // Force a layout pass on the CoordinatorLayout to synchronize BottomSheetBehavior's
-        // internal offsets with the new maxHeight. This prevents the sheet from snapping back
-        // to its old position when the user starts a gesture.
-        parent.requestLayout()
-        updateShadowNodeScreenSize(width, clampedHeight, top + translationY.toInt())
     }
 
     private fun setupInitialSheetContentHeight(
