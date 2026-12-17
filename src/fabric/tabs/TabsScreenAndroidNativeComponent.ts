@@ -114,6 +114,9 @@ export interface NativeProps extends ViewProps {
 
   // Appearance
   standardAppearance?: Appearance | undefined;
+
+  // Content scroll view
+  automaticallyAdjustsContentScrollViewInsets?: CT.WithDefault<boolean, true>;
 }
 
 export default codegenNativeComponent<NativeProps>('RNSTabsScreenAndroid', {
