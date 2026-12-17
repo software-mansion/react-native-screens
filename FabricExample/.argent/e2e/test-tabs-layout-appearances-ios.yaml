@@ -40,15 +40,12 @@ version: 2
 requires:
   platform: ios
 steps:
-  - echo: Restart FabricExample; wait for the examples list, so the app is subscribed to links
-  - launch: org.reactjs.native.example.FabricExample
-  - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
-
-  - echo: Open Tab Bar Layout Appearances (iOS) by deep link (guides/DEEP_LINKS.md)
-  - tool: open-url
-    args: { url: 'fabricexample://scenario/test-tabs-layout-appearances-ios' }
-  - script: { path: ../scripts/accept-ios-link-prompt.mjs, timeout: 20000 }
-  - await: { visible: { text: Color legend }, timeout: 15000 }
+  - echo: Start FabricExample on Tab Bar Layout Appearances (iOS) by deep link (guides/DEEP_LINKS.md)
+  - launch:
+      ios:
+        app: org.reactjs.native.example.FabricExample
+        args: ['-deepLink', 'fabricexample://scenario/test-tabs-layout-appearances-ios']
+  - await: { visible: { text: Color legend }, timeout: 30000 }
   - await: { idle: true }
 
   # --- stacked mode (portrait) ---
