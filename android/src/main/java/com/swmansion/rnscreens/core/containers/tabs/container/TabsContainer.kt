@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ScrollView
@@ -26,6 +27,9 @@ import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeProviding
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.overlapping
+import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.common.text.FontResolver
 import com.swmansion.rnscreens.core.containers.common.Container
 import com.swmansion.rnscreens.core.containers.common.ContainerItem
@@ -65,6 +69,8 @@ class TabsContainer internal constructor(
     TabsContainerItemDelegate,
     TabsScreenFragmentDelegate,
     SafeAreaProvider,
+    OnInterfaceInsetsChangeListener,
+    ViewTreeObserver.OnPreDrawListener,
     View.OnLayoutChangeListener {
     init {
         id = viewIdProvider.generateViewId()
@@ -168,6 +174,14 @@ class TabsContainer internal constructor(
     private val a11yCoordinator = TabsHostA11yCoordinator(bottomNavigationView)
 
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
+
+    private var ancestorProvider = WeakReference<SafeAreaProvider>(null)
+
+    // Measured from the edges of the ancestor provider.
+    private var ancestorInterfaceInsets = EdgeInsets.ZERO
+
+    // The part of ancestorInterfaceInsets that overlaps this view.
+    private var inheritedInterfaceInsets = EdgeInsets.ZERO
 
     internal var tabBarHidden: Boolean by Delegates.observable(false) { _, oldValue, newValue ->
         if (newValue != oldValue) {
@@ -318,9 +332,18 @@ class TabsContainer internal constructor(
         colorSchemeCoordinator.setup(this) { uiNightMode ->
             applyDayNightUiMode(uiNightMode)
         }
+
+        val provider = findAncestorSafeAreaProvider()
+        provider?.addOnInterfaceInsetsChangeListener(this)
+        ancestorProvider = WeakReference(provider)
+        ancestorInterfaceInsets = provider?.getInterfaceInsets() ?: EdgeInsets.ZERO
+        viewTreeObserver.addOnPreDrawListener(this)
     }
 
     override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnPreDrawListener(this)
+        ancestorProvider.get()?.removeOnInterfaceInsetsChangeListener(this)
+        ancestorProvider.clear()
         super.onDetachedFromWindow()
         teardownFragmentManager()
         parentContainerRegistry.detach(this)
@@ -390,7 +413,25 @@ class TabsContainer internal constructor(
         }
     }
 
-    override fun getInterfaceInsets(): EdgeInsets = EdgeInsets(0.0f, 0.0f, 0.0f, currentTabBarHeight().toFloat())
+    override fun getInterfaceInsets(): EdgeInsets = resolveInterfaceInsets()
+
+    override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
+        ancestorInterfaceInsets = newInterfaceInsets
+    }
+
+    // The position of this view in the ancestor provider can change without a change of this
+    // view's frame, so the inherited insets are calculated before each draw.
+    override fun onPreDraw(): Boolean {
+        val ancestorView = ancestorProvider.get() as? View
+        val positionInAncestor = ancestorView?.let { positionIn(it) }
+        val newInheritedInsets =
+            positionInAncestor?.let { ancestorInterfaceInsets.overlapping(it) } ?: ancestorInterfaceInsets
+        if (newInheritedInsets != inheritedInterfaceInsets) {
+            inheritedInterfaceInsets = newInheritedInsets
+            updateInterfaceInsets()
+        }
+        return true
+    }
 
     override fun getResolvedUiNightMode() = colorSchemeCoordinator.getResolvedUiNightMode()
 
@@ -877,8 +918,15 @@ class TabsContainer internal constructor(
     // A hidden tab bar is `GONE`, so `bottomNavigationView.height` keeps the last laid out value.
     private fun currentTabBarHeight(newHeight: Int? = null): Int = if (tabBarHidden) 0 else (newHeight ?: bottomNavigationView.height)
 
+    // On each edge the larger of the inherited inset and the tab bar.
+    private fun resolveInterfaceInsets(newTabBarHeight: Int? = null): EdgeInsets =
+        EdgeInsets.max(
+            inheritedInterfaceInsets,
+            EdgeInsets(0.0f, 0.0f, 0.0f, currentTabBarHeight(newTabBarHeight).toFloat()),
+        )
+
     private fun updateInterfaceInsets(newHeight: Int? = null) {
-        val insets = EdgeInsets(0.0f, 0.0f, 0.0f, currentTabBarHeight(newHeight).toFloat())
+        val insets = resolveInterfaceInsets(newHeight)
         interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(insets) }
     }
 
