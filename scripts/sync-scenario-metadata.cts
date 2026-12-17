@@ -80,16 +80,8 @@ const DEVICE_PLATFORMS: Record<ScenarioDevice, 'ios' | 'android'> = {
 const PLATFORM_LABELS = { ios: 'iOS', android: 'Android' } as const;
 
 // OS version formats per platform, also for iPad and iPhone Duo (no 'iPadOS').
-// Both lists take a major ('iOS 26', 'API Level 36') or a major with a minor
-// ('iOS 26.2', 'iOS 27.0', 'API Level 36.1'). No patch versions. The lists
-// differ in what the author writes (guides/SCENARIO_RULES.md, "OS versions"),
-// so each has its own message:
-// - `createdOn`: the exact version the steps were confirmed on, as the
-//   simulator or emulator shows it. That is the major alone when no minor is
-//   shown ('API Level 36'), or when the minor was not recorded ('iOS 27').
-// - `testOn`: only as precise as needed. A major is the newest release of that
-//   major; a minor ('iOS 26.0', 'iOS 26.1') only when a result is known to
-//   differ on that release.
+// The pattern is the same for both lists: a major, or a major with a minor.
+// What to write in each list is in guides/SCENARIO_RULES.md, "OS versions".
 const OS_VERSION_FORMATS = {
   ios: {
     pattern: /^iOS [1-9]\d*(\.(0|[1-9]\d*))?$/,
@@ -158,10 +150,8 @@ const SCENARIOS_WITHOUT_SCENARIO_MD = new Set([
 ]);
 
 // Scenarios with a `testOn` version that no `createdOn` version covers,
-// relative to testsRoot. The steps expect a different result on that version,
-// but nobody has confirmed the scenario on it yet. Run the scenario on the
-// missing version, add it to `createdOn` and remove the entry. Do not add new
-// entries.
+// relative to testsRoot. Run the scenario on the missing version, add it to
+// `createdOn` and remove the entry. Do not add new entries.
 const SCENARIOS_WITH_UNCOVERED_TEST_ON = new Set<string>([
   'single-feature-tests/stack-v5/test-stack-back-button-ios',
   'single-feature-tests/stack-v5/test-stack-subviews-ios',
@@ -296,9 +286,8 @@ function validate(description: ScenarioDescription): string[] {
   return errors;
 }
 
-// Whether a `createdOn` version covers a `testOn` version: a major by any
-// `createdOn` version of that major ('iOS 26' by 'iOS 26', 'iOS 26.0' or
-// 'iOS 26.2'), a '<major>.<minor>' only by that exact version.
+// A major in `testOn` ('iOS 26') is covered by any `createdOn` version of that
+// major ('iOS 26', 'iOS 26.2'); a minor only by the same version.
 function coversTestOnVersion(createdOn: string, testOn: string): boolean {
   return createdOn === testOn || createdOn.startsWith(`${testOn}.`);
 }
