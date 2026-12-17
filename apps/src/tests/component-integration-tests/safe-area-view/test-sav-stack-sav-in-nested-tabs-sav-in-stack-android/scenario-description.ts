@@ -6,7 +6,7 @@ export const scenarioDescription: ScenarioDescription = {
   details:
     'Tests the top and bottom insets a SafeAreaView applies on a tab screen ' +
     'of Tabs that is nested in a screen of a Stack v5, with an overlay and ' +
-    'an inline header.',
+    'an inline header, and with a hidden tab bar.',
   platforms: ['android'],
   devices: ['android-phone'],
   osVersions: {

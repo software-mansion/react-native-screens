@@ -28,6 +28,8 @@ The `header layoutMode` picker switches the header of the stack between
 screen starts at the top of the display. Below an inline header the tab screen
 starts below the header.
 
+The `tabBarHidden` switch hides and shows the tab bar.
+
 ## Note
 
 - The insets depend on the device, so the steps name them instead of giving
@@ -67,3 +69,15 @@ starts below the header.
 
    - [ ] The panel starts right below the header. **applied top** shows `T`
          and **applied bottom** shows `B`.
+
+6. Toggle `tabBarHidden` to `true`.
+
+   - [ ] The tab bar disappears. The panel starts right below the header and
+         ends right above the navigation bar.
+   - [ ] **applied top** shows `T` and **applied bottom** shows a value
+         smaller than `B`.
+
+7. Toggle `tabBarHidden` to `false`.
+
+   - [ ] The tab bar is back and the panel ends right above it. **applied
+         top** shows `T` and **applied bottom** shows `B`.
