@@ -21,7 +21,7 @@ class JSI_EXPORT RNSSafeAreaViewShadowNode final
     : public ConcreteViewShadowNode<
           RNSSafeAreaViewComponentName,
           RNSSafeAreaViewProps,
-          ViewEventEmitter,
+          RNSSafeAreaViewEventEmitter,
           RNSSafeAreaViewState> {
   using ConcreteViewShadowNode::ConcreteViewShadowNode;
 

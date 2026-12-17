@@ -4,6 +4,7 @@
 #import "RNSSafeAreaViewComponentView.h"
 #import "RNSSafeAreaProviderIdentifying.h"
 #import "RNSSafeAreaProviding.h"
+#import "RNSSafeAreaViewEventEmitter.h"
 #import "RNSSafeAreaViewNotifications.h"
 
 #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
@@ -13,6 +14,8 @@
 
 #import <React/RCTConversions.h>
 #import <React/RCTLog.h>
+
+#import <optional>
 
 namespace react = facebook::react;
 
@@ -34,6 +37,9 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
   __weak UIView *_Nullable _providerView;
   // Whether _providerView is the ancestor that _providerId names.
   BOOL _isProviderFoundById;
+  RNSSafeAreaViewEventEmitter *_Nonnull _reactEventEmitter;
+  BOOL _respondsToOnInsetsChange;
+  std::optional<NSDirectionalEdgeInsets> _lastEmittedInsets;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame
@@ -48,6 +54,7 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
 {
   static const auto defaultProps = std::make_shared<const react::RNSSafeAreaViewProps>();
   _props = defaultProps;
+  _reactEventEmitter = [RNSSafeAreaViewEventEmitter new];
 }
 
 - (void)didMoveToWindow
@@ -147,6 +154,7 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
 {
   [super layoutSubviews];
   [self updateStateIfNeeded];
+  [self emitOnInsetsChangeIfNeeded];
 }
 
 - (void)updateStateIfNeeded
@@ -222,6 +230,29 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
   _state->updateState(std::move(newData), facebook::react::EventQueue::UpdateMode::unstable_Immediate);
 }
 
+- (void)emitOnInsetsChangeIfNeeded
+{
+  if (self.window == nil || !_respondsToOnInsetsChange) {
+    return;
+  }
+
+  const BOOL isRTL = _layoutMetrics.layoutDirection == react::LayoutDirection::RightToLeft;
+  const NSDirectionalEdgeInsets insets =
+      NSDirectionalEdgeInsetsMake(_currentSafeAreaInsets.top,
+                                  isRTL ? _currentSafeAreaInsets.right : _currentSafeAreaInsets.left,
+                                  _currentSafeAreaInsets.bottom,
+                                  isRTL ? _currentSafeAreaInsets.left : _currentSafeAreaInsets.right);
+
+  if (_lastEmittedInsets.has_value() &&
+      NSDirectionalEdgeInsetsEqualToDirectionalEdgeInsets(insets, _lastEmittedInsets.value())) {
+    return;
+  }
+
+  if ([_reactEventEmitter emitOnInsetsChange:insets]) {
+    _lastEmittedInsets = insets;
+  }
+}
+
 #pragma mark - RNSSafeAreaProviding
 
 - (UIEdgeInsets)providerSafeAreaInsets
@@ -273,6 +304,13 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
   _state = std::static_pointer_cast<RNSSafeAreaViewShadowNode::ConcreteState const>(state);
 }
 
+- (void)updateEventEmitter:(const react::EventEmitter::Shared &)eventEmitter
+{
+  [super updateEventEmitter:eventEmitter];
+  [_reactEventEmitter
+      updateEventEmitter:std::static_pointer_cast<const react::RNSSafeAreaViewEventEmitter>(eventEmitter)];
+}
+
 - (void)updateProps:(const react::Props::Shared &)props oldProps:(const react::Props::Shared &)oldProps
 {
   const auto &oldComponentProps = *std::static_pointer_cast<const react::RNSSafeAreaViewProps>(_props);
@@ -282,6 +320,13 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
     _providerId = RCTNSStringFromStringNilIfEmpty(newComponentProps.providerId);
     [self updateProviderView];
     [self setNeedsLayout];
+  }
+
+  if (oldComponentProps.respondsToOnInsetsChange != newComponentProps.respondsToOnInsetsChange) {
+    _respondsToOnInsetsChange = static_cast<BOOL>(newComponentProps.respondsToOnInsetsChange);
+    if (_respondsToOnInsetsChange) {
+      _lastEmittedInsets.reset();
+    }
   }
 
   [super updateProps:props oldProps:oldProps];
@@ -295,6 +340,7 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
   if (layoutMetrics.layoutDirection != oldLayoutMetrics.layoutDirection &&
       (_currentSafeAreaInsets.left != 0 || _currentSafeAreaInsets.right != 0)) {
     [self updateState];
+    [self emitOnInsetsChangeIfNeeded];
   }
 }
 
@@ -320,6 +366,7 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
   _isProviderFoundById = NO;
   _currentSafeAreaInsets = UIEdgeInsetsZero;
   _lastDispatchedSafeAreaInsets = UIEdgeInsetsZero;
+  _lastEmittedInsets.reset();
 }
 
 #pragma mark - Dynamic frameworks support

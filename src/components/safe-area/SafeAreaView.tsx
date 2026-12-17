@@ -22,7 +22,7 @@ import { resolvePaddingPerEdge } from './utils';
  * @experimental
  */
 export function SafeAreaView(props: SafeAreaViewProps) {
-  const { style, edges, ...rest } = props;
+  const { style, edges, onInsetsChange, ...rest } = props;
 
   const nativeStyle = resolvePaddingPerEdge(style);
 
@@ -31,6 +31,8 @@ export function SafeAreaView(props: SafeAreaViewProps) {
       {...rest}
       style={[styles.flex, nativeStyle]}
       edges={getNativeEdgesProp(edges)}
+      respondsToOnInsetsChange={!!onInsetsChange}
+      onInsetsChange={onInsetsChange}
     />
   );
 }

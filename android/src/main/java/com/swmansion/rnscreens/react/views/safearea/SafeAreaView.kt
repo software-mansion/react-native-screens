@@ -64,6 +64,9 @@ class SafeAreaView(
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
     private var providerId: String? = null
+    private var respondsToOnInsetsChange = false
+    private var lastEmittedInsets: SafeAreaViewInsets? = null
+    private lateinit var eventEmitter: SafeAreaViewEventEmitter
     private var resolvedLayoutDirection = LAYOUT_DIRECTION_LTR
 
     private val isRtl: Boolean
@@ -324,18 +327,60 @@ class SafeAreaView(
         }
     }
 
+    fun setRespondsToOnInsetsChange(respondsToOnInsetsChange: Boolean) {
+        if (respondsToOnInsetsChange == this.respondsToOnInsetsChange) {
+            return
+        }
+
+        this.respondsToOnInsetsChange = respondsToOnInsetsChange
+        if (respondsToOnInsetsChange) {
+            lastEmittedInsets = null
+            // Trigger a draw to emit the current insets.
+            invalidate()
+        }
+    }
+
+    internal fun onViewManagerAddEventEmitters() {
+        check(id != NO_ID) { "[RNScreens] SafeAreaView must have its tag set when registering event emitters" }
+        eventEmitter = SafeAreaViewEventEmitter(reactContext, id)
+    }
+
+    private fun emitOnInsetsChangeIfNeeded() {
+        if (!respondsToOnInsetsChange || lastSafeAreaGeometry == null) {
+            return
+        }
+
+        val insets =
+            SafeAreaViewInsets(
+                top = pxToDp(shadowStateInsets.top),
+                bottom = pxToDp(shadowStateInsets.bottom),
+                start = pxToDp(if (isRtl) shadowStateInsets.right else shadowStateInsets.left),
+                end = pxToDp(if (isRtl) shadowStateInsets.left else shadowStateInsets.right),
+            )
+        if (insets == lastEmittedInsets) {
+            return
+        }
+
+        lastEmittedInsets = insets
+        eventEmitter.emitOnInsetsChange(insets)
+    }
+
     override fun onPreDraw(): Boolean {
         // A view between this one and the provider can move without a change of this view's frame,
         // so the position is read before each draw.
-        //
-        // The padding can make this view larger, and then a larger part of the inset overlaps it.
-        // The calculation is repeated until the insets do not change, so the steps are not drawn.
+        updateStateUntilInsetsSettle()
+        emitOnInsetsChangeIfNeeded()
+        return true
+    }
+
+    // The padding can make this view larger, and then a larger part of the inset overlaps it.
+    // The calculation is repeated until the insets do not change, so the steps are not drawn.
+    private fun updateStateUntilInsetsSettle() {
         repeat(MAX_INSETS_UPDATES_PER_DRAW) {
             if (!updateStateIfNeeded()) {
-                return true
+                return
             }
         }
-        return true
     }
 
     companion object {
