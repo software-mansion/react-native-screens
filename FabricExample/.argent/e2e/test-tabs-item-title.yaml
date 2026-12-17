@@ -4,9 +4,8 @@
 # Source of truth: apps/src/tests/single-feature-tests/tabs/test-tabs-item-title/index.tsx
 # Scenario:        apps/src/tests/single-feature-tests/tabs/test-tabs-item-title/scenario.md
 #
-# Covers scenario steps 1, 2, 4, 5, 6, 7 on iPhone and Android. Step 3 (Android: keyboard
-# Tab-key focus turns the focused title yellow) is MANUAL — it needs a hardware keyboard focus
-# traversal the runner cannot drive deterministically. The iOS 18 known issues (no truncation,
+# Covers every scenario step on iPhone and Android (step 3 exists on Android only). The
+# iOS 18 known issues (no truncation,
 # normal-state color not applied on iOS 26) are platform-version facts: baselines are keyed by
 # device class, so each CI device class freezes its own expected rendering.
 #
@@ -22,6 +21,10 @@
 #     test-tabs-item-title-{long-title,color,font}-tab-bar-band; only the tab bar in frame, so
 #     emulator system UI changes stay out of the crop). Tab content is proven by the text `await`s
 #     instead.
+#   - Keyboard focus (step 3, Android): a `keyboard` Tab key press moves focus from the selected
+#     Color tab to the long-title tab (the first press always lands on the first tab), and the
+#     focused-state snapshot shows that title yellow while Color stays red. The next tap leaves
+#     keyboard navigation, so the step 4 snapshot carries no focus state.
 #   - "Reproduced exactly on re-selection" (steps 4, 6) and "no artifact after cycling" (step 7)
 #     are proven by re-using the SAME snapshot name: the second capture must match the first
 #     baseline within maxMismatch 0.01 (the tolerance every snapshot step sets).
@@ -95,7 +98,14 @@ steps:
     steps:
       - snapshot: { name: color-selected, cropOn: { id: test-tabs-item-title-color-tab-bar-band }, maxMismatch: 0.01 }
 
-  - echo: "MANUAL (scenario step 3, Android only): keyboard Tab-key focus turns the focused tab title yellow while selected stays red and unselected stay blue"
+  # --- Scenario step 3 (Android only): keyboard focus uses focused.tabBarItemTitleFontColor ---
+  - when: { platform: android }
+    steps:
+      - echo: "Scenario step 3 — press the keyboard Tab key: focus moves to the long-title tab, its title turns YELLOW while the selected Color title stays red and Font stays blue"
+      - { tool: keyboard, args: { key: tab } }
+      - await: { idle: true }
+      - wait: 700 # let the focus highlight settle before capturing
+      - snapshot: { name: color-selected-long-title-focused, cropOn: { id: test-tabs-item-title-color-tab-bar-band }, maxMismatch: 0.01 }
 
   # --- Scenario step 4: re-selection reproduces the split appearance ---
   - echo: Scenario step 4 — tap the long-title tab, then Color again; the split appearance must reproduce exactly

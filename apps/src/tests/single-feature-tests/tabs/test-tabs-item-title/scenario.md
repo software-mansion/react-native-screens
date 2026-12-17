@@ -14,7 +14,7 @@
 | iPhone        | iOS 18.6, iOS 26.5 | Portrait orientation; it is the primary verification surface (stacked layout). |
 | Android phone | API Level 36       | -                                                                              |
 
-**E2E coverage details:** Not automated. All observable outcomes are purely visual (color, typography, pixel position of a label). Detox does not expose color or font attributes of native tab bar items, so automated assertion is not feasible.
+**E2E coverage details:** Argent screenshot tests run on iPhone 17 (iOS 27.0) and Pixel 7 (API 34). The iOS 18 vs 26 differences (no long-title truncation on iOS 18, no normal-state title color on iOS 26) need a manual run on iOS 18.6 and iOS 26.5.
 
 <!-- scenario-metadata:end -->
 
