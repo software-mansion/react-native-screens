@@ -19,6 +19,9 @@ data class TabsAppearance(
     val tabBarItemTitleFontItalic: Boolean? = null,
     val tabBarItemBadgeBackgroundColor: Int? = null,
     val tabBarItemBadgeTextColor: Int? = null,
+    val tabBarItemBadgeFontFamily: String? = null,
+    val tabBarItemBadgeFontSize: Float? = null,
+    val tabBarItemBadgeFontWeight: Int? = null,
 )
 
 data class ItemStateAppearance(
