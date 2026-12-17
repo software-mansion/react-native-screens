@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -172,7 +171,6 @@ internal class StackContainer(
     private fun startTrackingRunningTransition() {
         transitionContext?.let {
             runningTransitionOutgoing = it.outgoing
-            runningTransitionStartUptimeMs = SystemClock.uptimeMillis()
         }
         updateBackInterceptor()
     }
@@ -218,8 +216,6 @@ internal class StackContainer(
      */
     private var isBatchPending = false
 
-    private var runningTransitionStartUptimeMs = 0L
-
     /**
      * Takes system back, and predictive back gestures, away from FragmentManager while a batch of this stack is
      * pending or a transition of this stack runs, and ignores them, as UIKit ignores a back swipe during a
@@ -242,16 +238,6 @@ internal class StackContainer(
 
             override fun handleOnBackPressed() {
                 isBackInterceptorHoldingGesture = false
-                if (runningTransitionOutgoing != null &&
-                    SystemClock.uptimeMillis() - runningTransitionStartUptimeMs > RUNNING_TRANSITION_TIMEOUT_MS
-                ) {
-                    // The end of the transition was missed. Back must not stay blocked: stop tracking it and hand
-                    // the back over.
-                    RNSLog.w(TAG, "[RNScreens] StackContainer [$id] stops waiting for a transition that didn't end")
-                    endTrackingRunningTransition()
-                    onBackPressedDispatcherOrNull()?.onBackPressed()
-                    return
-                }
                 RNSLog.d(TAG, "StackContainer [$id] ignores a back during a change")
             }
         }
@@ -986,10 +972,5 @@ internal class StackContainer(
 
     companion object {
         const val TAG = "StackContainer"
-
-        /**
-         * Longer than any stack transition. If the end of a transition hasn't been seen by then, it was missed.
-         */
-        private const val RUNNING_TRANSITION_TIMEOUT_MS = 2000L
     }
 }
