@@ -82,12 +82,16 @@ static const NSInteger kRNSMinDurationMs = 1;
                              exitTracks:(NSArray<RNSStackAnimationTrack *> *)exitTracks
                              exitZOrder:(RNSStackAnimationZOrder)exitZOrder
 {
-  NSArray<RNSStackAnimationTrack *> *tracks = [enterTracks arrayByAddingObjectsFromArray:exitTracks];
   NSInteger durationMs = 0;
-  for (RNSStackAnimationTrack *track in tracks) {
-    durationMs = MAX(durationMs, track.timing.endMs);
+  BOOL animatesScreens = NO;
+  for (RNSStackAnimationTrack *track in [enterTracks arrayByAddingObjectsFromArray:exitTracks]) {
+    // A corner radius does not move a screen, so it does not lengthen a transition without motion.
+    if (![track isKindOfClass:RNSStackAnimationCornerRadiusTrack.class]) {
+      durationMs = MAX(durationMs, track.timing.endMs);
+      animatesScreens = YES;
+    }
   }
-  if (tracks.count > 0) {
+  if (animatesScreens) {
     durationMs = MAX(durationMs, kRNSMinDurationMs);
   }
   return [[self alloc] initWithEnter:[RNSStackAnimationMotionTimeline timelineSpanning:durationMs tracks:enterTracks]

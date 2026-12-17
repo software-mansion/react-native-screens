@@ -1,5 +1,6 @@
 #import "RNSStackAnimationTrackConfigMapper.h"
 #import "RNSLog.h"
+#import "RNSStackAnimationCornerRadius.h"
 #import "RNSStackAnimationCustomMotionConfig.h"
 #import "RNSStackAnimationLength.h"
 #import "RNSStackAnimationMapper.h"
@@ -16,12 +17,14 @@ static NSString *const kScaleXKey = @"scaleX";
 static NSString *const kScaleYKey = @"scaleY";
 static NSString *const kRotateKey = @"rotate";
 static NSString *const kDimKey = @"dim";
+static NSString *const kCornerRadiusKey = @"cornerRadius";
 static NSString *const kFromKey = @"from";
 static NSString *const kToKey = @"to";
 static NSString *const kDurationKey = @"duration";
 static NSString *const kDelayKey = @"delay";
 static NSString *const kEasingKey = @"easing";
 static NSString *const kColorKey = @"color";
+static NSString *const kCornerRadiusSystem = @"system";
 
 // Every reader below returns nil both for an omitted value and after a warning, so each caller tells the two apart by
 // the raw value.
@@ -39,7 +42,8 @@ static NSString *const kColorKey = @"color";
                                  kScaleXKey,
                                  kScaleYKey,
                                  kRotateKey,
-                                 kDimKey
+                                 kDimKey,
+                                 kCornerRadiusKey
                                ]]) {
     return nil;
   }
@@ -75,6 +79,12 @@ static NSString *const kColorKey = @"color";
   if (dim == nil && map[kDimKey] != nil) {
     return nil;
   }
+  id cornerRadiusValue = map[kCornerRadiusKey];
+  RNSStackAnimationCornerRadius *cornerRadius =
+      cornerRadiusValue == nil ? nil : [self cornerRadiusFromValue:cornerRadiusValue];
+  if (cornerRadius == nil && cornerRadiusValue != nil) {
+    return nil;
+  }
   return [[RNSStackAnimationCustomMotionConfig alloc] initWithTranslateX:translateX
                                                               translateY:translateY
                                                                  opacity:opacity
@@ -82,7 +92,8 @@ static NSString *const kColorKey = @"color";
                                                                   scaleX:scaleX
                                                                   scaleY:scaleY
                                                                   rotate:rotate
-                                                                     dim:dim];
+                                                                     dim:dim
+                                                            cornerRadius:cornerRadius];
 }
 
 + (nullable RNSStackAnimationTranslateTrackConfig *)translateTrackForKey:(NSString *)key in:(NSDictionary *)map
@@ -234,6 +245,19 @@ static NSString *const kColorKey = @"color";
     return [RNSStackAnimationMapper rejectWithReason:@"[RNScreens] A length must be finite."];
   }
   return length;
+}
+
++ (nullable RNSStackAnimationCornerRadius *)cornerRadiusFromValue:(id)value
+{
+  if ([value isKindOfClass:NSString.class] && [value isEqualToString:kCornerRadiusSystem]) {
+    return RNSStackAnimationCornerRadius.system;
+  }
+  double points = [value isKindOfClass:NSNumber.class] ? [value doubleValue] : NAN;
+  if (!isfinite(points) || points < 0) {
+    return [RNSStackAnimationMapper
+        rejectWithReason:@"[RNScreens] cornerRadius must be a number of points, 0 or larger, or 'system'."];
+  }
+  return [RNSStackAnimationCornerRadius points:points];
 }
 
 // A color that cannot be read is the default one, as on Android. A processed color is an `NSNumber`, or an
