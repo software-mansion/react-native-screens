@@ -711,3 +711,43 @@ export type StackScreenAnimation =
   | StackScreenAnimationPresetName
   | StackScreenAnimationPresetConfig
   | StackScreenAnimationCustom;
+
+/**
+ * Custom form of the
+ * {@link StackScreenPropsBase.backGestureAnimation | backGestureAnimation}
+ * prop: only the pop transition, since a back gesture never pushes.
+ */
+export interface StackScreenBackGestureAnimationCustom {
+  /**
+   * Discriminator of the object.
+   *
+   * @platform android
+   */
+  type: 'custom';
+  /**
+   * Transition the back gesture plays when it pops the screen.
+   *
+   * @defaultValue `'none'`
+   * @platform android
+   */
+  pop?: StackScreenAnimationTransition | undefined;
+}
+
+/**
+ * Value of the
+ * {@link StackScreenPropsBase.backGestureAnimation | backGestureAnimation}
+ * prop of {@link Stack.Screen}.
+ *
+ * @remarks
+ * The following values are supported:
+ * - a {@link StackScreenAnimationPresetName} — a preset by name; the gesture
+ *   plays its pop transition.
+ * - a {@link StackScreenAnimationPresetConfig} — a preset with options.
+ * - a {@link StackScreenBackGestureAnimationCustom} — a custom pop transition.
+ *
+ * Curves are not applied: the gesture drives the transition linearly.
+ */
+export type StackScreenBackGestureAnimation =
+  | StackScreenAnimationPresetName
+  | StackScreenAnimationPresetConfig
+  | StackScreenBackGestureAnimationCustom;

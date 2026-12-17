@@ -7,7 +7,10 @@ import type {
 } from 'react-native';
 import { codegenNativeComponent } from 'react-native';
 import type { UnsafeMixed } from '../codegenUtils';
-import type { StackScreenAnimation } from './StackScreenAnimationTypes';
+import type {
+  StackScreenAnimation,
+  StackScreenBackGestureAnimation,
+} from './StackScreenAnimationTypes';
 
 // eslint-disable-next-line @typescript-eslint/ban-types
 type GenericEmptyEvent = Readonly<{}>;
@@ -44,6 +47,9 @@ export interface NativeProps extends ViewProps {
 
   preventNativeDismiss?: CT.WithDefault<boolean, false>;
   animation?: UnsafeMixed<StackScreenAnimation> | undefined;
+  backGestureAnimation?:
+    | UnsafeMixed<StackScreenBackGestureAnimation>
+    | undefined;
   replaceAnimation?: CT.WithDefault<StackScreenReplaceAnimation, 'pop'>;
 }
 

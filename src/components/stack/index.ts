@@ -43,6 +43,8 @@ export type {
   StackScreenAnimationBezier,
   StackScreenAnimationLength,
   StackScreenAnimationCornerRadius,
+  StackScreenBackGestureAnimation,
+  StackScreenBackGestureAnimationCustom,
 } from './screen';
 
 export type {

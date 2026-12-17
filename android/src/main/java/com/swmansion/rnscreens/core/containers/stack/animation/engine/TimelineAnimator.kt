@@ -6,6 +6,7 @@ import android.animation.ValueAnimator
 import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.transition.Transition
+import com.swmansion.rnscreens.core.containers.stack.animation.engine.binding.ChosenPopBinding
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.binding.TrackBinding
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.binding.bindTrack
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.MotionTimeline
@@ -22,15 +23,50 @@ internal fun createTimelineAnimator(
     container: View,
     metrics: LayoutMetrics,
     rootTransition: Transition,
+): Animator = createAnimator(timeline.durationMs, bindTracks(timeline, view, container, metrics), rootTransition)
+
+/**
+ * For a pop whose animation is chosen after its animator is created. The animator has the back gesture
+ * pop's length whichever pop is chosen: androidx reads the length once, when the animators are created.
+ */
+internal fun createUnchosenPopAnimator(
+    view: View,
+    animationPop: MotionTimeline,
+    backGesturePop: BackGesturePop,
+    container: View,
+    metrics: LayoutMetrics,
+    rootTransition: Transition,
 ): Animator {
-    val bindings = Array(timeline.tracks.size) { bindTrack(timeline.tracks[it], view, container, metrics) }
+    val durationMs = backGesturePop.timeline.durationMs
+    val binding =
+        ChosenPopBinding(
+            backGesturePop.choice,
+            animationPop = bindTracks(animationPop, view, container, metrics),
+            backGesturePop = bindTracks(backGesturePop.timeline, view, container, metrics),
+            animationPopTimeScale = animationPop.durationMs.toFloat() / durationMs,
+        )
+    return createAnimator(durationMs, arrayOf(binding), rootTransition)
+}
+
+private fun bindTracks(
+    timeline: MotionTimeline,
+    view: View,
+    container: View,
+    metrics: LayoutMetrics,
+): Array<TrackBinding> = Array(timeline.tracks.size) { bindTrack(timeline.tracks[it], view, container, metrics) }
+
+private fun createAnimator(
+    durationMs: Long,
+    bindings: Array<TrackBinding>,
+    rootTransition: Transition,
+): Animator {
     val listener = TimelineAnimatorListener(bindings)
 
     return ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = timeline.durationMs
+        duration = durationMs
         interpolator = LinearInterpolator()
         addUpdateListener { animator ->
-            val timeMs = animator.animatedFraction * timeline.durationMs
+            val timeMs = animator.animatedFraction * durationMs
             // A seek-driven animator (predictive back) is never started: its tracks follow
             // the gesture linearly and the preset's curves apply only to plays.
             val eased = animator.isStarted
