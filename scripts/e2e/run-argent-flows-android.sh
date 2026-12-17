@@ -5,9 +5,9 @@
 # FabricExample/android/app/build/outputs/apk and after the Argent tool-server
 # was started (.github/actions/argent-server).
 #
-# Snapshots are always diffed against the baselines in FabricExample/.argent/e2e/__baselines__,
-# a symlink into the react-native-screens-testing submodule (the workflow
-# initializes it); a missing baseline fails the flow. Record new
+# Snapshots are always diffed against the baselines in the
+# react-native-screens-testing submodule (the workflow initializes it), set by
+# e2e.baselinesDirectory in FabricExample/.argent/config.json; a missing baseline fails the flow. Record new
 # baselines with `--update-baselines` on an emulator matching this job — pixel_7
 # AVD, API 34, 3-button navigation, `-gpu swiftshader`. The crops end above the
 # system navigation bar, whose height depends on the navigation mode, so a local
