@@ -31,6 +31,7 @@
 
 #import "RNSDefines.h"
 #import "UIView+RNSUtility.h"
+#import "UIViewController+RNScreens.h"
 
 namespace react = facebook::react;
 
@@ -2001,7 +2002,8 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 // so if it was asked by parent, it will fallback to parent's option, or use default option if it is the top Screen
 - (UIViewController *)findChildVCForConfigAndTrait:(RNSWindowTrait)trait includingModals:(BOOL)includingModals
 {
-  UIViewController *lastViewController = [[self childViewControllers] lastObject];
+  UIViewController *lastViewController = [self rnscreens_findLastChildViewControllerThroughPlainControllers];
+
   if ([self.presentedViewController isKindOfClass:[RNSScreen class]]) {
     lastViewController = self.presentedViewController;
 
@@ -2208,8 +2210,10 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 
 - (RNSOrientation)evaluateOrientation
 {
-  if ([self.childViewControllers.lastObject respondsToSelector:@selector(evaluateOrientation)]) {
-    id<RNSOrientationProviding> child = static_cast<id<RNSOrientationProviding>>(self.childViewControllers.lastObject);
+  UIViewController *lastViewController = [self rnscreens_findLastChildViewControllerThroughPlainControllers];
+
+  if ([lastViewController respondsToSelector:@selector(evaluateOrientation)]) {
+    id<RNSOrientationProviding> child = static_cast<id<RNSOrientationProviding>>(lastViewController);
     RNSOrientation childOrientation = [child evaluateOrientation];
 
     if (childOrientation != RNSOrientationInherit) {

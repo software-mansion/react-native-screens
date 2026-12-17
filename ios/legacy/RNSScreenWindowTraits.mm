@@ -1,6 +1,7 @@
 #import "RNSScreenWindowTraits.h"
 #import "RNSScreenContainer.h"
 #import "RNSScreenStack.h"
+#import "UIViewController+RNScreens.h"
 
 @implementation RNSScreenWindowTraits
 
@@ -188,7 +189,7 @@
                  includingModals:(BOOL)includingModals
                 inViewController:(UIViewController *)vc
 {
-  UIViewController *lastViewController = [[vc childViewControllers] lastObject];
+  UIViewController *lastViewController = [vc rnscreens_findLastChildViewControllerThroughPlainControllers];
   if ([lastViewController conformsToProtocol:@protocol(RNSViewControllerDelegate)]) {
     UIViewController *vc = nil;
     if ([lastViewController isKindOfClass:[RNSViewController class]]) {
