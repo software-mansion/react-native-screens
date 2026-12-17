@@ -43,7 +43,7 @@ removed and resized.
 - the regular title seems to take up space even if large title is enabled on iOS 18 (if set to custom view, it is still rendered)
 - on iOS 27+, the custom views may poke out of the liquid glass bubble. This is especially visible with rectangular views and `paddingRemoved`
 - the test adds an option for changing the hit slop, but this remains to be handled in the future on the native side (TODO)
-- for now, large subtitle view on iOS 26 doesn't respond to clicks (TODO); on iOS 27 it responds
+- for now, large subtitle view on iOS 26 doesn't respond to clicks (TODO)
 
 ## Steps
 
