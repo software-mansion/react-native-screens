@@ -8,6 +8,7 @@ import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.ScrollViewInsetsApplicator
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
+import com.swmansion.rnscreens.core.utils.refersToCompat
 import java.lang.ref.WeakReference
 
 /**
@@ -18,32 +19,35 @@ internal class ContentScrollViewInsetsController(
     private val item: StackContainerItem,
     private val insetsApplicator: ScrollViewInsetsApplicator,
 ) {
-    // The scroll view whose insets were set. It gets 0 when it is no longer the content scroll
-    // view, or when the screen turns the insets off.
-    private var scrollViewWithInsets = WeakReference<ViewGroup>(null)
+    // The scroll views whose insets were set.
+    private val scrollViewsWithInsets = mutableListOf<WeakReference<ViewGroup>>()
 
     internal fun applyInsets(wrapper: StackScreenWrapper) {
-        if (!item.automaticallyAdjustsContentScrollViewInsets) {
-            resetInsets()
-            return
-        }
-
-        val scrollView = findScrollViewToInset(wrapper)
-        if (scrollViewWithInsets.get() !== scrollView) {
-            resetInsets()
-            scrollViewWithInsets = WeakReference(scrollView)
-        }
+        val scrollView =
+            if (item.automaticallyAdjustsContentScrollViewInsets) findScrollViewToInset(wrapper) else null
+        resetInsetsExcept(scrollView)
         if (scrollView == null) {
             return
         }
 
         val insets = resolveInsetsOverlapping(scrollView, wrapper)
         insetsApplicator.applyInsets(scrollView, insets.top.toInt(), insets.bottom.toInt())
+        if (scrollViewsWithInsets.none { it.refersToCompat(scrollView) }) {
+            scrollViewsWithInsets.add(WeakReference(scrollView))
+        }
     }
 
-    private fun resetInsets() {
-        scrollViewWithInsets.get()?.let { insetsApplicator.applyInsets(it, 0, 0) }
-        scrollViewWithInsets.clear()
+    // A scroll view in a tab that is not selected is detached from the window. It keeps its insets:
+    // without them its scroll range is shorter, so a layout can change its scroll position.
+    private fun resetInsetsExcept(currentScrollView: ViewGroup?) {
+        scrollViewsWithInsets.removeAll { reference ->
+            val scrollView = reference.get() ?: return@removeAll true
+            val shouldReset = scrollView !== currentScrollView && scrollView.isAttachedToWindow
+            if (shouldReset) {
+                insetsApplicator.applyInsets(scrollView, 0, 0)
+            }
+            shouldReset
+        }
     }
 
     private fun findScrollViewToInset(wrapper: StackScreenWrapper): ViewGroup? {
