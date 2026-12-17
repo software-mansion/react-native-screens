@@ -50,7 +50,16 @@ internal sealed interface SafeAreaGeometry {
     }
 }
 
-private fun EdgeInsets.overlappingFromWindow(
+/**
+ * The part of these insets that overlaps a view.
+ *
+ * @receiver insets measured from the edges of the window
+ * @param positionInRoot the position of the view in the root view
+ * @param positionInBoundary the position of the view in the nearest
+ * [com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary] above it, null when there
+ * is none
+ */
+internal fun EdgeInsets.overlappingFromWindow(
     positionInRoot: PositionInAncestor?,
     positionInBoundary: PositionInAncestor?,
 ): EdgeInsets {

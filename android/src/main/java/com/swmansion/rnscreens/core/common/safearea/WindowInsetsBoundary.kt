@@ -1,5 +1,8 @@
 package com.swmansion.rnscreens.core.common.safearea
 
+import android.view.View
+import android.view.ViewParent
+
 /**
  * Marks a view that can end outside the window and that adds the part outside the window to the
  * window inset of its descendants on that edge.
@@ -17,3 +20,15 @@ package com.swmansion.rnscreens.core.common.safearea
  * Thus a descendant calculates both and uses the smaller result.
  */
 internal interface WindowInsetsBoundary
+
+/**
+ * @return the nearest [WindowInsetsBoundary] among [start] and its ancestors, null when there is
+ * none
+ */
+internal fun findWindowInsetsBoundary(start: ViewParent?): View? {
+    var current = start
+    while (current != null && current !is WindowInsetsBoundary) {
+        current = current.parent
+    }
+    return current as? View
+}

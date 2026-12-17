@@ -20,8 +20,8 @@ import com.facebook.react.views.view.ReactViewGroup
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
-import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.findWindowInsetsBoundary
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
@@ -260,14 +260,6 @@ class SafeAreaView(
             providerPositionInBoundary = boundary?.let { providerView?.positionIn(it) },
             providerPositionInRoot = providerView?.positionIn(rootView),
         )
-    }
-
-    private fun findWindowInsetsBoundary(start: ViewParent?): View? {
-        var current = start
-        while (current != null && current !is WindowInsetsBoundary) {
-            current = current.parent
-        }
-        return current as? View
     }
 
     private fun updateState(safeAreaInsets: EdgeInsets) {
