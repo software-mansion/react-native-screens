@@ -64,6 +64,7 @@ const shouldMoveTabBarItemOnRuntimeSearchSwitch =
 /**
  * Whether the search item draws `title` under its icon. A detached item keeps
  * a zero-sized label, so the size of the label tells the two states apart.
+ * Detox reports the label as not visible in both states.
  */
 async function isSearchItemTitleShown(title: string): Promise<boolean> {
   const labels = await getMatches(
