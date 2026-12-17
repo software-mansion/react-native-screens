@@ -13,7 +13,7 @@ import {
   TabsContainer,
   type TabRouteConfig,
 } from '@apps/shared/containers/tabs';
-import { SettingsPicker } from '@apps/shared';
+import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 
 type LayoutMode = 'inline' | 'overlay';
@@ -22,10 +22,17 @@ const LAYOUT_MODES: LayoutMode[] = ['inline', 'overlay'];
 
 const HEADER_TITLE = 'Stack header';
 
-const HeaderContext = createContext<{
+const SettingsContext = createContext<{
   layoutMode: LayoutMode;
   setLayoutMode: (layoutMode: LayoutMode) => void;
-}>({ layoutMode: 'overlay', setLayoutMode: () => {} });
+  tabBarHidden: boolean;
+  setTabBarHidden: (tabBarHidden: boolean) => void;
+}>({
+  layoutMode: 'overlay',
+  setLayoutMode: () => {},
+  tabBarHidden: false,
+  setTabBarHidden: () => {},
+});
 
 const TAB_ROUTE_CONFIGS: TabRouteConfig[] = ['First', 'Second'].map(name => ({
   name,
@@ -52,7 +59,7 @@ const ROUTE_CONFIGS: StackRouteConfig[] = [
 ];
 
 function TabsInStackScreen() {
-  const { layoutMode } = useContext(HeaderContext);
+  const { layoutMode, tabBarHidden } = useContext(SettingsContext);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
 
   useEffect(() => {
@@ -61,11 +68,17 @@ function TabsInStackScreen() {
     });
   }, [layoutMode, setRouteOptions, routeKey]);
 
-  return <TabsContainer routeConfigs={TAB_ROUTE_CONFIGS} />;
+  return (
+    <TabsContainer
+      tabBarHidden={tabBarHidden}
+      routeConfigs={TAB_ROUTE_CONFIGS}
+    />
+  );
 }
 
 function TabScreen() {
-  const { layoutMode, setLayoutMode } = useContext(HeaderContext);
+  const { layoutMode, setLayoutMode, tabBarHidden, setTabBarHidden } =
+    useContext(SettingsContext);
   const [safeAreaHeight, setSafeAreaHeight] = useState<number>();
   const [panel, setPanel] = useState<{ y: number; height: number }>();
 
@@ -92,6 +105,11 @@ function TabScreen() {
           onValueChange={setLayoutMode}
           items={LAYOUT_MODES}
         />
+        <SettingsSwitch
+          label="tabBarHidden"
+          value={tabBarHidden}
+          onValueChange={setTabBarHidden}
+        />
       </View>
     </SafeAreaView>
   );
@@ -103,11 +121,13 @@ function formatInset(inset: number | undefined) {
 
 function TestSavStackSavInNestedTabsSavInStackAndroid() {
   const [layoutMode, setLayoutMode] = useState<LayoutMode>('overlay');
+  const [tabBarHidden, setTabBarHidden] = useState(false);
 
   return (
-    <HeaderContext.Provider value={{ layoutMode, setLayoutMode }}>
+    <SettingsContext.Provider
+      value={{ layoutMode, setLayoutMode, tabBarHidden, setTabBarHidden }}>
       <StackContainer routeConfigs={ROUTE_CONFIGS} />
-    </HeaderContext.Provider>
+    </SettingsContext.Provider>
   );
 }
 
