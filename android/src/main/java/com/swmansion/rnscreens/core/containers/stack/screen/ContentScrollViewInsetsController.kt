@@ -6,7 +6,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.ScrollViewInsetsApplicator
-import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.utils.refersToCompat
 import java.lang.ref.WeakReference
@@ -21,6 +20,10 @@ internal class ContentScrollViewInsetsController(
 ) {
     // The scroll views whose insets were set.
     private val scrollViewsWithInsets = mutableListOf<WeakReference<ViewGroup>>()
+
+    // What lastInsets was calculated from.
+    private var lastGeometry: ContentScrollViewGeometry? = null
+    private var lastInsets = EdgeInsets.ZERO
 
     internal fun applyInsets(wrapper: StackScreenWrapper) {
         val scrollView =
@@ -63,24 +66,32 @@ internal class ContentScrollViewInsetsController(
         scrollView: View,
         wrapper: StackScreenWrapper,
     ): EdgeInsets {
-        val positionInWrapper = scrollView.positionIn(wrapper) ?: return EdgeInsets.ZERO
-        val positionInRoot = scrollView.positionIn(wrapper.rootView) ?: return EdgeInsets.ZERO
+        val geometry = readGeometry(scrollView, wrapper) ?: return EdgeInsets.ZERO
+        if (geometry != lastGeometry) {
+            lastGeometry = geometry
+            lastInsets = geometry.overlappingInsets()
+        }
+        return lastInsets
+    }
 
-        // An inline app bar collapses before the scroll view reaches its end, and the scroll view
-        // moves up by this height. Thus the bottom insets are calculated for that position.
-        val collapseHeight = wrapper.heightBelowCoordinatorLayout()
-
-        val interfaceInsets = wrapper.getInterfaceInsets().let { it.copy(bottom = it.bottom - collapseHeight) }
+    private fun readGeometry(
+        scrollView: View,
+        wrapper: StackScreenWrapper,
+    ): ContentScrollViewGeometry? {
+        val positionInWrapper = scrollView.positionIn(wrapper) ?: return null
+        val positionInRoot = scrollView.positionIn(wrapper.rootView) ?: return null
         val systemInsets =
             ViewCompat
                 .getRootWindowInsets(wrapper)
                 ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                 ?.let { EdgeInsets.fromInsets(it) } ?: EdgeInsets.ZERO
-        val positionInWindow = positionInRoot.copy(fromBottom = positionInRoot.fromBottom + collapseHeight)
 
-        return EdgeInsets.max(
-            interfaceInsets.overlapping(positionInWrapper),
-            systemInsets.overlapping(positionInWindow),
+        return ContentScrollViewGeometry(
+            wrapper.getInterfaceInsets(),
+            systemInsets,
+            positionInWrapper,
+            positionInRoot,
+            collapseHeight = wrapper.heightBelowCoordinatorLayout(),
         )
     }
 
