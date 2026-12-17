@@ -40,15 +40,12 @@
 # submodule pin here.
 requires: { platform: ios }
 steps:
-  - echo: Restart FabricExample (in-memory tabs config resets); wait for the examples list, so the app is subscribed to links
-  - launch: { ios: org.reactjs.native.example.FabricExample }
-  - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
-
-  - echo: Open Tab Bar Item Icon by deep link (guides/DEEP_LINKS.md)
-  - tool: open-url
-    args: { url: 'fabricexample://scenario/test-tabs-item-icon' }
-  - script: { path: ../scripts/accept-ios-link-prompt.mjs, timeout: 20000 }
-  - await: { visible: { text: Template Image (Host Tint) }, timeout: 15000 }
+  - echo: Start FabricExample on Tab Bar Item Icon by deep link (guides/DEEP_LINKS.md); the restart resets the in-memory tabs config
+  - launch:
+      ios:
+        app: org.reactjs.native.example.FabricExample
+        args: ['-deepLink', 'fabricexample://scenario/test-tabs-item-icon']
+  - await: { visible: { text: Template Image (Host Tint) }, timeout: 30000 }
   - await: { idle: true }
 
   # --- Host tabBarTintColor 1: default selection + host tint on a tintable template icon ---
