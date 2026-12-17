@@ -24,5 +24,6 @@ internal sealed interface MotionConfig {
         val scaleY: TrackConfig.Scalar? = null,
         val rotate: TrackConfig.Scalar? = null,
         val dim: TrackConfig.Dim? = null,
+        val cornerRadius: CornerRadius? = null,
     ) : MotionConfig
 }

@@ -19,10 +19,11 @@ import com.swmansion.rnscreens.core.containers.stack.animation.timeline.MotionTi
 internal fun createTimelineAnimator(
     view: View,
     timeline: MotionTimeline,
+    container: View,
     metrics: LayoutMetrics,
     rootTransition: Transition,
 ): Animator {
-    val bindings = Array(timeline.tracks.size) { bindTrack(timeline.tracks[it], view, metrics) }
+    val bindings = Array(timeline.tracks.size) { bindTrack(timeline.tracks[it], view, container, metrics) }
     val listener = TimelineAnimatorListener(bindings)
 
     return ValueAnimator.ofFloat(0f, 1f).apply {
