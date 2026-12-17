@@ -19,6 +19,7 @@ import com.swmansion.rnscreens.core.containers.tabs.container.TabsNavigationStat
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsNavigationStateRejectionReason
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsNavigationStateUpdateRequest
 import com.swmansion.rnscreens.core.utils.RNSLog
+import com.swmansion.rnscreens.react.common.safearea.ReactScrollViewInsetsApplicator
 import com.swmansion.rnscreens.react.common.text.ReactFontResolver
 import com.swmansion.rnscreens.react.containers.tabs.screen.TabsScreen
 import com.swmansion.rnscreens.react.utils.FragmentManagerHelper
@@ -50,6 +51,7 @@ class TabsHost(
             WeakReference(this),
             ViewIdGenerator,
             ReactFontResolver(reactContext),
+            ReactScrollViewInsetsApplicator,
             ::ReactTabsBottomNavigationView,
         ).apply {
             layoutParams =

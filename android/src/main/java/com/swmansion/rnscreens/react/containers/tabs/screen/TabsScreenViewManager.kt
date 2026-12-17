@@ -167,6 +167,13 @@ class TabsScreenViewManager :
         view.selectedIcon.imageUri = value?.getString("uri")
     }
 
+    override fun setAutomaticallyAdjustsContentScrollViewInsets(
+        view: TabsScreen,
+        value: Boolean,
+    ) {
+        view.automaticallyAdjustsContentScrollViewInsets = value
+    }
+
     override fun setStandardAppearance(
         view: TabsScreen,
         value: ReadableMap?,

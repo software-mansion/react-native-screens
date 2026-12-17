@@ -1,4 +1,4 @@
-package com.swmansion.rnscreens.core.containers.stack.screen
+package com.swmansion.rnscreens.core.containers.common
 
 import android.view.View
 import android.view.ViewGroup
@@ -11,11 +11,12 @@ import com.swmansion.rnscreens.core.utils.refersToCompat
 import java.lang.ref.WeakReference
 
 /**
- * Sets the insets of the content scroll view of a screen: the larger of the interface and the
- * system insets that overlap the scroll view.
+ * Sets the insets of the content scroll view of a container item: the larger of the interface and
+ * the system insets that overlap the scroll view.
  */
 internal class ContentScrollViewInsetsController(
-    private val item: StackContainerItem,
+    private val item: ContainerItem,
+    private val isEnabled: () -> Boolean,
     private val insetsApplicator: ScrollViewInsetsApplicator,
 ) {
     // The scroll views whose insets were set.
@@ -25,15 +26,23 @@ internal class ContentScrollViewInsetsController(
     private var lastGeometry: ContentScrollViewGeometry? = null
     private var lastInsets = EdgeInsets.ZERO
 
-    internal fun applyInsets(wrapper: StackScreenWrapper) {
-        val scrollView =
-            if (item.automaticallyAdjustsContentScrollViewInsets) findScrollViewToInset(wrapper) else null
+    /**
+     * @param container the view that [interfaceInsets] are measured from
+     * @param collapseHeight how much an inline app bar above the container can still collapse
+     */
+    internal fun applyInsets(
+        container: View,
+        interfaceInsets: EdgeInsets,
+        collapseHeight: Int = 0,
+    ) {
+        val scrollView = if (isEnabled()) findScrollViewToInset() else null
         resetInsetsExcept(scrollView)
         if (scrollView == null) {
             return
         }
 
-        val insets = resolveInsetsOverlapping(scrollView, wrapper)
+        val geometry = readGeometry(scrollView, container, interfaceInsets, collapseHeight)
+        val insets = geometry?.let { resolveInsets(it) } ?: EdgeInsets.ZERO
         insetsApplicator.applyInsets(scrollView, insets.top.toInt(), insets.bottom.toInt())
         if (scrollViewsWithInsets.none { it.refersToCompat(scrollView) }) {
             scrollViewsWithInsets.add(WeakReference(scrollView))
@@ -53,20 +62,11 @@ internal class ContentScrollViewInsetsController(
         }
     }
 
-    private fun findScrollViewToInset(wrapper: StackScreenWrapper): ViewGroup? {
-        val scrollView = item.findContentScrollView() ?: return null
+    // The scroll view can be in a container nested in this item. Then it belongs to an item of that
+    // container, which sets its insets.
+    private fun findScrollViewToInset(): ViewGroup? = item.findContentScrollView()?.takeIf { findParentContainerItem(it) === item }
 
-        // The scroll view can be in a stack nested in this screen. Then the wrapper of the nested
-        // screen sets its insets.
-        val nearestWrapper = scrollView.findAncestorStackScreenWrapper()
-        return scrollView.takeIf { nearestWrapper === wrapper }
-    }
-
-    private fun resolveInsetsOverlapping(
-        scrollView: View,
-        wrapper: StackScreenWrapper,
-    ): EdgeInsets {
-        val geometry = readGeometry(scrollView, wrapper) ?: return EdgeInsets.ZERO
+    private fun resolveInsets(geometry: ContentScrollViewGeometry): EdgeInsets {
         if (geometry != lastGeometry) {
             lastGeometry = geometry
             lastInsets = geometry.overlappingInsets()
@@ -76,30 +76,24 @@ internal class ContentScrollViewInsetsController(
 
     private fun readGeometry(
         scrollView: View,
-        wrapper: StackScreenWrapper,
+        container: View,
+        interfaceInsets: EdgeInsets,
+        collapseHeight: Int,
     ): ContentScrollViewGeometry? {
-        val positionInWrapper = scrollView.positionIn(wrapper) ?: return null
-        val positionInRoot = scrollView.positionIn(wrapper.rootView) ?: return null
+        val positionInContainer = scrollView.positionIn(container) ?: return null
+        val positionInRoot = scrollView.positionIn(container.rootView) ?: return null
         val systemInsets =
             ViewCompat
-                .getRootWindowInsets(wrapper)
+                .getRootWindowInsets(container)
                 ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                 ?.let { EdgeInsets.fromInsets(it) } ?: EdgeInsets.ZERO
 
         return ContentScrollViewGeometry(
-            wrapper.getInterfaceInsets(),
+            interfaceInsets,
             systemInsets,
-            positionInWrapper,
+            positionInContainer,
             positionInRoot,
-            collapseHeight = wrapper.heightBelowCoordinatorLayout(),
+            collapseHeight,
         )
-    }
-
-    private fun View.findAncestorStackScreenWrapper(): StackScreenWrapper? {
-        var ancestor = parent
-        while (ancestor != null && ancestor !is StackScreenWrapper) {
-            ancestor = ancestor.parent
-        }
-        return ancestor as? StackScreenWrapper
     }
 }

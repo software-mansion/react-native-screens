@@ -37,6 +37,11 @@ interface TabsContainerItem : ContainerItem {
 
     val preventNativeSelection: Boolean
 
+    /**
+     * Whether the tabs set the insets of the content scroll view of this item.
+     */
+    val automaticallyAdjustsContentScrollViewInsets: Boolean
+
     val appearanceEventEmitter: ViewAppearanceEventEmitter
 
     /**
