@@ -9,10 +9,10 @@
 | E2E coverage | Incomplete             |
 | Smoke test   | No                     |
 
-| Device        | Test on            |
-| ------------- | ------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 |
-| Android phone | API Level 36       |
+| Device        | Test on                    |
+| ------------- | -------------------------- |
+| iPhone        | iOS 18, iOS 26, Latest iOS |
+| Android phone | Latest Android             |
 
 **E2E coverage details:** Only Baseline step 1 on iOS is automated: the E2E test asserts the badge text values for all four tabs. Below iOS 27 the badge view is nested in its tab bar item and its text is checked there; the badge view class name resolves per version (\_UIBadgeView on iOS 18 and lower, \_UIBarBadgeView on iOS 26). From iOS 27 the badge is detached from the item, so a separate suite checks the badge in the item accessibility value and the text of the badge view label. Not covered: all Android steps and the remaining iOS steps; badge background and text colors, because Detox does not expose color attributes of native tab bar badge views and screenshot diffs are not implemented yet.
 
@@ -41,7 +41,7 @@ customisation is driven by `standardAppearance`.
 - On iOS 18: badges render the full `badgeValue` string without truncation;
   because the badge text color is white, any characters overflowing the badge's colored
   background will blend into a white screen background and become invisible.
-- On iOS 26: long badges render the `badgeValue` string with truncation, ending with "...".
+- On iOS 26+: long badges render the `badgeValue` string with truncation, ending with "...".
 
 `tabBarItemBadgeBackgroundColor`:
 
@@ -56,6 +56,7 @@ customisation is driven by `standardAppearance`.
   partially uses the normal state's background color. Additionally, if a tab on
   the left side has a long badge value, it can be affected as well, causing its
   color to partially break and incorrectly inherit the selected state's background color.
+  This does not occur on iOS 27.
 
 ---
 
@@ -68,7 +69,7 @@ customisation is driven by `standardAppearance`.
    - [ ] Four tabs are visible - **Tab1**, **Tab2**, **Tab3**, **Tab4**.
    - [ ] Tab1 is active. Each tab shows a badge in the tab bar.
    - [ ] Tab1: badge reads **1**.
-   - [ ] Tab2: on iOS 26 badge reads **12345...**; on iOS 18 **23456789** is visible.
+   - [ ] Tab2: on iOS 26+ badge reads **12345...**; on iOS 18 **23456789** is visible.
    - [ ] Tab3's badge reads **NEW!**.
    - [ ] Tab4's badge reads **⚠️**.
    - [ ] All four badges use the iOS system default appearance — red background,
@@ -90,16 +91,16 @@ customisation is driven by `standardAppearance`.
 1. Tap **Tab2** in the tab bar.
 
    - [ ] Tab2 is selected. The badge in the tab bar reads:
-     - on iOS 26 badge reads **12345...**;
+     - on iOS 26+ badge reads **12345...**;
      - on iOS 18 **23456789** is visible.
    - [ ] The badge pill is blue.
 
-2. iOS 26 only: Scroll the Tab2 content all the way to the bottom until the scroll
+2. iOS 26+ only: Scroll the Tab2 content all the way to the bottom until the scroll
    edge meets the tab bar.
 
    - [ ] The badge pill color transitions from blue to yellow for all tabs.
 
-3. iOS 26 only: Scroll back up so the content edge no longer touches the tab bar.
+3. iOS 26+ only: Scroll back up so the content edge no longer touches the tab bar.
 
    - [ ] The badge pill returns to blue.
 
@@ -111,7 +112,7 @@ customisation is driven by `standardAppearance`.
 
    - [ ] Tab3 is selected. The badge in the tab bar reads **NEW!**.
    - [ ] The selected tab badge pill is blue, other tabs badges pills are purple.
-   - [ ] On iOS 26 selected badge pill color is divided into selected (blue) and
+   - [ ] iOS 26 KI: The selected badge pill color is divided into selected (blue) and
          normal (purple), also Tab2 badge is affected and its badge color is partially blue
          (see KI from Note section)
 

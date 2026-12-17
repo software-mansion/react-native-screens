@@ -9,9 +9,9 @@
 | E2E coverage | Full                           |
 | Smoke test   | No                             |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 36 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** All manual steps are covered by an E2E test based on changes to the tab bar and text frame Y-positions.
 

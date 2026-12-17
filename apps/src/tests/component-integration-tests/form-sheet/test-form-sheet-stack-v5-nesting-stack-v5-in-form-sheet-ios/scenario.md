@@ -9,10 +9,10 @@
 | E2E coverage | TBD                                                           |
 | Smoke test   | No                                                            |
 
-| Device | Test on            | Setup                                                                    |
-| ------ | ------------------ | ------------------------------------------------------------------------ |
-| iPhone | iOS 18.6, iOS 26.5 | -                                                                        |
-| iPad   | iOS 26.5           | App in full-screen mode (regular width and regular height size classes). |
+| Device | Test on    | Setup                                                                    |
+| ------ | ---------- | ------------------------------------------------------------------------ |
+| iPhone | Latest iOS | -                                                                        |
+| iPad   | Latest iOS | App in full-screen mode (regular width and regular height size classes). |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 
@@ -26,7 +26,7 @@ Verify the layout and state persistence of a `StackContainer` nested within a `F
 
 - iOS only – the scenario covers the iOS layout of a nested Stack v5; the Android counterpart will be added separately.
 - The nested stack fills the sheet with `flex: 1`; each screen paints its own background (Home – light blue, A – light yellow), so the covered area is what shows how the sheet sizes its content.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width, not as a full-width bottom sheet.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen), not as a full-width bottom sheet.
 
 ## Steps
 

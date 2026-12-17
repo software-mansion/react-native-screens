@@ -9,9 +9,9 @@
 | E2E coverage | Full                                    |
 | Smoke test   | No                                      |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 27.0 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 **E2E coverage details:** FabricExample/e2e/single-feature-tests/tabs/test-tabs-navigation-state-search-tab.e2e.ts covers all the steps.
 

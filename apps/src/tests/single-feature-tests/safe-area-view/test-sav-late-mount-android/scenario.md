@@ -9,9 +9,9 @@
 | E2E coverage | TBD                           |
 | Smoke test   | No                            |
 
-| Device        | Test on      | Setup                |
-| ------------- | ------------ | -------------------- |
-| Android phone | API Level 36 | 3-button navigation. |
+| Device        | Test on        | Setup                |
+| ------------- | -------------- | -------------------- |
+| Android phone | Latest Android | 3-button navigation. |
 
 <!-- scenario-metadata:end -->
 

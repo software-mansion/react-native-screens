@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                            |
 | Smoke test   | No                                    |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 27.0 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 **E2E coverage details:** FabricExample/e2e/component-integration-tests/tabs-stack-v4/test-tabs-search-tab-activation-ios.e2e.ts covers steps 1-2 of Returning through the collapsed tab bar. The remaining steps are not automated.
 

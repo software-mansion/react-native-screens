@@ -10,7 +10,7 @@ export const scenarioDescription: ScenarioDescription = {
   osVersions: {
     iphone: {
       createdOn: ['iOS 18.6', 'iOS 26.5'],
-      testOn: ['iOS 18.6', 'iOS 26.5'],
+      testOn: ['iOS 18', 'latest'],
     },
   },
   deviceSetup: {

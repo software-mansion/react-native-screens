@@ -8,9 +8,9 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['android', 'ios'],
   devices: ['iphone', 'ipad', 'android-phone'],
   osVersions: {
-    iphone: { createdOn: ['iOS 26.1'], testOn: ['iOS 26.1'] },
-    ipad: { createdOn: ['iOS 26.1'], testOn: ['iOS 26.1'] },
-    'android-phone': { createdOn: ['API Level 36'], testOn: ['API Level 36'] },
+    iphone: { createdOn: ['iOS 26.1'], testOn: ['latest'] },
+    ipad: { createdOn: ['iOS 26.1'], testOn: ['latest'] },
+    'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'App in full-screen mode (regular width and regular height size classes).',

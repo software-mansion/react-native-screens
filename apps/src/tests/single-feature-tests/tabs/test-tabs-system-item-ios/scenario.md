@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                  |
 | Smoke test   | No                          |
 
-| Device | Test on            | Setup                                                     |
-| ------ | ------------------ | --------------------------------------------------------- |
-| iPhone | iOS 18.6, iOS 26.5 | Portrait orientation is the primary verification surface. |
+| Device | Test on                    | Setup                                                     |
+| ------ | -------------------------- | --------------------------------------------------------- |
+| iPhone | iOS 18, iOS 26, Latest iOS | Portrait orientation is the primary verification surface. |
 
 **E2E coverage details:** Automation covers all steps except Orientation smoke test, but not in full scope. A single suite runs on both iOS versions, with version-specific conditions where behavior diverges: the tab bar button class name resolves dynamically (UITabBarButton on iOS 18 and lower vs. \_UITabButton on iOS 26), and the search item is asserted differently because it renders differently (visible label on iOS 18 vs. detached/no-label on iOS 26). The search item's position is asserted as detached on iOS 26 only; on iOS 18 and iOS 27 it keeps its position. Not automated: validating the differences between icon and selectedIcon; checking visual icon and label changes; the "hidden title" option is validated, but indirectly, so it should be verified manually; all steps of Orientation smoke test (orientation changes).
 
@@ -49,8 +49,8 @@ smoke test.
   dark blue.
 - iOS 26: The `systemItem 'search'` tab bar item is detached from the other items
   and has no label.
-- iOS 27: The `systemItem 'search'` tab bar item is not detached; it keeps its
-  position like any other item.
+- iOS 27+: The `systemItem 'search'` tab bar item is not detached; it keeps its
+  position and shows its label like any other item.
 - iOS 18 KI: SystemItem icon is not overridden for the compactInline
   (landscape orientation on iPhone Pro) tab bar appearance.
 
@@ -102,6 +102,8 @@ smoke test.
    - [ ] iOS 18: The title label `Search` is visible beneath the icon.
    - [ ] iOS 26: No visible title label; the Search tab bar item is
          detached from the other items.
+   - [ ] iOS 27+: The title label `Search` is visible; the Search tab bar item
+         is not detached and keeps its position.
 
 3. Tap **favorites** to restore the initial systemItem.
 
@@ -170,6 +172,8 @@ smoke test.
    - [ ] iOS 18: The label reads `Custom`.
    - [ ] iOS 26: No visible title label; the tab bar item is
          detached from the Bookmarks item.
+   - [ ] iOS 27+: The title label `Custom` is visible; the Search tab bar item
+         is not detached and keeps its position.
 
 2. Tap the first tab (**Bookmarks**).
 
@@ -218,14 +222,17 @@ smoke test.
 
    - [ ] The tab bar label reads `Custom`.
    - [ ] iOS 18 KI: Custom SF Symbol overrides may revert to the system icon in compactInline appearance.
-   - [ ] iOS 26: The icon changes to `house.fill`.
+   - [ ] iOS 26+: The icon changes to `house.fill`.
 
 3. Change systemItem to **search** and icon to **heart**. Keep title set to **custom**.
 
-   - [ ] The tab bar label remains `Custom`.
+   - [ ] iOS 18: The tab bar label remains `Custom`.
    - [ ] iOS 18 KI: Custom SF Symbol overrides may revert to the system icon in compactInline appearance.
-   - [ ] iOS 26: The icon changes to `heart.fill`. No visible title label; the Search tab bar item is
+   - [ ] iOS 26+: The icon changes to `heart.fill`.
+   - [ ] iOS 26: No visible title label; the Search tab bar item is
          detached from the other items.
+   - [ ] iOS 27+: The title label `Custom` is visible; the Search tab bar item
+         is not detached and keeps its position.
 
 4. Rotate the device back to portrait orientation.
 
@@ -237,3 +244,5 @@ smoke test.
    - [ ] iOS 18: The title label `Custom` is visible beneath the icon.
    - [ ] iOS 26: No visible title label; the Search tab bar item is
          detached from the other items.
+   - [ ] iOS 27+: The title label `Custom` is visible; the Search tab bar item
+         is not detached and keeps its position.

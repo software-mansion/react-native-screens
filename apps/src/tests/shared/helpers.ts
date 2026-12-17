@@ -5,9 +5,27 @@ export type ScenarioDevice =
   | 'android-phone'
   | 'android-tablet';
 
+/**
+ * OS versions of one device: `'iOS <version>'` (also for iPad and iPhone Duo)
+ * or `'API Level <version>'`. For the rules, see the "OS versions" section of
+ * guides/SCENARIO_RULES.md.
+ */
 export interface ScenarioOsVersions {
+  /**
+   * Exact versions the steps and expected results were confirmed on
+   * (`'iOS 26.2'`, `'API Level 36'`). Some older scenarios hold an iOS major
+   * alone (`'iOS 27'`) because their minor was not recorded. `'latest'` is not
+   * allowed here.
+   */
   createdOn: string[];
-  testOn: string[];
+  /**
+   * Versions a tester must run the scenario on: `'latest'` (the newest OS
+   * release), a major (`'iOS 18'`, the newest release of that major) or a
+   * minor (`'iOS 26.1'`). Use a minor only when a result differs on that
+   * release. Every version other than `'latest'` must be covered by
+   * `createdOn`.
+   */
+  testOn: ('latest' | (string & {}))[];
 }
 
 /**
@@ -30,9 +48,10 @@ export interface ScenarioDescription {
    */
   details?: string;
   /**
-   * What platforms does this test cover.
+   * What platforms does this test cover. Every device in `devices` must belong
+   * to one of them.
    */
-  platforms?: ('android' | 'ios')[];
+  platforms: ('android' | 'ios')[];
   /**
    * Devices this scenario must be executed on. Only list a device when the
    * scenario.md describes how to run the test on it (shared steps or a
@@ -46,10 +65,11 @@ export interface ScenarioDescription {
    */
   devices: ScenarioDevice[];
   /**
-   * OS versions per device. Keys must be listed in `devices`.
-   * - `createdOn`: versions the scenario was written on and confirmed to work.
-   * - `testOn`: versions a tester must run the scenario on.
-   * Example: `{ iphone: { createdOn: ['iOS 26.5'], testOn: ['iOS 18.6', 'iOS 26.5'] } }`.
+   * OS versions per device, required for every device in `devices` (and only
+   * those). See {@link ScenarioOsVersions}.
+   *
+   * Optional only for test screens without a scenario.md yet
+   * (`SCENARIOS_WITHOUT_SCENARIO_MD` in scripts/sync-scenario-metadata.cts).
    */
   osVersions?: Partial<Record<ScenarioDevice, ScenarioOsVersions>>;
   /**

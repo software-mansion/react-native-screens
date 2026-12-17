@@ -9,11 +9,11 @@
 | E2E coverage | TBD                                       |
 | Smoke test   | No                                        |
 
-| Device     | Test on  | Setup                                                                                         |
-| ---------- | -------- | --------------------------------------------------------------------------------------------- |
-| iPhone     | iOS 27.3 | Rotation not locked.                                                                          |
-| iPhone Duo | iOS 27.3 | Fully open.                                                                                   |
-| iPad       | iOS 27.3 | App in full-screen mode (regular width and regular height size classes). Rotation not locked. |
+| Device     | Test on    | Setup                                                                                         |
+| ---------- | ---------- | --------------------------------------------------------------------------------------------- |
+| iPhone     | Latest iOS | Rotation not locked.                                                                          |
+| iPhone Duo | Latest iOS | Fully open.                                                                                   |
+| iPad       | Latest iOS | App in full-screen mode (regular width and regular height size classes). Rotation not locked. |
 
 <!-- scenario-metadata:end -->
 

@@ -9,10 +9,10 @@
 | E2E coverage | Incomplete                 |
 | Smoke test   | No                         |
 
-| Device        | Test on            |
-| ------------- | ------------------ |
-| iPhone        | iOS 18.6, iOS 26.2 |
-| Android phone | API Level 36       |
+| Device        | Test on        |
+| ------------- | -------------- |
+| iPhone        | Latest iOS     |
+| Android phone | Latest Android |
 
 **E2E coverage details:** All steps of (iOS only) Hiding animation can be enabled and disabled dynamically are not covered.
 

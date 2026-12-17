@@ -10,10 +10,10 @@ export const scenarioDescription: ScenarioDescription = {
   osVersions: {
     iphone: {
       createdOn: ['iOS 18.6', 'iOS 26.5'],
-      testOn: ['iOS 18.6', 'iOS 26.5'],
+      testOn: ['iOS 18', 'latest'],
     },
-    ipad: { createdOn: ['iOS 26.5'], testOn: ['iOS 26.5'] },
-    'android-phone': { createdOn: ['API Level 36'], testOn: ['API Level 36'] },
+    ipad: { createdOn: ['iOS 26.5'], testOn: ['latest'] },
+    'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'App in full-screen mode (regular width and regular height size classes).',

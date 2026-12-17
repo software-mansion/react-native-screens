@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                     |
 | Smoke test   | No                                      |
 
-| Device | Test on  | Setup            |
-| ------ | -------- | ---------------- |
-| iPhone | iOS 26.5 | A Pro Max model. |
+| Device | Test on                    | Setup            |
+| ------ | -------------------------- | ---------------- |
+| iPhone | iOS 18, iOS 26, Latest iOS | A Pro Max model. |
 
 <!-- scenario-metadata:end -->
 
@@ -28,16 +28,17 @@ prominent button / back button text attributes configured via
    runtime reassignment of `standardAppearance` / `scrollEdgeAppearance` and
    standard <-> scroll-edge transitions for already-attached bar button items.
    After toggling any style preset, double tap Use text items.
-2. **Unset backButton attributes inherit the buttons style** (verified on
-   iOS 18, 26 and 27). UIKit derives `backButtonAppearance` from
-   `buttonAppearance`, so a backButton appearance that sets only the color
-   keeps e.g. the italic style of the buttons. A long press (~0.4 s) on the
-   back button opens the back navigation menu (also on iOS 18), which ends
-   the highlighted-state window — release before it appears.
-3. menu overflow doesn't appear on iOS 18 by default, some steps won't work
+2. **Unset backButton attributes inherit the buttons style.** UIKit derives
+   `backButtonAppearance` from `buttonAppearance`, so a backButton appearance
+   that sets only the color keeps e.g. the italic style of the buttons. A long
+   press (~0.4 s) on the back button opens the back navigation menu (also on
+   iOS 18), which ends the highlighted-state window — release before it
+   appears.
+3. The overflow menu does not appear on iOS 18 by default, so steps 8 and 9 are
+   for iOS 26 and newer only.
 
 `tintColor` is an item property, not part of the appearance — it updates at
-runtime on both iOS 26 and 27.
+runtime.
 
 ## Steps
 
@@ -51,19 +52,26 @@ whole configuration as applied at attach time (no runtime changes involved).
 
    - [ ] "cc" is teal with the default font (prominent buttons style)
 
-   - [ ] Disabled items "bb" and "dd" are red (iOS 26/27 additionally dim
-         them with a gray tint; iOS 18 shows the full color)
+   - [ ] iOS 26+: "cc" is shown in a bubble with the default tint
+
+   - [ ] Disabled items "bb" and "dd" are red (iOS 18: full color; iOS 26+:
+         additionally dimmed with a gray tint)
 
 2. Scroll the content away from the top
 
-   - [ ] On iOS 18/27, "aa" turns red italic and "bb" thin (100) purple italic
+   - [ ] On iOS 18 and iOS 27+, "aa" turns dark red italic, "bb" thin (100)
+         purple italic, "cc" orange Courier New and "dd" thin purple
 
    - [ ] On iOS 26, all items keep the scroll-edge style (see Note #1)
 
-3. Press and hold items "aa" and "cc", one at a time
+3. Press and hold items "aa" and "cc", one at a time, first scrolled away
+   from the edge, then at the scroll edge
 
    - [ ] The pressed item's text shows blue (magenta when at the
          scroll edge), dimmed by the system press effect
+
+   - [ ] iOS 26: after scrolling away the pressed text is also magenta, because
+         the items keep the scroll-edge style (see Note #1)
 
    - [ ] No change is visible while "bb" or "dd" is being pressed (disabled)
 
@@ -77,13 +85,13 @@ whole configuration as applied at attach time (no runtime changes involved).
 
    - [ ] The items are styled as in steps 1-2 (fresh attach)
 
-   - [ ] The back button title is deep pink; on iOS 26+ the title shows
-         when device is horizontal, standard is italics, edge is regular font
+   - [ ] The back button title is deep pink; standard is italics, edge is
+         regular font
 
 6. Rotate back to portrait. Pop to the first screen. Scroll away from the edge,
    toggle "Style buttons (red italic)" off
 
-   - [ ] On iOS 27, "aa"/"bb" lose the custom style ("bb" keeps only the thin purple);
+   - [ ] "aa"/"bb" lose the custom style ("bb" keeps only the thin purple);
          iOS 26 requires rerender to catch this (double tap Use text items)
 
    - [ ] Toggle it back on — the style is back (iOS 26 workaround applies)
@@ -93,18 +101,22 @@ whole configuration as applied at attach time (no runtime changes involved).
    - [ ] Items render circled sfSymbols "1"-"4" instead of text; the icons
          ignore the color, family, weight and style attributes, but follow
          the font size: at the scroll edge (22pt) "1" and "2" render larger
-         than after scrolling away (default size).
+         than after scrolling away (default size). iOS 26: after scrolling
+         back to the edge, "1" and "2" become larger only after a rerender
+         (double tap Use text items).
 
-   - [ ] Item "3" is displayed as a prominent item (tinted background; bold
-         on iOS < 26) and item "4" as prominent disabled
+   - [ ] Item "3" is displayed as a prominent item and item "4" as prominent
+         disabled:
+     - on iOS 18 both symbols are bold, without a background;
+     - on iOS 26+ item "3" has a tinted background.
 
-8. Tap "Push to overflow", then open the overflow menu
+8. iOS 26+ only: Tap "Push to overflow", then open the overflow menu
 
    - [ ] Items "1"-"4" are moved to the overflow menu
 
    - [ ] Items "Regular" and "Prominent" react to touches, whereas "Disabled" and "Prominent Disabled" don't
 
-9. Toggle off "Push to overflow"
+9. iOS 26+ only: Toggle off "Push to overflow"
 
    - [ ] Items "1"-"4" are back in the header
 
@@ -112,26 +124,33 @@ whole configuration as applied at attach time (no runtime changes involved).
 
     - [ ] Item "1" symbol is tinted red
 
-    - [ ] Item "3" background is tinted red
+    - [ ] iOS 18: Item "3" symbol is tinted red (there is no background)
+
+    - [ ] iOS 26+: Item "3" background is tinted red
 
     - [ ] Disabled items keep the system disabled look
 
-    - [ ] The tint applies immediately on both iOS 26 and 27
+    - [ ] The tint applies immediately
 
 11. Enable "Use text items" again, keeping the tint on
 
     - [ ] The "aa" label prioritizes the appearance styles over tint color
 
-    - [ ] The "cc" bubble stays tinted red while the label colors keep
-          following the appearance styles
+    - [ ] iOS 18: The "cc" label keeps following the appearance styles (there
+          is no bubble)
 
-    - [ ] Disable "Tint items (red)" — the bubble returns to the default tint
+    - [ ] iOS 26+: The "cc" bubble stays tinted red while the label colors
+          keep following the appearance styles
+
+    - [ ] Disable "Tint items (red)" — on iOS 18 nothing changes; on iOS 26+
+          the bubble returns to the default tint
 
 12. Tap "Push details screen". Scroll down
 
     - [ ] The back button text is deep pink.
 
-13. Press and hold the back button
+13. Press and hold the back button. Before you release it, move the finger
+    off the back navigation menu, so that no menu item is selected.
 
     - [ ] During the initial press the title shows dark cyan
 
@@ -141,6 +160,10 @@ whole configuration as applied at attach time (no runtime changes involved).
     details screen
 
     - [ ] The back button title follows the buttons style again: green 22pt
-          at the scroll edge, red italic after scrolling away on both iOS 26 and 27
+          at the scroll edge, red italic after scrolling away
 
-    - [ ] Toggle it back on and re-push — the title is deep pink again
+    - [ ] iOS 26+: in portrait at the scroll edge, the back button may show
+          only the chevron; the title shows after scrolling away
+
+    - [ ] Toggle it back on, re-push and scroll down — the title is deep pink
+          again

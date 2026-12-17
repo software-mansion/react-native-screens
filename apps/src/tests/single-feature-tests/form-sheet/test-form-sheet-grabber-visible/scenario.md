@@ -9,11 +9,11 @@
 | E2E coverage | Incomplete                        |
 | Smoke test   | No                                |
 
-| Device        | Test on            | Setup                                                                    |
-| ------------- | ------------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 | -                                                                        |
-| iPad          | iOS 26.5           | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36       | -                                                                        |
+| Device        | Test on        | Setup                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------ |
+| iPhone        | Latest iOS     | -                                                                        |
+| iPad          | Latest iOS     | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android | -                                                                        |
 
 **E2E coverage details:** Covers grabber visibility in all steps and the lower detent on presentation, on iPhone and Android phone. Not automated: Android content position relative to the drag handle; on iOS, the grabber hiding in "Toggling from inside the sheet" step 2 (UIKit keeps \_UIGrabber in the hierarchy at alpha 0, which Detox still reports visible).
 
@@ -27,7 +27,7 @@ Verify that the `prefersGrabberVisible` property of the `FormSheet` component co
 
 - **iOS:** the grabber is the system indicator the system may still hide it in some presentation contexts.
 - **Android:** the grabber is Material's drag handle, rendered above the React content; toggling it changes the content position by the handle height.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width; the grabber is drawn at the top edge of the panel.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen); the grabber is drawn at the top edge of the panel.
 
 ## Steps
 

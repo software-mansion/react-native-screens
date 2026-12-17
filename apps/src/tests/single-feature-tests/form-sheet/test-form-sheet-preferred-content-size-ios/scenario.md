@@ -9,10 +9,10 @@
 | E2E coverage | TBD                                          |
 | Smoke test   | No                                           |
 
-| Device | Test on  | Setup                                                                    |
-| ------ | -------- | ------------------------------------------------------------------------ |
-| iPhone | iOS 27.3 | Rotation not locked.                                                     |
-| iPad   | iOS 27.3 | App in full-screen mode (regular width and regular height size classes). |
+| Device | Test on    | Setup                                                                    |
+| ------ | ---------- | ------------------------------------------------------------------------ |
+| iPhone | Latest iOS | Rotation not locked.                                                     |
+| iPad   | Latest iOS | App in full-screen mode (regular width and regular height size classes). |
 
 <!-- scenario-metadata:end -->
 
@@ -20,7 +20,7 @@
 
 Verify the `ios.preferredContentSize` and
 `ios.widthFollowsPreferredContentSizeWhenEdgeAttached` props of `FormSheet`.
-On iPad, a custom size of `400 x 300` resizes the centered panel, also while it
+On iPad, a custom size of `400 x 300` resizes the panel, also while it
 is open. On iPhone in landscape, where the sheet stays attached to the bottom
 edge (`ios.prefersEdgeAttachedInCompactHeight` is on), the sheet takes the
 preferred width only when "Width follows (iPhone landscape)" is on.
@@ -52,13 +52,13 @@ Run Baseline step 1 from `## Steps` first.
 
 1. Tap "Open FormSheet".
 
-   - [ ] A centered floating panel presents; "Sheet size" is not about
-         `400 x 300`.
+   - [ ] A floating panel presents, centered horizontally (iOS 27+: near the
+         bottom of the screen); "Sheet size" is not about `400 x 300`.
 
 2. Tap "Dismiss", toggle the "Custom size 400 x 300" switch on, then tap "Open
    FormSheet".
 
-   - [ ] A smaller centered floating panel presents.
+   - [ ] A smaller floating panel presents in the middle of the screen.
    - [ ] "Sheet size" is `400` wide and about `300` tall.
 
 3. Toggle the "Custom size 400 x 300" switch in the sheet off, then on again.

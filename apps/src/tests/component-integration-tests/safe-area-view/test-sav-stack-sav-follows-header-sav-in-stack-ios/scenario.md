@@ -9,10 +9,10 @@
 | E2E coverage | TBD                                                  |
 | Smoke test   | No                                                   |
 
-| Device     | Test on  | Setup                         |
-| ---------- | -------- | ----------------------------- |
-| iPhone     | iOS 27.2 | -                             |
-| iPhone Duo | iOS 27.2 | Closed in portrait at launch. |
+| Device     | Test on    | Setup                         |
+| ---------- | ---------- | ----------------------------- |
+| iPhone     | Latest iOS | -                             |
+| iPhone Duo | Latest iOS | Closed in portrait at launch. |
 
 <!-- scenario-metadata:end -->
 

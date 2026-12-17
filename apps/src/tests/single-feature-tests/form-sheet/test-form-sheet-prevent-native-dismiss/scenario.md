@@ -9,11 +9,11 @@
 | E2E coverage | TBD                                      |
 | Smoke test   | No                                       |
 
-| Device        | Test on            | Setup                                                                    |
-| ------------- | ------------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 | -                                                                        |
-| iPad          | iOS 26.5           | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36       | -                                                                        |
+| Device        | Test on        | Setup                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------ |
+| iPhone        | Latest iOS     | -                                                                        |
+| iPad          | Latest iOS     | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android | -                                                                        |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 
@@ -26,7 +26,7 @@ Verify the `preventNativeDismiss` property and the `onNativeDismissPrevented` ev
 ## Note
 
 - **Android:** a prevented attempt makes the sheet return to its last stable detent; the system back gesture/button is intercepted the same way as the swipe.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width; the backdrop is the dimmed area around the panel.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen); the backdrop is the dimmed area around the panel.
 
 ## Steps
 

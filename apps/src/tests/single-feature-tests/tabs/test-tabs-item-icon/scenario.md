@@ -11,8 +11,8 @@
 
 | Device        | Test on            | Setup                                                                          |
 | ------------- | ------------------ | ------------------------------------------------------------------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 | Portrait orientation; it is the primary verification surface (stacked layout). |
-| Android phone | API Level 36       | Portrait orientation; it is the primary verification surface (stacked layout). |
+| iPhone        | iOS 18, Latest iOS | Portrait orientation; it is the primary verification surface (stacked layout). |
+| Android phone | Latest Android     | Portrait orientation; it is the primary verification surface (stacked layout). |
 
 **E2E coverage details:** Not automated. All observable outcomes are purely visual (icon color, selected vs. unselected glyph). Detox does not expose tint color or rendered image attributes of native tab bar items, so automated assertion is not feasible.
 
@@ -79,7 +79,7 @@ iOS specific notes:
    - [ ] The filled star is **red**, NOT green.
    - [ ] On iOS 18 the selected title is
          green (host tint).
-   - [ ] On iOS 26 the selected title is red (override - it's native
+   - [ ] On iOS 26+ the selected title is red (override - it's native
          bug KI linked in Notes section).
 
 2. Tap the **Tint** tab, then tap **Override** again.
@@ -110,7 +110,7 @@ iOS specific notes:
    - [ ] Title of selected tab is **green**.
    - [ ] Unselected titles stay in the system theme color.
    - [ ] On iOS 18 the unselected icon renders in **blue**.
-   - [ ] On iOS 26 the unselected icon renders in the system theme color.
+   - [ ] On iOS 26+ the unselected icon renders in the system theme color.
 
 ---
 

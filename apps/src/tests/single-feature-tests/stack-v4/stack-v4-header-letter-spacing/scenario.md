@@ -9,10 +9,10 @@
 | E2E coverage | TBD                              |
 | Smoke test   | No                               |
 
-| Device        | Test on                      |
-| ------------- | ---------------------------- |
-| iPhone        | iOS 18.6, iOS 26.5, iOS 27.2 |
-| Android phone | API Level 36                 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| iPhone        | Latest iOS     |
+| Android phone | Latest Android |
 
 **E2E coverage details:** The spacing changes are a few points wide and need screenshot comparison, which is not set up for this scenario yet.
 

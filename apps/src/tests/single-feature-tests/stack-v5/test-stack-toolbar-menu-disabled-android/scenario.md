@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                                 |
 | Smoke test   | No                                         |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 36 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** Covers all steps. Not automated: the greyed-out appearance itself (iconTintColorNormal vs iconTintColorDisabled on the action-bar button, and the greyed label of disabled menu rows). Detox cannot read a tint, so the steps asserting one are covered through the native enabled attribute instead. Verify the colors visually.
 

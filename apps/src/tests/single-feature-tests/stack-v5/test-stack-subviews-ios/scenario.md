@@ -9,10 +9,10 @@
 | E2E coverage | Incomplete                |
 | Smoke test   | No                        |
 
-| Device | Test on                      |
-| ------ | ---------------------------- |
-| iPhone | iOS 18.6, iOS 26.4, iOS 27.0 |
-| iPad   | iOS 26.4                     |
+| Device | Test on            |
+| ------ | ------------------ |
+| iPhone | iOS 18, Latest iOS |
+| iPad   | Latest iOS         |
 
 **E2E coverage details:** Not automated. Every step is verified visually against the Dev Tools element-inspector overlay, which Detox cannot access, so the checks stay manual.
 
@@ -33,19 +33,21 @@ removed and resized.
 
 ### Known Issues/Important Observations
 
-- on iOS 26, view may move to overflow menu if there is no space for them, iOS 18 tries to render all of them (including the header)
-- spacers on iOS 26 work only to split the glass "bubble" around the item, setting width only works on iOS < 26
+- on iOS 26+, view may move to overflow menu if there is no space for them, iOS 18 tries to render all of them (including the header)
+- spacers on iOS 26+ work only to split the glass "bubble" around the item, setting width only works on iOS < 26
 - the difference between `flexible` sizing (applied to trailing items) and `fixed` sizing (applied to leading items) is only visible on iOS **below 26.0**
-- `subtitle`, `largeSubtitle` is only supported on iOS 26
+- `subtitle` and `largeSubtitle` are supported since iOS 26
 - custom view buttons don't move to overflow menu (native behavior); one needs to specify `menuRepresentation` for them (not implemented yet)
 - items are collapsed in the order: title, trailing buttons (one by one), leading buttons (all at once); this is in line with native behavior
-- on iOS 26, the title (both regular and custom) moves from center to the leading edge if trailing buttons would otherwise touch it
+- on iOS 26+, the title (both regular and custom) moves from center to the leading edge if trailing buttons would otherwise touch it
 - the regular title seems to take up space even if large title is enabled on iOS 18 (if set to custom view, it is still rendered)
 - on iOS 27+, the custom views may poke out of the liquid glass bubble. This is especially visible with rectangular views and `paddingRemoved`
 - the test adds an option for changing the hit slop, but this remains to be handled in the future on the native side (TODO)
 - for now, large subtitle view on iOS 26 doesn't respond to clicks (TODO)
 
-## Steps - iPhone
+## Steps
+
+### Baseline
 
 1. Open Dev Console
 
@@ -55,55 +57,63 @@ removed and resized.
 
    - [ ] Position of items on device matches element tree.
 
-4. Click "Toggle leading/trailing items count" to add items. Verify layout.
+## Steps - iPhone
+
+Run Baseline steps 1-3 from `## Steps` first.
+
+### Header items and title
+
+1. Click "Toggle leading/trailing items count" to add items. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-5. Set title to `view`. Verify layout.
+2. Set title to `view`. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-6. Set subtitle to `view`. Verify layout.
+3. Set subtitle to `view`. Verify layout.
 
-   - [ ] on iOS 26, position of items on device matches element tree.
+   - [ ] iOS 26+: Position of items on device matches element tree.
 
-7. Click on header items to resize and force other items to move. Verify layout.
-
-   - [ ] Position of items on device matches element tree.
-
-8. Rotate the screen to landscape. Verify layout.
+4. Click on header items to resize and force other items to move. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-9. Rotate the screen back to portrait. Verify layout.
+5. Rotate the screen to landscape. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-10. Click "Toggle leading items count" to remove all leading items. Verify layout.
+6. Rotate the screen back to portrait. Verify layout.
 
-    - [ ] Position of items on device matches element tree.
+   - [ ] Position of items on device matches element tree.
 
-11. Click "large header enabled" to show large header. You may need to scroll down.
+7. Click "Toggle leading items count" to remove all leading items. Verify layout.
 
-    - [ ] Regular title is removed whenever large title shows and item positions match element tree. You may need to remove some items to give space for the regular title.
+   - [ ] Position of items on device matches element tree.
 
-12. Set title to `long` and `largeTitle` to `short`. Scroll to reveal large title.
+8. Click "large header enabled" to show large header. You may need to scroll down.
 
-    - [ ] on iOS 18, largeTitle should be long
+   - [ ] Regular title is removed whenever large title shows and item positions match element tree. You may need to remove some items to give space for the regular title.
 
-    - [ ] on iOS 26, largeTitle should be short
+9. Set title to `long` and `largeTitle` to `short`. Scroll to reveal large title.
 
-13. Set `largeTitle` to `none`.
+   - [ ] iOS 18: largeTitle should be long
 
-    - [ ] on iOS 26, largeTitle should be long
+   - [ ] iOS 26+: largeTitle should be short
 
-14. Enable `prompt`. Verify layout.
+10. Set `largeTitle` to `none`.
+
+    - [ ] iOS 26+: largeTitle should be long
+
+11. Enable `prompt`. Verify layout.
 
     - [ ] Prompt text shows above the title and the navigation bar grows in height.
 
     - [ ] Position of items on device matches element tree.
 
-## hidesSharedBackground (iOS 26)
+---
+
+### hidesSharedBackground (iOS 26+)
 
 1. Reload the application (dev console causes some layout-related callbacks to trigger which may hide regressions)
 
@@ -111,11 +121,13 @@ removed and resized.
 
    - [ ] Glass bubble is gone on all items. They may shift slightly (few pixels).
 
-3. Repeat main steps 4 - 10 on iPhone.
+3. Repeat iPhone, Header items and title steps 1-7.
 
    - [ ] No change in the behavior
 
-## paddingRemoved (iOS 27)
+---
+
+### paddingRemoved (iOS 27+)
 
 1. Reload the application (dev console causes some layout-related callbacks to trigger which may hide regressions)
 
@@ -145,18 +157,14 @@ removed and resized.
 
 ## Steps - iPad
 
-1. Open Dev Console
+Run Baseline steps 1-3 from `## Steps` first.
 
-2. Reload the application (dev console causes some layout-related callbacks to trigger which may hide regressions)
+### Title view and resizing
 
-3. Verify first layout.
-
-   - [ ] Position of items on device matches element tree.
-
-4. Set title to `view`. Verify layout.
+1. Set title to `view`. Verify layout.
 
    - [ ] Position of items on device matches element tree.
 
-5. Resize the application. Verify layout.
+2. Resize the application. Verify layout.
 
    - [ ] Position of items on device matches element tree.

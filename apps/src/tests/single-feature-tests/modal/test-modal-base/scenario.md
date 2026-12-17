@@ -9,11 +9,11 @@
 | E2E coverage | TBD               |
 | Smoke test   | No                |
 
-| Device        | Test on      | Setup                                                                    |
-| ------------- | ------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 26.5     | -                                                                        |
-| iPad          | iOS 26.5     | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36 | -                                                                        |
+| Device        | Test on        | Setup                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------ |
+| iPhone        | Latest iOS     | -                                                                        |
+| iPad          | Latest iOS     | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android | -                                                                        |
 
 <!-- scenario-metadata:end -->
 
@@ -26,7 +26,7 @@ Verify the core present / resize / dismiss flow of `Modal` with two detents (`[0
 - Content sizing differs between platforms and both behaviors are expected:
   - **iOS:** the content box is laid out to the _current_ detent, so the centered content re-centers every time the sheet settles at a different detent.
   - **Android:** the content box is laid out once to the _largest_ detent (minus system bars). At lower detents the sheet reveals only the top part of that box, which is why the content is anchored to the top – it stays visible at every detent and moves together with the sheet.
-- **iPad:** the system picks the sheet layout. On iOS 26 it is a floating panel, centered horizontally (the layout of `FormSheet`), and the host screen is dimmed behind it, keeping its size and position. On iPhone the sheet is identical to `FormSheet` and `PageSheet`.
+- **iPad:** the system picks the sheet layout. It is a floating panel, centered horizontally (the layout of `FormSheet`; on iOS 27 and newer near the bottom of the screen), and the host screen is dimmed behind it, keeping its size and position. On iPhone the sheet is identical to `FormSheet` and `PageSheet`.
 - **tvOS:** not covered by this scenario. `Modal` is available there, but the sheet always covers the whole screen and has no detents, so the detent steps do not apply.
 
 ## Steps
@@ -45,7 +45,7 @@ Verify the core present / resize / dismiss flow of `Modal` with two detents (`[0
 
    - [ ] The sheet presents at the lower detent (0.6) and the host screen is dimmed.
 
-   - [ ] iPad: the sheet is a floating panel, centered horizontally (not bottom-anchored, not full width).
+   - [ ] iPad: the sheet is a floating panel, centered horizontally (not attached to the screen edges, not full width).
 
    - [ ] iOS: "Modal content" and "Dismiss from JS" are centered both vertically and horizontally within the sheet.
 
