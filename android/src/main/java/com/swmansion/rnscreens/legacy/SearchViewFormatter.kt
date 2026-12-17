@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.legacy
 
+import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.text.Spanned
@@ -50,9 +51,11 @@ class SearchViewFormatter(
                 return if (resId != 0) AppCompatResources.getDrawable(drawableContext, resId) else attrs.getDrawable(index)
             }
 
-            // An ImageView keeps its `headerIconColor` color filter across drawable changes.
+            // The `headerIconColor` color filter is cleared too; the explicit props are applied after.
             drawable(R.styleable.SearchView_searchIcon)?.let { searchIcon.setImageDrawable(it) }
             drawable(R.styleable.SearchView_closeIcon)?.let { searchCloseIcon.setImageDrawable(it) }
+            searchIcon.clearColorFilter()
+            searchCloseIcon.clearColorFilter()
             drawable(R.styleable.SearchView_queryBackground)?.let { queryBackground ->
                 searchTextPlate.background = queryBackground
                 // `setTintColor(null)` restores this one, so it must follow the theme too.
@@ -62,24 +65,15 @@ class SearchViewFormatter(
             }
         }
 
-        // The query field is a SearchAutoComplete styled by `autoCompleteTextViewStyle`; resolve its
-        // colors the way TextView does. The attributes must stay in ascending order.
-        context
-            .obtainStyledAttributes(
-                null,
-                intArrayOf(android.R.attr.textColor, android.R.attr.textColorHint),
-                R.attr.autoCompleteTextViewStyle,
-                0,
-            ).use { attrs ->
-                attrs.getColorStateList(0)?.let { textColors ->
-                    searchEditText?.setTextColor(textColors)
-                    // `setTextColor(null)` restores this one, so it must follow the theme too.
-                    if (defaultTextColor != null) {
-                        defaultTextColor = textColors.defaultColor
-                    }
-                }
-                attrs.getColorStateList(1)?.let { searchEditText?.setHintTextColor(it) }
+        val (textColors, hintColors) = resolveQueryTextColors(context)
+        textColors?.let {
+            searchEditText?.setTextColor(it)
+            // `setTextColor(null)` restores this one, so it must follow the theme too.
+            if (defaultTextColor != null) {
+                defaultTextColor = it.defaultColor
             }
+        }
+        hintColors?.let { searchEditText?.setHintTextColor(it) }
 
         // The hint icon is a private, final field of SearchView, reachable only through the span it
         // decorates the hint with, so it cannot be replaced like the icons above. AppCompat's default
@@ -89,6 +83,29 @@ class SearchViewFormatter(
             hintIconColors = attrs.getColorStateList(0)
         }
         tintHintIcon()
+    }
+
+    /**
+     * The query field is a SearchAutoComplete styled by `autoCompleteTextViewStyle`. Resolves its text
+     * and hint colors the way TextView does: from the style chain (or the theme), else from the
+     * text appearance the style points to.
+     */
+    private fun resolveQueryTextColors(context: Context): Pair<ColorStateList?, ColorStateList?> {
+        val colorAttrs = intArrayOf(android.R.attr.textColor, android.R.attr.textColorHint)
+        // The attributes must stay in ascending order.
+        val styleAttrs = intArrayOf(android.R.attr.textAppearance, *colorAttrs)
+        return context.obtainStyledAttributes(null, styleAttrs, R.attr.autoCompleteTextViewStyle, 0).use { attrs ->
+            val textColors = attrs.getColorStateList(1)
+            val hintColors = attrs.getColorStateList(2)
+            val appearanceResId = attrs.getResourceId(0, 0)
+            if ((textColors != null && hintColors != null) || appearanceResId == 0) {
+                textColors to hintColors
+            } else {
+                context.obtainStyledAttributes(appearanceResId, colorAttrs).use { appearance ->
+                    (textColors ?: appearance.getColorStateList(0)) to (hintColors ?: appearance.getColorStateList(1))
+                }
+            }
+        }
     }
 
     private fun tintHintIcon() {

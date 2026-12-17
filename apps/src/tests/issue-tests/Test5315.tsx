@@ -36,6 +36,8 @@ import {
 //    The icon stays light gray on the white header.
 // 5. Tap "Push screen", switch the mode, then go back: the Home search icon
 //    must match the current mode as well (it was detached during the switch).
+// 6. On "Pushed", tap "Toggle search bar" twice, then switch the mode: the
+//    search bar that replaced the first one keeps its explicit colors.
 //
 // Expected: after every switch, the search bar looks as it does when the app
 // starts in the new mode. "Pushed" passes explicit colors, which must win.
@@ -46,6 +48,13 @@ type Params = {
 };
 
 const Stack = createNativeStackNavigator<Params>();
+
+const explicitColorsSearchBarOptions = {
+  placeholder: 'Search',
+  headerIconColor: 'orange',
+  textColor: 'orange',
+  hintTextColor: 'orange',
+};
 
 function AppearanceButtons() {
   return (
@@ -87,20 +96,39 @@ function Home({ navigation }: NativeStackScreenProps<Params, 'Home'>) {
   );
 }
 
-function Pushed() {
+function Pushed({ navigation }: NativeStackScreenProps<Params, 'Pushed'>) {
   const { colors } = useTheme();
+  const [showSearchBar, setShowSearchBar] = React.useState(true);
+
+  React.useLayoutEffect(() => {
+    navigation.setOptions({
+      headerSearchBarOptions: showSearchBar
+        ? explicitColorsSearchBarOptions
+        : undefined,
+    });
+  }, [navigation, showSearchBar]);
+
   return (
     <View style={styles.container}>
       <Text style={{ color: colors.text }}>
         This search bar passes explicit colors.
       </Text>
       <AppearanceButtons />
+      <Button
+        title="Toggle search bar"
+        testID="btn-toggle-search-bar"
+        onPress={() => setShowSearchBar(show => !show)}
+      />
     </View>
   );
 }
 
 export default function App() {
   const colorScheme = useColorScheme();
+
+  // Don't leave an override from "Set Light" / "Set Dark" behind.
+  React.useEffect(() => () => Appearance.setColorScheme('unspecified'), []);
+
   return (
     <NavigationContainer
       theme={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
@@ -113,14 +141,7 @@ export default function App() {
         <Stack.Screen
           name="Pushed"
           component={Pushed}
-          options={{
-            headerSearchBarOptions: {
-              placeholder: 'Search',
-              headerIconColor: 'orange',
-              textColor: 'orange',
-              hintTextColor: 'orange',
-            },
-          }}
+          options={{ headerSearchBarOptions: explicitColorsSearchBarOptions }}
         />
       </Stack.Navigator>
     </NavigationContainer>
