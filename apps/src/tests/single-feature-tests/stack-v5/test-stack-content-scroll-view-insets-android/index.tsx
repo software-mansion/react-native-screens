@@ -53,7 +53,9 @@ function ListScreen({ list }: { list: List }) {
 
   useEffect(() => {
     setRouteOptions(routeKey, {
-      automaticallyAdjustsContentScrollViewInsets: adjustsInsets === 'true',
+      android: {
+        automaticallyAdjustsContentScrollViewInsets: adjustsInsets === 'true',
+      },
       headerConfig: {
         title: `List: ${list}`,
         hidden: header === 'hidden',

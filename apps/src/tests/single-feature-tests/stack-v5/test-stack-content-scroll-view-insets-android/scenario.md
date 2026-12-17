@@ -29,7 +29,7 @@ The yellow panel below the first row has the pickers:
   (`inline`).
 - `header`: `small`, `large` or `hidden`.
 - `adjusts insets`: the value of the
-  `automaticallyAdjustsContentScrollViewInsets` prop of the screen.
+  `android.automaticallyAdjustsContentScrollViewInsets` prop of the screen.
 
 On the first screen the list is the first child of the screen. **Push the
 marked list** opens a screen where the list is not on the path of first
