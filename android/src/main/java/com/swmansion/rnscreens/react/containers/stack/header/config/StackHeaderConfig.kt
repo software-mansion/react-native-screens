@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable
 import android.view.Gravity
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.view.ReactViewGroup
+import com.swmansion.rnscreens.core.containers.common.ContentScrollViewChangeObserver
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderCollapsedTitleGravityMode
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderConfigurationObserver
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderConfigurationProviding
@@ -19,7 +20,6 @@ import com.swmansion.rnscreens.core.containers.stack.header.toolbar.StackHeaderT
 import com.swmansion.rnscreens.core.containers.stack.header.toolbar.model.StackHeaderToolbarMenuConfig
 import com.swmansion.rnscreens.core.containers.stack.header.toolbar.update.StackHeaderToolbarMenuElementRawUpdate
 import com.swmansion.rnscreens.core.containers.stack.header.toolbar.update.StackHeaderToolbarMenuIconResolver
-import com.swmansion.rnscreens.core.containers.stack.screen.ContentScrollViewChangeObserver
 import com.swmansion.rnscreens.core.utils.IconResolution
 import com.swmansion.rnscreens.core.utils.PropIconResolver
 import com.swmansion.rnscreens.react.common.ShadowStateProxy

@@ -12,6 +12,7 @@ import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
+import com.swmansion.rnscreens.core.containers.common.ContentScrollViewInsetsController
 import com.swmansion.rnscreens.core.containers.stack.header.StackHeaderCoordinatorLayout
 import java.lang.ref.WeakReference
 import kotlin.math.max
@@ -88,7 +89,7 @@ internal class StackScreenWrapper(
             interfaceInsets = newInterfaceInsets
             interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(newInterfaceInsets) }
         }
-        contentScrollViewInsetsController.applyInsets(this)
+        contentScrollViewInsetsController.applyInsets(this, interfaceInsets, heightBelowCoordinatorLayout())
         return true
     }
 
