@@ -14,7 +14,7 @@
 | iPhone        | iOS 18.6, iOS 26.5 | Portrait orientation; it is the primary verification surface (stacked layout). |
 | Android phone | API Level 36       | -                                                                              |
 
-**E2E coverage details:** Argent screenshot tests run on iPhone 17 (iOS 27.0) and Pixel 7 (API 34). The iOS 18 vs 26 differences (no long-title truncation on iOS 18, no normal-state title color on iOS 26) need a manual run on iOS 18.6 and iOS 26.5.
+**E2E coverage details:** The Argent test automates all steps on iPhone and Android phone. It covers Stability check step 1 only by its end state, not during rapid cycling. Check the iOS 18 results manually in step 1 of "`title` prop and long-string truncation" and of "`tabBarItemTitleFontColor` in different states".
 
 <!-- scenario-metadata:end -->
 
