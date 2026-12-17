@@ -25,8 +25,8 @@ async function getTabBarItemFrameX(tabLabel: string): Promise<number> {
 }
 
 /**
- * iOS 26+ taps a point of the `UITabBar`: Detox finds the `_UITabButton` not
- * hittable at times, and `device.tap(point)` runs `xcodebuild` for each call.
+ * On iOS 26+, tap a point of the `UITabBar`: Detox finds the `_UITabButton`
+ * not hittable at times, and `device.tap(point)` runs `xcodebuild` per call.
  */
 async function tapTabBarItem(matcher: NativeMatcher) {
   if (isIOSVersionAtLeast('26.0')) {
@@ -60,9 +60,8 @@ const shouldMoveTabBarItemOnRuntimeSearchSwitch =
   isIOSVersionAtLeast('26.0') && !isIOSVersionAtLeast('27.0');
 
 /**
- * Whether the search item draws `title`. Detox reports the label as not
- * visible also when it is drawn, so the size decides: a detached item has only
- * a 0 x 0 label, an item in place has sized labels and one 0 x 0 (so `some`).
+ * Detox reports a drawn title label as not visible, so the size decides. A
+ * detached item has only a 0 x 0 label; an item in place also has sized ones.
  */
 async function isSearchItemTitleShown(title: string): Promise<boolean> {
   const labels = await getMatches(
