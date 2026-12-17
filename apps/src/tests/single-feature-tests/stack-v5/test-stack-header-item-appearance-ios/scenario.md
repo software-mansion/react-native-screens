@@ -54,10 +54,8 @@ whole configuration as applied at attach time (no runtime changes involved).
 
    - [ ] iOS 26+: "cc" is shown in a bubble with the default tint
 
-   - [ ] iOS 18: "cc" has no bubble
-
-   - [ ] Disabled items "bb" and "dd" are red (iOS 26+: additionally dimmed
-         with a gray tint; iOS 18: full color)
+   - [ ] Disabled items "bb" and "dd" are red (iOS 18: full color; iOS 26+:
+         additionally dimmed with a gray tint)
 
 2. Scroll the content away from the top
 
@@ -75,9 +73,7 @@ whole configuration as applied at attach time (no runtime changes involved).
    - [ ] iOS 26: after scrolling away the pressed text is also magenta, because
          the items keep the scroll-edge style (see Note #1)
 
-   - [ ] While "bb" or "dd" is being pressed (disabled), the text does not
-         change to the highlighted style (on iOS 26+ the system press effect
-         on the item background still shows)
+   - [ ] No change is visible while "bb" or "dd" is being pressed (disabled)
 
 4. Tap items "aa" and "cc", then "bb" and "dd"
 
@@ -95,11 +91,8 @@ whole configuration as applied at attach time (no runtime changes involved).
 6. Rotate back to portrait. Pop to the first screen. Scroll away from the edge,
    toggle "Style buttons (red italic)" off
 
-   - [ ] "aa"/"bb" lose the custom style ("bb" keeps only the thin purple):
-
-     - iOS 18: immediately;
-     - iOS 26: after a rerender (double tap Use text items);
-     - iOS 27+: immediately.
+   - [ ] "aa"/"bb" lose the custom style ("bb" keeps only the thin purple);
+         iOS 26 requires rerender to catch this (double tap Use text items)
 
    - [ ] Toggle it back on — the style is back (iOS 26 workaround applies)
 
@@ -114,8 +107,8 @@ whole configuration as applied at attach time (no runtime changes involved).
 
    - [ ] Item "3" is displayed as a prominent item and item "4" as prominent
          disabled:
-     - on iOS 26+ item "3" has a tinted background;
-     - on iOS 18 both symbols are bold, without a background.
+     - on iOS 18 both symbols are bold, without a background;
+     - on iOS 26+ item "3" has a tinted background.
 
 8. iOS 26+ only: Tap "Push to overflow", then open the overflow menu
 
@@ -131,9 +124,9 @@ whole configuration as applied at attach time (no runtime changes involved).
 
     - [ ] Item "1" symbol is tinted red
 
-    - [ ] iOS 26+: Item "3" background is tinted red
-
     - [ ] iOS 18: Item "3" symbol is tinted red (there is no background)
+
+    - [ ] iOS 26+: Item "3" background is tinted red
 
     - [ ] Disabled items keep the system disabled look
 
@@ -143,14 +136,14 @@ whole configuration as applied at attach time (no runtime changes involved).
 
     - [ ] The "aa" label prioritizes the appearance styles over tint color
 
-    - [ ] iOS 26+: The "cc" bubble stays tinted red while the label colors
-          keep following the appearance styles
-
     - [ ] iOS 18: The "cc" label keeps following the appearance styles (there
           is no bubble)
 
-    - [ ] Disable "Tint items (red)" — on iOS 26+ the bubble returns to the
-          default tint; on iOS 18 nothing changes
+    - [ ] iOS 26+: The "cc" bubble stays tinted red while the label colors
+          keep following the appearance styles
+
+    - [ ] Disable "Tint items (red)" — on iOS 18 nothing changes; on iOS 26+
+          the bubble returns to the default tint
 
 12. Tap "Push details screen". Scroll down
 
