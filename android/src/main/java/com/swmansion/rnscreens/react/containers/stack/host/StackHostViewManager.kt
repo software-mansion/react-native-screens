@@ -11,7 +11,7 @@ import com.swmansion.rnscreens.react.common.colorscheme.parseColorScheme
 import com.swmansion.rnscreens.react.containers.stack.screen.StackScreen
 
 @ReactModule(name = StackHostViewManager.REACT_CLASS)
-internal class StackHostViewManager :
+class StackHostViewManager :
     ViewGroupManager<StackHost>(),
     RNSStackHostManagerInterface<StackHost> {
     private val delegate: ViewManagerDelegate<StackHost> = RNSStackHostManagerDelegate<StackHost, StackHostViewManager>(this)
