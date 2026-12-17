@@ -133,6 +133,13 @@ class TabsScreen(
 
     override var preventNativeSelection: Boolean = false
 
+    override var automaticallyAdjustsContentScrollViewInsets: Boolean by Delegates.observable(true) { _, oldValue, newValue ->
+        if (oldValue != newValue) {
+            // The tabs set the insets before a draw.
+            invalidate()
+        }
+    }
+
     override fun onAttachedToWindow() {
         RNSLog.d(TAG, "TabsScreen [$id] attached to window")
         super.onAttachedToWindow()

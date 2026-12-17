@@ -66,7 +66,10 @@ function TabsScreen(props: TabsScreenProps) {
       // Android-specific
       standardAppearance={mapAppearanceToNativeProps(
         android?.standardAppearance,
-      )}>
+      )}
+      automaticallyAdjustsContentScrollViewInsets={
+        android?.automaticallyAdjustsContentScrollViewInsets
+      }>
       {children}
     </TabsScreenAndroidNativeComponent>
   );

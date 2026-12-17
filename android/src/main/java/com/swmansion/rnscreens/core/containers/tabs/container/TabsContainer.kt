@@ -27,6 +27,7 @@ import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeProviding
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.ScrollViewInsetsApplicator
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
@@ -62,6 +63,7 @@ class TabsContainer internal constructor(
     private val delegate: WeakReference<TabsContainerDelegate>,
     private val viewIdProvider: ViewIdProviding,
     titleFontResolver: FontResolver,
+    private val scrollViewInsetsApplicator: ScrollViewInsetsApplicator,
     bottomNavigationViewFactory: (Context) -> TabsBottomNavigationView = ::TabsBottomNavigationView,
 ) : FrameLayout(context),
     Container,
@@ -252,7 +254,7 @@ class TabsContainer internal constructor(
         index: Int,
         item: TabsContainerItem,
     ) {
-        tabsModel.add(index, TabsScreenFragment(item, viewIdProvider.generateViewId(), WeakReference(this)))
+        tabsModel.add(index, TabsScreenFragment(item, viewIdProvider.generateViewId(), WeakReference(this), scrollViewInsetsApplicator))
         item.setConfigurationObserver { flags -> onItemInvalidated(item, flags) }
         invalidationFlags.invalidateAll()
         updateScheduler.requestUpdate()
@@ -430,6 +432,9 @@ class TabsContainer internal constructor(
             inheritedInterfaceInsets = newInheritedInsets
             updateInterfaceInsets()
         }
+        getFragmentForScreenKey(navState.selectedScreenKey)
+            ?.contentScrollViewInsetsController
+            ?.applyInsets(this, getInterfaceInsets())
         return true
     }
 
