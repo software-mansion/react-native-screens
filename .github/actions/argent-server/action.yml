@@ -5,9 +5,10 @@ description: >-
 
 inputs:
   argent-version:
-    # 0.38.0 or later: FabricExample/.argent/config.json sets
-    # e2e.baselinesDirectory, which older versions do not read.
-    description: Version of @swmansion/argent to install.
+    description: >-
+      Version of @swmansion/argent to install. Use 0.38.0 or later:
+      FabricExample/.argent/config.json sets e2e.baselinesDirectory, and older
+      versions do not read it.
     required: false
     default: '0.38.0'
   port:

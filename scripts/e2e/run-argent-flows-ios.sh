@@ -6,11 +6,11 @@
 #
 #   scripts/e2e/run-argent-flows-ios.sh <simulator UDID> <path to .app>
 #
-# Snapshots are always diffed against the baselines in the
-# react-native-screens-testing submodule (the workflow initializes it), set by
-# e2e.baselinesDirectory in FabricExample/.argent/config.json; a missing baseline fails the flow. Record new baselines with
-# `--update-baselines` on a simulator matching this job - iPhone 17 on the
-# runtime the workflow pins.
+# e2e.baselinesDirectory in FabricExample/.argent/config.json points Argent to
+# the baselines in the react-native-screens-testing submodule. The workflow
+# initializes the submodule. A missing baseline fails the flow. Record new
+# baselines with `--update-baselines` on a simulator matching this job - iPhone
+# 17 on the runtime the workflow pins.
 set -euo pipefail
 
 UDID="$1"
