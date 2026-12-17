@@ -43,4 +43,20 @@ export interface SafeAreaViewProps extends ViewProps {
   edges?:
     | Readonly<Partial<Record<SafeAreaViewEdge, SafeAreaViewEdgeMode>>>
     | undefined;
+  /**
+   * Id of the ancestor that the view gets its insets from. The ancestor
+   * declares the id with its `safeAreaProviderId` prop.
+   *
+   * @remarks
+   * The view gets the insets of that ancestor for its own position. The
+   * providers between the view and that ancestor are skipped.
+   *
+   * When no ancestor has this id, the view gets its default insets and an
+   * error is reported in development.
+   *
+   * @defaultValue On Android the insets of the nearest provider, on iOS the
+   * view's own `safeAreaInsets` from UIKit.
+   * @platform android, ios
+   */
+  providerId?: string | undefined;
 }
