@@ -1,4 +1,4 @@
-package com.swmansion.rnscreens.core.containers.stack.screen
+package com.swmansion.rnscreens.core.containers.common
 
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.PositionInAncestor
@@ -7,7 +7,7 @@ import com.swmansion.rnscreens.core.common.safearea.overlapping
 internal data class ContentScrollViewGeometry(
     val interfaceInsets: EdgeInsets,
     val systemInsets: EdgeInsets,
-    val positionInWrapper: PositionInAncestor,
+    val positionInContainer: PositionInAncestor,
     val positionInRoot: PositionInAncestor,
     val collapseHeight: Int,
 ) {
@@ -18,7 +18,7 @@ internal data class ContentScrollViewGeometry(
         val collapsedPositionInRoot = positionInRoot.copy(fromBottom = positionInRoot.fromBottom + collapseHeight)
 
         return EdgeInsets.max(
-            collapsedInterfaceInsets.overlapping(positionInWrapper),
+            collapsedInterfaceInsets.overlapping(positionInContainer),
             systemInsets.overlapping(collapsedPositionInRoot),
         )
     }
