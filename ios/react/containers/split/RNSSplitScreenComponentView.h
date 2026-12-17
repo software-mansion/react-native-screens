@@ -44,6 +44,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, readonly) RNSSplitScreenColumnType columnType;
 
+/**
+ * @brief The id that a view inside the column can name to get its insets from the column.
+ */
+@property (nonatomic, readonly, nullable) NSString *safeAreaProviderId;
+
 @end
 
 NS_ASSUME_NONNULL_END

@@ -13,6 +13,7 @@
 #import "RNSSplitHostComponentEventEmitter.h"
 #import "RNSSplitHostController.h"
 #import "RNSSplitScreenComponentView.h"
+#import "RNSStackNavigationController.h"
 
 namespace react = facebook::react;
 
@@ -451,6 +452,23 @@ RNS_IGNORE_SUPER_CALL_END
     }
   }
   return coordinators;
+}
+
+#pragma mark - RNSSafeAreaProviderIdentifying
+
+// A column has no view of its own in the view hierarchy. The view of its navigation controller stands for it.
+- (nullable UIView *)safeAreaProviderWithId:(NSString *)providerId forView:(UIView *)view
+{
+  for (RNSSplitScreenComponentView *column in _reactSubviews) {
+    if (![providerId isEqualToString:column.safeAreaProviderId]) {
+      continue;
+    }
+    UIView *columnView = column.columnNavigationController.viewIfLoaded;
+    if (columnView != nil && [view isDescendantOfView:columnView]) {
+      return columnView;
+    }
+  }
+  return nil;
 }
 
 #pragma mark - RNSSplitHostControllerEventsDelegate

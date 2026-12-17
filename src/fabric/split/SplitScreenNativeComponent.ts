@@ -15,6 +15,7 @@ type SplitScreenColumnType = 'column' | 'inspector';
 interface NativeProps extends ViewProps {
   // Config
   columnType?: CT.WithDefault<SplitScreenColumnType, 'column'>;
+  safeAreaProviderId?: string | undefined;
 
   // Events
   onWillAppear?: CT.DirectEventHandler<GenericEmptyEvent> | undefined;
