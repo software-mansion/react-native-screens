@@ -5,11 +5,13 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Parcelable
 import android.util.SparseArray
+import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.WindowInsets
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.graphics.Insets
+import androidx.core.view.NestedScrollingChildHelper
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import com.google.android.material.R
@@ -144,6 +146,58 @@ internal class StackHeaderCoordinatorLayout(
     ) {
         val totalScrollRange = appBar.totalScrollRange
         isAppBarFullyCollapsed = totalScrollRange > 0 && -verticalOffset >= totalScrollRange
+    }
+
+    // endregion
+
+    // region Nested scrolling
+
+    // A coordinator layout that takes a nested scroll does not pass it to its ancestors. This one
+    // passes on the start, each scroll and the stop. It does not pass the pre-scroll, because the
+    // app bar can take a part of it.
+    private val nestedScrollingChildHelper =
+        NestedScrollingChildHelper(this).apply { isNestedScrollingEnabled = true }
+
+    override fun onStartNestedScroll(
+        child: View,
+        target: View,
+        axes: Int,
+        type: Int,
+    ): Boolean {
+        val isAccepted = super.onStartNestedScroll(child, target, axes, type)
+        if (isAccepted) {
+            nestedScrollingChildHelper.startNestedScroll(axes, type)
+        }
+        return isAccepted
+    }
+
+    override fun onNestedScroll(
+        target: View,
+        dxConsumed: Int,
+        dyConsumed: Int,
+        dxUnconsumed: Int,
+        dyUnconsumed: Int,
+        type: Int,
+        consumed: IntArray,
+    ) {
+        super.onNestedScroll(target, dxConsumed, dyConsumed, dxUnconsumed, dyUnconsumed, type, consumed)
+        nestedScrollingChildHelper.dispatchNestedScroll(
+            dxConsumed,
+            dyConsumed,
+            dxUnconsumed,
+            dyUnconsumed,
+            null,
+            type,
+            consumed,
+        )
+    }
+
+    override fun onStopNestedScroll(
+        target: View,
+        type: Int,
+    ) {
+        super.onStopNestedScroll(target, type)
+        nestedScrollingChildHelper.stopNestedScroll(type)
     }
 
     // endregion
