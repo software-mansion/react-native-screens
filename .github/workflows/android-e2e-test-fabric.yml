@@ -148,6 +148,14 @@ jobs:
       (github.event_name != 'pull_request' || needs.changes.outputs.detox == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # The Detox suite is split into 4 shards (Jest --shard), each on its own
+    # runner and emulator. fail-fast off, so one failing shard does not cancel
+    # the others.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: test (shard ${{ matrix.shard }}/4)
     env:
       WORKING_DIRECTORY: FabricExample
       API_LEVEL: 34
@@ -193,12 +201,12 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot-save
           avd-name: e2e_emulator
           arch: x86_64
-          script: yarn test-e2e-android
+          script: yarn test-e2e-android --shard=${{ matrix.shard }}/4
 
       - uses: actions/upload-artifact@v4
         if: ${{ failure() }}
         with:
-          name: android-fail-screen-shots
+          name: android-fail-screen-shots-shard-${{ matrix.shard }}
           path: ${{ env.WORKING_DIRECTORY }}/artifacts
 
   argent:
