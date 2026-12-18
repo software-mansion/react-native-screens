@@ -101,6 +101,10 @@ internal class StackHeaderCoordinatorLayout(
 
     private val appBarOffsetListener =
         AppBarLayout.OnOffsetChangedListener { appBar, verticalOffset ->
+            // Moves the screen below the app bar right away. CoordinatorLayout does it only before
+            // the draw, which is too late for the insets of the screen when an animation moves the
+            // app bar.
+            dispatchDependentViewsChanged(appBar)
             evaluateCollapseState(appBar, verticalOffset)
             inlineAppBarRemainingScrollRange =
                 if (currentProvider?.layoutMode?.isInline() == true) {

@@ -71,6 +71,7 @@ function HeaderScreen({ pushedRouteName }: { pushedRouteName?: string }) {
   const [content, setContent] = useState<Content>('static');
   const [spaceBelow, setSpaceBelow] = useState(0);
   const [appliedTop, setAppliedTop] = useState<number>();
+  const [largestAppliedTop, setLargestAppliedTop] = useState(0);
   const [bottomSafeAreaHeight, setBottomSafeAreaHeight] = useState<number>();
   const [bottomBarHeight, setBottomBarHeight] = useState<number>();
 
@@ -95,9 +96,16 @@ function HeaderScreen({ pushedRouteName }: { pushedRouteName?: string }) {
       <SafeAreaView edges={{ top: 'additive' }} style={styles.topSafeArea}>
         <View
           style={styles.panel}
-          onLayout={e => setAppliedTop(e.nativeEvent.layout.y)}>
+          onLayout={e => {
+            const { y } = e.nativeEvent.layout;
+            setAppliedTop(y);
+            setLargestAppliedTop(current => Math.max(current, y));
+          }}>
           <Text style={styles.readout} testID="applied-top">
             {`applied top: ${formatInset(appliedTop)}`}
+          </Text>
+          <Text style={styles.readout} testID="largest-applied-top">
+            {`largest applied top: ${formatInset(largestAppliedTop)}`}
           </Text>
           <Text style={styles.readout} testID="applied-bottom">
             {`applied bottom: ${formatInset(appliedBottom)}`}

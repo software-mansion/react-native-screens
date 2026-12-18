@@ -22,7 +22,9 @@ header. The stack has two screens: the first one has a small header, the second
 one a large header that collapses while a list is scrolled. On both a yellow
 panel sits in a `SafeAreaView` with the top edge enabled and a blue **bottom
 bar** in a `SafeAreaView` with the bottom edge enabled. The green readouts
-**applied top** and **applied bottom** show those insets in dp.
+**applied top** and **applied bottom** show those insets in dp. **largest
+applied top** shows the largest **applied top** value since the screen
+appeared.
 
 The `content` picker switches between `static`, a screen with the panel and the
 bottom bar only, and `list`, a list behind them.
@@ -107,11 +109,18 @@ the bottom inset that still reaches it.
    - [ ] The large title is back and the panel starts right below it.
    - [ ] The bottom bar did not move and **applied bottom** shows `L`.
 
-5. Select **content: static**.
+5. Drag the list up by less than half of the height of the large title, then
+   release.
+
+   - [ ] After the release the header goes back to its full height and the
+         panel starts right below it.
+   - [ ] **largest applied top** shows 0.
+
+6. Select **content: static**.
 
    - [ ] The list disappears. The header and the readouts do not change.
 
-6. Go back.
+7. Go back.
 
    - [ ] The first screen is shown with its small header, **applied top** 0
          and **applied bottom** `B`.
