@@ -19,6 +19,7 @@ import androidx.core.view.size
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.R
+import com.google.android.material.behavior.HideViewOnScrollBehavior
 import com.swmansion.rnscreens.core.common.colorscheme.ColorScheme
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeCoordinator
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeListener
@@ -180,6 +181,20 @@ class TabsContainer internal constructor(
         if (newValue != oldValue) {
             invalidationFlags.isNavigationMenuAppearanceInvalidated = true
             updateScheduler.requestUpdate()
+        }
+    }
+
+    private val hideOnScrollBehavior =
+        HideViewOnScrollBehavior<TabsBottomNavigationView>(HideViewOnScrollBehavior.EDGE_BOTTOM)
+
+    internal var tabBarHideOnScroll: Boolean by Delegates.observable(false) { _, oldValue, newValue ->
+        if (newValue != oldValue) {
+            // Without the behavior nothing brings back a tab bar that it moved out.
+            hideOnScrollBehavior.slideIn(bottomNavigationView, false)
+
+            val params = bottomNavigationView.layoutParams as LayoutParams
+            params.behavior = if (newValue) hideOnScrollBehavior else null
+            bottomNavigationView.layoutParams = params
         }
     }
 
