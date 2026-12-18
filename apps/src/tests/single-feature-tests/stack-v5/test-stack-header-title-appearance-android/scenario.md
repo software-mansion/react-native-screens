@@ -13,7 +13,7 @@
 | ------------- | ------------ |
 | Android phone | API Level 36 |
 
-**E2E coverage details:** Hard to verify text appearance with Detox.
+**E2E coverage details:** Argent screenshot tests run on Pixel 7 (API 34) only. Material default text appearances can differ between API levels, so API Level 36 needs a manual run.
 
 <!-- scenario-metadata:end -->
 
@@ -51,6 +51,15 @@ appearance.
 - Presets: **Reset appearance** clears every axis; **Differentiation** sets
   identical title/subtitle text with title red / subtitle blue; **PlatformColor**
   applies the OS color to both.
+- Shortcut presets apply the same settings as the pickers in the steps below:
+  **Expanded red / collapsed blue**, **Sizes 12 / 30** and **Subtitles red /
+  blue** apply steps 1, 2 and 3 of **Medium / large — expanded vs collapsed**
+  (appearance only: set `type` with its picker first). **Add title setting** /
+  **Remove title setting** change one title axis per tap, in the order the steps
+  use: `title` red, 30, serif, 700, italic on `small`; `expandedTitle` red,
+  monospace, 700 on `medium` / `large`.
+- The line under the presets lists every appearance setting that is not
+  `default` for the current `type` (or `appearance: default`).
 
 ## Steps
 
