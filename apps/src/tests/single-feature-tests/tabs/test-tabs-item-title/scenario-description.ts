@@ -25,6 +25,6 @@ export const scenarioDescription: ScenarioDescription = {
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
-    'The Argent test automates all steps on iPhone and Android phone. It covers Stability check step 1 only by its end state, not during rapid cycling. Check the iOS 18 results manually in step 1 of "`title` prop and long-string truncation" and of "`tabBarItemTitleFontColor` in different states".',
+    'The Argent test automates all steps, but only on the OS versions that CI runs. It covers Stability check step 1 only by its end state, not during rapid cycling. Do the steps manually on iOS 18.6 and iOS 26.5. On iOS 18, check the results of step 1 of "`title` prop and long-string truncation" and of "`tabBarItemTitleFontColor` in different states".',
   smokeTest: false,
 };
