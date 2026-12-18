@@ -542,12 +542,15 @@ class ScreenStackHeaderConfig(
                     if (TextUtils.equals(view.text, toolbar.title)) {
                         return view
                     }
-                    firstTextView = firstTextView ?: view
+                    if (!TextUtils.equals(view.text, toolbar.subtitle)) {
+                        firstTextView = firstTextView ?: view
+                    }
                 }
             }
-            // On some devices the title view does not return the text the toolbar set on it.
-            // We never set a subtitle, so the only text view left is the title.
-            return firstTextView
+            // On some devices the title view does not return the text the toolbar set on it, so
+            // fall back to the first text view that is not the subtitle. A theme can set a
+            // subtitle, and without a title the toolbar has no title view at all.
+            return if (TextUtils.isEmpty(toolbar.title)) null else firstTextView
         }
     }
 }
