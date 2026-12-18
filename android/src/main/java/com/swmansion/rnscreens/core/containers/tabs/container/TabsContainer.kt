@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.view.Gravity
 import android.view.MenuItem
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.FrameLayout
@@ -12,6 +13,7 @@ import android.widget.ScrollView
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.graphics.Insets
+import androidx.core.view.NestedScrollingChildHelper
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
@@ -406,6 +408,68 @@ class TabsContainer internal constructor(
     override fun addColorSchemeListener(listener: ColorSchemeListener) = colorSchemeCoordinator.addColorSchemeListener(listener)
 
     override fun removeColorSchemeListener(listener: ColorSchemeListener) = colorSchemeCoordinator.removeColorSchemeListener(listener)
+
+    // endregion
+
+    // region Nested scrolling
+
+    // A coordinator layout that takes a nested scroll does not pass it to its ancestors. This one
+    // passes it on. The tab bar takes nothing of a scroll, so the ancestors get the same values.
+    private val nestedScrollingChildHelper =
+        NestedScrollingChildHelper(this).apply { isNestedScrollingEnabled = true }
+
+    override fun onStartNestedScroll(
+        child: View,
+        target: View,
+        axes: Int,
+        type: Int,
+    ): Boolean {
+        val isAccepted = super.onStartNestedScroll(child, target, axes, type)
+        if (isAccepted) {
+            nestedScrollingChildHelper.startNestedScroll(axes, type)
+        }
+        return isAccepted
+    }
+
+    override fun onNestedPreScroll(
+        target: View,
+        dx: Int,
+        dy: Int,
+        consumed: IntArray,
+        type: Int,
+    ) {
+        super.onNestedPreScroll(target, dx, dy, consumed, type)
+        nestedScrollingChildHelper.dispatchNestedPreScroll(dx, dy, consumed, null, type)
+    }
+
+    override fun onNestedScroll(
+        target: View,
+        dxConsumed: Int,
+        dyConsumed: Int,
+        dxUnconsumed: Int,
+        dyUnconsumed: Int,
+        type: Int,
+        consumed: IntArray,
+    ) {
+        super.onNestedScroll(target, dxConsumed, dyConsumed, dxUnconsumed, dyUnconsumed, type, consumed)
+        nestedScrollingChildHelper.dispatchNestedScroll(
+            dxConsumed,
+            dyConsumed,
+            dxUnconsumed,
+            dyUnconsumed,
+            null,
+            type,
+            consumed,
+        )
+    }
+
+    override fun onStopNestedScroll(
+        target: View,
+        type: Int,
+    ) {
+        super.onStopNestedScroll(target, type)
+        nestedScrollingChildHelper.stopNestedScroll(type)
+    }
 
     // endregion
 
