@@ -31,12 +31,14 @@ header and the tab bar follow the scroll of that list.
          the tab **List** is at the bottom of the screen.
    - [ ] The switch shows **tabBarHideOnScroll: true** and the list starts
          with "first row".
+   - [ ] The list ends right above the tab bar.
 
 2. Drag the list up slowly.
 
    - [ ] First the header collapses to its small height. The panel and the
          list move up with it and the list still starts with "first row".
-   - [ ] Then the list scrolls and the tab bar moves out of the screen.
+   - [ ] Then the list scrolls and the tab bar moves out of the screen. The
+         list takes the place of the tab bar.
 
 3. Drag the list down a little.
 

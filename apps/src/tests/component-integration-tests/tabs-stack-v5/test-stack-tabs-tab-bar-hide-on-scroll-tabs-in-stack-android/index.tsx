@@ -50,7 +50,11 @@ const TAB_ROUTE_CONFIGS: TabRouteConfig[] = [
   {
     name: 'List',
     element: <ListScreen />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'List' },
+    options: {
+      ...DEFAULT_TAB_ROUTE_OPTIONS,
+      title: 'List',
+      safeAreaConfiguration: { edges: { bottom: 'additive' } },
+    },
   },
 ];
 
