@@ -10,6 +10,7 @@ import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import androidx.appcompat.view.ContextThemeWrapper
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
@@ -59,7 +60,7 @@ class TabsContainer internal constructor(
     private val viewIdProvider: ViewIdProviding,
     titleFontResolver: FontResolver,
     bottomNavigationViewFactory: (Context) -> TabsBottomNavigationView = ::TabsBottomNavigationView,
-) : FrameLayout(context),
+) : CoordinatorLayout(context),
     Container,
     ColorSchemeProviding,
     TabsContainerItemDelegate,
@@ -139,8 +140,7 @@ class TabsContainer internal constructor(
                 LayoutParams(
                     LayoutParams.MATCH_PARENT,
                     LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM,
-                )
+                ).apply { gravity = Gravity.BOTTOM }
         }
 
     private val specialEffectsHandler = SpecialEffectsHandler()
