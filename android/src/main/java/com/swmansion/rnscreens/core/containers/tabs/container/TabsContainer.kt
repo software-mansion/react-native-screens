@@ -740,6 +740,9 @@ class TabsContainer internal constructor(
             currentSelectedFragment,
             nextSelectedFragment,
         )
+        // The content of the new tab may not scroll, so nothing else brings back a tab bar that
+        // moved out.
+        hideOnScrollBehavior.slideIn(bottomNavigationView)
         return true
     }
 
