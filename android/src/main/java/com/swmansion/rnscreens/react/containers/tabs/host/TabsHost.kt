@@ -65,6 +65,8 @@ class TabsHost(
 
     var tabBarHidden: Boolean by container::tabBarHidden
 
+    var tabBarHideOnScroll: Boolean by container::tabBarHideOnScroll
+
     var nativeContainerBackgroundColor: Int? by Delegates.observable(null) { _, oldValue, newValue ->
         if (newValue != oldValue) {
             container.background = newValue?.toDrawable()

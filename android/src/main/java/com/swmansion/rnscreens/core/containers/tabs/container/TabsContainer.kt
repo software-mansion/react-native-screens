@@ -11,14 +11,17 @@ import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import androidx.appcompat.view.ContextThemeWrapper
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.graphics.Insets
+import androidx.core.view.NestedScrollingChildHelper
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.core.view.size
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.R
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.behavior.HideViewOnScrollBehavior
 import com.swmansion.rnscreens.core.common.colorscheme.ColorScheme
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeCoordinator
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeListener
@@ -60,13 +63,12 @@ class TabsContainer internal constructor(
     private val viewIdProvider: ViewIdProviding,
     titleFontResolver: FontResolver,
     bottomNavigationViewFactory: (Context) -> TabsBottomNavigationView = ::TabsBottomNavigationView,
-) : FrameLayout(context),
+) : CoordinatorLayout(context),
     Container,
     ColorSchemeProviding,
     TabsContainerItemDelegate,
     TabsScreenFragmentDelegate,
-    SafeAreaProvider,
-    View.OnLayoutChangeListener {
+    SafeAreaProvider {
     init {
         id = viewIdProvider.generateViewId()
     }
@@ -141,8 +143,7 @@ class TabsContainer internal constructor(
                 LayoutParams(
                     LayoutParams.MATCH_PARENT,
                     LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM,
-                )
+                ).apply { gravity = Gravity.BOTTOM }
         }
 
     private val specialEffectsHandler = SpecialEffectsHandler()
@@ -171,18 +172,31 @@ class TabsContainer internal constructor(
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
     private val inheritedInterfaceInsetsController =
-        InheritedInterfaceInsetsController(this, ::updateInheritedInterfaceInsets)
+        InheritedInterfaceInsetsController(this, ::updateInterfaceInsets)
 
-    // The part of the insets of the ancestor provider that overlaps this view.
-    private var inheritedInterfaceInsets = EdgeInsets.ZERO
+    // Measured from the edges of this view.
+    private var interfaceInsets = EdgeInsets.ZERO
 
     private var dispatchedSystemInsets = EdgeInsets.ZERO
 
     internal var tabBarHidden: Boolean by Delegates.observable(false) { _, oldValue, newValue ->
         if (newValue != oldValue) {
-            updateInterfaceInsets()
             invalidationFlags.isNavigationMenuAppearanceInvalidated = true
             updateScheduler.requestUpdate()
+        }
+    }
+
+    private val hideOnScrollBehavior =
+        HideViewOnScrollBehavior<TabsBottomNavigationView>(HideViewOnScrollBehavior.EDGE_BOTTOM)
+
+    internal var tabBarHideOnScroll: Boolean by Delegates.observable(false) { _, oldValue, newValue ->
+        if (newValue != oldValue) {
+            // Without the behavior nothing brings back a tab bar that it moved out.
+            hideOnScrollBehavior.slideIn(bottomNavigationView, false)
+
+            val params = bottomNavigationView.layoutParams as LayoutParams
+            params.behavior = if (newValue) hideOnScrollBehavior else null
+            bottomNavigationView.layoutParams = params
         }
     }
 
@@ -369,51 +383,23 @@ class TabsContainer internal constructor(
         return insets
     }
 
-    override fun onLayoutChange(
-        view: View?,
-        left: Int,
-        top: Int,
-        right: Int,
-        bottom: Int,
-        oldLeft: Int,
-        oldTop: Int,
-        oldRight: Int,
-        oldBottom: Int,
-    ) {
-        require(view is BottomNavigationView) {
-            "[RNScreens] TabsContainer's onLayoutChange expects BottomNavigationView, received $view instead"
-        }
-
-        val oldHeight = oldBottom - oldTop
-        val newHeight = bottom - top
-
-        if (newHeight != oldHeight) {
-            updateInterfaceInsets(newHeight)
-        }
-    }
-
     override fun addOnInterfaceInsetsChangeListener(listener: OnInterfaceInsetsChangeListener) {
-        if (interfaceInsetsChangeListeners.isEmpty()) {
-            bottomNavigationView.addOnLayoutChangeListener(this)
-        }
         interfaceInsetsChangeListeners.add(listener)
     }
 
     override fun removeOnInterfaceInsetsChangeListener(listener: OnInterfaceInsetsChangeListener) {
-        if (interfaceInsetsChangeListeners.remove(listener) && interfaceInsetsChangeListeners.isEmpty()) {
-            bottomNavigationView.removeOnLayoutChangeListener(this)
-        }
+        interfaceInsetsChangeListeners.remove(listener)
     }
 
-    override fun getInterfaceInsets(): EdgeInsets = resolveInterfaceInsets()
+    override fun getInterfaceInsets(): EdgeInsets = interfaceInsets
 
     override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
 
-    private fun updateInheritedInterfaceInsets() {
-        val newInheritedInsets = inheritedInterfaceInsetsController.insetsOverlapping(this)
-        if (newInheritedInsets != inheritedInterfaceInsets) {
-            inheritedInterfaceInsets = newInheritedInsets
-            updateInterfaceInsets()
+    private fun updateInterfaceInsets() {
+        val newInterfaceInsets = resolveInterfaceInsets()
+        if (newInterfaceInsets != interfaceInsets) {
+            interfaceInsets = newInterfaceInsets
+            interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(newInterfaceInsets) }
         }
     }
 
@@ -422,6 +408,68 @@ class TabsContainer internal constructor(
     override fun addColorSchemeListener(listener: ColorSchemeListener) = colorSchemeCoordinator.addColorSchemeListener(listener)
 
     override fun removeColorSchemeListener(listener: ColorSchemeListener) = colorSchemeCoordinator.removeColorSchemeListener(listener)
+
+    // endregion
+
+    // region Nested scrolling
+
+    // A coordinator layout that takes a nested scroll does not pass it to its ancestors. This one
+    // passes it on. The tab bar takes nothing of a scroll, so the ancestors get the same values.
+    private val nestedScrollingChildHelper =
+        NestedScrollingChildHelper(this).apply { isNestedScrollingEnabled = true }
+
+    override fun onStartNestedScroll(
+        child: View,
+        target: View,
+        axes: Int,
+        type: Int,
+    ): Boolean {
+        val isAccepted = super.onStartNestedScroll(child, target, axes, type)
+        if (isAccepted) {
+            nestedScrollingChildHelper.startNestedScroll(axes, type)
+        }
+        return isAccepted
+    }
+
+    override fun onNestedPreScroll(
+        target: View,
+        dx: Int,
+        dy: Int,
+        consumed: IntArray,
+        type: Int,
+    ) {
+        super.onNestedPreScroll(target, dx, dy, consumed, type)
+        nestedScrollingChildHelper.dispatchNestedPreScroll(dx, dy, consumed, null, type)
+    }
+
+    override fun onNestedScroll(
+        target: View,
+        dxConsumed: Int,
+        dyConsumed: Int,
+        dxUnconsumed: Int,
+        dyUnconsumed: Int,
+        type: Int,
+        consumed: IntArray,
+    ) {
+        super.onNestedScroll(target, dxConsumed, dyConsumed, dxUnconsumed, dyUnconsumed, type, consumed)
+        nestedScrollingChildHelper.dispatchNestedScroll(
+            dxConsumed,
+            dyConsumed,
+            dxUnconsumed,
+            dyUnconsumed,
+            null,
+            type,
+            consumed,
+        )
+    }
+
+    override fun onStopNestedScroll(
+        target: View,
+        type: Int,
+    ) {
+        super.onStopNestedScroll(target, type)
+        nestedScrollingChildHelper.stopNestedScroll(type)
+    }
 
     // endregion
 
@@ -692,6 +740,9 @@ class TabsContainer internal constructor(
             currentSelectedFragment,
             nextSelectedFragment,
         )
+        // The content of the new tab may not scroll, so nothing else brings back a tab bar that
+        // moved out.
+        hideOnScrollBehavior.slideIn(bottomNavigationView)
         return true
     }
 
@@ -899,20 +950,17 @@ class TabsContainer internal constructor(
             "[RNScreens] Requested fragment for key: $screenKey does not exist"
         }
 
-    // A hidden tab bar is `GONE`, so `bottomNavigationView.height` keeps the last laid out value.
-    private fun currentTabBarHeight(newHeight: Int? = null): Int = if (tabBarHidden) 0 else (newHeight ?: bottomNavigationView.height)
+    // The height of the part of the tab bar that is above the bottom edge of this view. A hidden
+    // tab bar is `GONE` and keeps its last frame.
+    private fun visibleTabBarHeight(): Float =
+        if (bottomNavigationView.isVisible) (height - bottomNavigationView.y).coerceAtLeast(0f) else 0f
 
     // On each edge the larger of the inherited inset and the tab bar.
-    private fun resolveInterfaceInsets(newTabBarHeight: Int? = null): EdgeInsets =
+    private fun resolveInterfaceInsets(): EdgeInsets =
         EdgeInsets.max(
-            inheritedInterfaceInsets,
-            EdgeInsets(0.0f, 0.0f, 0.0f, currentTabBarHeight(newTabBarHeight).toFloat()),
+            inheritedInterfaceInsetsController.insetsOverlapping(this),
+            EdgeInsets(0.0f, 0.0f, 0.0f, visibleTabBarHeight()),
         )
-
-    private fun updateInterfaceInsets(newHeight: Int? = null) {
-        val insets = resolveInterfaceInsets(newHeight)
-        interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(insets) }
-    }
 
     private fun getInsetsForBottomNavigationView(insets: WindowInsets): WindowInsets? {
         if (tabBarRespectsIMEInsets) {

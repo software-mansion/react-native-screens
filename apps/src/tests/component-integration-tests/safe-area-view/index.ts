@@ -10,6 +10,7 @@ import TestSavStackSavFollowsHeaderSavInStackIOS from './test-sav-stack-sav-foll
 import TestSavStackSavInNestedStackSavInStackAndroid from './test-sav-stack-sav-in-nested-stack-sav-in-stack-android';
 import TestSavStackSavInNestedTabsSavInStackAndroid from './test-sav-stack-sav-in-nested-tabs-sav-in-stack-android';
 import TestSavTabsProviderAdditionalInsetsProviderInTabs from './test-sav-tabs-provider-additional-insets-provider-in-tabs';
+import TestSavTabsSavAboveTabBarSavInTabsAndroid from './test-sav-tabs-sav-above-tab-bar-sav-in-tabs-android';
 
 export { default as TestSavFormSheetSavAtDetentsSavInFormSheet } from './test-sav-form-sheet-sav-at-detents-sav-in-form-sheet';
 export { default as TestSavSplitSavInColumnsSavInSplitIOS } from './test-sav-split-sav-in-columns-sav-in-split-ios';
@@ -22,6 +23,7 @@ export { default as TestSavStackSavFollowsHeaderSavInStackIOS } from './test-sav
 export { default as TestSavStackSavInNestedStackSavInStackAndroid } from './test-sav-stack-sav-in-nested-stack-sav-in-stack-android';
 export { default as TestSavStackSavInNestedTabsSavInStackAndroid } from './test-sav-stack-sav-in-nested-tabs-sav-in-stack-android';
 export { default as TestSavTabsProviderAdditionalInsetsProviderInTabs } from './test-sav-tabs-provider-additional-insets-provider-in-tabs';
+export { default as TestSavTabsSavAboveTabBarSavInTabsAndroid } from './test-sav-tabs-sav-above-tab-bar-sav-in-tabs-android';
 
 const scenarios = {
   TestSavFormSheetSavAtDetentsSavInFormSheet,
@@ -35,6 +37,7 @@ const scenarios = {
   TestSavStackSavInNestedStackSavInStackAndroid,
   TestSavStackSavInNestedTabsSavInStackAndroid,
   TestSavTabsProviderAdditionalInsetsProviderInTabs,
+  TestSavTabsSavAboveTabBarSavInTabsAndroid,
 };
 
 const SavScenarioGroup: ScenarioGroup<keyof typeof scenarios> = {

@@ -131,6 +131,13 @@ class TabsHostViewManager :
         view.tabBarRespectsIMEInsets = value
     }
 
+    override fun setTabBarHideOnScroll(
+        view: TabsHost,
+        value: Boolean,
+    ) {
+        view.tabBarHideOnScroll = value
+    }
+
     override fun setColorScheme(
         view: TabsHost,
         value: String?,
