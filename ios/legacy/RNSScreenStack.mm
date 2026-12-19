@@ -19,6 +19,7 @@
 #import "RNSScreenStackHeaderConfig.h"
 #import "RNSScreenWindowTraits.h"
 #import "RNSScrollViewFinder.h"
+#import "RNSTabBarController.h"
 #import "RNSTabsScreenViewController.h"
 #import "UINavigationBar+RNSUtility.h"
 #import "UIScrollView+RNScreens.h"
@@ -57,6 +58,10 @@ namespace react = facebook::react;
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
   CGRect _lastNavigationBarFrame;
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+  // Whether this stack currently hides the tab bar for a screen with `hideTabBarWhenPushed`.
+  BOOL _hidesTabBar;
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
 }
 
 - (instancetype)init
@@ -215,6 +220,12 @@ namespace react = facebook::react;
 
 - (void)willMoveToParentViewController:(UIViewController *)parent
 {
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+  if (parent == nil) {
+    // The stack is removed from its tab: give the tab bar back to `TabsHost` if this stack hides it.
+    [self applyTabBarVisibilityForViewController:nil];
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
   [super willMoveToParentViewController:parent];
   if ([self.parentViewController isKindOfClass:RNSTabsScreenViewController.class]) {
     RNSTabsScreenViewController *previousParentTabsScreenVC =
@@ -245,6 +256,90 @@ namespace react = facebook::react;
 
   return false;
 }
+
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+#pragma mark - Tab bar visibility
+
+- (void)viewWillAppear:(BOOL)animated
+{
+  [super viewWillAppear:animated];
+  // The stack appears again e.g. after the selected tab changes, possibly with a screen that hides the tab bar on top.
+  [self applyTabBarVisibilityForViewController:self.topViewController];
+}
+
+- (void)viewDidAppear:(BOOL)animated
+{
+  [super viewDidAppear:animated];
+  // Applied again, as the stack of the previously selected tab gives the tab bar back to `TabsHost` after the
+  // `viewWillAppear` above.
+  [self applyTabBarVisibilityForViewController:self.topViewController];
+}
+
+- (void)viewDidDisappear:(BOOL)animated
+{
+  [super viewDidDisappear:animated];
+  // Another tab got selected: give the tab bar back to `TabsHost`, as that tab may have no stack to set it.
+  if (self.parentViewController != nil && self.tabBarController.selectedViewController != self.parentViewController) {
+    [self applyTabBarVisibilityForViewController:nil];
+  }
+}
+
+- (BOOL)shouldHideTabBarForViewController:(nullable UIViewController *)viewController
+{
+  if (viewController == nil || viewController == self.viewControllers.firstObject ||
+      ![viewController.view isKindOfClass:RNSScreenView.class]) {
+    return NO;
+  }
+  return static_cast<RNSScreenView *>(viewController.view).hideTabBarWhenPushed;
+}
+
+- (void)applyTabBarVisibilityForViewController:(nullable UIViewController *)viewController
+{
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(18_0)
+  if (@available(iOS 18.0, *)) {
+    // Only the stack placed directly in a tab of `TabsHost` manages the tab bar. A stack nested in one of its screens
+    // would show the tab bar again with its own root screen. `TabsHost` provides its `tabBarHidden` prop, so the tab
+    // bar never shows while `TabsHost` asks to hide it.
+    if (![self.parentViewController isKindOfClass:RNSTabsScreenViewController.class] ||
+        ![self.tabBarController isKindOfClass:RNSTabBarController.class]) {
+      return;
+    }
+    const BOOL hidesTabBar = [self shouldHideTabBarForViewController:viewController];
+    if (!hidesTabBar && !_hidesTabBar) {
+      // The tab bar is left as it is unless this stack hides it, so stacks without `hideTabBarWhenPushed` screens
+      // do not change it.
+      return;
+    }
+    _hidesTabBar = hidesTabBar;
+    auto *tabBarController = static_cast<RNSTabBarController *>(self.tabBarController);
+    const BOOL hidden = tabBarController.appearanceProvider.tabBarHidden || hidesTabBar;
+    if (tabBarController.isTabBarHidden != hidden) {
+      [tabBarController setTabBarHidden:hidden animated:NO];
+    }
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(18_0)
+}
+
+- (void)updateTabBarVisibilityForViewController:(UIViewController *)viewController animated:(BOOL)animated
+{
+  id<UIViewControllerTransitionCoordinator> coordinator = self.transitionCoordinator;
+  if (!animated || coordinator == nil) {
+    [self applyTabBarVisibilityForViewController:viewController];
+    return;
+  }
+  __weak RNSNavigationController *weakSelf = self;
+  [coordinator
+      animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+        // Inside the transition's animation the tab bar moves together with the screens, and an interactive pop
+        // drives it with the gesture.
+        [weakSelf applyTabBarVisibilityForViewController:viewController];
+      }
+      completion:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+        // A cancelled interactive pop keeps the previous screen on top.
+        [weakSelf applyTabBarVisibilityForViewController:weakSelf.topViewController];
+      }];
+}
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
 
 @end
 
@@ -359,6 +454,12 @@ namespace react = facebook::react;
     // See https://github.com/software-mansion/react-native-screens/issues/5158
     return;
   }
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+  if ([navigationController isKindOfClass:RNSNavigationController.class]) {
+    [static_cast<RNSNavigationController *>(navigationController) updateTabBarVisibilityForViewController:viewController
+                                                                                                 animated:animated];
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
   auto *screenView = static_cast<RNSScreenView *>(viewController.view);
   [RNSScreenStackHeaderConfig willShowViewController:viewController
                                             animated:animated

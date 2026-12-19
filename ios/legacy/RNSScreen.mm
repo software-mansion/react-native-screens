@@ -436,6 +436,23 @@ RNS_IGNORE_SUPER_CALL_END
   [RNSScreenWindowTraits enforceDesiredDeviceOrientation];
 }
 
+- (void)setHideTabBarWhenPushed:(BOOL)hideTabBarWhenPushed
+{
+  if (_hideTabBarWhenPushed == hideTabBarWhenPushed) {
+    return;
+  }
+  _hideTabBarWhenPushed = hideTabBarWhenPushed;
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+  // The prop changed while the screen is on top of its stack: apply it now, as no transition will.
+  UINavigationController *navigationController = _controller.navigationController;
+  if ([navigationController isKindOfClass:RNSNavigationController.class] &&
+      navigationController.topViewController == _controller) {
+    [static_cast<RNSNavigationController *>(navigationController) updateTabBarVisibilityForViewController:_controller
+                                                                                                 animated:NO];
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
+}
+
 - (void)setHomeIndicatorHidden:(BOOL)homeIndicatorHidden
 {
   _hasHomeIndicatorHiddenSet = YES;
@@ -1399,6 +1416,8 @@ RNS_IGNORE_SUPER_CALL_END
   [self setTransitionDuration:[NSNumber numberWithInt:newScreenProps.transitionDuration]];
 
   [self setHideKeyboardOnSwipe:newScreenProps.hideKeyboardOnSwipe];
+
+  [self setHideTabBarWhenPushed:newScreenProps.hideTabBarWhenPushed];
 
   [self setCustomAnimationOnSwipe:newScreenProps.customAnimationOnSwipe];
 
