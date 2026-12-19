@@ -1,4 +1,4 @@
-import { device, expect, element, by } from 'detox';
+import { device, expect, element, by, waitFor } from 'detox';
 import { selectSingleFeatureTestsScreen } from '@e2e/app/test-screen-navigation';
 import { describeIfAndroid } from '@e2e/framework/platform';
 
@@ -31,7 +31,10 @@ describeIfAndroid('Tab Bar Hidden Pressable Interaction', () => {
     await expect(element(by.id('tab-bar-hidden-switch'))).toHaveLabel(
       'tabBarHidden: true',
     );
-    await expect(element(by.id('tab-bar-item-1-id'))).not.toBeVisible();
+    // The tab bar slides out (android.tabBarHiddenAnimationEnabled defaults to true).
+    await waitFor(element(by.id('tab-bar-item-1-id')))
+      .not.toBeVisible()
+      .withTimeout(2000);
   });
 
   it('content in the strip freed by the hidden tab bar should receive touches', async () => {

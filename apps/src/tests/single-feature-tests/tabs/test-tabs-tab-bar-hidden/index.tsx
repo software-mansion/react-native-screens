@@ -36,6 +36,19 @@ function ConfigScreen() {
           testID="tab-bar-hidden-animation-enabled-switch"
         />
       )}
+      {Platform.OS === 'android' && (
+        <SettingsSwitch
+          style={{ marginBottom: 15 }}
+          label="android.tabBarHiddenAnimationEnabled"
+          value={hostConfig.android?.tabBarHiddenAnimationEnabled ?? true}
+          onValueChange={value =>
+            updateHostConfig({
+              android: { tabBarHiddenAnimationEnabled: value },
+            })
+          }
+          testID="tab-bar-hidden-animation-enabled-switch"
+        />
+      )}
     </ScrollView>
   );
 }
