@@ -171,11 +171,21 @@ class ScreenStackHeaderConfig(
             }
 
         // Assuming that there is nothing to the left of back button here, the content
-        // offset we're interested in in ShadowTree is the `left` of the subview left.
+        // offset we're interested in in ShadowTree is the start edge of the subview left.
+        // In RTL the subview left sits at the physical right of the toolbar, so its start
+        // inset is the distance from its right edge to the toolbar's right edge (until it
+        // is laid out, its `right` is 0 and we keep `left`, as in LTR).
         // In case it is not available we fallback to approximation.
         val contentInsetStart =
-            configSubviews.firstOrNull { it.type === ScreenStackHeaderSubview.Type.LEFT }?.left
-                ?: contentInsetStartEstimation
+            configSubviews
+                .firstOrNull { it.type === ScreenStackHeaderSubview.Type.LEFT }
+                ?.let {
+                    if (toolbar.layoutDirection == LAYOUT_DIRECTION_RTL && it.right > 0) {
+                        toolbar.width - it.right
+                    } else {
+                        it.left
+                    }
+                } ?: contentInsetStartEstimation
 
         val contentInsetEnd = toolbar.currentContentInsetEnd + toolbar.paddingEnd
 
