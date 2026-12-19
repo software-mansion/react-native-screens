@@ -70,8 +70,11 @@ internal fun FragmentTransaction.setTweenAnimations(
                 )
 
             StackAnimation.FADE ->
+                // The returning screen is opaque from the first frame. It is re-attached for this
+                // pop, and a fade-in would leave it at alpha 0 until its first draw ends: if that
+                // draw is slow, one frame shows whatever is behind the stack.
                 this.setCustomAnimations(
-                    R.anim.rns_fade_in,
+                    R.anim.rns_no_animation_20,
                     R.anim.rns_fade_out,
                 )
 
