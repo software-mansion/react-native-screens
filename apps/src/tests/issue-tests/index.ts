@@ -246,6 +246,7 @@ export { default as TestScreenAnimation } from './TestScreenAnimation';
 export { default as TestHeader } from './TestHeader';
 export { default as TestPreload } from './TestPreload';
 export { default as TestActivityStateProgression } from './TestActivityStateProgression';
+export { default as TestPreloadedScreenProps } from './TestPreloadedScreenProps';
 export { default as TestHeaderTitle } from './TestHeaderTitle';
 export { default as TestHeaderHeight } from './TestHeaderHeight';
 export { default as TestModalNavigation } from './TestModalNavigation';

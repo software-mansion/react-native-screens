@@ -62,6 +62,7 @@ struct ContentWrapperBox {
   ContentWrapperBox _contentWrapperBox;
   bool _sheetHasInitialDetentSet;
   BOOL _shouldUpdateScrollEdgeEffects;
+  BOOL _shouldNotifyActivityStateChange;
   UITapGestureRecognizer *_backdropTapGestureRecognizer;
   RCTSurfaceTouchHandler *_touchHandler;
   react::RNSScreenShadowNode::ConcreteState::Shared _state;
@@ -102,6 +103,7 @@ struct ContentWrapperBox {
   _fullScreenSwipeEnabled = RNSOptionalBooleanUndefined;
   _fullScreenSwipeShadowEnabled = YES;
   _shouldUpdateScrollEdgeEffects = NO;
+  _shouldNotifyActivityStateChange = NO;
 #if !TARGET_OS_TV
   _sheetExpandsWhenScrolledToEdge = YES;
   _sheetBackgroundEffect = RNSScreenSheetBackgroundEffectAutomatic;
@@ -381,7 +383,7 @@ RNS_IGNORE_SUPER_CALL_END
   if (activityStateOrNil != nil && activityState != -1 && activityState != _activityState) {
     [self maybeAssertActivityStateProgressionOldValue:_activityState newValue:activityState];
     _activityState = activityState;
-    [_reactSuperview markChildUpdated];
+    _shouldNotifyActivityStateChange = YES;
   }
 }
 
@@ -1536,6 +1538,12 @@ RNS_IGNORE_SUPER_CALL_END
 - (void)finalizeUpdates:(RNComponentViewUpdateMask)updateMask
 {
   [super finalizeUpdates:updateMask];
+  // A stack pushes a preloaded screen when its activity state changes. Notify it only after all props of this
+  // update are set, so that the push uses this update's `stackAnimation` and `stackPresentation`.
+  if (_shouldNotifyActivityStateChange) {
+    _shouldNotifyActivityStateChange = NO;
+    [_reactSuperview markChildUpdated];
+  }
   if (_shouldUpdateScrollEdgeEffects) {
     [self updateContentScrollViewEdgeEffectsIfExists];
     _shouldUpdateScrollEdgeEffects = NO;
