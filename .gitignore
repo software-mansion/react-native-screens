@@ -74,9 +74,15 @@ android/.settings
 # there.
 /.argent/
 # Argent also keeps local files in the project .argent/ (secrets.env,
-# flags.json); only the tests are tracked.
+# flags.json); only the tests and config.json (it sets the baselines
+# directory) are tracked.
 /FabricExample/.argent/*
 !/FabricExample/.argent/e2e/
+!/FabricExample/.argent/config.json
+# Baselines live in the react-native-screens-testing submodule. An Argent older
+# than 0.38 does not read e2e.baselinesDirectory and records them beside the
+# tests instead.
+/FabricExample/.argent/e2e/**/__baselines__/
 
 # AI assistant configuration
 # Everything is local by default. Shared skills and agents are opted in one by
