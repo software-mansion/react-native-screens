@@ -58,6 +58,12 @@ const ReanimatedNativeStackScreen = React.forwardRef<
   const progress = useSharedValue(0);
   const closing = useSharedValue(0);
   const goingForward = useSharedValue(0);
+  // These values never change, so neither may the context value: a new object
+  // on every render makes React search the whole screen for its consumers.
+  const transitionProgress = React.useMemo(
+    () => ({ progress, closing, goingForward }),
+    [progress, closing, goingForward],
+  );
 
   return (
     <AnimatedScreen
@@ -100,12 +106,7 @@ const ReanimatedNativeStackScreen = React.forwardRef<
       )}
       {...rest}>
       <ReanimatedHeaderHeightContext.Provider value={headerHeight}>
-        <ReanimatedTransitionProgressContext.Provider
-          value={{
-            progress,
-            closing,
-            goingForward,
-          }}>
+        <ReanimatedTransitionProgressContext.Provider value={transitionProgress}>
           {children}
         </ReanimatedTransitionProgressContext.Provider>
       </ReanimatedHeaderHeightContext.Provider>
