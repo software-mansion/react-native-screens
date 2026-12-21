@@ -1,5 +1,7 @@
 #pragma once
 
+#import <React/RCTConvert.h>
+
 // Hide C++ symbols from C compiler used when building Swift module
 #if defined(__cplusplus)
 
