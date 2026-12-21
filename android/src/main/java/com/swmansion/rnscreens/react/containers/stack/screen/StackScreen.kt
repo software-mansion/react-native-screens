@@ -159,6 +159,14 @@ internal class StackScreen(
         contentScrollViewChangeObserver?.contentScrollViewChanged()
     }
 
+    override fun unregisterScrollView(
+        marker: ScrollViewMarker,
+        scrollView: ViewGroup,
+    ) {
+        containerItemSupport.unregisterScrollView(scrollView)
+        headerConfig?.onContentScrollViewChanged()
+    }
+
     // endregion
 
     internal lateinit var eventEmitter: StackScreenEventEmitter

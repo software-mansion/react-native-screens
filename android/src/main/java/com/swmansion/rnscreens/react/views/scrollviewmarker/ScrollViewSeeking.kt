@@ -10,4 +10,9 @@ internal interface ScrollViewSeeking {
         marker: ScrollViewMarker,
         scrollView: ViewGroup,
     )
+
+    fun unregisterScrollView(
+        marker: ScrollViewMarker,
+        scrollView: ViewGroup,
+    )
 }

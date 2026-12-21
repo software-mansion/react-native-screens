@@ -1,7 +1,6 @@
 package com.swmansion.rnscreens.core.containers.common
 
 import android.view.ViewGroup
-import androidx.core.view.ancestors
 import com.swmansion.rnscreens.core.utils.ViewFinder
 import com.swmansion.rnscreens.core.utils.refersToCompat
 import java.lang.ref.WeakReference
@@ -22,6 +21,12 @@ internal class ContainerItemSupport {
         contentScrollView = WeakReference(scrollView)
     }
 
+    fun unregisterScrollView(scrollView: ViewGroup) {
+        if (contentScrollView.refersToCompat(scrollView)) {
+            contentScrollView.clear()
+        }
+    }
+
     fun registerNestedContainer(container: Container) {
         nestedContainer = WeakReference(container)
     }
@@ -40,8 +45,8 @@ internal class ContainerItemSupport {
      * heuristic search through [owner]'s first descendant chain.
      */
     fun findContentScrollView(owner: ViewGroup): ViewGroup? {
-        // Cached one. It can be removed from the owner before it is garbage collected.
-        contentScrollView.get()?.takeIf { owner in it.ancestors }?.let { return it }
+        // Cached one
+        contentScrollView.get()?.let { return it }
 
         // Provided by nested container
         resolveNestedContainer()?.resolveCurrentContentScrollView()?.let { scrollView ->
