@@ -315,6 +315,25 @@ export interface StackScreenAnimationDefaultPresetConfig {
 }
 
 /**
+ * Object form of the `'androidActivity'` preset.
+ */
+export interface StackScreenAnimationAndroidActivityPresetConfig
+  extends StackScreenAnimationTimingOptions {
+  /**
+   * Discriminator of the object.
+   *
+   * @platform android
+   */
+  type: 'preset';
+  /**
+   * Name of the preset.
+   *
+   * @platform android
+   */
+  name: 'androidActivity';
+}
+
+/**
  * Preset names allowed as one screen's motion, the
  * {@link StackScreenAnimationCustomTransition.enter | enter} or
  * {@link StackScreenAnimationCustomTransition.exit | exit} value of a
@@ -648,8 +667,8 @@ export type StackScreenAnimationTransition =
  * Animation whose push and pop transitions are named separately.
  *
  * @remarks
- * Every preset but `'default'` is `{ push: name, pop: <the name whose vector
- * points the other way> }`, so
+ * Every preset but `'default'` and `'androidActivity'` is
+ * `{ push: name, pop: <the name whose vector points the other way> }`, so
  * `{ type: 'custom', push: 'slideFromRight', pop: 'slideFromLeft' }` is
  * `'slideFromRight'` spelled out.
  */
@@ -684,19 +703,24 @@ export interface StackScreenAnimationCustom {
  * Accepts any {@link StackScreenAnimationTransitionPresetName} value, plus:
  * - `'default'` — the platform's transition. On iOS UIKit's own push and pop
  *   of the navigation controller, which follow the layout direction. On
- *   Android a cross-zoom below Android 13 and, from Android 13 on, the
- *   horizontal slide of Android 13, which follows the layout direction. Takes
- *   no options.
+ *   Android the same as `'androidActivity'`. Takes no options.
+ * - `'androidActivity'` (Android only) — the system's transition between
+ *   activities. From Android 13 on, both screens slide a short distance, which
+ *   follows the layout direction, and the pushed or popped screen fades. Below
+ *   Android 13, the zoom of Android 10: both screens zoom, the pushed or popped
+ *   one fades and the covered one darkens.
  *
- * A preset's pop transition is the push transition of the preset whose vector
- * points the other way, so `'slideFromRight'` pops to the right.
+ * The pop transition of every preset but `'default'` and `'androidActivity'` is
+ * the push transition of the preset whose vector points the other way, so
+ * `'slideFromRight'` pops to the right.
  *
- * In a right-to-left container `'default'` and `'iosFromRight'` move opposite
- * ways.
+ * In a right-to-left container a `'default'` or `'androidActivity'` that slides
+ * moves the opposite way to `'iosFromRight'`.
  */
 export type StackScreenAnimationPresetName =
   | StackScreenAnimationTransitionPresetName
-  | 'default';
+  | 'default'
+  | 'androidActivity';
 
 /**
  * Object form of a {@link StackScreenAnimationPresetName} preset, with its
@@ -704,7 +728,8 @@ export type StackScreenAnimationPresetName =
  */
 export type StackScreenAnimationPresetConfig =
   | StackScreenAnimationTransitionPresetConfig
-  | StackScreenAnimationDefaultPresetConfig;
+  | StackScreenAnimationDefaultPresetConfig
+  | StackScreenAnimationAndroidActivityPresetConfig;
 
 /**
  * Value of the {@link StackScreenPropsBase.animation | animation} prop of

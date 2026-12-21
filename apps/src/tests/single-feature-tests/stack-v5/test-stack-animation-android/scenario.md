@@ -30,17 +30,16 @@ which the "START"/"END" row reports.
 Changing `animation` at runtime is covered by
 `test-stack-animation-update`; the other presets by
 `test-stack-animation-slide`, `test-stack-animation-fade`,
-`test-stack-animation-ios-from` and `test-stack-animation-none`.
+`test-stack-animation-ios-from`, `test-stack-animation-none` and
+`test-stack-animation-android-activity`.
 
 ## Note
 
 - Static: the screen does not move at all and stays fully visible for the whole
   transition.
-- "A short distance" means about a tenth of the screen width, the travel
-  `default` uses on API 33 and newer.
-- During a `default` pop, once the outgoing screen has faded out a narrow strip
-  of the window background can show at the trailing edge while the revealed
-  screen finishes its travel.
+- "A short distance" means about a quarter of the screen width of a phone on API
+  34 and newer, and a tenth on API 33.
+- A strip of the window background can show beside a moving screen.
 - "NestedHost" is the only route with an explicit animation: it rises from and
   sinks to the bottom edge.
 
@@ -175,13 +174,13 @@ Changing `animation` at runtime is covered by
 1. On the API 32 or older device, launch the screen directly and tap
    "Push Blue".
 
-   - [ ] "Blue" zooms in from 85 % of its size while fading in.
-   - [ ] "Home" grows to 115 % and dims to 40 % opacity.
+   - [ ] "Blue" grows from 85 % of its size while fading in.
+   - [ ] "Home" grows slightly, and its edges around "Blue" darken.
 
 2. On "Blue", tap "Pop".
 
-   - [ ] "Blue" shrinks to 85 % and fades out.
-   - [ ] "Home" shrinks back to its own size and fades in.
+   - [ ] "Blue" shrinks slightly and fades out.
+   - [ ] "Home" shrinks back to its own size at full brightness.
 
 3. Tap "Push Blue", then swipe in from the left screen edge and release.
 

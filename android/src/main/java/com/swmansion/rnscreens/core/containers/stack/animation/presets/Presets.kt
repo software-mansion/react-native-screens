@@ -55,13 +55,13 @@ private fun motionTracksOf(
 private fun presetAnimation(preset: PresetConfig): AnimationTimeline {
     val (name, options) = preset
     var animation =
-        if (name == PresetName.DEFAULT) {
-            defaultPreset()
-        } else {
-            AnimationTimeline(
-                push = baseTransition(name, options.distance, StackTransitionKind.PUSH),
-                pop = baseTransition(name.opposite, options.distance, StackTransitionKind.POP),
-            )
+        when (name) {
+            PresetName.DEFAULT, PresetName.ANDROID_ACTIVITY -> androidActivityPreset()
+            else ->
+                AnimationTimeline(
+                    push = baseTransition(name, options.distance, StackTransitionKind.PUSH),
+                    pop = baseTransition(name.opposite, options.distance, StackTransitionKind.POP),
+                )
         }
     options.durationMs?.let { animation = animation.retimed(it) }
     options.easing?.let { animation = animation.withEasing(it) }
@@ -100,7 +100,9 @@ private fun baseTransition(
         PresetName.IOS_FROM_LEFT -> iosFromTransition(Edge.LEFT, kind)
         PresetName.IOS_FROM_TRAILING -> iosFromTransition(Edge.END, kind)
         PresetName.IOS_FROM_LEADING -> iosFromTransition(Edge.START, kind)
-        PresetName.DEFAULT -> error("[RNScreens] `default` is only a whole animation, see PresetName.levels.")
+        PresetName.DEFAULT,
+        PresetName.ANDROID_ACTIVITY,
+        -> error("[RNScreens] `${name.stringName}` is only a whole animation, see PresetName.levels.")
         PresetName.NONE,
         PresetName.FADE,
         PresetName.SLIDE_FROM_RIGHT,
@@ -140,6 +142,7 @@ private fun baseMotionTracks(
         PresetName.FADE_FROM_BOTTOM -> fadeFromTracks(Edge.BOTTOM, distance, isAppearing)
         PresetName.FADE_FROM_TOP -> fadeFromTracks(Edge.TOP, distance, isAppearing)
         PresetName.DEFAULT,
+        PresetName.ANDROID_ACTIVITY,
         PresetName.IOS_FROM_RIGHT,
         PresetName.IOS_FROM_LEFT,
         PresetName.IOS_FROM_TRAILING,

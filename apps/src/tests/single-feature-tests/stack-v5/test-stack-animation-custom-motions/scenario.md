@@ -160,7 +160,7 @@ as a screen's motion are covered by `test-stack-animation-preset-composition`.
 
 1. On "Home", set "next push" to `invalid: no duration`, then tap "Push Blue".
 
-   - [ ] Android: "Blue" slides in from the right only about a tenth of the
+   - [ ] Android: "Blue" slides in from the right only about a quarter of the
          width while fading in, and "Home" slides the same distance to the
          left.
    - [ ] iOS: "Blue" slides in from the right, and "Home" moves about a third
@@ -173,7 +173,7 @@ as a screen's motion are covered by `test-stack-animation-preset-composition`.
 
 3. On "Blue", tap "Pop".
 
-   - [ ] Android: "Blue" slides about a tenth of the width to the right while
+   - [ ] Android: "Blue" slides about a quarter of the width to the right while
          fading out, and "Home" slides back in from the left.
    - [ ] iOS: "Blue" slides out to the right, and "Home" returns from the left
          and brightens.

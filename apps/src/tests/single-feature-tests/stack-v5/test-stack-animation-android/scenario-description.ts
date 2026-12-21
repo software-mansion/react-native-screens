@@ -11,7 +11,7 @@ export const scenarioDescription: ScenarioDescription = {
   devices: ['android-phone'],
   osVersions: {
     'android-phone': {
-      createdOn: ['API Level 37', 'API Level 30'],
+      createdOn: ['API Level 37', 'API Level 31'],
       testOn: ['API Level 37', 'API Level 30'],
     },
   },
