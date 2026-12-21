@@ -326,8 +326,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/argent-out"
           cp "${ARGENT_SERVER_LOG:-/nonexistent}" "$RUNNER_TEMP/argent-out/" 2>/dev/null || true
           scripts/e2e/argent-failure-summary.sh android "$RUNNER_TEMP/argent-out"
+      # This step hung in iOS run 50750826791. A normal upload took 14s.
       - name: Upload Argent failure artifact
         if: ${{ failure() }}
+        timeout-minutes: 5
         uses: actions/upload-artifact@v4
         with:
           name: argent-android-failure

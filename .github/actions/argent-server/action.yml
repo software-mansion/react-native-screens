@@ -34,8 +34,9 @@ runs:
         echo "$HOME/.argent-cli/bin" >> "$GITHUB_PATH"
 
     # The time limits below fail a step that hangs while the job has time
-    # left, so GitHub keeps its log. The job limit is 30 minutes. On a cache
-    # miss, CI measured 229s for npm install and 89s for argent init.
+    # left, so GitHub keeps its log. The job limit is 45 minutes on iOS and
+    # Android. On a cache miss, CI measured 229s for npm install and 89s for
+    # argent init.
     - name: Argent cache
       id: argent-cache
       uses: actions/cache@v4

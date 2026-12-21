@@ -192,7 +192,9 @@ jobs:
     runs-on: xcode-27
     # The setup limits in .github/actions/argent-server (19 min at most) plus
     # the test step limit (15 min) must fit, with time for the other steps.
-    timeout-minutes: 40
+    # GitHub can stop a step some minutes after its limit: in run 50759380425,
+    # a step with a 10-minute limit stopped after 16 minutes.
+    timeout-minutes: 45
     env:
       # Same Xcode as the build, so the simulator runtime matches the SDK.
       DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
@@ -239,8 +241,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/argent-out"
           cp "${ARGENT_SERVER_LOG:-/nonexistent}" "$RUNNER_TEMP/argent-out/" 2>/dev/null || true
           scripts/e2e/argent-failure-summary.sh ios "$RUNNER_TEMP/argent-out"
+      # This step hung in iOS run 50750826791. A normal upload took 14s.
       - name: Upload Argent failure artifact
         if: ${{ failure() }}
+        timeout-minutes: 5
         uses: actions/upload-artifact@v4
         with:
           name: argent-ios-failure
