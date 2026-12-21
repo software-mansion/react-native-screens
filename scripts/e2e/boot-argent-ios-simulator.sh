@@ -21,7 +21,10 @@ fi
 UDID=$(xcrun simctl create "Argent iPhone 17" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$RUNTIME")
 echo "Booting $UDID ($RUNTIME)"
 xcrun simctl boot "$UDID"
-xcrun simctl bootstatus "$UDID"
+# -b boots the device if it is not booted, and waits until the boot is complete.
+START=$(date +%s)
+xcrun simctl bootstatus "$UDID" -b
+echo "Boot completed in $(( $(date +%s) - START ))s"
 
 if [ -n "${GITHUB_ENV:-}" ]; then
   echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"

@@ -283,7 +283,12 @@ jobs:
           emulator-build: ${{ env.EMULATOR_BUILD }}
 
       # Host process; it outlives this step and serves the emulator boot below.
+      # The step limit covers the parts of the action that have no limit of
+      # their own (the cache restore and save, `argent --version`). The limits
+      # inside the action add up to 19 minutes. In iOS run 50809159333 (the same action), this
+      # step hung for 46 minutes and GitHub kept no log.
       - name: Install Argent and start the tool-server
+        timeout-minutes: 20
         uses: ./.github/actions/argent-server
 
       # android-emulator-runner keeps the emulator alive only for its `script:`.

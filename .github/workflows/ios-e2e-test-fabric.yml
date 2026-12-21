@@ -187,9 +187,10 @@ jobs:
     # suites: own time budget and a freshly created simulator.
     needs: [changes, build]
     if: github.event_name != 'pull_request' || needs.changes.outputs.argent == 'true'
-    # Standard runner: the job compiles nothing, it only drives one simulator
-    # with the app the build job made.
-    runs-on: xcode-27
+    # The first boot of the simulator overloads the standard runner (3 CPUs):
+    # in run 50836331447, the load average was 580 and the boot took 5 minutes.
+    # On xlarge (5 CPUs, run 50891833798), the boot took 37 seconds.
+    runs-on: xcode-27-xlarge
     # The setup limits in .github/actions/argent-server (19 min at most) plus
     # the test step limit (15 min) must fit, with time for the other steps.
     # GitHub can stop a step some minutes after its limit: in run 50759380425,
@@ -225,7 +226,12 @@ jobs:
       # on (1206x2622); see the script for why the runtime is pinned.
       - name: Boot iPhone 17 simulator
         run: scripts/e2e/boot-argent-ios-simulator.sh com.apple.CoreSimulator.SimRuntime.iOS-27-0
+      # The step limit covers the parts of the action that have no limit of
+      # their own (the cache restore and save, `argent --version`). The limits
+      # inside the action add up to 19 minutes. In iOS run 50809159333, this
+      # step hung for 46 minutes and GitHub kept no log.
       - name: Install Argent and start the tool-server
+        timeout-minutes: 20
         uses: ./.github/actions/argent-server
       # Installs the app, runs the tests and takes screen-at-failure.png.
       # A step timeout fails the step, so the failure steps below run. A job
@@ -250,9 +256,12 @@ jobs:
           name: argent-ios-failure
           path: ${{ runner.temp }}/argent-out
           if-no-files-found: ignore
-      # The tool-server continues to run after its step. Stop it, or the job
-      # can stay in "Complete job" until the job time limit.
-      - name: Stop Argent tool-server
+      # The tool-server and the simulator continue to run after their steps.
+      # Stop them, or the job can stay in "Complete job" until the job time
+      # limit. The simulator shutdown took 4 seconds in run 50891833798.
+      - name: Stop Argent tool-server and simulator
         if: ${{ always() }}
-        timeout-minutes: 1
-        run: scripts/e2e/stop-argent-server.sh
+        timeout-minutes: 3
+        run: |
+          scripts/e2e/stop-argent-server.sh
+          xcrun simctl shutdown all || true
