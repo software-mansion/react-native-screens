@@ -4,9 +4,8 @@ import { ScreenStack, ScreenStackItem } from 'react-native-screens';
 
 // Android: needs a display cutout at the bottom of the window. On an emulator,
 // enable Developer options > Simulate a display with a cutout > Tall cutout,
-// turn off auto-rotate and rotate the device 180°:
-//   adb shell settings put system accelerometer_rotation 0
-//   adb shell settings put system user_rotation 2
+// and rotate the device 180°:
+//   adb shell cmd window user-rotation lock 2
 // By default the header shouldn't grow by the cutout height. With the switch
 // on, the header passes `disableBottomInsetApplication: false` and applies the
 // bottom inset again.
