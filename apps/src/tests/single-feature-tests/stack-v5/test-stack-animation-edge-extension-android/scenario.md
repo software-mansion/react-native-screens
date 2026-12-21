@@ -99,10 +99,10 @@ the edge of the stack, and never shows an empty background.
 
    - [ ] The strip on the left of "NestedDetails" matches (see Note) and ends at the
          edge of the inner area.
-   - [ ] The light green frame around the inner area does not change.
+   - [ ] The light green background around the inner area does not change.
 
 2. On "NestedDetails", tap "Pop".
 
    - [ ] The strip on the right of "NestedHome" matches (see Note) and ends at the
          edge of the inner area.
-   - [ ] The light green frame around the inner area does not change.
+   - [ ] The light green background around the inner area does not change.
