@@ -23,6 +23,11 @@
 #     the landscape Info snapshots also hold the static Info text behind the bar (the "iOS 18:" and
 #     "iOS 26:" notes); the Info scroll view is never scrolled, so that text is stable.
 #
+# Rotation: after a `rotate` step, the app can still show the old orientation (a CI run took
+# the landscape snapshot of the portrait layout). After each rotation, the test waits for the
+# orientation readout of the screen ("Orientation: landscape" or "Orientation: portrait").
+# The tab content check alone cannot prove the rotation, because the same tab stays selected.
+#
 # Settle before snapshots: with liquid glass the selection pill keeps animating briefly after a
 # tab tap or a rotation, so each snapshot sits behind a 700 ms `wait`.
 #
@@ -46,6 +51,7 @@ steps:
         app: org.reactjs.native.example.FabricExample
         args: ['-deepLink', 'fabricexample://scenario/test-tabs-layout-appearances-ios']
   - await: { visible: { text: Color legend }, timeout: 30000 }
+  - await: { text: { in: { id: test-tabs-layout-appearances-ios-orientation }, equals: 'Orientation: portrait' } }
   - await: { idle: true }
 
   # --- stacked mode (portrait) ---
@@ -82,6 +88,7 @@ steps:
   - tool: rotate
     args:
       orientation: LandscapeLeft
+  - await: { text: { in: { id: test-tabs-layout-appearances-ios-orientation }, equals: 'Orientation: landscape' } }
   - await: { visible: { text: Tab 1 }, timeout: 10000 }
   - await: { idle: true }
   - wait: 700 # liquid-glass pill settle, see header
@@ -109,6 +116,7 @@ steps:
   - tool: rotate
     args:
       orientation: Portrait
+  - await: { text: { in: { id: test-tabs-layout-appearances-ios-orientation }, equals: 'Orientation: portrait' } }
   - await: { visible: { text: Color legend }, timeout: 10000 }
   - await: { idle: true }
   - wait: 700 # liquid-glass pill settle, see header
@@ -117,6 +125,7 @@ steps:
   - tool: rotate
     args:
       orientation: LandscapeLeft
+  - await: { text: { in: { id: test-tabs-layout-appearances-ios-orientation }, equals: 'Orientation: landscape' } }
   - await: { visible: { text: Color legend }, timeout: 10000 }
   - await: { idle: true }
   - wait: 700 # liquid-glass pill settle, see header
@@ -125,6 +134,7 @@ steps:
   - tool: rotate
     args:
       orientation: Portrait
+  - await: { text: { in: { id: test-tabs-layout-appearances-ios-orientation }, equals: 'Orientation: portrait' } }
   - await: { visible: { text: Color legend }, timeout: 10000 }
   - await: { idle: true }
   - wait: 700 # liquid-glass pill settle, see header
