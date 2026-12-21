@@ -1,4 +1,5 @@
 #import "RNSStackAnimationPresets.h"
+#import "RNSStackAnimationAndroidActivityPreset.h"
 #import "RNSStackAnimationCustomConfig.h"
 #import "RNSStackAnimationCustomMotion.h"
 #import "RNSStackAnimationCustomMotionConfig.h"
@@ -34,7 +35,8 @@
     default:
       break;
   }
-  // A preset's pop transition is the push transition of the name whose vector points the other way.
+  // Except for `androidActivity`, a preset's pop transition is the push transition of the name whose vector points the
+  // other way.
   RNSStackAnimationPresetOptions *options = preset.options;
   RNSStackAnimationTransitionTimeline *push = [self transitionForName:preset.name
                                                              distance:options.distance
@@ -204,6 +206,8 @@
       return [RNSStackAnimationIosPresets transitionFromEdge:RNSStackAnimationEdgeTrailing kind:kind];
     case RNSStackAnimationPresetNameIosFromLeading:
       return [RNSStackAnimationIosPresets transitionFromEdge:RNSStackAnimationEdgeLeading kind:kind];
+    case RNSStackAnimationPresetNameAndroidActivity:
+      return [RNSStackAnimationAndroidActivityPreset transitionForKind:kind];
     default:
       break;
   }
