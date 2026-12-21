@@ -264,6 +264,27 @@ export interface TabsScreenItemStateAppearanceIOS {
    * @platform ios
    */
   tabBarItemBadgeBackgroundColor?: ColorValue | undefined;
+  /**
+   * Specifies the font family used for the text of badges for each tab bar
+   * item when tab screen is selected.
+   *
+   * @platform ios
+   */
+  tabBarItemBadgeFontFamily?: TextStyle['fontFamily'] | undefined;
+  /**
+   * Specifies the font size used for the text of badges for each tab bar item
+   * when tab screen is selected.
+   *
+   * @platform ios
+   */
+  tabBarItemBadgeFontSize?: TextStyle['fontSize'] | undefined;
+  /**
+   * Specifies the font weight used for the text of badges for each tab bar
+   * item when tab screen is selected.
+   *
+   * @platform ios
+   */
+  tabBarItemBadgeFontWeight?: TextStyle['fontWeight'] | undefined;
 }
 
 /**
