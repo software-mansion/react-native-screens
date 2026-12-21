@@ -17,13 +17,26 @@ import java.lang.ref.WeakReference
 internal class ContentScrollViewInsetsController(
     private val item: StackContainerItem,
     private val insetsApplicator: ScrollViewInsetsApplicator,
-) {
+) : ContentScrollViewChangeObserver {
     // The scroll views whose insets were set.
     private val scrollViewsWithInsets = mutableListOf<WeakReference<ViewGroup>>()
 
     // What lastInsets was calculated from.
     private var lastGeometry: ContentScrollViewGeometry? = null
     private var lastInsets = EdgeInsets.ZERO
+
+    // null when the screen has no content scroll view. Read when the screen is attached and when
+    // a ScrollViewMarker registers its scroll view. Thus a scroll view that is mounted later
+    // needs a ScrollViewMarker.
+    private var contentScrollView: WeakReference<ViewGroup>? = null
+
+    internal fun readContentScrollView() {
+        contentScrollView = item.findContentScrollView()?.let { WeakReference(it) }
+    }
+
+    override fun contentScrollViewChanged() {
+        readContentScrollView()
+    }
 
     internal fun applyInsets(wrapper: StackScreenWrapper) {
         val scrollView =
@@ -54,12 +67,22 @@ internal class ContentScrollViewInsetsController(
     }
 
     private fun findScrollViewToInset(wrapper: StackScreenWrapper): ViewGroup? {
-        val scrollView = item.findContentScrollView() ?: return null
+        val scrollView = findAttachedContentScrollView() ?: return null
 
         // The scroll view can be in a stack nested in this screen. Then the wrapper of the nested
         // screen sets its insets.
         val nearestWrapper = scrollView.findAncestorStackScreenWrapper()
         return scrollView.takeIf { nearestWrapper === wrapper }
+    }
+
+    private fun findAttachedContentScrollView(): ViewGroup? {
+        val reference = contentScrollView ?: return null
+        reference.get()?.takeIf { it.isAttachedToWindow }?.let { return it }
+
+        // The scroll view was removed from the window, for example a new one took its place.
+        val newScrollView = item.findContentScrollView()?.takeIf { it.isAttachedToWindow }
+        contentScrollView = newScrollView?.let { WeakReference(it) }
+        return newScrollView
     }
 
     private fun resolveInsetsOverlapping(

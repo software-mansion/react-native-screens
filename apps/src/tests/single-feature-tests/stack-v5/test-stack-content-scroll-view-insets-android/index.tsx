@@ -123,16 +123,18 @@ function ListScreen({ list }: { list: List }) {
     </ScrollView>
   ) : null;
 
+  // The screen searches for its scroll view when it appears, so a list that
+  // is mounted later needs a marker too.
+  const isMarked = list !== 'first child';
+
   // React Native mounts the children of a view with only a background next to
   // that view, so the screen has `collapsable={false}` to hold the scroll view.
   return (
     <View style={styles.screen} collapsable={false}>
-      {list === 'marked' ? (
-        <>
-          {/* The scroll view is not on the path of first descendants. */}
-          <View collapsable={false} />
-          <ScrollViewMarker style={styles.fill}>{scrollView}</ScrollViewMarker>
-        </>
+      {/* The marked scroll view is not on the path of first descendants. */}
+      {list === 'marked' ? <View collapsable={false} /> : null}
+      {isMarked && scrollView ? (
+        <ScrollViewMarker style={styles.fill}>{scrollView}</ScrollViewMarker>
       ) : (
         scrollView
       )}

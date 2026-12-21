@@ -37,6 +37,11 @@ internal interface StackContainerItem : ContainerItem {
      */
     var preventNativeDismissChangeObserver: PreventNativeDismissChangeObserver?
 
+    /**
+     * Notified when a `ScrollViewMarker` registers its scroll view with this item.
+     */
+    var contentScrollViewChangeObserver: ContentScrollViewChangeObserver?
+
     val appearanceEventEmitter: ViewAppearanceEventEmitter
 
     fun onContentYOriginChanged(y: Int)

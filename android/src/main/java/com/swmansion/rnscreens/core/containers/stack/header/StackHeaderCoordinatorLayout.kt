@@ -503,10 +503,12 @@ internal class StackHeaderCoordinatorLayout(
         // because SurfaceMountingManager will override Y offset (that depends on the header
         // height) with Y=0. If we wrap StackScreen in another view, as Y is relative to
         // parent view, value set by Yoga will be correct.
+        val contentScrollViewInsetsController =
+            ContentScrollViewInsetsController(item, scrollViewInsetsApplicator)
         stackScreenWrapper =
             StackScreenWrapper(
                 context,
-                ContentScrollViewInsetsController(item, scrollViewInsetsApplicator),
+                contentScrollViewInsetsController,
                 appBarBottom = { appBarLayout?.bottom ?: 0 },
             ).apply { addView(item.view) }
         addView(
@@ -515,6 +517,7 @@ internal class StackHeaderCoordinatorLayout(
         )
 
         item.registerHeaderConfigAttachListener(onHeaderConfigAttached)
+        item.contentScrollViewChangeObserver = contentScrollViewInsetsController
     }
 
     // endregion
@@ -534,6 +537,7 @@ internal class StackHeaderCoordinatorLayout(
         currentDelegate = null
 
         item.clearHeaderConfigAttachListener()
+        item.contentScrollViewChangeObserver = null
     }
 
     // endregion

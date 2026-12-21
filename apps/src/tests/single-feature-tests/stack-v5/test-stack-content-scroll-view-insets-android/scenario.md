@@ -34,7 +34,8 @@ The yellow panel below the first row has the pickers:
 On the first screen the list is the first child of the screen. **Push the
 marked list** opens a screen where the list is not on the path of first
 descendants and sits in a `ScrollViewMarker`. **Push the late list** opens a
-screen that mounts its list 2 seconds after the push.
+screen that mounts its list 2 seconds after the push. The screen searches for
+its scroll view when it appears, so this list sits in a `ScrollViewMarker` too.
 
 ## Note
 

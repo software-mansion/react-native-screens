@@ -15,6 +15,9 @@ export interface StackScreenPropsAndroid {
    * that overlap it: a scroll view that starts below the header gets no top
    * inset.
    *
+   * The screen searches its descendants when it appears. Thus a scroll view
+   * that is mounted later needs a `ScrollViewMarker` to get the insets.
+   *
    * The screen moves the content of the scroll view with `translateY`. Thus a
    * `translateY` in its `contentContainerStyle` has no effect. Set it on a view
    * inside the content instead, or set this prop to `false`.
