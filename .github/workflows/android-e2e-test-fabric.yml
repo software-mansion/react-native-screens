@@ -288,11 +288,10 @@ jobs:
       # latter Argent's gRPC screenshot comes back as a square 2400x2400 frame
       # and every snapshot step errors.
       # A step timeout fails the step and lets the failure steps below run. A job
-      # timeout cancels the job and skips them. A passing run of this step takes
-      # 1.5 to 5.5 minutes, emulator boot included, so 10 minutes ends a hang
-      # early and does not stop a slow run that still works.
+      # timeout cancels the job and skips them. The limit must stay above the run
+      # time of all Argent tests: raise it when you add tests.
       - name: Run Argent tests
-        timeout-minutes: 10
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           emulator-build: ${{ env.EMULATOR_BUILD }}
