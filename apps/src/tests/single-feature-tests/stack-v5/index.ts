@@ -18,6 +18,7 @@ import TestStackAnimationReplace from './test-stack-animation-replace';
 import TestStackAnimationPresetComposition from './test-stack-animation-preset-composition';
 import TestStackAnimationCustomMotions from './test-stack-animation-custom-motions';
 import TestStackAnimationCornerRadius from './test-stack-animation-corner-radius';
+import TestStackAnimationEdgeExtensionAndroid from './test-stack-animation-edge-extension-android';
 import TestStackAnimationSwipeDuringTransitionIOS from './test-stack-animation-swipe-during-transition-ios';
 import TestStackChangeDuringSwipeIOS from './test-stack-change-during-swipe-ios';
 import TestStackBackGestureIOS from './test-stack-back-gesture-ios';
@@ -84,6 +85,7 @@ export { default as TestStackAnimationReplace } from './test-stack-animation-rep
 export { default as TestStackAnimationPresetComposition } from './test-stack-animation-preset-composition';
 export { default as TestStackAnimationCustomMotions } from './test-stack-animation-custom-motions';
 export { default as TestStackAnimationCornerRadius } from './test-stack-animation-corner-radius';
+export { default as TestStackAnimationEdgeExtensionAndroid } from './test-stack-animation-edge-extension-android';
 export { default as TestStackAnimationSwipeDuringTransitionIOS } from './test-stack-animation-swipe-during-transition-ios';
 export { default as TestStackChangeDuringSwipeIOS } from './test-stack-change-during-swipe-ios';
 export { default as TestStackBackGestureIOS } from './test-stack-back-gesture-ios';
@@ -149,6 +151,7 @@ const scenarios = {
   TestStackAnimationPresetComposition,
   TestStackAnimationCustomMotions,
   TestStackAnimationCornerRadius,
+  TestStackAnimationEdgeExtensionAndroid,
   TestStackAnimationSwipeDuringTransitionIOS,
   TestStackChangeDuringSwipeIOS,
   TestStackBackGestureIOS,

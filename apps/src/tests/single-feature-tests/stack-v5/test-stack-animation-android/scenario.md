@@ -31,7 +31,8 @@ Changing `animation` at runtime is covered by
 `test-stack-animation-update`; the other presets by
 `test-stack-animation-slide`, `test-stack-animation-fade`,
 `test-stack-animation-ios-from`, `test-stack-animation-none` and
-`test-stack-animation-android-activity`.
+`test-stack-animation-android-activity`; the strip beside a moving screen by
+`test-stack-animation-edge-extension-android`.
 
 ## Note
 
@@ -39,8 +40,6 @@ Changing `animation` at runtime is covered by
   transition.
 - "A short distance" means about a quarter of the screen width of a phone on API
   34 and newer, and a tenth on API 33.
-- On API 33 and newer the strip beside a moving screen has the colors of that
-  screen's edge.
 - "NestedHost" is the only route with an explicit animation: it rises from and
   sinks to the bottom edge.
 
@@ -85,23 +84,19 @@ Changing `animation` at runtime is covered by
    - [ ] On release the motion continues from that position until only "Home"
          is shown.
 
-2. Tap "Push Blue", swipe in from the left screen edge to the middle, then hold.
-
-   - [ ] "Home" is shifted to the left and yellow fills the strip on its right,
-         up to the edge of the display (see Note).
-
-3. Swipe back to the edge, then release.
+2. Tap "Push Blue", swipe in from the left screen edge to the middle, then
+   swipe back to the edge and release.
 
    - [ ] "Blue" returns to rest with no residual offset.
    - [ ] "Blue" is fully opaque.
 
-4. On "Blue", tap "Push Red", then swipe in from the left screen edge and
+3. On "Blue", tap "Push Red", then swipe in from the left screen edge and
    release past the middle.
 
    - [ ] "Red" (red) shifts to the right and fades with the finger.
    - [ ] On release "Red" is popped and "Blue" is shown.
 
-5. Swipe in from the left screen edge and release past the middle again.
+4. Swipe in from the left screen edge and release past the middle again.
 
    - [ ] "Blue" shifts to the right and fades with the finger.
    - [ ] On release "Blue" is popped and "Home" is shown.

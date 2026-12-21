@@ -60,11 +60,17 @@ internal class EdgeExtensionBinding(
     }
 
     override fun restore() {
-        val observer = observer ?: return
-        (if (observer.isAlive) observer else container.viewTreeObserver).removeOnPreDrawListener(this)
-        this.observer = null
+        if (observer == null) return
+        removePreDrawListener()
         extendOutsideBounds(null)
         view.setRenderEffect(null)
+    }
+
+    // Attaching a view to a window replaces its observer and moves the listeners to the new one.
+    private fun removePreDrawListener() {
+        val currentObserver = observer?.takeIf { it.isAlive } ?: container.viewTreeObserver
+        currentObserver.removeOnPreDrawListener(this)
+        observer = null
     }
 
     // The effect draws outside the view when the parent does not clip its children (Android does not document
