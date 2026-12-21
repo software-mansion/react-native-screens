@@ -34,7 +34,7 @@ internal class ContentScrollViewInsetsController(
         contentScrollView = item.findContentScrollView()?.let { WeakReference(it) }
     }
 
-    override fun contentScrollViewChanged() {
+    override fun onContentScrollViewChanged() {
         readContentScrollView()
     }
 

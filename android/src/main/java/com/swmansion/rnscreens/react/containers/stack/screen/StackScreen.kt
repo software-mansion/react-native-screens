@@ -156,7 +156,7 @@ internal class StackScreen(
     ) {
         containerItemSupport.registerScrollView(scrollView)
         headerConfig?.onContentScrollViewChanged()
-        contentScrollViewChangeObserver?.contentScrollViewChanged()
+        contentScrollViewChangeObserver?.onContentScrollViewChanged()
     }
 
     override fun unregisterScrollView(
