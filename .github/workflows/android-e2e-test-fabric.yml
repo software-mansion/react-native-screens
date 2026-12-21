@@ -50,6 +50,14 @@ concurrency:
   # first run.
   group: android-e2e-fabric-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || '' }}
   cancel-in-progress: true
+env:
+  # Build ID of Android emulator 37.3.10. CI has run this build since the
+  # committed Android baselines landed (2026-11-23). The emulator log prints it
+  # as "Android emulator version 37.3.10.0 (build_id 16970787)". The pin is a
+  # precaution: without it, CI uses the latest emulator, and a new version can
+  # change the screenshots. Update this value and the baselines together. The
+  # Detox and Argent jobs share the value, so they share the AVD cache.
+  EMULATOR_BUILD: 16970787
 jobs:
   changes:
     # Path filters only the PR leg of the workflow uses: a PR that touches
@@ -146,7 +154,9 @@ jobs:
     if: >-
       !inputs.argent-only &&
       (github.event_name != 'pull_request' || needs.changes.outputs.detox == 'true')
-    runs-on: ubuntu-latest
+    # Same host as the argent job: both jobs share the AVD cache, and the cache
+    # key does not include the host.
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     env:
       WORKING_DIRECTORY: FabricExample
@@ -175,10 +185,12 @@ jobs:
           api-level: ${{ env.API_LEVEL }}
           profile: ${{ env.AVD_PROFILE }}
           cores: ${{ env.AVD_CORES }}
+          emulator-build: ${{ env.EMULATOR_BUILD }}
 
       - name: Run emulator and tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
+          emulator-build: ${{ env.EMULATOR_BUILD }}
           working-directory: ${{ env.WORKING_DIRECTORY }}
           api-level: ${{ env.API_LEVEL }}
           target: default
@@ -206,7 +218,9 @@ jobs:
     # budget and a fresh emulator.
     needs: [changes, build]
     if: github.event_name != 'pull_request' || needs.changes.outputs.argent == 'true'
-    runs-on: ubuntu-latest
+    # CI has run on ubuntu-26.04 since the committed Android baselines landed.
+    # A precaution: a change of ubuntu-latest must not change the emulator host.
+    runs-on: ubuntu-26.04
     timeout-minutes: 40
     env:
       API_LEVEL: 34
@@ -253,6 +267,7 @@ jobs:
           api-level: ${{ env.API_LEVEL }}
           profile: ${{ env.AVD_PROFILE }}
           cores: ${{ env.AVD_CORES }}
+          emulator-build: ${{ env.EMULATOR_BUILD }}
 
       # Host process; it outlives this step and serves the emulator boot below.
       - name: Install Argent and start the tool-server
@@ -266,6 +281,7 @@ jobs:
       - name: Run Argent tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
+          emulator-build: ${{ env.EMULATOR_BUILD }}
           api-level: ${{ env.API_LEVEL }}
           target: default
           profile: ${{ env.AVD_PROFILE }}
@@ -277,7 +293,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader -noaudio -no-boot-anim -camera-back none -no-snapshot-save -grpc 8554
           avd-name: e2e_emulator
           arch: x86_64
-          script: ./scripts/e2e/run-argent-flows-android.sh
+          # Each line runs as a separate command. The first line logs the system
+          # image build, which sdkmanager does not let us pin.
+          script: |
+            echo "System image build: $(adb shell getprop ro.build.fingerprint)"
+            ./scripts/e2e/run-argent-flows-android.sh
 
       # The emulator is gone after the step above, so its script already took
       # screen-at-failure.png.

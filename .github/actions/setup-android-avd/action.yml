@@ -14,6 +14,11 @@ inputs:
   cores:
     description: Number of CPU cores of the AVD.
     required: true
+  emulator-build:
+    description: >-
+      Build ID of the Android emulator. Use the same value in the step that
+      boots the emulator, so that the cached snapshot loads.
+    required: true
 
 runs:
   using: composite
@@ -38,13 +43,14 @@ runs:
         path: |
           ~/.android/avd/*
           ~/.android/adb*
-        # A snapshot only loads on the hardware config it was taken with.
-        key: avd-${{ inputs.api-level }}-${{ inputs.profile }}-${{ inputs.cores }}cores
+        # A snapshot only loads on the hardware config and emulator it was taken with.
+        key: avd-${{ inputs.api-level }}-${{ inputs.profile }}-${{ inputs.cores }}cores-emu${{ inputs.emulator-build }}
 
     - name: Create AVD and generate snapshot for caching
       if: steps.avd-cache.outputs.cache-hit != 'true'
       uses: reactivecircus/android-emulator-runner@v2
       with:
+        emulator-build: ${{ inputs.emulator-build }}
         api-level: ${{ inputs.api-level }}
         target: default
         profile: ${{ inputs.profile }}
