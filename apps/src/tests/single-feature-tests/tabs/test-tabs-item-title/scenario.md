@@ -14,7 +14,7 @@
 | iPhone        | iOS 18, Latest iOS | Portrait orientation; it is the primary verification surface (stacked layout). |
 | Android phone | Latest Android     | -                                                                              |
 
-**E2E coverage details:** The Argent screenshot test runs on iPhone and Android phone. Not covered: the focused title color on Android, which needs hardware keyboard focus.
+**E2E coverage details:** The Argent test automates all steps, but only on the OS versions that CI runs. It covers Stability check step 1 only by its end state, not during rapid cycling. Do the steps manually on iOS 18 and iOS 26, where the expected results of step 1 of "`title` prop and long-string truncation" and of "`tabBarItemTitleFontColor` in different states" are different.
 
 <!-- scenario-metadata:end -->
 
