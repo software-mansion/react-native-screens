@@ -22,6 +22,10 @@ export interface StackScreenPropsAndroid {
    * `translateY` in its `contentContainerStyle` has no effect. Set it on a view
    * inside the content instead, or set this prop to `false`.
    *
+   * When a view in the scroll view gets the focus, React Native scrolls to it
+   * without these insets. Thus a focused `TextInput` can stop below the bottom
+   * edge of the scroll view, lower by the top inset.
+   *
    * @defaultValue `true`
    * @platform android
    */
