@@ -47,7 +47,11 @@ internal class ContentScrollViewInsetsController(
         }
 
         val insets = resolveInsetsOverlapping(scrollView, wrapper)
-        insetsApplicator.applyInsets(scrollView, insets.top.toInt(), insets.bottom.toInt())
+        // An inverted list is flipped in the screen: its top edge is at the bottom.
+        val isFlipped = scrollView.isFlippedVerticallyIn(wrapper)
+        val top = if (isFlipped) insets.bottom else insets.top
+        val bottom = if (isFlipped) insets.top else insets.bottom
+        insetsApplicator.applyInsets(scrollView, top.toInt(), bottom.toInt())
         if (scrollViewsWithInsets.none { it.refersToCompat(scrollView) }) {
             scrollViewsWithInsets.add(WeakReference(scrollView))
         }
@@ -116,6 +120,18 @@ internal class ContentScrollViewInsetsController(
             positionInRoot,
             collapseHeight = wrapper.heightBelowCoordinatorLayout(),
         )
+    }
+
+    // Whether a transform of this view, or of a view between it and the ancestor, turns its top
+    // edge to the bottom: a scale of -1 or a rotation by 180 degrees.
+    private fun View.isFlippedVerticallyIn(ancestor: View): Boolean {
+        val down = floatArrayOf(0f, 1f)
+        var view = this
+        while (view !== ancestor) {
+            view.matrix.mapVectors(down)
+            view = view.parent as? View ?: break
+        }
+        return down[1] < 0
     }
 
     private fun View.findAncestorStackScreenWrapper(): StackScreenWrapper? {
