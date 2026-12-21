@@ -104,6 +104,12 @@ export const InnerScreen = React.forwardRef<ScreenInstance, ScreenProps>(
     const closing = React.useRef(new Animated.Value(0)).current;
     const progress = React.useRef(new Animated.Value(0)).current;
     const goingForward = React.useRef(new Animated.Value(0)).current;
+    // These values never change, so neither may the context value: a new object
+    // on every render makes React search the whole screen for its consumers.
+    const transitionProgress = React.useMemo(
+      () => ({ progress, closing, goingForward }),
+      [progress, closing, goingForward],
+    );
 
     const {
       enabled = screensEnabled(),
@@ -347,12 +353,7 @@ export const InnerScreen = React.forwardRef<ScreenInstance, ScreenProps>(
             {!isNativeStack ? ( // see comment of this prop in types.tsx for information why it is needed
               children
             ) : (
-              <TransitionProgressContext.Provider
-                value={{
-                  progress,
-                  closing,
-                  goingForward,
-                }}>
+              <TransitionProgressContext.Provider value={transitionProgress}>
                 {children}
               </TransitionProgressContext.Provider>
             )}
