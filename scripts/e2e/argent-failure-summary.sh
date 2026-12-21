@@ -27,7 +27,11 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
   echo
   echo "Download the **argent-$PLATFORM-failure** artifact:"
   echo
-  echo "- \`screen-at-failure.png\` — the device screen right after the failure"
+  if [ -f "$OUT/screen-at-failure.png" ]; then
+    echo "- \`screen-at-failure.png\` — the device screen right after the failure"
+  else
+    echo "- no \`screen-at-failure.png\` — no screenshot was taken, for example because the step timed out"
+  fi
   if [ -d "$OUT/snapshots" ] && [ -n "$(ls -A "$OUT/snapshots" 2>/dev/null)" ]; then
     echo "- \`snapshots/<flow>/\` — baseline / current / diff PNGs of each mismatching snapshot:"
     (cd "$OUT/snapshots" && find . -name '*.png' | sed 's|^\./|  - `|; s|$|`|')
