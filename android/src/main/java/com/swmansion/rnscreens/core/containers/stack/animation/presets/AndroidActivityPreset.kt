@@ -6,6 +6,7 @@ import com.swmansion.rnscreens.core.containers.stack.animation.model.EasingName
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Length
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackTransitionKind
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.AnimationTimeline
+import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Track
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.TransitionTimeline
 
 // Every value below is taken from AOSP's `core/res/res/anim/activity_{open,close}_{enter,exit}.xml`:
@@ -98,17 +99,19 @@ private fun activitySlide() =
                     listOf(
                         opacityTrack(0f, 1f, SLIDE_FADE_DURATION_MS, EASING_FADE, startMs = SLIDE_OPEN_FADE_START_MS),
                         slide(Edge.END, isAppearing = true),
+                        Track.EdgeExtension,
                     ),
-                exit = listOf(slide(Edge.END, isAppearing = false)),
+                exit = listOf(slide(Edge.END, isAppearing = false), Track.EdgeExtension),
             ),
         pop =
             TransitionTimeline.of(
                 StackTransitionKind.POP,
-                enter = listOf(slide(Edge.START, isAppearing = true)),
+                enter = listOf(slide(Edge.START, isAppearing = true), Track.EdgeExtension),
                 exit =
                     listOf(
                         opacityTrack(1f, 0f, SLIDE_FADE_DURATION_MS, EASING_FADE, startMs = SLIDE_CLOSE_FADE_START_MS),
                         slide(Edge.START, isAppearing = false),
+                        Track.EdgeExtension,
                     ),
             ),
     )

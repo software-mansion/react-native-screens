@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.core.containers.stack.animation.engine.binding
 
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.CornerRadii
@@ -50,6 +51,12 @@ internal fun bindTrack(
             )
         is Track.CornerRadius ->
             CornerRadiusBinding(view, cornerRadii(track.to, container, metrics.density))
+        Track.EdgeExtension ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                EdgeExtensionBinding(view, container)
+            } else {
+                error("[RNScreens] Edges can be extended only on API 33+")
+            }
     }
 }
 

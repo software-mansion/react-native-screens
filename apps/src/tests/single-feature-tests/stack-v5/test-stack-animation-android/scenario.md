@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                     |
 | Smoke test   | Yes                            |
 
-| Device        | Test on                    | Setup                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Android phone | API Level 37, API Level 30 | Gesture navigation enabled. System animations on (Settings → Accessibility → Color and motion → Remove animations is off). Run the screen directly: in `apps/App.tsx` import and render `TestStackAnimationAndroid` as the root component instead of `Example` (opened through the in-app menu, system back leaves the screen instead of popping the stack). API 33 or newer for all groups except "`default` below API 33", which needs a second device on API 32 or older. Step 2 of "Header and system back button" on a physical device needs 3-button navigation (on an emulator, use its back button). |
+| Device        | Test on                    | Setup                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android phone | API Level 37, API Level 30 | Gesture navigation enabled. System animations on (Settings → Accessibility → Color and motion → Remove animations is off). Run the screen directly: in `apps/App.tsx` import and render `TestStackAnimationAndroid` as the root component instead of `Example` (opened through the in-app menu, system back leaves the screen instead of popping the stack). API 34 or newer for "Predictive back gesture" and API 33 or newer for the other groups, except "`default` below API 33", which needs a second device on API 32 or older. Step 2 of "Header and system back button" on a physical device needs 3-button navigation (on an emulator, use its back button). |
 
 **E2E coverage details:** No step is automated. For manual testing perform all steps. The direction a screen moves in, the travel distance, the scale, the draw order over a static screen and the interactive predictive back gesture are not assertable with Detox.
 
@@ -39,7 +39,8 @@ Changing `animation` at runtime is covered by
   transition.
 - "A short distance" means about a quarter of the screen width of a phone on API
   34 and newer, and a tenth on API 33.
-- A strip of the window background can show beside a moving screen.
+- On API 33 and newer the strip beside a moving screen has the colors of that
+  screen's edge.
 - "NestedHost" is the only route with an explicit animation: it rises from and
   sinks to the bottom edge.
 
@@ -84,19 +85,23 @@ Changing `animation` at runtime is covered by
    - [ ] On release the motion continues from that position until only "Home"
          is shown.
 
-2. Tap "Push Blue", swipe in from the left screen edge to the middle, then
-   swipe back to the edge and release.
+2. Tap "Push Blue", swipe in from the left screen edge to the middle, then hold.
+
+   - [ ] "Home" is shifted to the left and yellow fills the strip on its right,
+         up to the edge of the display (see Note).
+
+3. Swipe back to the edge, then release.
 
    - [ ] "Blue" returns to rest with no residual offset.
    - [ ] "Blue" is fully opaque.
 
-3. On "Blue", tap "Push Red", then swipe in from the left screen edge and
+4. On "Blue", tap "Push Red", then swipe in from the left screen edge and
    release past the middle.
 
    - [ ] "Red" (red) shifts to the right and fades with the finger.
    - [ ] On release "Red" is popped and "Blue" is shown.
 
-4. Swipe in from the left screen edge and release past the middle again.
+5. Swipe in from the left screen edge and release past the middle again.
 
    - [ ] "Blue" shifts to the right and fades with the finger.
    - [ ] On release "Blue" is popped and "Home" is shown.

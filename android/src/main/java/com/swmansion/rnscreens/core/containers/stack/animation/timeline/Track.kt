@@ -1,11 +1,13 @@
 package com.swmansion.rnscreens.core.containers.stack.animation.timeline
 
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Easing
+import com.swmansion.rnscreens.core.containers.stack.animation.model.EasingName
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Length
 import com.swmansion.rnscreens.core.containers.stack.animation.model.CornerRadius as CornerRadiusValue
 
 /**
- * A value interpolated on the screen's timeline.
+ * What a transition does to a screen: a value interpolated on the screen's timeline, or an effect that lasts for the
+ * whole transition.
  */
 internal sealed interface Track {
     val timing: Timing
@@ -51,6 +53,15 @@ internal sealed interface Track {
         override val timing: Timing,
     ) : Track {
         override fun withTiming(timing: Timing): Track = copy(timing = timing)
+    }
+
+    /**
+     * Continues the screen's left and right edges beside it for the whole transition.
+     */
+    data object EdgeExtension : Track {
+        override val timing = Timing(startMs = 0L, durationMs = 0L, Easing.Named(EasingName.LINEAR))
+
+        override fun withTiming(timing: Timing): Track = this
     }
 }
 

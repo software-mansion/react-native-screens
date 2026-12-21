@@ -29,7 +29,6 @@ animation.
 ## Note
 
 - Wait for every transition to finish before the next tap.
-- A strip of the window background can show beside a moving screen.
 
 ## Steps
 
@@ -60,14 +59,16 @@ animation.
    - [ ] "Blue" and "Home" move left together at a constant speed for about 2
          seconds, by about a quarter of the width.
    - [ ] "Blue" fades in early and is fully opaque well before it stops.
-   - [ ] "Home" does not fade.
+   - [ ] Once "Blue" is opaque, blue also fills the screen left of it and hides
+         "Home".
 
 4. Tap the back button in the header.
 
    - [ ] "Blue" and "Home" move right together at a constant speed for about 2
          seconds, by about a quarter of the width.
    - [ ] "Blue" fades out early.
-   - [ ] "Home" does not fade.
+   - [ ] "Home" shows only as "Blue" fades out, as blue also fills the screen
+         left of "Blue".
 
 ---
 
