@@ -187,9 +187,9 @@ jobs:
     # suites: own time budget and a freshly created simulator.
     needs: [changes, build]
     if: github.event_name != 'pull_request' || needs.changes.outputs.argent == 'true'
-    # Standard runner: the job compiles nothing, it only drives one simulator
-    # with the app the build job made.
-    runs-on: xcode-27
+    # EXPERIMENT: the standard runner has 3 CPUs, and the first boot of the
+    # simulator raised the load average to 580 there (run 50836331447).
+    runs-on: xcode-27-xlarge
     # The setup limits in .github/actions/argent-server (19 min at most) plus
     # the test step limit (15 min) must fit, with time for the other steps.
     # GitHub can stop a step some minutes after its limit: in run 50759380425,
@@ -265,5 +265,10 @@ jobs:
       # can stay in "Complete job" until the job time limit.
       - name: Stop Argent tool-server
         if: ${{ always() }}
-        timeout-minutes: 1
-        run: scripts/e2e/stop-argent-server.sh
+        timeout-minutes: 3
+        run: |
+          scripts/e2e/stop-argent-server.sh
+          # EXPERIMENT: does the running simulator keep the job in "Complete job"?
+          START=$(date +%s)
+          xcrun simctl shutdown all || true
+          echo "Simulator shutdown took $(( $(date +%s) - START ))s"
