@@ -14,27 +14,41 @@ static RNSStackScreenController *_Nullable RNSStackScreenControllerOrNil(UIViewC
 
 @implementation RNSStackNavigationControllerDelegate
 
+- (BOOL)isInteractivePop:(UINavigationControllerOperation)operation
+{
+#if TARGET_OS_TV
+  return NO;
+#else
+  return _interactivePopTransition != nil && operation == UINavigationControllerOperationPop;
+#endif // TARGET_OS_TV
+}
+
 - (nullable RNSStackAnimationTransitionTimeline *)transitionTimelineForOperation:
                                                       (UINavigationControllerOperation)operation
                                                               fromViewController:(UIViewController *)fromVC
                                                                 toViewController:(UIViewController *)toVC
 {
-#if !TARGET_OS_TV
-  if (_interactivePopTransition != nil && operation == UINavigationControllerOperationPop) {
-    // The tracks' curves sit in the keyframes, out of reach of the interactive transition's linear timing: an eased
-    // screen would drift from the finger and ease twice after the release. UIKit's back swipe keeps the screen under
-    // the finger.
+  if ([self isInteractivePop:operation]) {
+    // The tracks' curves would move the screens off the finger and ease again after the release. `backGestureEasing` is
+    // the gesture's only curve.
     return
         [[RNSStackAnimationResolver backGesturePopTransitionTimelineForOutgoing:RNSStackScreenControllerOrNil(fromVC)]
             withEasing:[RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear]];
   }
-#endif // !TARGET_OS_TV
   RNSStackAnimationTransitionKind kind = operation == UINavigationControllerOperationPop
       ? RNSStackAnimationTransitionKindPop
       : RNSStackAnimationTransitionKindPush;
   return [RNSStackAnimationResolver transitionTimelineForKind:kind
                                                      outgoing:RNSStackScreenControllerOrNil(fromVC)
                                                      incoming:RNSStackScreenControllerOrNil(toVC)];
+}
+
+- (RNSStackAnimationEasing *)progressEasingForOperation:(UINavigationControllerOperation)operation
+                                     fromViewController:(UIViewController *)fromVC
+{
+  return [self isInteractivePop:operation]
+      ? [RNSStackAnimationResolver backGestureEasingForOutgoing:RNSStackScreenControllerOrNil(fromVC)]
+      : [RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear];
 }
 
 - (nullable id<UIViewControllerAnimatedTransitioning>)navigationController:
@@ -52,8 +66,11 @@ static RNSStackScreenController *_Nullable RNSStackScreenControllerOrNil(UIViewC
   }
   // A static timeline gets here with pops UIKit starts itself (back button, back menu, tvOS Menu). The container
   // applies its own static changes without animation, see `applyStackModel:`.
-  _transitionAnimator =
-      timeline.isStatic ? [RNSStackNoneAnimator new] : [[RNSStackTimelineAnimator alloc] initWithTimeline:timeline];
+  _transitionAnimator = timeline.isStatic
+      ? [RNSStackNoneAnimator new]
+      : [[RNSStackTimelineAnimator alloc] initWithTimeline:timeline
+                                            progressEasing:[self progressEasingForOperation:operation
+                                                                         fromViewController:fromVC]];
   _transitionAnimator.delegate = self;
   return _transitionAnimator;
 }

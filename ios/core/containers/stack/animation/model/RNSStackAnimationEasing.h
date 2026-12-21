@@ -23,9 +23,14 @@ typedef NS_ENUM(NSInteger, RNSStackAnimationEasingName) {
 };
 
 /**
- * A curve mapping a track's linear progress to its eased progress: a named curve or a cubic bezier.
+ * A curve mapping linear progress to eased progress: a named curve or a cubic bezier.
  */
 @interface RNSStackAnimationEasing : NSObject
+
+/**
+ * YES only for the curve named `linear`.
+ */
+@property (nonatomic, readonly) BOOL isLinear;
 
 + (RNSStackAnimationEasing *)named:(RNSStackAnimationEasingName)name;
 

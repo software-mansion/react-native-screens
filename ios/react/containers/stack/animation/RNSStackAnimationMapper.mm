@@ -42,6 +42,11 @@ static NSString *const kPercentSuffix = @"%";
   return [self configFromValue:value level:RNSStackAnimationPresetLevelAnimation];
 }
 
++ (nullable RNSStackAnimationEasing *)backGestureEasingFromProp:(nullable id)value
+{
+  return value == nil ? nil : [self easingFromValue:value];
+}
+
 // A back gesture never pushes, so `push` is rejected like any unknown key.
 + (nullable RNSStackAnimationCustomConfig *)backGestureCustomConfigFromDictionary:(NSDictionary *)map
 {

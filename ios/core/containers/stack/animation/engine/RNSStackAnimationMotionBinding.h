@@ -4,6 +4,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class RNSStackAnimationEasing;
 @class RNSStackAnimationMotionTimeline;
 
 /**
@@ -22,15 +23,16 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * Writes the values the view shows on screen to the properties the motion animates. Call outside any animation,
- * before `addKeyframesForDurationMs:`.
+ * before `addKeyframesForDurationMs:progressEasing:`.
  */
 - (void)writePresentedValues;
 
 /**
  * Adds the motion as keyframes, starting at its time 0; call inside `+[UIView animateKeyframesWithDuration:...]`
- * lasting `durationMs`, which the motion must not outlast.
+ * lasting `durationMs`, which the motion must not outlast. `progressEasing` maps the progress of that animation to
+ * the progress of the transition.
  */
-- (void)addKeyframesForDurationMs:(NSInteger)durationMs;
+- (void)addKeyframesForDurationMs:(NSInteger)durationMs progressEasing:(RNSStackAnimationEasing *)progressEasing;
 
 /**
  * Returns the animated properties to their rest values.

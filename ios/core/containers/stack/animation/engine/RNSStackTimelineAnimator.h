@@ -4,6 +4,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class RNSStackAnimationEasing;
 @class RNSStackAnimationTransitionTimeline;
 
 /**
@@ -11,7 +12,8 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface RNSStackTimelineAnimator : RNSStackTransitionAnimator
 
-- (instancetype)initWithTimeline:(RNSStackAnimationTransitionTimeline *)timeline;
+- (instancetype)initWithTimeline:(RNSStackAnimationTransitionTimeline *)timeline
+                  progressEasing:(RNSStackAnimationEasing *)progressEasing;
 
 @end
 

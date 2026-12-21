@@ -6,6 +6,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class RNSStackAnimationEasing;
 @class RNSStackController;
 @class RNSStackScreenHeaderCoordinator;
 @protocol RNSStackAnimationConfig;
@@ -53,6 +54,8 @@ NS_ASSUME_NONNULL_BEGIN
  * nil follows `animation`.
  */
 @property (nonatomic, readonly, nullable) id<RNSStackAnimationConfig> backGestureAnimation;
+
+@property (nonatomic, readonly, nullable) RNSStackAnimationEasing *backGestureEasing;
 
 /**
  * The transition a replace plays when this screen is the one replacing the top: its own push transition, or the

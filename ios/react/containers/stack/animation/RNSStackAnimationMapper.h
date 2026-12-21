@@ -22,6 +22,11 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable id<RNSStackAnimationConfig>)backGestureAnimationConfigFromProp:(nullable id)value;
 
 /**
+ * Converts the `backGestureEasing` prop. nil for an absent value and, after a warning, for one that cannot be parsed.
+ */
++ (nullable RNSStackAnimationEasing *)backGestureEasingFromProp:(nullable id)value;
+
+/**
  * The value parsers shared with `RNSStackAnimationTrackConfigMapper`; each one warns and returns nil for a value it
  * rejects, except `lengthFromValue:`, which returns nil without a warning so that the caller words it.
  */

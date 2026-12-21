@@ -6,6 +6,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @class RNSStackScreenController;
+@class RNSStackAnimationEasing;
 @class RNSStackAnimationTransitionTimeline;
 
 @interface RNSStackAnimationResolver : NSObject
@@ -25,6 +26,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (nullable RNSStackAnimationTransitionTimeline *)backGesturePopTransitionTimelineForOutgoing:
     (nullable RNSStackScreenController *)outgoing;
+
+/**
+ * The curve from the progress of a back swipe that pops `outgoing` to the progress of the transition it plays.
+ */
++ (RNSStackAnimationEasing *)backGestureEasingForOutgoing:(nullable RNSStackScreenController *)outgoing;
 
 @end
 

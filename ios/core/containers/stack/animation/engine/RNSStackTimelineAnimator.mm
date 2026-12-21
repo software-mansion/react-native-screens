@@ -1,16 +1,20 @@
 #import "RNSStackTimelineAnimator.h"
+#import "RNSStackAnimationEasing.h"
 #import "RNSStackAnimationMotionBinding.h"
 #import "RNSStackAnimationTransitionTimeline.h"
 #import "RNSStackTransitionAnimatorSubclass.h"
 
 @implementation RNSStackTimelineAnimator {
   RNSStackAnimationTransitionTimeline *_timeline;
+  RNSStackAnimationEasing *_progressEasing;
 }
 
 - (instancetype)initWithTimeline:(RNSStackAnimationTransitionTimeline *)timeline
+                  progressEasing:(RNSStackAnimationEasing *)progressEasing
 {
   if (self = [super init]) {
     _timeline = timeline;
+    _progressEasing = progressEasing;
   }
   return self;
 }
@@ -48,6 +52,7 @@
   // Keyframes inside a property animator take its duration and its timing curve, so the linear animator leaves every
   // track's curve to the keyframes.
   NSInteger durationMs = _timeline.durationMs;
+  RNSStackAnimationEasing *progressEasing = _progressEasing;
   NSTimeInterval duration = [self transitionDuration:transitionContext];
   return [self linearAnimatorForTransition:transitionContext
       animations:^{
@@ -55,8 +60,8 @@
                                        delay:0
                                      options:UIViewKeyframeAnimationOptionCalculationModeLinear
                                   animations:^{
-                                    [enterBinding addKeyframesForDurationMs:durationMs];
-                                    [exitBinding addKeyframesForDurationMs:durationMs];
+                                    [enterBinding addKeyframesForDurationMs:durationMs progressEasing:progressEasing];
+                                    [exitBinding addKeyframesForDurationMs:durationMs progressEasing:progressEasing];
                                   }
                                   completion:nil];
       }
