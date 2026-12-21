@@ -4,6 +4,7 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import com.swmansion.rnscreens.core.common.event.ViewAppearanceEventEmitter
 import com.swmansion.rnscreens.core.containers.common.ContainerItem
+import com.swmansion.rnscreens.core.containers.common.ContentScrollViewChangeObserver
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearance
 
 /**
@@ -41,6 +42,11 @@ interface TabsContainerItem : ContainerItem {
      * Whether the tabs set the insets of the content scroll view of this item.
      */
     val automaticallyAdjustsContentScrollViewInsets: Boolean
+
+    /**
+     * Notified when a `ScrollViewMarker` registers its scroll view with this item.
+     */
+    var contentScrollViewChangeObserver: ContentScrollViewChangeObserver?
 
     val appearanceEventEmitter: ViewAppearanceEventEmitter
 

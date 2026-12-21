@@ -12,6 +12,7 @@ import com.swmansion.rnscreens.core.common.event.ViewAppearanceEventEmitter
 import com.swmansion.rnscreens.core.containers.common.Container
 import com.swmansion.rnscreens.core.containers.common.ContainerItem
 import com.swmansion.rnscreens.core.containers.common.ContainerItemSupport
+import com.swmansion.rnscreens.core.containers.common.ContentScrollViewChangeObserver
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearance
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItem
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItemDelegate
@@ -189,6 +190,7 @@ class TabsScreen(
         scrollView: ViewGroup,
     ) {
         containerItemSupport.registerScrollView(scrollView)
+        contentScrollViewChangeObserver?.onContentScrollViewChanged()
     }
 
     override fun unregisterScrollView(
@@ -196,7 +198,10 @@ class TabsScreen(
         scrollView: ViewGroup,
     ) {
         containerItemSupport.unregisterScrollView(scrollView)
+        contentScrollViewChangeObserver?.onContentScrollViewChanged()
     }
+
+    override var contentScrollViewChangeObserver: ContentScrollViewChangeObserver? = null
 
     // endregion
 

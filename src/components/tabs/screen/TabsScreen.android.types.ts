@@ -283,9 +283,16 @@ export interface TabsScreenPropsAndroid {
    * that overlap it: a scroll view that ends above the tab bar gets no bottom
    * inset.
    *
+   * The tab searches its descendants when it appears. Thus a scroll view that
+   * is mounted later needs a `ScrollViewMarker` to get the insets.
+   *
    * The tab moves the content of the scroll view with `translateY`. Thus a
    * `translateY` in its `contentContainerStyle` has no effect. Set it on a view
    * inside the content instead, or set this prop to `false`.
+   *
+   * When a view in the scroll view gets the focus, React Native scrolls to it
+   * without these insets. Thus a focused `TextInput` can stop below the bottom
+   * edge of the scroll view, lower by the top inset.
    *
    * @defaultValue `true`
    * @platform android

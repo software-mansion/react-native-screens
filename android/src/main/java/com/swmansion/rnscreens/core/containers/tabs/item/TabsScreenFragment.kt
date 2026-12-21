@@ -31,10 +31,19 @@ class TabsScreenFragment internal constructor(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
-    ): View = item.view
+    ): View {
+        item.contentScrollViewChangeObserver = contentScrollViewInsetsController
+        return item.view
+    }
+
+    override fun onDestroyView() {
+        item.contentScrollViewChangeObserver = null
+        super.onDestroyView()
+    }
 
     override fun onStart() {
         item.appearanceEventEmitter.emitOnWillAppear()
+        contentScrollViewInsetsController.onContentScrollViewChanged()
         super.onStart()
     }
 
