@@ -278,7 +278,12 @@ jobs:
       # $XDG_RUNTIME_DIR. `-gpu swiftshader`, not swiftshader_indirect: with the
       # latter Argent's gRPC screenshot comes back as a square 2400x2400 frame
       # and every snapshot step errors.
+      # A step timeout fails the step and lets the failure steps below run. A job
+      # timeout cancels the job and skips them. A passing run of this step takes
+      # 1.5 to 5.5 minutes, emulator boot included, so 10 minutes ends a hang
+      # early and does not stop a slow run that still works.
       - name: Run Argent tests
+        timeout-minutes: 10
         uses: reactivecircus/android-emulator-runner@v2
         with:
           emulator-build: ${{ env.EMULATOR_BUILD }}
@@ -300,7 +305,8 @@ jobs:
             ./scripts/e2e/run-argent-flows-android.sh
 
       # The emulator is gone after the step above, so its script already took
-      # screen-at-failure.png.
+      # screen-at-failure.png. After a step timeout there is no screenshot: the
+      # script takes it only when `argent e2e run` returns.
       - name: Summarize Argent failure
         if: ${{ failure() }}
         run: |
