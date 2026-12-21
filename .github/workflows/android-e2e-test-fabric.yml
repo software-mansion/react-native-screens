@@ -55,8 +55,17 @@ env:
   # committed Android baselines landed (2026-11-23). The emulator log prints it
   # as "Android emulator version 37.3.10.0 (build_id 16970787)". The pin is a
   # precaution: without it, CI uses the latest emulator, and a new version can
-  # change the screenshots. Update this value and the baselines together. The
-  # Detox and Argent jobs share the value, so they share the AVD cache.
+  # change the screenshots. The Detox and Argent jobs share the value, so they
+  # share the AVD cache.
+  # To update the emulator:
+  # 1. Find the build ID of the new stable emulator (channel-0) in
+  #    https://dl.google.com/android/repository/repository2-3.xml.
+  # 2. In a PR that changes only this value, run the Android Argent job. The
+  #    AVD cache key contains the build, so CI makes a new AVD snapshot.
+  # 3. If a snapshot is different, examine the diff in the
+  #    argent-android-failure artifact. If only the emulator causes the
+  #    difference, commit the current PNGs to react-native-screens-testing and
+  #    update the submodule pin in the same PR.
   EMULATOR_BUILD: 16970787
 jobs:
   changes:
