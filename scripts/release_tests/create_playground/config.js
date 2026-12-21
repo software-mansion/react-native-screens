@@ -148,7 +148,7 @@ function getConfig() {
                                          Must start with a letter and contain only letters and digits.
         -h, --help                       Display this help message
 
-      Without --run: JS setup only (init, copy, screens) — no pod install, no native compile,
+      Without --run: setup only (init, copy, screens, MainActivity patch) — no pod install, no native compile,
       no launch. Run flags (-v, -p, device flags) are not allowed.
 
       Run options (require --run):
