@@ -91,6 +91,11 @@ function EventsScreen() {
   // remounted host whose old controller is still presented would get its
   // request rejected, hence the switch is disabled while the modal is open.
   const [isReplacing, setIsReplacing] = useState(false);
+  // Mounted with isOpen already true, so the request arrives at mount.
+  const [isLateMounted, setIsLateMounted] = useState(false);
+  // Dismissal flips isOpen first and unmounts on onDidDisappear, so it
+  // animates and logs its events like the other modals.
+  const [isLateOpen, setIsLateOpen] = useState(false);
   const FirstModal = isReplacing
     ? ContainedModalReplacingContent
     : ContainedModalOverContent;
@@ -99,16 +104,40 @@ function EventsScreen() {
     <View style={styles.container} testID="contained-modal-events-view">
       <View style={styles.row}>
         <Button
-          title="Open modal"
+          title="Open first modal"
           color={Colors.primary}
           onPress={() => setIsOpen(true)}
           testID="open-contained-modal-button"
         />
+      </View>
+      <View style={styles.row}>
         <Button
-          title="Open second modal"
+          title="Open second modal (pre-mount)"
           color={Colors.primary}
           onPress={() => setIsSecondOpen(true)}
           testID="open-second-contained-modal-button"
+        />
+      </View>
+      <View style={styles.row}>
+        <Button
+          title="Open third modal (late mount)"
+          color={Colors.primary}
+          onPress={() => {
+            setIsLateMounted(true);
+            setIsLateOpen(true);
+          }}
+          testID="open-third-contained-modal-button"
+        />
+      </View>
+      <View style={styles.row}>
+        <Button
+          title={
+            isReplacing ? 'Variant: replacing content' : 'Variant: over content'
+          }
+          color={Colors.primary}
+          onPress={() => setIsReplacing(value => !value)}
+          disabled={isOpen}
+          testID="contained-modal-variant-button"
         />
       </View>
       <View style={styles.row}>
@@ -123,17 +152,6 @@ function EventsScreen() {
           color={Colors.primary}
           onPress={clearLogs}
           testID="clear-logs-button"
-        />
-      </View>
-      <View style={styles.row}>
-        <Button
-          title={
-            isReplacing ? 'Variant: replacing content' : 'Variant: over content'
-          }
-          color={Colors.primary}
-          onPress={() => setIsReplacing(value => !value)}
-          disabled={isOpen}
-          testID="contained-modal-variant-button"
         />
       </View>
 
@@ -161,9 +179,9 @@ function EventsScreen() {
             />
           </View>
         </FirstModal>
-        {/* Second modal targeting the SAME provider: opening it while the
-            first is presented must be rejected (one open modal per
-            provider), surfaced via onPresentationRejected. */}
+        {/* Second modal targeting the SAME provider, mounted up front: opening
+            it while the first is presented must be rejected (one open modal
+            per provider), surfaced via onPresentationRejected. */}
         <ContainedModalOverContent
           isOpen={isSecondOpen}
           targetContainerId="events"
@@ -184,6 +202,34 @@ function EventsScreen() {
             />
           </View>
         </ContainedModalOverContent>
+        {/* Third modal mounted while another one is presented: must be
+            rejected at mount, also while a replacing modal is presented. */}
+        {isLateMounted && (
+          <ContainedModalOverContent
+            isOpen={isLateOpen}
+            targetContainerId="events"
+            onPresentationRejected={() => {
+              addLog('onPresentationRejected (third modal)');
+              setIsLateMounted(false);
+              setIsLateOpen(false);
+            }}
+            onWillAppear={() => addLog('onWillAppear (third modal)')}
+            onDidAppear={() => addLog('onDidAppear (third modal)')}
+            onWillDisappear={() => addLog('onWillDisappear (third modal)')}
+            onDidDisappear={() => {
+              addLog('onDidDisappear (third modal)');
+              setIsLateMounted(false);
+            }}>
+            <View style={styles.secondModalContent}>
+              <Button
+                title="Dismiss third modal"
+                color={Colors.primary}
+                onPress={() => setIsLateOpen(false)}
+                testID="dismiss-third-contained-modal-button"
+              />
+            </View>
+          </ContainedModalOverContent>
+        )}
       </ContainedModalProvider>
 
       <View style={styles.logsContainer} testID="event-logs-container">
