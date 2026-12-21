@@ -4,11 +4,13 @@
 # Source of truth: apps/src/tests/single-feature-tests/tabs/test-tabs-item-title/index.tsx
 # Scenario:        apps/src/tests/single-feature-tests/tabs/test-tabs-item-title/scenario.md
 #
-# Covers scenario steps 1, 2, 4, 5, 6, 7 on iPhone and Android. Step 3 (Android: keyboard
-# Tab-key focus turns the focused title yellow) is MANUAL — it needs a hardware keyboard focus
-# traversal the runner cannot drive deterministically. The iOS 18 known issues (no truncation,
-# normal-state color not applied on iOS 26) are platform-version facts: baselines are keyed by
-# device class, so each CI device class freezes its own expected rendering.
+# Covers every scenario step on iPhone and Android. A step reference names the scenario.md section
+# and the step number in that section ("Font color 2" exists on Android only). Sections:
+# "Title" = `title` prop and long-string truncation, "Font color" = `tabBarItemTitleFontColor` in
+# different states, "Font and Position", "Stability check".
+# The known issues (no truncation on iOS 18, normal-state color not applied on iOS 26) are
+# platform-version facts: baselines are keyed by device class, so each CI device class freezes
+# its own expected rendering.
 #
 # Evidence model (every observable outcome here is pixels — color, typography, label position —
 # which structural tooling cannot read):
@@ -22,9 +24,14 @@
 #     test-tabs-item-title-{long-title,color,font}-tab-bar-band; only the tab bar in frame, so
 #     emulator system UI changes stay out of the crop). Tab content is proven by the text `await`s
 #     instead.
-#   - "Reproduced exactly on re-selection" (steps 4, 6) and "no artifact after cycling" (step 7)
-#     are proven by re-using the SAME snapshot name: the second capture must match the first
-#     baseline within maxMismatch 0.01 (the tolerance every snapshot step sets).
+#   - Keyboard focus (Font color 2, Android): a `keyboard` Tab key press moves focus from the
+#     selected Color tab to the long-title tab, the first tab. The focused-state snapshot shows
+#     that title yellow while Color stays red. The next tap leaves keyboard navigation, so the
+#     Font color 3 snapshot carries no focus state.
+#   - "Reproduced exactly on re-selection" (Font color 3, Font and Position 2) and "no artifact
+#     after cycling" (Stability check 1) are proven by re-using the SAME snapshot name: the second
+#     capture must match the first baseline within maxMismatch 0.01 (the tolerance every snapshot
+#     step sets).
 #
 # Selectors: tab bar items are tapped by their exact title text — exact text outranks the
 # substring matches in the tab content ("Title Color", "Font and Position", the hint quoting the
@@ -48,30 +55,24 @@
 # react-native-screens-testing submodule (e2e.baselinesDirectory in
 # FabricExample/.argent/config.json points there), then bump the submodule pin here.
 steps:
-  - echo: Restart FabricExample (in-memory tabs config resets); expect the root examples list
-  - launch: { ios: org.reactjs.native.example.FabricExample, android: com.fabricexample }
-  - await: { visible: { id: root-screen-switch-rtl }, timeout: 30000 }
+  - echo: Restart FabricExample on the test-tabs-item-title deep link (in-memory tabs config resets)
+  - launch:
+      ios:
+        app: org.reactjs.native.example.FabricExample
+        args: ['-deepLink', 'fabricexample://scenario/test-tabs-item-title']
+      android: com.fabricexample
+  # Android only: `launch:` does not accept arguments there.
+  - when: { platform: android }
+    steps:
+      # The app ignores a link that comes before its JS is ready.
+      - await: { visible: { id: root-screen-examples-scrollview }, timeout: 30000 }
+      - tool: open-url
+        args: { url: 'fabricexample://scenario/test-tabs-item-title' }
+  - await: { visible: { text: Long Title }, timeout: 30000 }
   - await: { idle: true }
 
-  - echo: On the root examples list; scroll down to Single Feature Tests and open it
-  - scroll-to: { target: { id: root-screen-single-feature-tests }, direction: down }
-  - tap: { id: root-screen-single-feature-tests }
-  - await: { visible: { id: single-feature-tests-Tabs }, timeout: 10000 }
-  - await: { idle: true }
-
-  - echo: On the Single Feature Tests list; open the Tabs group
-  - tap: { id: single-feature-tests-Tabs }
-  - await: { visible: { id: test-tabs-simple-nav }, timeout: 10000 }
-  - await: { idle: true }
-
-  - echo: On the Tabs scenarios list; scroll down to Tab Bar Item Title and open it
-  - scroll-to: { target: { id: test-tabs-item-title }, direction: down }
-  - tap: { id: test-tabs-item-title }
-  - await: { visible: { text: Long Title }, timeout: 10000 }
-  - await: { idle: true }
-
-  # --- Scenario step 1: title prop + long-string truncation ---
-  - echo: "BASELINE (scenario step 1) — Tab Bar Item Title opened: long-title tab selected by default, tab bar shows the long title + Color + Font"
+  # --- Scenario Title 1: title prop + long-string truncation ---
+  - echo: "BASELINE (scenario Title 1) — Tab Bar Item Title opened: long-title tab selected by default, tab bar shows the long title + Color + Font"
   - await: { visible: { text: A Very Long Tab Title That Should Truncate }, timeout: 10000 }
   - await: { visible: { text: Color }, timeout: 10000 }
   - await: { visible: { text: Font }, timeout: 10000 }
@@ -82,8 +83,8 @@ steps:
     steps:
       - snapshot: { name: long-title-selected, cropOn: { id: test-tabs-item-title-long-title-tab-bar-band }, maxMismatch: 0.01 }
 
-  # --- Scenario step 2: tabBarItemTitleFontColor states ---
-  - echo: Scenario step 2 — tap the Color tab; expect the Color tab content (tabBarItemTitleFontColor red selected / blue normal)
+  # --- Scenario Font color 1: tabBarItemTitleFontColor states ---
+  - echo: Scenario Font color 1 — tap the Color tab; expect the Color tab content (tabBarItemTitleFontColor red selected / blue normal)
   - tap: { text: Color }
   - await: { visible: { text: RedLight100 }, timeout: 10000 }
   - await: { idle: true }
@@ -95,10 +96,17 @@ steps:
     steps:
       - snapshot: { name: color-selected, cropOn: { id: test-tabs-item-title-color-tab-bar-band }, maxMismatch: 0.01 }
 
-  - echo: "MANUAL (scenario step 3, Android only): keyboard Tab-key focus turns the focused tab title yellow while selected stays red and unselected stay blue"
+  # --- Scenario Font color 2 (Android only): keyboard focus uses focused.tabBarItemTitleFontColor ---
+  - when: { platform: android }
+    steps:
+      - echo: "Scenario Font color 2 — press the keyboard Tab key: focus moves to the long-title tab, its title turns YELLOW while the selected Color title stays red and Font stays blue"
+      - { tool: keyboard, args: { key: tab } }
+      - await: { idle: true }
+      - wait: 700 # let the focus highlight settle before capturing
+      - snapshot: { name: color-selected-long-title-focused, cropOn: { id: test-tabs-item-title-color-tab-bar-band }, maxMismatch: 0.01 }
 
-  # --- Scenario step 4: re-selection reproduces the split appearance ---
-  - echo: Scenario step 4 — tap the long-title tab, then Color again; the split appearance must reproduce exactly
+  # --- Scenario Font color 3: re-selection reproduces the split appearance ---
+  - echo: Scenario Font color 3 — tap the long-title tab, then Color again; the split appearance must reproduce exactly
   - tap: { text: A Very Long Tab Title That Should Truncate }
   - await: { visible: { text: Long Title }, timeout: 10000 }
   - await: { idle: true }
@@ -113,8 +121,8 @@ steps:
     steps:
       - snapshot: { name: color-selected, cropOn: { id: test-tabs-item-title-color-tab-bar-band }, maxMismatch: 0.01 }
 
-  # --- Scenario step 5: font and position ---
-  - echo: Scenario step 5 — tap the Font tab; expect the Font tab content (custom family/size/style/weight, iOS position offset)
+  # --- Scenario Font and Position 1: font and position ---
+  - echo: Scenario Font and Position 1 — tap the Font tab; expect the Font tab content (custom family/size/style/weight, iOS position offset)
   - tap: { text: Font }
   - await: { visible: { text: tabBarItemTitleFontFamily }, timeout: 10000 }
   - await: { idle: true }
@@ -126,8 +134,8 @@ steps:
     steps:
       - snapshot: { name: font-selected, cropOn: { id: test-tabs-item-title-font-tab-bar-band }, maxMismatch: 0.01 }
 
-  # --- Scenario step 6: typography/position reappear on re-selection ---
-  - echo: Scenario step 6 — tap another tab (Color), then Font again; custom typography/position must reappear
+  # --- Scenario Font and Position 2: typography/position reappear on re-selection ---
+  - echo: Scenario Font and Position 2 — tap another tab (Color), then Font again; custom typography/position must reappear
   - tap: { text: Color }
   - await: { visible: { text: RedLight100 }, timeout: 10000 }
   - await: { idle: true }
@@ -142,8 +150,8 @@ steps:
     steps:
       - snapshot: { name: font-selected, cropOn: { id: test-tabs-item-title-font-tab-bar-band }, maxMismatch: 0.01 }
 
-  # --- Scenario step 7: stability — cycle forward, then back ---
-  - echo: "Scenario step 7 — stability: cycle long-title → Color → Font, then Font → Color → long-title; no crash/freeze, styling applies on each selection"
+  # --- Scenario Stability check 1: stability — cycle forward, then back ---
+  - echo: "Scenario Stability check 1 — stability: cycle long-title → Color → Font, then Font → Color → long-title; no crash/freeze, styling applies on each selection"
   - tap: { text: A Very Long Tab Title That Should Truncate }
   - await: { visible: { text: Long Title }, timeout: 10000 }
   - await: { idle: true }
