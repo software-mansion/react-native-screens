@@ -14,9 +14,14 @@
 
 namespace react = facebook::react;
 
+@interface RNSSearchBar () <UISearchControllerDelegate>
+@end
+
 @implementation RNSSearchBar {
   UISearchController *_controller;
   UIColor *_textColor;
+  BOOL _cancelReported;
+  BOOL _dismissalStartedOnHost;
 
   // We use those booleans to log a warning if user attempts to restore
   // default behavior after setting explicit value for the prop.
@@ -46,6 +51,11 @@ namespace react = facebook::react;
 #endif
 
   _controller.searchBar.delegate = self;
+#if !TARGET_OS_TV
+  if (@available(iOS 27.0, *)) {
+    _controller.delegate = self;
+  }
+#endif
 
   _isObscureBackgroundSet = NO;
   _isHideNavigationBarSet = NO;
@@ -248,6 +258,39 @@ namespace react = facebook::react;
 
 #pragma mark delegate methods
 
+#if !TARGET_OS_TV
+- (BOOL)isOnVisibleSearchHost
+{
+  UIViewController *host = self.searchHost;
+  return host.viewIfLoaded.window != nil && host.navigationItem.searchController == _controller &&
+      host.navigationController.topViewController == host && !host.isBeingDismissed &&
+      !host.isMovingFromParentViewController;
+}
+
+- (void)willPresentSearchController:(UISearchController *)searchController
+{
+  _cancelReported = NO;
+  _dismissalStartedOnHost = NO;
+}
+
+- (void)willDismissSearchController:(UISearchController *)searchController
+{
+  _dismissalStartedOnHost = [self isOnVisibleSearchHost];
+}
+
+- (void)didDismissSearchController:(UISearchController *)searchController
+{
+  // UIKit's integrated X can dismiss the controller without calling UISearchBarDelegate's cancel method.
+  if (_placement == RNSSearchBarPlacementIntegratedButton && _dismissalStartedOnHost && !_cancelReported &&
+      [self isOnVisibleSearchHost] && _eventEmitter != nullptr) {
+    _cancelReported = YES;
+    searchController.searchBar.text = @"";
+    std::dynamic_pointer_cast<const react::RNSSearchBarEventEmitter>(_eventEmitter)
+        ->onClose(react::RNSSearchBarEventEmitter::OnClose{});
+  }
+}
+#endif
+
 - (void)searchBarTextDidBeginEditing:(UISearchBar *)searchBar
 {
 #if !TARGET_OS_TV
@@ -282,6 +325,7 @@ namespace react = facebook::react;
 #if !TARGET_OS_TV
 - (void)searchBarCancelButtonClicked:(UISearchBar *)searchBar
 {
+  _cancelReported = YES;
   _controller.searchBar.text = @"";
   [self resignFirstResponder];
   [self hideCancelButton];
