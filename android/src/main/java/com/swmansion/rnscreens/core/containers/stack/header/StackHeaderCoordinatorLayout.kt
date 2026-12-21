@@ -506,7 +506,7 @@ internal class StackHeaderCoordinatorLayout(
         val contentScrollViewInsetsController =
             ContentScrollViewInsetsController(
                 item,
-                isEnabled = { item.automaticallyAdjustsContentScrollViewInsets },
+                shouldInsetContentScrollView = { item.automaticallyAdjustsContentScrollViewInsets },
                 scrollViewInsetsApplicator,
             )
         stackScreenWrapper =

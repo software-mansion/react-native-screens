@@ -23,7 +23,7 @@ class TabsScreenFragment internal constructor(
     internal val contentScrollViewInsetsController =
         ContentScrollViewInsetsController(
             item,
-            isEnabled = { item.automaticallyAdjustsContentScrollViewInsets },
+            shouldInsetContentScrollView = { item.automaticallyAdjustsContentScrollViewInsets },
             scrollViewInsetsApplicator,
         )
 

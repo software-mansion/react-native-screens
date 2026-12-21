@@ -16,7 +16,7 @@ import java.lang.ref.WeakReference
  */
 internal class ContentScrollViewInsetsController(
     private val item: ContainerItem,
-    private val isEnabled: () -> Boolean,
+    private val shouldInsetContentScrollView: () -> Boolean,
     private val insetsApplicator: ScrollViewInsetsApplicator,
 ) : ContentScrollViewChangeObserver {
     // The scroll views whose insets were set.
@@ -46,7 +46,7 @@ internal class ContentScrollViewInsetsController(
         interfaceInsets: EdgeInsets,
         collapseHeight: Int = 0,
     ) {
-        val scrollView = if (isEnabled()) findScrollViewToInset() else null
+        val scrollView = if (shouldInsetContentScrollView()) findScrollViewToInset() else null
         resetInsetsExcept(scrollView)
         if (scrollView == null) {
             return
