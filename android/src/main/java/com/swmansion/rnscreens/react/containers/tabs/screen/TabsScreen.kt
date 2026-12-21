@@ -12,6 +12,7 @@ import com.swmansion.rnscreens.core.common.event.ViewAppearanceEventEmitter
 import com.swmansion.rnscreens.core.containers.common.Container
 import com.swmansion.rnscreens.core.containers.common.ContainerItem
 import com.swmansion.rnscreens.core.containers.common.ContainerItemSupport
+import com.swmansion.rnscreens.core.containers.common.ContentScrollViewChangeObserver
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsAppearance
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItem
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItemDelegate
@@ -133,6 +134,13 @@ class TabsScreen(
 
     override var preventNativeSelection: Boolean = false
 
+    override var automaticallyAdjustsContentScrollViewInsets: Boolean by Delegates.observable(true) { _, oldValue, newValue ->
+        if (oldValue != newValue) {
+            // The tabs set the insets before a draw.
+            invalidate()
+        }
+    }
+
     override fun onAttachedToWindow() {
         RNSLog.d(TAG, "TabsScreen [$id] attached to window")
         super.onAttachedToWindow()
@@ -182,6 +190,7 @@ class TabsScreen(
         scrollView: ViewGroup,
     ) {
         containerItemSupport.registerScrollView(scrollView)
+        contentScrollViewChangeObserver?.onContentScrollViewChanged()
     }
 
     override fun unregisterScrollView(
@@ -189,7 +198,10 @@ class TabsScreen(
         scrollView: ViewGroup,
     ) {
         containerItemSupport.unregisterScrollView(scrollView)
+        contentScrollViewChangeObserver?.onContentScrollViewChanged()
     }
+
+    override var contentScrollViewChangeObserver: ContentScrollViewChangeObserver? = null
 
     // endregion
 

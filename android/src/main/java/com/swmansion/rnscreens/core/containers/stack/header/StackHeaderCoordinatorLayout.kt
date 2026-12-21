@@ -18,6 +18,7 @@ import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeCoordinator
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeListener
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeProviding
 import com.swmansion.rnscreens.core.common.safearea.ScrollViewInsetsApplicator
+import com.swmansion.rnscreens.core.containers.common.ContentScrollViewInsetsController
 import com.swmansion.rnscreens.core.containers.stack.header.appbar.StackHeaderAppBarLayout
 import com.swmansion.rnscreens.core.containers.stack.header.appbar.StackHeaderScrollingViewBehavior
 import com.swmansion.rnscreens.core.containers.stack.header.config.OnHeaderConfigurationAttachListener
@@ -26,7 +27,6 @@ import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderCo
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderDelegate
 import com.swmansion.rnscreens.core.containers.stack.header.config.StackHeaderInvalidationFlags
 import com.swmansion.rnscreens.core.containers.stack.host.StackUpdateBatchStateProviding
-import com.swmansion.rnscreens.core.containers.stack.screen.ContentScrollViewInsetsController
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenWrapper
 import java.lang.ref.WeakReference
@@ -504,7 +504,11 @@ internal class StackHeaderCoordinatorLayout(
         // height) with Y=0. If we wrap StackScreen in another view, as Y is relative to
         // parent view, value set by Yoga will be correct.
         val contentScrollViewInsetsController =
-            ContentScrollViewInsetsController(item, scrollViewInsetsApplicator)
+            ContentScrollViewInsetsController(
+                item,
+                shouldInsetContentScrollView = { item.automaticallyAdjustsContentScrollViewInsets },
+                scrollViewInsetsApplicator,
+            )
         stackScreenWrapper =
             StackScreenWrapper(
                 context,

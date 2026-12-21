@@ -270,4 +270,32 @@ export interface TabsScreenPropsAndroid {
    * @platform android
    */
   selectedIcon?: TabsScreenIconAndroid | undefined;
+  /**
+   * Whether the tab insets its content scroll view: the content ends above the
+   * tab bar, and it scrolls behind it. At the top it starts below the status
+   * bar, or below the header of a stack that the tabs are in.
+   *
+   * @remarks
+   * The content scroll view is the scroll view in a `ScrollViewMarker`. Without
+   * a marker it is the first scroll view on the path of first descendants of
+   * the screen. A scroll view in a stack nested in the tab gets its insets from
+   * that stack. Only a vertical `ScrollView` gets the insets, and only those
+   * that overlap it: a scroll view that ends above the tab bar gets no bottom
+   * inset.
+   *
+   * The tab searches its descendants when it appears. Thus a scroll view that
+   * is mounted later needs a `ScrollViewMarker` to get the insets.
+   *
+   * The tab moves the content of the scroll view with `translateY`. Thus a
+   * `translateY` in its `contentContainerStyle` has no effect. Set it on a view
+   * inside the content instead, or set this prop to `false`.
+   *
+   * When a view in the scroll view gets the focus, React Native scrolls to it
+   * without these insets. Thus a focused `TextInput` can stop below the bottom
+   * edge of the scroll view, lower by the top inset.
+   *
+   * @defaultValue `true`
+   * @platform android
+   */
+  automaticallyAdjustsContentScrollViewInsets?: boolean | undefined;
 }
