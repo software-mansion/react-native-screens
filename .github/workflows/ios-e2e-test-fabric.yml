@@ -190,9 +190,21 @@ jobs:
     # with the app the build job made.
     runs-on: xcode-27
     timeout-minutes: 30
+    # EXPERIMENT (do not merge): the same Argent tests with Xcode 27.0 / iOS
+    # 27.0 (control) and Xcode 27.3 / iOS 27.3, in the same run. Since runner
+    # image 20261216, CoreSimulator stalls during the iOS Argent tests. The
+    # image added Xcode 27.3. Compare the stall counts of the two jobs.
+    name: argent (Xcode ${{ matrix.xcode }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - xcode: '27.0'
+            runtime: com.apple.CoreSimulator.SimRuntime.iOS-27-0
+          - xcode: '27.3'
+            runtime: com.apple.CoreSimulator.SimRuntime.iOS-27-3
     env:
-      # Same Xcode as the build, so the simulator runtime matches the SDK.
-      DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
     steps:
       - name: checkout
         uses: actions/checkout@v4
@@ -219,7 +231,7 @@ jobs:
       # iPhone 17 on iOS 27.0 is what the committed iOS baselines were recorded
       # on (1206x2622); see the script for why the runtime is pinned.
       - name: Boot iPhone 17 simulator
-        run: scripts/e2e/boot-argent-ios-simulator.sh com.apple.CoreSimulator.SimRuntime.iOS-27-0
+        run: scripts/e2e/boot-argent-ios-simulator.sh ${{ matrix.runtime }}
       - name: Install Argent and start the tool-server
         uses: ./.github/actions/argent-server
       # Installs the app, runs the tests and takes screen-at-failure.png.
@@ -227,20 +239,50 @@ jobs:
       # timeout cancels the job and skips them. Keep this limit longer than all
       # Argent tests take. Keep this limit plus the earlier steps shorter than
       # the job timeout.
+      # EXPERIMENT: run the tests 5 times. --update-baselines writes the
+      # snapshots on the runner instead of comparing them, so the iOS 27.3
+      # rendering does not stop a test early. A failed iteration is a stall or
+      # another error, not a snapshot difference.
       - name: Run Argent tests
         timeout-minutes: 15
-        run: scripts/e2e/run-argent-flows-ios.sh "$SIMULATOR_UDID" "$APP_PATH"
-      - name: Summarize Argent failure
-        if: ${{ failure() }}
         run: |
+          xcrun simctl install "$SIMULATOR_UDID" "$APP_PATH"
           mkdir -p "$RUNNER_TEMP/argent-out"
-          cp "${ARGENT_SERVER_LOG:-/nonexistent}" "$RUNNER_TEMP/argent-out/" 2>/dev/null || true
-          scripts/e2e/argent-failure-summary.sh ios "$RUNNER_TEMP/argent-out"
-      - name: Upload Argent failure artifact
-        if: ${{ failure() }}
+          FAILED=0
+          for i in 1 2 3 4 5; do
+            echo "::group::Iteration $i"
+            if ! argent e2e run ./FabricExample/.argent/e2e --device "$SIMULATOR_UDID" \
+              --update-baselines 2>&1 | tee -a "$RUNNER_TEMP/argent-out/argent-flows.log"; then
+              FAILED=$((FAILED + 1))
+            fi
+            echo "::endgroup::"
+          done
+          echo "FAILED_ITERATIONS=$FAILED" >> "$GITHUB_ENV"
+          echo "Failed iterations: $FAILED of 5"
+          [ "$FAILED" -eq 0 ]
+      - name: Count simulator stalls
+        if: ${{ always() }}
+        run: |
+          LOG="${ARGENT_SERVER_LOG:-/nonexistent}"
+          cp "$LOG" "$RUNNER_TEMP/argent-out/" 2>/dev/null || true
+          count() { local n; n=$(grep -c "$1" "${2:-$LOG}" 2>/dev/null); echo "${n:-0}"; }
+          {
+            echo "## Xcode ${{ matrix.xcode }}, ${{ matrix.runtime }}"
+            echo
+            echo "| Signal | Count |"
+            echo "|---|---|"
+            echo "| Failed iterations (of 5) | ${FAILED_ITERATIONS:-?} |"
+            echo "| \`simctl list\` did not answer within 10s | $(count 'did not answer within') |"
+            echo "| App stopped answering | $(count 'stopped answering' "$RUNNER_TEMP/argent-out/argent-flows.log") |"
+            echo "| Service entered ERROR | $(count '→ ERROR') |"
+            echo
+            echo "restart-app durations (ms): $(grep -oE 'toolCompleted restart-app \([^,]+, [0-9.]+ms' "$LOG" 2>/dev/null | grep -oE '[0-9.]+ms' | tr '\n' ' ')"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload Argent logs
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: argent-ios-failure
+          name: argent-ios-xcode-${{ matrix.xcode }}
           path: ${{ runner.temp }}/argent-out
           if-no-files-found: ignore
       # The tool-server continues to run after its step. Stop it, or the job
