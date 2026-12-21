@@ -21,6 +21,7 @@ function StackScreen({
   preventNativeDismiss,
   animation,
   backGestureAnimation,
+  backGestureEasing,
   replaceAnimation,
 }: StackScreenProps) {
   const {
@@ -55,6 +56,7 @@ function StackScreen({
       preventNativeDismiss={preventNativeDismiss}
       animation={nativeAnimation}
       backGestureAnimation={nativeBackGestureAnimation}
+      backGestureEasing={backGestureEasing}
       replaceAnimation={replaceAnimation}>
       {children}
     </StackScreenAndroidNativeComponent>

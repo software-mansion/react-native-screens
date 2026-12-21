@@ -108,9 +108,10 @@ export interface StackScreenAnimationTimingOptions {
    * Curve of every animated property of what the option is written on.
    *
    * @remarks
-   * A back gesture (the predictive back gesture on Android, the back swipe on
-   * iOS) always scrubs linearly with the finger, and this curve does not apply
-   * after the release either.
+   * It does not apply to a back gesture (the predictive back gesture on
+   * Android, the back swipe on iOS), neither under the finger nor after the
+   * release; see
+   * {@link StackScreenPropsBase.backGestureEasing | backGestureEasing}.
    *
    * @defaultValue The preset's own curves.
    * @platform android, ios
@@ -395,9 +396,10 @@ export interface StackScreenAnimationTrackTiming {
    * Curve of the track.
    *
    * @remarks
-   * A back gesture (the predictive back gesture on Android, the back swipe on
-   * iOS) always scrubs linearly with the finger, and this curve does not apply
-   * after the release either.
+   * It does not apply to a back gesture (the predictive back gesture on
+   * Android, the back swipe on iOS), neither under the finger nor after the
+   * release; see
+   * {@link StackScreenPropsBase.backGestureEasing | backGestureEasing}.
    *
    * @defaultValue `'linear'`
    * @platform android, ios
@@ -779,7 +781,8 @@ export interface StackScreenBackGestureAnimationCustom {
  * - a {@link StackScreenAnimationPresetConfig} — a preset with options.
  * - a {@link StackScreenBackGestureAnimationCustom} — a custom pop transition.
  *
- * Curves are not applied: the gesture drives the transition linearly.
+ * The curves in the value are not applied, see
+ * {@link StackScreenPropsBase.backGestureEasing | backGestureEasing}.
  */
 export type StackScreenBackGestureAnimation =
   | StackScreenAnimationPresetName

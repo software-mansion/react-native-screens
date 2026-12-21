@@ -9,6 +9,7 @@ import androidx.transition.Transition
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.binding.ChosenPopBinding
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.binding.TrackBinding
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.binding.bindTrack
+import com.swmansion.rnscreens.core.containers.stack.animation.model.Easing
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.MotionTimeline
 
 /**
@@ -44,7 +45,12 @@ internal fun createUnchosenPopAnimator(
             backGesturePop.choice,
             animationPop = bindTracks(animationPop, view, container, metrics),
             backGesturePop = bindTracks(backGesturePop.timeline, view, container, metrics),
+            durationMs = durationMs,
             animationPopTimeScale = animationPop.durationMs.toFloat() / durationMs,
+            backGestureInterpolator =
+                backGesturePop.easing
+                    .takeUnless { it == Easing.LINEAR }
+                    ?.let { Interpolators.of(it, view.context) },
         )
     return createAnimator(durationMs, arrayOf(binding), rootTransition, backGesturePop.choice)
 }
@@ -69,8 +75,8 @@ private fun createAnimator(
         interpolator = LinearInterpolator()
         addUpdateListener { animator ->
             val timeMs = animator.animatedFraction * durationMs
-            // A seek-driven animator (predictive back) is never started: its tracks follow the gesture linearly,
-            // but a pop committed before any gesture progress keeps the preset's curves, as androidx transitions do.
+            // A seek-driven animator (predictive back) is never started: its tracks run linearly, but a pop
+            // committed before any gesture progress keeps the preset's curves, as androidx transitions do.
             val eased = animator.isStarted || popAnimationChoice?.isBackGestureAnimation == false
             for (i in bindings.indices) {
                 bindings[i].apply(timeMs, eased)

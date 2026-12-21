@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.core.containers.stack.animation.engine.binding
 
+import android.view.animation.Interpolator
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.PopAnimationChoice
 
 /**
@@ -10,10 +11,11 @@ internal class ChosenPopBinding(
     private val choice: PopAnimationChoice,
     private val animationPop: Array<TrackBinding>,
     private val backGesturePop: Array<TrackBinding>,
+    private val durationMs: Long,
     private val animationPopTimeScale: Float,
+    private val backGestureInterpolator: Interpolator?,
 ) : TrackBinding {
     private var chosen: Array<TrackBinding> = emptyArray()
-    private var timeScale = 1f
     private var isShowing = false
     private var timeMs = 0f
     private var eased = false
@@ -41,7 +43,8 @@ internal class ChosenPopBinding(
     ) {
         this.timeMs = timeMs
         this.eased = eased
-        chosen.forEach { it.apply(timeMs * timeScale, eased) }
+        val chosenTimeMs = chosenTimeMs(timeMs)
+        chosen.forEach { it.apply(chosenTimeMs, eased) }
     }
 
     override fun onStart() {
@@ -64,6 +67,12 @@ internal class ChosenPopBinding(
 
     private fun select(isBackGestureAnimation: Boolean) {
         chosen = if (isBackGestureAnimation) backGesturePop else animationPop
-        timeScale = if (isBackGestureAnimation) 1f else animationPopTimeScale
     }
+
+    private fun chosenTimeMs(timeMs: Float): Float =
+        when {
+            chosen !== backGesturePop -> timeMs * animationPopTimeScale
+            backGestureInterpolator == null -> timeMs
+            else -> backGestureInterpolator.getInterpolation(timeMs / durationMs) * durationMs
+        }
 }

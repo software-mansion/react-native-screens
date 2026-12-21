@@ -3,6 +3,7 @@ package com.swmansion.rnscreens.core.containers.stack.animation
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.BackGesturePop
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.MotionVisibility
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.StackFragmentTransitionSlot
+import com.swmansion.rnscreens.core.containers.stack.animation.model.Easing
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackTransitionKind
 import com.swmansion.rnscreens.core.containers.stack.animation.presets.transitionTimelineOf
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.TransitionTimeline
@@ -34,10 +35,7 @@ internal fun resolveFragmentTransition(
         slot.isAppearing,
         timeline.exitZOrder,
         popAnimationChoice = context.popAnimationChoice,
-        backGesturePop =
-            backGestureTimelineOf(context)?.let {
-                BackGesturePop(it.motionOf(slot), checkNotNull(context.popAnimationChoice))
-            },
+        backGesturePop = backGesturePopOf(context, slot),
     )
 }
 
@@ -45,11 +43,19 @@ private fun TransitionTimeline.motionOf(slot: StackFragmentTransitionSlot) = if 
 
 // AndroidX does not document this order: FragmentManager commits every pop it starts before it asks for the
 // transitions, except one prepared for the system back.
-private fun backGestureTimelineOf(context: StackOperationContext): TransitionTimeline? {
+private fun backGesturePopOf(
+    context: StackOperationContext,
+    slot: StackFragmentTransitionSlot,
+): BackGesturePop? {
     val choice = context.popAnimationChoice ?: return null
     if (choice.isBackGestureAnimation != null) return null
-    val config = context.outgoing.item.backGestureAnimation ?: return null
-    return transitionTimelineOf(config, StackTransitionKind.POP)
+    val item = context.outgoing.item
+    val easing = item.backGestureEasing ?: Easing.LINEAR
+    // With neither a `backGestureAnimation` nor a curve, the gesture plays the pop of `animation` as it is and needs
+    // no tracks of its own.
+    if (item.backGestureAnimation == null && easing == Easing.LINEAR) return null
+    val timeline = transitionTimelineOf(item.backGestureAnimation ?: item.animation, StackTransitionKind.POP)
+    return BackGesturePop(timeline.motionOf(slot), easing, choice)
 }
 
 private fun timelineOf(context: StackOperationContext): TransitionTimeline =
