@@ -223,9 +223,10 @@ jobs:
       - name: Install Argent and start the tool-server
         uses: ./.github/actions/argent-server
       # Installs the app, runs the tests and takes screen-at-failure.png.
-      # A step timeout fails the step and lets the failure steps below run. A job
-      # timeout cancels the job and skips them. The limit must stay above the run
-      # time of all Argent tests: raise it when you add tests.
+      # A step timeout fails the step, so the failure steps below run. A job
+      # timeout cancels the job and skips them. Keep this limit longer than all
+      # Argent tests take. Keep this limit plus the earlier steps shorter than
+      # the job timeout.
       - name: Run Argent tests
         timeout-minutes: 15
         run: scripts/e2e/run-argent-flows-ios.sh "$SIMULATOR_UDID" "$APP_PATH"

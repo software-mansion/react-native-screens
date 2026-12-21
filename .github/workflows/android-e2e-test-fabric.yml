@@ -51,21 +51,21 @@ concurrency:
   group: android-e2e-fabric-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || '' }}
   cancel-in-progress: true
 env:
-  # Build ID of Android emulator 37.3.10. CI has run this build since the
-  # committed Android baselines landed (2026-11-23). The emulator log prints it
-  # as "Android emulator version 37.3.10.0 (build_id 16970787)". The pin is a
-  # precaution: without it, CI uses the latest emulator, and a new version can
-  # change the screenshots. The Detox and Argent jobs share the value, so they
-  # share the AVD cache.
+  # Build ID of Android emulator 37.3.10, the build that CI used when this pin
+  # was added. The emulator log prints it as "Android emulator version
+  # 37.3.10.0 (build_id 16970787)". The pin is a precaution: without it, CI
+  # uses the latest emulator, and a new version can change the Argent
+  # screenshots. The Detox and Argent jobs share the value, so they share the
+  # AVD cache.
   # To update the emulator:
   # 1. Find the build ID of the new stable emulator (channel-0) in
   #    https://dl.google.com/android/repository/repository2-3.xml.
   # 2. In a PR that changes only this value, run the Android Argent job. The
   #    AVD cache key contains the build, so CI makes a new AVD snapshot.
-  # 3. If a snapshot is different, examine the diff in the
+  # 3. If an Argent screenshot comparison fails, examine the diff in the
   #    argent-android-failure artifact. If only the emulator causes the
   #    difference, commit the current PNGs to react-native-screens-testing and
-  #    update the submodule pin in the same PR.
+  #    update the submodule commit in the same PR.
   EMULATOR_BUILD: 16970787
 jobs:
   changes:
@@ -287,9 +287,10 @@ jobs:
       # $XDG_RUNTIME_DIR. `-gpu swiftshader`, not swiftshader_indirect: with the
       # latter Argent's gRPC screenshot comes back as a square 2400x2400 frame
       # and every snapshot step errors.
-      # A step timeout fails the step and lets the failure steps below run. A job
-      # timeout cancels the job and skips them. The limit must stay above the run
-      # time of all Argent tests: raise it when you add tests.
+      # A step timeout fails the step, so the failure steps below run. A job
+      # timeout cancels the job and skips them. Keep this limit longer than all
+      # Argent tests take. Keep this limit plus the earlier steps shorter than
+      # the job timeout.
       - name: Run Argent tests
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2

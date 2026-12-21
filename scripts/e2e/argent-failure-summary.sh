@@ -27,7 +27,7 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
   echo
   echo "Download the **argent-$PLATFORM-failure** artifact:"
   echo
-  if [ -f "$OUT/screen-at-failure.png" ]; then
+  if [ -s "$OUT/screen-at-failure.png" ]; then
     echo "- \`screen-at-failure.png\` — the device screen right after the failure"
   else
     echo "- no \`screen-at-failure.png\` — no screenshot was taken, for example because the step timed out"
