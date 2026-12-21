@@ -28,6 +28,8 @@ process_tree() {
 }
 
 PIDS=$(process_tree "$PID" | tr '\n' ' ')
+# Remove the last space, so the ps list below does not end with a comma.
+PIDS="${PIDS% }"
 echo "Stopping the Argent tool-server and its child processes: $PIDS"
 ps -o pid=,command= -p "${PIDS// /,}" 2>/dev/null | cut -c1-200 || true
 

@@ -87,6 +87,7 @@ jobs:
               - 'FabricExample/.argent/**'
               - 'react-native-screens-testing'
               - 'scripts/e2e/*argent*'
+              - 'scripts/e2e/run-with-timeout.sh'
 
   build:
     runs-on: xcode-27-xlarge
@@ -189,7 +190,9 @@ jobs:
     # Standard runner: the job compiles nothing, it only drives one simulator
     # with the app the build job made.
     runs-on: xcode-27
-    timeout-minutes: 30
+    # The setup limits in .github/actions/argent-server (19 min at most) plus
+    # the test step limit (15 min) must fit, with time for the other steps.
+    timeout-minutes: 40
     env:
       # Same Xcode as the build, so the simulator runtime matches the SDK.
       DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer

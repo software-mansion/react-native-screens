@@ -28,6 +28,8 @@ set +m
     kill -0 "$PID" 2>/dev/null || exit 0
     sleep 1
   done
+  # The command can end during the last sleep. Then it did not time out.
+  kill -0 "$PID" 2>/dev/null || exit 0
   echo timeout > "$MARKER"
   kill -TERM -- "-$PID" 2>/dev/null
   for _ in $(seq 1 10); do

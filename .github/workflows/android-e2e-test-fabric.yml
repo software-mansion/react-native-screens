@@ -107,6 +107,7 @@ jobs:
               - 'FabricExample/.argent/**'
               - 'react-native-screens-testing'
               - 'scripts/e2e/*argent*'
+              - 'scripts/e2e/run-with-timeout.sh'
 
   build:
     runs-on: ubuntu-latest
@@ -230,7 +231,10 @@ jobs:
     # CI has run on ubuntu-26.04 since the committed Android baselines landed.
     # A precaution: a change of ubuntu-latest must not change the emulator host.
     runs-on: ubuntu-26.04
-    timeout-minutes: 40
+    # The setup limits in .github/actions/argent-server (19 min at most) plus
+    # the test step limit (15 min) must fit, with time for the other steps
+    # (the AVD setup has no limit).
+    timeout-minutes: 45
     env:
       API_LEVEL: 34
       AVD_PROFILE: pixel_7

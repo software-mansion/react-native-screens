@@ -38,6 +38,8 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
   else
     echo "- no snapshot diffs — no snapshot was compared and mismatched (a step failed before or instead)"
   fi
-  echo "- \`argent-flows.log\` — full flow output"
+  if [ -f "$LOG" ]; then
+    echo "- \`argent-flows.log\` — full flow output"
+  fi
   echo "- \`argent-server.log\` — Argent tool-server log (for device/connection problems)"
 } >> "$SUMMARY"
