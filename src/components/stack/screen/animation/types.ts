@@ -335,6 +335,25 @@ export interface StackScreenAnimationAndroidActivityPresetConfig
 }
 
 /**
+ * Object form of the `'androidFullScreenSurface'` preset.
+ */
+export interface StackScreenAnimationAndroidFullScreenSurfacePresetConfig
+  extends StackScreenAnimationTimingOptions {
+  /**
+   * Discriminator of the object.
+   *
+   * @platform android
+   */
+  type: 'preset';
+  /**
+   * Name of the preset.
+   *
+   * @platform android
+   */
+  name: 'androidFullScreenSurface';
+}
+
+/**
  * Preset names allowed as one screen's motion, the
  * {@link StackScreenAnimationCustomTransition.enter | enter} or
  * {@link StackScreenAnimationCustomTransition.exit | exit} value of a
@@ -669,7 +688,8 @@ export type StackScreenAnimationTransition =
  * Animation whose push and pop transitions are named separately.
  *
  * @remarks
- * Every preset but `'default'` and `'androidActivity'` is
+ * Every preset but `'default'`, `'androidActivity'` and
+ * `'androidFullScreenSurface'` is
  * `{ push: name, pop: <the name whose vector points the other way> }`, so
  * `{ type: 'custom', push: 'slideFromRight', pop: 'slideFromLeft' }` is
  * `'slideFromRight'` spelled out.
@@ -711,10 +731,18 @@ export interface StackScreenAnimationCustom {
  *   layout direction, and the pushed or popped screen fades. Below Android 13,
  *   the zoom of Android 10: both screens zoom, the pushed or popped one fades
  *   and the covered one darkens.
+ * - `'androidFullScreenSurface'` — the transition from Android's design guide
+ *   for a back gesture between full-screen surfaces, Android only. On a pop the
+ *   screen shrinks slightly and fades out, then the previous screen fades in,
+ *   slightly enlarged, and shrinks to its size. A push, which the guide does not
+ *   cover, mirrors it. A back gesture that plays it follows the curve
+ *   `[0.1, 0.1, 0, 1]` unless
+ *   {@link StackScreenPropsBase.backGestureEasing | backGestureEasing} is set, so
+ *   the screens change early in the gesture.
  *
- * The pop transition of every preset but `'default'` and `'androidActivity'` is
- * the push transition of the preset whose vector points the other way, so
- * `'slideFromRight'` pops to the right.
+ * The pop transition of every preset but `'default'`, `'androidActivity'` and
+ * `'androidFullScreenSurface'` is the push transition of the preset whose vector
+ * points the other way, so `'slideFromRight'` pops to the right.
  *
  * In a right-to-left container a `'default'` or `'androidActivity'` that slides
  * moves the opposite way to `'iosFromRight'`.
@@ -722,7 +750,8 @@ export interface StackScreenAnimationCustom {
 export type StackScreenAnimationPresetName =
   | StackScreenAnimationTransitionPresetName
   | 'default'
-  | 'androidActivity';
+  | 'androidActivity'
+  | 'androidFullScreenSurface';
 
 /**
  * Object form of a {@link StackScreenAnimationPresetName} preset, with its
@@ -731,7 +760,8 @@ export type StackScreenAnimationPresetName =
 export type StackScreenAnimationPresetConfig =
   | StackScreenAnimationTransitionPresetConfig
   | StackScreenAnimationDefaultPresetConfig
-  | StackScreenAnimationAndroidActivityPresetConfig;
+  | StackScreenAnimationAndroidActivityPresetConfig
+  | StackScreenAnimationAndroidFullScreenSurfacePresetConfig;
 
 /**
  * Value of the {@link StackScreenPropsBase.animation | animation} prop of

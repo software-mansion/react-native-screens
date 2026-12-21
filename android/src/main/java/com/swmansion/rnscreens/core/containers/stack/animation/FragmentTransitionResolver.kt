@@ -5,6 +5,7 @@ import com.swmansion.rnscreens.core.containers.stack.animation.engine.MotionVisi
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.StackFragmentTransitionSlot
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Easing
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackTransitionKind
+import com.swmansion.rnscreens.core.containers.stack.animation.presets.defaultBackGestureEasingOf
 import com.swmansion.rnscreens.core.containers.stack.animation.presets.transitionTimelineOf
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.TransitionTimeline
 import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenFragment
@@ -50,11 +51,12 @@ private fun backGesturePopOf(
     val choice = context.popAnimationChoice ?: return null
     if (choice.isBackGestureAnimation != null) return null
     val item = context.outgoing.item
-    val easing = item.backGestureEasing ?: Easing.LINEAR
+    val config = item.backGestureAnimation ?: item.animation
+    val easing = item.backGestureEasing ?: defaultBackGestureEasingOf(config)
     // With neither a `backGestureAnimation` nor a curve, the gesture plays the pop of `animation` as it is and needs
     // no tracks of its own.
     if (item.backGestureAnimation == null && easing == Easing.LINEAR) return null
-    val timeline = transitionTimelineOf(item.backGestureAnimation ?: item.animation, StackTransitionKind.POP)
+    val timeline = transitionTimelineOf(config, StackTransitionKind.POP)
     return BackGesturePop(timeline.motionOf(slot), easing, choice)
 }
 

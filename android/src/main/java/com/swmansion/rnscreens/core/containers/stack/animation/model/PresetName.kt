@@ -32,15 +32,13 @@ internal enum class PresetName(
     IOS_FROM_TRAILING("iosFromTrailing"),
     IOS_FROM_LEADING("iosFromLeading"),
     ANDROID_ACTIVITY("androidActivity"),
+    ANDROID_FULL_SCREEN_SURFACE("androidFullScreenSurface"),
     ;
 
-    /**
-     * `default` and `androidActivity` are not built from screen motions; `iosFrom*` has no single-screen motion.
-     */
     internal val levels: Set<PresetLevel>
         get() =
             when (this) {
-                DEFAULT, ANDROID_ACTIVITY -> setOf(PresetLevel.ANIMATION)
+                DEFAULT, ANDROID_ACTIVITY, ANDROID_FULL_SCREEN_SURFACE -> setOf(PresetLevel.ANIMATION)
                 IOS_FROM_RIGHT, IOS_FROM_LEFT, IOS_FROM_TRAILING, IOS_FROM_LEADING ->
                     setOf(PresetLevel.ANIMATION, PresetLevel.TRANSITION)
 
@@ -61,7 +59,14 @@ internal enum class PresetName(
         when (this) {
             DEFAULT, NONE -> emptySet()
 
-            FADE, IOS_FROM_RIGHT, IOS_FROM_LEFT, IOS_FROM_TRAILING, IOS_FROM_LEADING, ANDROID_ACTIVITY -> TIMING_OPTIONS
+            FADE,
+            IOS_FROM_RIGHT,
+            IOS_FROM_LEFT,
+            IOS_FROM_TRAILING,
+            IOS_FROM_LEADING,
+            ANDROID_ACTIVITY,
+            ANDROID_FULL_SCREEN_SURFACE,
+            -> TIMING_OPTIONS
 
             // A shortened slide is the parallax recede of one screen (the background of `iosFrom*`);
             // a whole transition keeps the full width.
@@ -89,7 +94,7 @@ internal enum class PresetName(
                 IOS_FROM_LEFT -> IOS_FROM_RIGHT
                 IOS_FROM_TRAILING -> IOS_FROM_LEADING
                 IOS_FROM_LEADING -> IOS_FROM_TRAILING
-                DEFAULT, NONE, FADE, ANDROID_ACTIVITY -> this
+                DEFAULT, NONE, FADE, ANDROID_ACTIVITY, ANDROID_FULL_SCREEN_SURFACE -> this
             }
 
     /**

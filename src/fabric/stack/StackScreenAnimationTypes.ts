@@ -96,6 +96,12 @@ interface StackScreenAnimationAndroidActivityPresetConfig
   name: 'androidActivity';
 }
 
+interface StackScreenAnimationAndroidFullScreenSurfacePresetConfig
+  extends StackScreenAnimationTimingOptions {
+  type: 'preset';
+  name: 'androidFullScreenSurface';
+}
+
 type StackScreenAnimationMotionPresetName =
   | 'none'
   | 'fade'
@@ -178,12 +184,14 @@ interface StackScreenAnimationCustom {
 type StackScreenAnimationPresetName =
   | StackScreenAnimationTransitionPresetName
   | 'default'
-  | 'androidActivity';
+  | 'androidActivity'
+  | 'androidFullScreenSurface';
 
 type StackScreenAnimationPresetConfig =
   | StackScreenAnimationTransitionPresetConfig
   | StackScreenAnimationDefaultPresetConfig
-  | StackScreenAnimationAndroidActivityPresetConfig;
+  | StackScreenAnimationAndroidActivityPresetConfig
+  | StackScreenAnimationAndroidFullScreenSurfacePresetConfig;
 
 export type StackScreenAnimation =
   | StackScreenAnimationPresetName
