@@ -18,10 +18,21 @@ if ! xcrun simctl list runtimes -j | jq -e --arg r "$RUNTIME" \
   exit 1
 fi
 
+# EXPERIMENT: lower the load on the runner before the boot.
+# Shut down the simulators that the runner image may have booted.
+echo "Booted simulators before the boot:"
+xcrun simctl list devices booted
+xcrun simctl shutdown all || true
+# Stop Spotlight indexing. It uses CPU and disk, and the tests do not need it.
+sudo mdutil -a -i off || true
+
 UDID=$(xcrun simctl create "Argent iPhone 17" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$RUNTIME")
 echo "Booting $UDID ($RUNTIME)"
 xcrun simctl boot "$UDID"
-xcrun simctl bootstatus "$UDID"
+# -b boots the device if it is not booted, and waits until the boot is complete.
+START=$(date +%s)
+xcrun simctl bootstatus "$UDID" -b
+echo "Boot completed in $(( $(date +%s) - START ))s"
 
 if [ -n "${GITHUB_ENV:-}" ]; then
   echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"

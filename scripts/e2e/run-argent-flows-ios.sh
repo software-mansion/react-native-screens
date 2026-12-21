@@ -18,6 +18,16 @@ APP_PATH="$2"
 
 xcrun simctl install "$UDID" "$APP_PATH"
 
+# EXPERIMENT: start the app once before the tests, so the first test does not
+# pay for the first launch of the app on a new simulator.
+BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")
+echo "Warming up $BUNDLE_ID"
+START=$(date +%s)
+xcrun simctl launch "$UDID" "$BUNDLE_ID"
+sleep 20
+xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+echo "Warm-up took $(( $(date +%s) - START ))s"
+
 # Everything a failure needs lands in $OUT (uploaded by the workflow):
 # argent-flows.log, snapshots/ (baseline/current/diff of each mismatching
 # snapshot) and screen-at-failure.png.
