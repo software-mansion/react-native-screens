@@ -180,7 +180,7 @@ covered by Stack Back Gesture Animation System Button (Android).
 
    - [ ] "Pink" slides out to the right at an even speed, for 2 seconds.
 
-## Steps - Android
+---
 
 ### Easing of the preset
 
@@ -192,6 +192,7 @@ covered by Stack Back Gesture Animation System Button (Android).
 2. Swipe in from the left screen edge a quarter of the way and hold.
 
    - [ ] "Mint" is gone and "Home" is partly visible.
+   - [ ] iOS: the header still shows the title "Mint".
 
 3. Move the finger back to the left screen edge and release.
 

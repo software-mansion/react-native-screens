@@ -35,6 +35,11 @@ NS_ASSUME_NONNULL_BEGIN
                                           durationMs:(NSInteger)durationMs
                                               easing:(RNSStackAnimationEasing *)easing;
 
++ (RNSStackAnimationPropertyTrack *)scaleTrackFrom:(CGFloat)from
+                                                to:(CGFloat)to
+                                        durationMs:(NSInteger)durationMs
+                                            easing:(RNSStackAnimationEasing *)easing;
+
 + (RNSStackAnimationDimTrack *)dimTrackFrom:(CGFloat)from
                                          to:(CGFloat)to
                                  durationMs:(NSInteger)durationMs

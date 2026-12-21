@@ -63,6 +63,18 @@
                                                                      easing:easing]];
 }
 
++ (RNSStackAnimationPropertyTrack *)scaleTrackFrom:(CGFloat)from
+                                                to:(CGFloat)to
+                                        durationMs:(NSInteger)durationMs
+                                            easing:(RNSStackAnimationEasing *)easing
+{
+  return [[RNSStackAnimationPropertyTrack alloc]
+      initWithViewProperty:RNSStackAnimationViewPropertyScale
+                      from:from
+                        to:to
+                    timing:[[RNSStackAnimationTiming alloc] initWithStartMs:0 durationMs:durationMs easing:easing]];
+}
+
 + (RNSStackAnimationDimTrack *)dimTrackFrom:(CGFloat)from
                                          to:(CGFloat)to
                                  durationMs:(NSInteger)durationMs

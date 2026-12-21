@@ -342,13 +342,13 @@ export interface StackScreenAnimationAndroidFullScreenSurfacePresetConfig
   /**
    * Discriminator of the object.
    *
-   * @platform android
+   * @platform android, ios
    */
   type: 'preset';
   /**
    * Name of the preset.
    *
-   * @platform android
+   * @platform android, ios
    */
   name: 'androidFullScreenSurface';
 }
@@ -732,11 +732,10 @@ export interface StackScreenAnimationCustom {
  *   the zoom of Android 10: both screens zoom, the pushed or popped one fades
  *   and the covered one darkens.
  * - `'androidFullScreenSurface'` — the transition from Android's design guide
- *   for a back gesture between full-screen surfaces, Android only. On a pop the
- *   screen shrinks slightly and fades out, then the previous screen fades in,
- *   slightly enlarged, and shrinks to its size. A push, which the guide does not
- *   cover, mirrors it. A back gesture that plays it follows the curve
- *   `[0.1, 0.1, 0, 1]` unless
+ *   for a back gesture between full-screen surfaces. On a pop the screen shrinks
+ *   slightly and fades out, then the previous screen fades in, slightly enlarged,
+ *   and shrinks to its size. A push, which the guide does not cover, mirrors it.
+ *   A back gesture that plays it follows the curve `[0.1, 0.1, 0, 1]` unless
  *   {@link StackScreenPropsBase.backGestureEasing | backGestureEasing} is set, so
  *   the screens change early in the gesture.
  *

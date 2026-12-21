@@ -1,9 +1,11 @@
 #import "RNSStackAnimationPresets.h"
 #import "RNSStackAnimationAndroidActivityPreset.h"
+#import "RNSStackAnimationAndroidFullScreenSurfacePreset.h"
 #import "RNSStackAnimationCustomConfig.h"
 #import "RNSStackAnimationCustomMotion.h"
 #import "RNSStackAnimationCustomMotionConfig.h"
 #import "RNSStackAnimationCustomTransitionConfig.h"
+#import "RNSStackAnimationEasing.h"
 #import "RNSStackAnimationFadePresets.h"
 #import "RNSStackAnimationIosPresets.h"
 #import "RNSStackAnimationPresetConfig.h"
@@ -35,8 +37,8 @@
     default:
       break;
   }
-  // Except for `androidActivity`, a preset's pop transition is the push transition of the name whose vector points the
-  // other way.
+  // Except for the `android*` names, a preset's pop transition is the push transition of the name whose vector points
+  // the other way.
   RNSStackAnimationPresetOptions *options = preset.options;
   RNSStackAnimationTransitionTimeline *push = [self transitionForName:preset.name
                                                              distance:options.distance
@@ -52,6 +54,16 @@
     animation = [animation withEasing:options.easing];
   }
   return [animation transitionForKind:kind];
+}
+
++ (RNSStackAnimationEasing *)defaultBackGestureEasingForConfig:(id<RNSStackAnimationConfig>)config
+{
+  if ([config isKindOfClass:RNSStackAnimationPresetConfig.class] &&
+      static_cast<RNSStackAnimationPresetConfig *>(config).name ==
+          RNSStackAnimationPresetNameAndroidFullScreenSurface) {
+    return RNSStackAnimationAndroidFullScreenSurfacePreset.backGestureEasing;
+  }
+  return [RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear];
 }
 
 // At a push or pop position the name plays as written, not its opposite.
@@ -208,6 +220,8 @@
       return [RNSStackAnimationIosPresets transitionFromEdge:RNSStackAnimationEdgeLeading kind:kind];
     case RNSStackAnimationPresetNameAndroidActivity:
       return [RNSStackAnimationAndroidActivityPreset transitionForKind:kind];
+    case RNSStackAnimationPresetNameAndroidFullScreenSurface:
+      return [RNSStackAnimationAndroidFullScreenSurfacePreset transitionForKind:kind];
     default:
       break;
   }

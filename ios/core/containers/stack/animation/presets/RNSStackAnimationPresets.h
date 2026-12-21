@@ -6,6 +6,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class RNSStackAnimationEasing;
 @class RNSStackAnimationTransitionTimeline;
 
 @interface RNSStackAnimationPresets : NSObject
@@ -15,6 +16,8 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (nullable RNSStackAnimationTransitionTimeline *)transitionTimelineForConfig:(id<RNSStackAnimationConfig>)config
                                                                          kind:(RNSStackAnimationTransitionKind)kind;
+
++ (RNSStackAnimationEasing *)defaultBackGestureEasingForConfig:(id<RNSStackAnimationConfig>)config;
 
 @end
 
