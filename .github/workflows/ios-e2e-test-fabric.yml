@@ -243,3 +243,9 @@ jobs:
           name: argent-ios-failure
           path: ${{ runner.temp }}/argent-out
           if-no-files-found: ignore
+      # The tool-server continues to run after its step. Stop it, or the job
+      # can stay in "Complete job" until the job time limit.
+      - name: Stop Argent tool-server
+        if: ${{ always() }}
+        timeout-minutes: 1
+        run: scripts/e2e/stop-argent-server.sh

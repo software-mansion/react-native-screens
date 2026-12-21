@@ -32,6 +32,12 @@ fi
 nohup argent server start --no-auth --port "$PORT" > "$LOG" 2>&1 &
 SERVER_PID=$!
 
+# scripts/e2e/stop-argent-server.sh uses the PID to stop the server at the end
+# of the job.
+if [ -n "${GITHUB_ENV:-}" ]; then
+  echo "ARGENT_SERVER_PID=$SERVER_PID" >> "$GITHUB_ENV"
+fi
+
 echo "Waiting for Argent tool-server on :$PORT..."
 # 3 min budget. Poll liveness too, so a server that dies on startup fails right
 # away with its log instead of at the end of the budget.
