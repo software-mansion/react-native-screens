@@ -51,7 +51,7 @@ internal class StackScreenWrapper(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         viewTreeObserver.addOnPreDrawListener(this)
-        contentScrollViewInsetsController.readContentScrollView()
+        contentScrollViewInsetsController.onContentScrollViewChanged()
 
         val provider = findAncestorSafeAreaProvider()
         provider?.addOnInterfaceInsetsChangeListener(this)

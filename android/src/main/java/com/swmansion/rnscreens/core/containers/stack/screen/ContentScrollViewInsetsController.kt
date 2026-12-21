@@ -25,17 +25,15 @@ internal class ContentScrollViewInsetsController(
     private var lastGeometry: ContentScrollViewGeometry? = null
     private var lastInsets = EdgeInsets.ZERO
 
-    // null when the screen has no content scroll view. Read when the screen is attached and when
-    // a ScrollViewMarker registers its scroll view. Thus a scroll view that is mounted later
-    // needs a ScrollViewMarker.
+    // null when the screen has no content scroll view.
     private var contentScrollView: WeakReference<ViewGroup>? = null
 
-    internal fun readContentScrollView() {
-        contentScrollView = item.findContentScrollView()?.let { WeakReference(it) }
-    }
+    // Set when the screen is attached and when a ScrollViewMarker registers or unregisters its
+    // scroll view. Thus a scroll view that is mounted later needs a ScrollViewMarker.
+    private var shouldSearchForContentScrollView = false
 
     override fun onContentScrollViewChanged() {
-        readContentScrollView()
+        shouldSearchForContentScrollView = true
     }
 
     internal fun applyInsets(wrapper: StackScreenWrapper) {
@@ -80,10 +78,12 @@ internal class ContentScrollViewInsetsController(
     }
 
     private fun findAttachedContentScrollView(): ViewGroup? {
-        val reference = contentScrollView ?: return null
-        reference.get()?.takeIf { it.isAttachedToWindow }?.let { return it }
+        if (!shouldSearchForContentScrollView) {
+            val reference = contentScrollView ?: return null
+            reference.get()?.takeIf { it.isAttachedToWindow }?.let { return it }
+        }
 
-        // The scroll view was removed from the window, for example a new one took its place.
+        shouldSearchForContentScrollView = false
         val newScrollView = item.findContentScrollView()?.takeIf { it.isAttachedToWindow }
         contentScrollView = newScrollView?.let { WeakReference(it) }
         return newScrollView

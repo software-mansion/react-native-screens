@@ -165,6 +165,7 @@ internal class StackScreen(
     ) {
         containerItemSupport.unregisterScrollView(scrollView)
         headerConfig?.onContentScrollViewChanged()
+        contentScrollViewChangeObserver?.onContentScrollViewChanged()
     }
 
     // endregion
