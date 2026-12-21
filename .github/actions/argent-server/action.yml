@@ -37,6 +37,9 @@ runs:
     # left, so GitHub keeps its log. The job limit is 45 minutes on iOS and
     # Android. On a cache miss, CI measured 229s for npm install and 89s for
     # argent init.
+    # The cache step does not fail on its limit: actions/cache stops the
+    # download and the job continues with a cache miss. The limit applies to
+    # each download segment, and the Argent cache has one segment.
     - name: Argent cache
       id: argent-cache
       uses: actions/cache@v4

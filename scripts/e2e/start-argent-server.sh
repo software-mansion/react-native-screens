@@ -40,14 +40,16 @@ fi
 
 echo "Waiting for Argent tool-server on :$PORT..."
 # 3 min budget. Poll liveness too, so a server that dies on startup fails right
-# away with its log instead of at the end of the budget.
-for _ in $(seq 1 90); do
+# away with its log instead of at the end of the budget. The curl limit keeps a
+# server that accepts the connection but does not reply inside the budget.
+DEADLINE=$((SECONDS + 180))
+while [ "$SECONDS" -lt "$DEADLINE" ]; do
   if ! kill -0 "$SERVER_PID" 2>/dev/null; then
     echo "Argent tool-server exited during startup" >&2
     cat "$LOG" >&2
     exit 1
   fi
-  if curl -fsS "http://127.0.0.1:$PORT/tools" >/dev/null 2>&1; then
+  if curl -fsS --max-time 5 "http://127.0.0.1:$PORT/tools" >/dev/null 2>&1; then
     echo "tool-server is ready"
     exit 0
   fi
