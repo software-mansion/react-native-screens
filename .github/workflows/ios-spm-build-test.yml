@@ -62,4 +62,8 @@ jobs:
 
       - name: Build app
         working-directory: ${{ env.WORKING_DIRECTORY }}
-        run: npx react-native run-ios --no-packager --simulator="iPhone 17"
+        # build-ios compiles for a generic simulator destination and does not
+        # boot a simulator. On the xcode-27 image from December 2026, a booted
+        # iOS simulator overloads the standard runner, and the build times out:
+        # https://github.com/actions/runner-images/issues/15553
+        run: npx react-native build-ios --mode Debug
