@@ -2,17 +2,17 @@
 // re-exported from the package entry point; `SheetBase` and `SheetProps` stay
 // internal.
 export type {
-  SheetDetentChangedEvent,
+  SheetDetentChangeEvent,
   SheetDetents,
   SheetPreferredCornerRadius,
   SheetLargestUndimmedDetentIndex,
-  SheetInitialDetentIndex,
-  SheetBackgroundEffect,
-  SheetBackgroundEffectBlur,
-  SheetBackgroundEffectBlurStyle,
-  SheetBackgroundEffectColor,
+  SheetDefaultDetentIndex,
+  SheetBackgroundEffectIOS,
+  SheetBackgroundEffectBlurIOS,
+  SheetBackgroundEffectBlurStyleIOS,
+  SheetBackgroundEffectColorIOS,
   SheetNativeContainerStyleProps,
-  SheetPreferredPlacement,
+  SheetPreferredPlacementIOS,
   SheetProps,
 } from './Sheet.types';
 

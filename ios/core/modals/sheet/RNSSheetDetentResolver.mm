@@ -126,7 +126,7 @@ static BOOL RNSAreDetentsStrictlyAscending(NSArray<NSNumber *> *detents)
   NSInteger initialIndex = requestedIndex == kRNSSheetLastDetent ? (NSInteger)detents.count - 1 : requestedIndex;
 
   if (initialIndex < 0 || initialIndex >= (NSInteger)detents.count) {
-    RNSLogE(@"[RNScreens] initialDetentIndex (%ld) exceeds effective detents count (%lu). Falling back to 0.",
+    RNSLogE(@"[RNScreens] defaultDetentIndex (%ld) exceeds effective detents count (%lu). Falling back to 0.",
             (long)requestedIndex,
             (unsigned long)detents.count);
     initialIndex = 0;

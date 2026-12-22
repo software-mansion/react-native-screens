@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   FormSheet,
-  type FormSheetBackgroundEffect,
-  type SheetBackgroundEffectBlurStyle,
+  type FormSheetBackgroundEffectIOS,
+  type SheetBackgroundEffectBlurStyleIOS,
 } from 'react-native-screens';
 import { SettingsPicker } from '@apps/shared';
 import { scenarioDescription } from './scenario-description';
@@ -24,7 +24,7 @@ const CONTAINER_COLORS: ContainerColor[] = [
   'navy',
   'translucent',
 ];
-const BLUR_STYLES: SheetBackgroundEffectBlurStyle[] = [
+const BLUR_STYLES: SheetBackgroundEffectBlurStyleIOS[] = [
   'extraLight',
   'light',
   'dark',
@@ -65,10 +65,10 @@ const STRIPES = [
 type Config = {
   kind: EffectKind;
   fillColor: FillColor;
-  blurStyle: SheetBackgroundEffectBlurStyle;
+  blurStyle: SheetBackgroundEffectBlurStyleIOS;
 };
 
-function buildEffect(config: Config): FormSheetBackgroundEffect {
+function buildEffect(config: Config): FormSheetBackgroundEffectIOS {
   switch (config.kind) {
     case 'automatic':
       return 'automatic';
@@ -81,7 +81,7 @@ function buildEffect(config: Config): FormSheetBackgroundEffect {
   }
 }
 
-function describeEffect(effect: FormSheetBackgroundEffect): string {
+function describeEffect(effect: FormSheetBackgroundEffectIOS): string {
   return typeof effect === 'string' ? effect : JSON.stringify(effect);
 }
 

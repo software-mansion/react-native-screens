@@ -3,22 +3,22 @@ import { Button, StyleSheet, Text, View } from 'react-native';
 import {
   FullScreenModalOverContent,
   FullScreenModalReplacingContent,
-  type FullScreenModalOverContentAnimation,
-  type FullScreenModalReplacingContentAnimation,
+  type FullScreenModalOverContentAnimationIOS,
+  type FullScreenModalReplacingContentAnimationIOS,
 } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { SettingsPicker } from '@apps/shared/SettingsPicker';
 import { Colors } from '@apps/shared/styling';
 
-const REPLACING_ANIMATIONS: FullScreenModalReplacingContentAnimation[] = [
+const REPLACING_ANIMATIONS: FullScreenModalReplacingContentAnimationIOS[] = [
   'default',
   'none',
   'coverVertical',
   'crossDissolve',
   'flipHorizontal',
 ];
-const OVER_ANIMATIONS: FullScreenModalOverContentAnimation[] = [
+const OVER_ANIMATIONS: FullScreenModalOverContentAnimationIOS[] = [
   'default',
   'none',
   'coverVertical',
@@ -29,9 +29,9 @@ function TestFullScreenModalReplacingContentAnimation() {
   const [isReplacingOpen, setIsReplacingOpen] = useState(false);
   const [isOverOpen, setIsOverOpen] = useState(false);
   const [replacingAnimation, setReplacingAnimation] =
-    useState<FullScreenModalReplacingContentAnimation>('default');
+    useState<FullScreenModalReplacingContentAnimationIOS>('default');
   const [overAnimation, setOverAnimation] =
-    useState<FullScreenModalOverContentAnimation>('default');
+    useState<FullScreenModalOverContentAnimationIOS>('default');
 
   const replacingPicker = (
     <SettingsPicker
@@ -72,7 +72,7 @@ function TestFullScreenModalReplacingContentAnimation() {
 
       <FullScreenModalReplacingContent
         isOpen={isReplacingOpen}
-        animation={replacingAnimation}
+        ios={{ animation: replacingAnimation }}
         onNativeDismiss={() => setIsReplacingOpen(false)}>
         <ModalContent
           title="Replacing modal"
@@ -83,7 +83,7 @@ function TestFullScreenModalReplacingContentAnimation() {
 
       <FullScreenModalOverContent
         isOpen={isOverOpen}
-        animation={overAnimation}
+        ios={{ animation: overAnimation }}
         onNativeDismiss={() => setIsOverOpen(false)}>
         <ModalContent
           title="Over modal"

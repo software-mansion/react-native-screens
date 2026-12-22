@@ -1,9 +1,9 @@
 import type { StyleProp, ViewProps } from 'react-native';
 import type { EmptyEventPayload, NativeEventHandler } from '../../shared/types';
 import type {
-  SheetDetentChangedEvent,
+  SheetDetentChangeEvent,
   SheetDetents,
-  SheetInitialDetentIndex,
+  SheetDefaultDetentIndex,
   SheetLargestUndimmedDetentIndex,
   SheetNativeContainerStyleProps,
   SheetPreferredCornerRadius,
@@ -11,12 +11,12 @@ import type {
 import type { FormSheetPropsIOS } from './FormSheet.ios.types';
 
 /**
- * Payload of the form sheet's `onDetentChanged` event.
+ * Payload of the form sheet's `onDetentChange` event.
  *
  * @remarks
- * See {@link SheetDetentChangedEvent} for its fields.
+ * See {@link SheetDetentChangeEvent} for its fields.
  */
-export type FormSheetDetentChangedEvent = SheetDetentChangedEvent;
+export type FormSheetDetentChangeEvent = SheetDetentChangeEvent;
 
 /**
  * Resting positions of a form sheet.
@@ -48,9 +48,9 @@ export type FormSheetLargestUndimmedDetentIndex =
  * Detent a form sheet opens at.
  *
  * @remarks
- * Accepts any {@link SheetInitialDetentIndex} value.
+ * Accepts any {@link SheetDefaultDetentIndex} value.
  */
-export type FormSheetInitialDetentIndex = SheetInitialDetentIndex;
+export type FormSheetDefaultDetentIndex = SheetDefaultDetentIndex;
 
 /**
  * Style of the native container hosting a form sheet's content.
@@ -118,10 +118,10 @@ export interface FormSheetPropsBase {
    * The corner radius that the sheet will attempt to present with.
    *
    * @remarks
-   * If set to `'systemDefault'` or a negative number, the system's default
+   * If set to `'default'` or a negative number, the system's default
    * corner radius is used.
    *
-   * @defaultValue `'systemDefault'`
+   * @defaultValue `'default'`
    * @platform android >= 33, ios
    */
   preferredCornerRadius?: FormSheetPreferredCornerRadius | undefined;
@@ -143,7 +143,7 @@ export interface FormSheetPropsBase {
    * @defaultValue `0`
    * @platform android, ios
    */
-  initialDetentIndex?: FormSheetInitialDetentIndex | undefined;
+  defaultDetentIndex?: FormSheetDefaultDetentIndex | undefined;
 
   /**
    * Determines whether scrolling expands the sheet to a larger detent.
@@ -174,7 +174,7 @@ export interface FormSheetPropsBase {
    * @defaultValue `false`
    * @platform android, ios
    */
-  preventNativeDismiss?: boolean | undefined;
+  preventsNativeDismiss?: boolean | undefined;
 
   /**
    * Style applied to the native container hosting the sheet content.
@@ -257,14 +257,14 @@ export interface FormSheetPropsBase {
    *
    * @platform android, ios
    */
-  onDetentChanged?: NativeEventHandler<FormSheetDetentChangedEvent> | undefined;
+  onDetentChange?: NativeEventHandler<FormSheetDetentChangeEvent> | undefined;
 
   /**
    * Called when the user attempts to dismiss the sheet by swiping down or
    * tapping the backdrop, but the dismissal is prevented.
    *
    * @remarks
-   * This event is only fired if `preventNativeDismiss` is set to `true`. It is
+   * This event is only fired if `preventsNativeDismiss` is set to `true`. It is
    * useful for triggering custom feedback, such as an alert to inform the user
    * why the sheet cannot be closed.
    *

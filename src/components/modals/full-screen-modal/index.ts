@@ -1,11 +1,21 @@
 export type {
+  FullScreenModalReplacingContentPropsBase,
   FullScreenModalReplacingContentProps,
-  FullScreenModalReplacingContentAnimation,
 } from './FullScreenModalReplacingContent.types';
 export type {
+  // iOS
+  FullScreenModalReplacingContentAnimationIOS,
+  FullScreenModalReplacingContentPropsIOS,
+} from './FullScreenModalReplacingContent.ios.types';
+export type {
+  FullScreenModalOverContentPropsBase,
   FullScreenModalOverContentProps,
-  FullScreenModalOverContentAnimation,
 } from './FullScreenModalOverContent.types';
+export type {
+  // iOS
+  FullScreenModalOverContentAnimationIOS,
+  FullScreenModalOverContentPropsIOS,
+} from './FullScreenModalOverContent.ios.types';
 
 export { FullScreenModalReplacingContent } from './FullScreenModalReplacingContent';
 export { FullScreenModalOverContent } from './FullScreenModalOverContent';

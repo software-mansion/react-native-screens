@@ -1,21 +1,24 @@
-import type { SheetBackgroundEffect, SheetPreferredPlacement } from '../sheet';
+import type {
+  SheetBackgroundEffectIOS,
+  SheetPreferredPlacementIOS,
+} from '../sheet';
 
 /**
  * Material the system renders behind the form sheet's content.
  *
  * @remarks
- * Accepts any {@link SheetBackgroundEffect} value.
+ * Accepts any {@link SheetBackgroundEffectIOS} value.
  */
-export type FormSheetBackgroundEffect = SheetBackgroundEffect;
+export type FormSheetBackgroundEffectIOS = SheetBackgroundEffectIOS;
 
 /**
  * Horizontal position of a form sheet that does not span the width of the
  * presenting view.
  *
  * @remarks
- * Accepts any {@link SheetPreferredPlacement} value.
+ * Accepts any {@link SheetPreferredPlacementIOS} value.
  */
-export type FormSheetPreferredPlacement = SheetPreferredPlacement;
+export type FormSheetPreferredPlacementIOS = SheetPreferredPlacementIOS;
 
 /**
  * Preferred size of a form sheet, in density-independent pixels.
@@ -103,7 +106,7 @@ export interface FormSheetPropsIOS {
    * @see {@link https://developer.apple.com/documentation/uikit/uipresentationcontroller/backgroundeffect | UIPresentationController.backgroundEffect}
    * @platform ios >= 26.1
    */
-  backgroundEffect?: FormSheetBackgroundEffect | undefined;
+  backgroundEffect?: FormSheetBackgroundEffectIOS | undefined;
 
   /**
    * Horizontal position of the sheet when it does not span the width of the
@@ -119,5 +122,5 @@ export interface FormSheetPropsIOS {
    * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/preferredplacement | UISheetPresentationController.preferredPlacement}
    * @platform ios >= 27
    */
-  preferredPlacement?: FormSheetPreferredPlacement | undefined;
+  preferredPlacement?: FormSheetPreferredPlacementIOS | undefined;
 }

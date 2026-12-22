@@ -4,7 +4,7 @@ import type { EmptyEventPayload, NativeEventHandler } from '../../shared/types';
 export interface ContainedModalProps {
   children?: ViewProps['children'] | undefined;
   isOpen: boolean;
-  targetContainerId: string;
+  targetContainerID: string;
 
   // Events
   onPresentationRejected?: NativeEventHandler<EmptyEventPayload> | undefined;
@@ -28,7 +28,7 @@ export interface ContainedModalProviderProps {
   children?: ViewProps['children'] | undefined;
 
   /**
-   * Identifies this provider; a modal targets it through `targetContainerId`.
+   * Identifies this provider; a modal targets it through `targetContainerID`.
    *
    * @remarks
    * Must be unique among the providers on a modal's ancestor chain (two
@@ -36,7 +36,7 @@ export interface ContainedModalProviderProps {
    *
    * @platform ios
    */
-  containerId: string;
+  containerID: string;
 
   /**
    * Style applied to the provider's host view.

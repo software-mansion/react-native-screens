@@ -21,11 +21,11 @@
 
 ## Description
 
-Verify the `initialDetentIndex` property of the `FormSheet` component with detents `[0.3, 0.6, 1.0]`. This test ensures that the FormSheet opens at the requested detent (index `0`, `1` or `'last'`) and does not snap back to the initial detent when the component re-renders while already presented.
+Verify the `defaultDetentIndex` property of the `FormSheet` component with detents `[0.3, 0.6, 1.0]`. This test ensures that the FormSheet opens at the requested detent (index `0`, `1` or `'last'`) and does not snap back to the initial detent when the component re-renders while already presented.
 
 ## Note
 
-- `initialDetentIndex` is applied only when the sheet transitions from closed to open; changing it while the sheet is presented has no effect until the next presentation.
+- `defaultDetentIndex` is applied only when the sheet transitions from closed to open; changing it while the sheet is presented has no effect until the next presentation.
 - **Android:** the content box is laid out to the largest detent and anchored to the top, so the "Opened at Initial Index" title and the buttons stay at the top of the sheet at every detent.
 - **iPad:** the sheet is presented as a centered floating panel with a fixed width, not as a full-width bottom sheet.
 

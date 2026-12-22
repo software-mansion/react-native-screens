@@ -58,7 +58,7 @@ function TestFormSheetScrollView() {
         isOpen={isOpen}
         onNativeDismiss={handleClose}
         detents={[0.5, 1.0]}
-        onDetentChanged={e => setDetentIndex(e.nativeEvent.index)}>
+        onDetentChange={e => setDetentIndex(e.nativeEvent.index)}>
         <View style={styles.sheetContainer}>
           <View style={styles.dragHeader}>
             <View style={styles.dragHandle} />

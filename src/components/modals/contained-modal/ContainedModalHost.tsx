@@ -26,20 +26,20 @@ interface ContainedModalHostProps extends ContainedModalProps {
  * @internal
  */
 export function ContainedModalHost(props: ContainedModalHostProps) {
-  const { targetContainerId, children, ...rest } = props;
+  const { targetContainerID, children, ...rest } = props;
 
   // Native maps an empty string to nil, and the modal would assert (debug) or
   // silently never present (release). Fail loudly instead.
-  if (targetContainerId === '') {
+  if (targetContainerID === '') {
     throw new Error(
-      '[RNScreens] A contained modal requires a non-empty targetContainerId matching the containerId of an ancestor ContainedModalProvider.',
+      '[RNScreens] A contained modal requires a non-empty targetContainerID matching the containerID of an ancestor ContainedModalProvider.',
     );
   }
 
   return (
     <ContainedModalHostNativeComponent
       style={styles.host}
-      targetContainerId={targetContainerId}
+      targetContainerId={targetContainerID}
       {...rest}>
       <SplitColumnMarkerContext.Provider value={false}>
         {children}

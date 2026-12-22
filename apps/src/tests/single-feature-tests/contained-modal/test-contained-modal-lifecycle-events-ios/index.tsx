@@ -137,13 +137,13 @@ function EventsScreen() {
         />
       </View>
 
-      <ContainedModalProvider containerId="events" style={styles.provider}>
+      <ContainedModalProvider containerID="events" style={styles.provider}>
         <View style={styles.providerContent}>
           <Text style={styles.providerLabel}>Provider area</Text>
         </View>
         <FirstModal
           isOpen={isOpen}
-          targetContainerId="events"
+          targetContainerID="events"
           onPresentationRejected={() => {
             addLog('onPresentationRejected');
             setIsOpen(false);
@@ -166,7 +166,7 @@ function EventsScreen() {
             provider), surfaced via onPresentationRejected. */}
         <ContainedModalOverContent
           isOpen={isSecondOpen}
-          targetContainerId="events"
+          targetContainerID="events"
           onPresentationRejected={() => {
             addLog('onPresentationRejected (second modal)');
             setIsSecondOpen(false);

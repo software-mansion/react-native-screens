@@ -12,7 +12,7 @@ import type { PageSheetProps } from './PageSheet.types';
  * when it becomes `false`. It rests at the heights given by
  * {@link PageSheetPropsBase.detents | detents}; the user can drag it between
  * them, and dismiss it natively unless
- * {@link PageSheetPropsBase.preventNativeDismiss | preventNativeDismiss} is
+ * {@link PageSheetPropsBase.preventsNativeDismiss | preventsNativeDismiss} is
  * set.
  *
  * On iPhone, the sheet looks the same as {@link FormSheet}: in portrait, it

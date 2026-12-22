@@ -19,7 +19,7 @@
 
 ## Description
 
-Verify the `animation` prop of `FullScreenModalReplacingContent` and
+Verify the `ios.animation` prop of `FullScreenModalReplacingContent` and
 `FullScreenModalOverContent`: each value animates both the opening and the
 closing, and a value changed while the modal is open applies to its closing.
 

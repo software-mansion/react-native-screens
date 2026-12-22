@@ -3,8 +3,8 @@ import { StyleSheet } from 'react-native';
 import FullScreenModalHostNativeComponent from '../../../fabric/modals/full-screen-modal/FullScreenModalHostNativeComponent';
 import SplitColumnMarkerContext from '../../split/SplitColumnMarkerContext';
 import type { FullScreenModalProps } from './FullScreenModal.types';
-import type { FullScreenModalOverContentAnimation } from './FullScreenModalOverContent.types';
-import type { FullScreenModalReplacingContentAnimation } from './FullScreenModalReplacingContent.types';
+import type { FullScreenModalOverContentPropsIOS } from './FullScreenModalOverContent.ios.types';
+import type { FullScreenModalReplacingContentPropsIOS } from './FullScreenModalReplacingContent.ios.types';
 
 /**
  * UIKit `modalPresentationStyle` the full-screen modal host presents with.
@@ -16,9 +16,9 @@ export type FullScreenModalPresentationStyle =
 
 export interface FullScreenModalBaseProps extends FullScreenModalProps {
   presentationStyle: FullScreenModalPresentationStyle;
-  animation?:
-    | FullScreenModalReplacingContentAnimation
-    | FullScreenModalOverContentAnimation
+  ios?:
+    | FullScreenModalReplacingContentPropsIOS
+    | FullScreenModalOverContentPropsIOS
     | undefined;
 }
 
@@ -28,10 +28,14 @@ export interface FullScreenModalBaseProps extends FullScreenModalProps {
  */
 export function FullScreenModalBase({
   children,
+  ios,
   ...rest
 }: FullScreenModalBaseProps) {
   return (
-    <FullScreenModalHostNativeComponent style={styles.host} {...rest}>
+    <FullScreenModalHostNativeComponent
+      style={styles.host}
+      animation={ios?.animation}
+      {...rest}>
       <SplitColumnMarkerContext.Provider value={false}>
         {children}
       </SplitColumnMarkerContext.Provider>
