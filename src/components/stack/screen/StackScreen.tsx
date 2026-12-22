@@ -26,6 +26,8 @@ function StackScreen({
   preventNativeDismiss,
   animation,
   replaceAnimation,
+  // Platform-specific
+  ios,
 }: StackScreenProps) {
   const onDismissWrapper = React.useCallback<
     NativeEventHandler<OnDismissEventPayload>
@@ -66,7 +68,11 @@ function StackScreen({
       preventNativeDismiss={preventNativeDismiss}
       animation={animation}
       replaceAnimation={replaceAnimation}
-      reportsFrameToShadowTree={isSplitColumnContent}>
+      reportsFrameToShadowTree={isSplitColumnContent}
+      // iOS-specific
+      overrideScrollViewContentInsetAdjustmentBehavior={
+        ios?.overrideScrollViewContentInsetAdjustmentBehavior
+      }>
       <SplitColumnMarkerContext.Provider value={false}>
         {children}
       </SplitColumnMarkerContext.Provider>
