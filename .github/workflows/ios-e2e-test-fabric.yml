@@ -87,7 +87,6 @@ jobs:
               - 'FabricExample/.argent/**'
               - 'react-native-screens-testing'
               - 'scripts/e2e/*argent*'
-              - 'scripts/e2e/run-with-timeout.sh'
 
   build:
     runs-on: xcode-27-xlarge
@@ -191,8 +190,8 @@ jobs:
     # the standard runner (3 CPUs), `simctl` then often stops answering and
     # Argent steps time out. xlarge has 5 CPUs.
     runs-on: xcode-27-xlarge
-    # The setup limits in .github/actions/argent-server (19 min at most) plus
-    # the test step limit (15 min) must fit, with time for the other steps.
+    # The install step limit (20 min) plus the test step limit (15 min) must
+    # fit, with time for the other steps.
     # GitHub can stop a step some minutes after its limit.
     timeout-minutes: 45
     env:
@@ -225,10 +224,8 @@ jobs:
       # on (1206x2622); see the script for why the runtime is pinned.
       - name: Boot iPhone 17 simulator
         run: scripts/e2e/boot-argent-ios-simulator.sh com.apple.CoreSimulator.SimRuntime.iOS-27-0
-      # The step limit covers the parts of the action that have no limit of
-      # their own (the cache restore and save, `argent --version`). The limits
-      # inside the action add up to 19 minutes. Without a step limit, a hang
-      # here runs to the job limit, and GitHub keeps no log of the job.
+      # Without a step limit, a hang in the action runs to the job limit, and
+      # GitHub keeps no log of the job.
       - name: Install Argent and start the tool-server
         timeout-minutes: 20
         uses: ./.github/actions/argent-server

@@ -107,7 +107,6 @@ jobs:
               - 'FabricExample/.argent/**'
               - 'react-native-screens-testing'
               - 'scripts/e2e/*argent*'
-              - 'scripts/e2e/run-with-timeout.sh'
 
   build:
     runs-on: ubuntu-latest
@@ -231,9 +230,8 @@ jobs:
     # CI has run on ubuntu-26.04 since the committed Android baselines landed.
     # A precaution: a change of ubuntu-latest must not change the emulator host.
     runs-on: ubuntu-26.04
-    # The setup limits in .github/actions/argent-server (19 min at most) plus
-    # the test step limit (15 min) must fit, with time for the other steps
-    # (the AVD setup has no limit).
+    # The install step limit (20 min) plus the test step limit (15 min) must
+    # fit, with time for the other steps (the AVD setup has no limit).
     timeout-minutes: 45
     env:
       API_LEVEL: 34
@@ -283,10 +281,8 @@ jobs:
           emulator-build: ${{ env.EMULATOR_BUILD }}
 
       # Host process; it outlives this step and serves the emulator boot below.
-      # The step limit covers the parts of the action that have no limit of
-      # their own (the cache restore and save, `argent --version`). The limits
-      # inside the action add up to 19 minutes. Without a step limit, a hang
-      # here runs to the job limit, and GitHub keeps no log of the job.
+      # Without a step limit, a hang in the action runs to the job limit, and
+      # GitHub keeps no log of the job.
       - name: Install Argent and start the tool-server
         timeout-minutes: 20
         uses: ./.github/actions/argent-server

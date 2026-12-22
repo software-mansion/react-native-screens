@@ -33,13 +33,8 @@ runs:
         echo "node=$(node --version)" >> "$GITHUB_OUTPUT"
         echo "$HOME/.argent-cli/bin" >> "$GITHUB_PATH"
 
-    # The time limits below fail a step that hangs while the job has time
-    # left, so GitHub keeps its log. The job limit is 45 minutes on iOS and
-    # Android. On a cache miss, CI measured 229s for npm install and 89s for
-    # argent init.
-    # The cache step does not fail on its limit: actions/cache stops the
-    # download and the job continues with a cache miss. The limit applies to
-    # each download segment, and the Argent cache has one segment.
+    # If the cache download hangs, actions/cache stops it after 3 minutes and
+    # the job continues with a cache miss.
     - name: Argent cache
       id: argent-cache
       uses: actions/cache@v4
@@ -49,25 +44,19 @@ runs:
         path: ${{ steps.argent-prefix.outputs.dir }}
         key: argent-${{ inputs.argent-version }}-${{ runner.os }}-${{ runner.arch }}-node-${{ steps.argent-prefix.outputs.node }}
 
-    # Install the pinned CLI first: `npx @swmansion/argent@<v> init` only pins
-    # the installer, which then installs the latest release globally.
+    # `argent init` is not used: it only configures editors and agents (MCP
+    # server, skills, rules), and the tool-server does not need it.
     - name: Install Argent
       if: steps.argent-cache.outputs.cache-hit != 'true'
       shell: bash
       env:
         ARGENT_VERSION: ${{ inputs.argent-version }}
         ARGENT_PREFIX: ${{ steps.argent-prefix.outputs.dir }}
-      run: |
-        "$GITHUB_WORKSPACE/scripts/e2e/run-with-timeout.sh" 480 \
-          npm install --global --prefix "$ARGENT_PREFIX" "@swmansion/argent@$ARGENT_VERSION"
+      run: npm install --global --prefix "$ARGENT_PREFIX" "@swmansion/argent@$ARGENT_VERSION"
 
-    # `argent init` uses the network: it checks the version and installs the
-    # skills with `npx skills add`.
-    - name: Initialize Argent
+    - name: Print Argent version
       shell: bash
-      run: |
-        "$GITHUB_WORKSPACE/scripts/e2e/run-with-timeout.sh" 300 argent init --yes
-        argent --version
+      run: argent --version
 
     # The script exports ARGENT_SERVER_LOG and waits until the server serves.
     - name: Start tool-server
