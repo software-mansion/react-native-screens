@@ -18,17 +18,6 @@ APP_PATH="$2"
 
 xcrun simctl install "$UDID" "$APP_PATH"
 
-# Start the app once before the tests. After the first boot, the simulator
-# keeps the runner busy for some minutes. The warm-up gives it this time
-# before the first test.
-BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")
-echo "Warming up $BUNDLE_ID"
-START=$(date +%s)
-xcrun simctl launch "$UDID" "$BUNDLE_ID" || echo "::warning::The warm-up launch failed"
-sleep 20
-xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
-echo "Warm-up took $(( $(date +%s) - START ))s"
-
 # Start Argent's simulator-server before the tests. The tool-server starts it
 # at the first screenshot and gives it 30 seconds to become ready. On a busy
 # runner, `simctl` can need more time than that, so the first snapshot of a
