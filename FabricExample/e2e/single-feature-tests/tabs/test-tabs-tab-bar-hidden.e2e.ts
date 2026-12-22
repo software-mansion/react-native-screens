@@ -1,4 +1,4 @@
-import { device, expect, element, by } from 'detox';
+import { device, expect, element, by, waitFor } from 'detox';
 import { selectSingleFeatureTestsScreen } from '@e2e/app/test-screen-navigation';
 import {
   CLASS_NAME_UI_TAB_BAR,
@@ -38,7 +38,10 @@ describe('Tab Bar Hidden', () => {
     if (device.getPlatform() === 'ios') {
       await expect(element(by.type(CLASS_NAME_UI_TAB_BAR))).not.toBeVisible();
     } else {
-      await expect(element(by.id('tab-bar-item-1-id'))).not.toBeVisible();
+      // The tab bar slides out (android.tabBarHiddenAnimationEnabled defaults to true).
+      await waitFor(element(by.id('tab-bar-item-1-id')))
+        .not.toBeVisible()
+        .withTimeout(2000);
     }
   });
 
@@ -53,7 +56,10 @@ describe('Tab Bar Hidden', () => {
     if (device.getPlatform() === 'ios') {
       await expect(element(by.type(CLASS_NAME_UI_TAB_BAR))).toBeVisible();
     } else {
-      await expect(element(by.id('tab-bar-item-1-id'))).toBeVisible();
+      // The tab bar slides back in (android.tabBarHiddenAnimationEnabled defaults to true).
+      await waitFor(element(by.id('tab-bar-item-1-id')))
+        .toBeVisible()
+        .withTimeout(2000);
     }
   });
 });

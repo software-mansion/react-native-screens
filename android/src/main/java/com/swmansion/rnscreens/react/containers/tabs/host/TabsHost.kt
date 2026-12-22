@@ -73,6 +73,7 @@ class TabsHost(
 
     internal var colorScheme: ColorScheme by container::colorScheme
     var tabBarRespectsIMEInsets: Boolean by container::tabBarRespectsIMEInsets
+    var tabBarHiddenAnimationEnabled: Boolean by container::tabBarHiddenAnimationEnabled
 
     init {
         addView(container)

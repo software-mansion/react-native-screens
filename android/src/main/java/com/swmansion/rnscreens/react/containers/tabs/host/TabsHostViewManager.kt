@@ -131,6 +131,13 @@ class TabsHostViewManager :
         view.tabBarRespectsIMEInsets = value
     }
 
+    override fun setTabBarHiddenAnimationEnabled(
+        view: TabsHost,
+        value: Boolean,
+    ) {
+        view.tabBarHiddenAnimationEnabled = value
+    }
+
     override fun setColorScheme(
         view: TabsHost,
         value: String?,
