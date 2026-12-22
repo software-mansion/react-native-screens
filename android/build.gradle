@@ -104,6 +104,26 @@ if (shouldEnableAgpFallback()) {
     apply plugin: 'kotlin-android'
 }
 
+// The autolinked CMake target is configured by the application, not this
+// library. Publish the codegen location alongside the application's generated
+// files, so moving either Gradle build directory does not break that target.
+if (!isRunningInContextOfScreensRepo()) {
+    def codegen = tasks.named("generateCodegenArtifactsFromSchema")
+    rootProject.allprojects { app ->
+        app.pluginManager.withPlugin("com.android.application") {
+            def pathFile = app.layout.buildDirectory.file("generated/rnscreens/codegen-jni-dir.txt")
+            codegen.configure {
+                def jniPath = generatedSrcDir.dir("jni").map { it.asFile.absolutePath.replace(File.separator, "/") }
+                inputs.property("rnscreensCodegenJniPath", jniPath)
+                outputs.file(pathFile)
+                doLast {
+                    pathFile.get().asFile.setText(jniPath.get(), "UTF-8")
+                }
+            }
+        }
+    }
+}
+
 def reactNativeArchitectures() {
     def value = project.getProperties().get("reactNativeArchitectures")
     return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
