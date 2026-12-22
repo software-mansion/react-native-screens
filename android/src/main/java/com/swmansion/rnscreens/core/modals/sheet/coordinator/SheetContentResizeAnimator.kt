@@ -41,13 +41,7 @@ internal class SheetContentResizeAnimator(
             override fun onStateChanged(
                 bottomSheet: View,
                 newState: Int,
-            ) {
-                if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-                    offsetAnimator?.resume()
-                } else {
-                    offsetAnimator?.pause()
-                }
-            }
+            ) = holdAnimationUntilSheetExpanded()
 
             override fun onSlide(
                 bottomSheet: View,
@@ -71,7 +65,7 @@ internal class SheetContentResizeAnimator(
         sheetHeightChange: Int,
         applyNewSheetHeight: () -> Unit,
     ) {
-        if (!isAnimationEnabled || isAnimationSuppressed || !isSheetExpanded) {
+        if (!isAnimationEnabled || isAnimationSuppressed) {
             resizeWithoutAnimation(applyNewSheetHeight)
             return
         }
@@ -104,7 +98,9 @@ internal class SheetContentResizeAnimator(
     ) {
         cancelAnimation()
         applyNewSheetHeight()
-        sheetTranslation.contentResizeOffset += sheetHeightDifference
+        if (isSheetExpanded) {
+            sheetTranslation.contentResizeOffset += sheetHeightDifference
+        }
         animateOffsetTo(0f)
     }
 
@@ -144,6 +140,15 @@ internal class SheetContentResizeAnimator(
                 )
                 start()
             }
+        holdAnimationUntilSheetExpanded()
+    }
+
+    private fun holdAnimationUntilSheetExpanded() {
+        if (isSheetExpanded) {
+            offsetAnimator?.resume()
+        } else {
+            offsetAnimator?.pause()
+        }
     }
 
     private fun cancelAnimation() {
