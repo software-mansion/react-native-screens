@@ -64,6 +64,18 @@ It validates that a tap in the hit slop of the header item is registered in both
 
    - [ ] The header item shows "3".
 
+---
+
+### iOS 18 only: Press with a movement
+
+1. In the secondary column, press the header item, move the finger to the left by about the width of the item, and release.
+
+   - [ ] The header item shows "4".
+
+2. In the primary column, press the header item, move the finger to the left by about the width of the item, and release.
+
+   - [ ] The header item shows "4".
+
 ## Steps - iPhone Duo
 
 Run the Integrated stack and Nested stack steps from `## Steps` first.
