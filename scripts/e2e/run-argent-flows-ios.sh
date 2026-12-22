@@ -18,6 +18,18 @@ APP_PATH="$2"
 
 xcrun simctl install "$UDID" "$APP_PATH"
 
+# Start the app once before the tests. After the first boot, the simulator
+# keeps the runner busy for some minutes. Without this warm-up, the first
+# screenshot failed in CI run 50898564089 because the screenshot service did
+# not start in time. With it, run 50891833798 passed.
+BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")
+echo "Warming up $BUNDLE_ID"
+START=$(date +%s)
+xcrun simctl launch "$UDID" "$BUNDLE_ID" || echo "::warning::The warm-up launch failed"
+sleep 20
+xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+echo "Warm-up took $(( $(date +%s) - START ))s"
+
 # Everything a failure needs lands in $OUT (uploaded by the workflow):
 # argent-flows.log, snapshots/ (baseline/current/diff of each mismatching
 # snapshot) and screen-at-failure.png.
