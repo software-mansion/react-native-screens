@@ -1,8 +1,8 @@
 name: Set up Android AVD
 description: >-
-  Installs the emulator dependencies, enables KVM and restores the e2e AVD
-  from cache, creating it and its snapshot on a cache miss. Booting the
-  emulator for the actual run is left to the caller.
+  Installs the emulator dependencies, enables KVM, and restores the e2e AVD
+  and its snapshot from the cache, or creates them. The caller boots the
+  emulator.
 
 inputs:
   api-level:
@@ -15,9 +15,7 @@ inputs:
     description: Number of CPU cores of the AVD.
     required: true
   emulator-build:
-    description: >-
-      Build ID of the Android emulator. Use the same value in the step that
-      boots the emulator, so that the cached snapshot loads.
+    description: Emulator build ID. Give the same value to the boot step.
     required: true
 
 runs:
@@ -43,7 +41,7 @@ runs:
         path: |
           ~/.android/avd/*
           ~/.android/adb*
-        # A snapshot only loads on the hardware config and emulator it was taken with.
+        # A snapshot loads only with the same hardware and emulator.
         key: avd-${{ inputs.api-level }}-${{ inputs.profile }}-${{ inputs.cores }}cores-emu${{ inputs.emulator-build }}
 
     - name: Create AVD and generate snapshot for caching

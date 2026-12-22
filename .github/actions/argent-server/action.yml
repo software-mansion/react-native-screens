@@ -1,7 +1,8 @@
 name: Start Argent tool-server
 description: >-
-  Installs the Argent CLI and starts a tool-server for later steps and
-  ARGENT_SERVER_LOG for the caller to collect on failure.
+  Installs the Argent CLI and starts a tool-server for later steps. Exports
+  ARGENT_SERVER_LOG, for the caller to collect on failure, and
+  ARGENT_SERVER_PID, for scripts/e2e/stop-argent-server.sh.
 
 inputs:
   argent-version:
@@ -44,8 +45,7 @@ runs:
         path: ${{ steps.argent-prefix.outputs.dir }}
         key: argent-${{ inputs.argent-version }}-${{ runner.os }}-${{ runner.arch }}-node-${{ steps.argent-prefix.outputs.node }}
 
-    # `argent init` is not used: it only configures editors and agents (MCP
-    # server, skills, rules), and the tool-server does not need it.
+    # No `argent init`: it only sets up editors and agents, not the tool-server.
     - name: Install Argent
       if: steps.argent-cache.outputs.cache-hit != 'true'
       shell: bash
@@ -58,7 +58,8 @@ runs:
       shell: bash
       run: argent --version
 
-    # The script exports ARGENT_SERVER_LOG and waits until the server serves.
+    # The script exports ARGENT_SERVER_LOG and ARGENT_SERVER_PID, and waits
+    # until the server serves.
     - name: Start tool-server
       shell: bash
       env:

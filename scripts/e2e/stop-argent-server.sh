@@ -5,8 +5,8 @@
 #   scripts/e2e/stop-argent-server.sh
 #
 # The tool-server runs under nohup, so it continues to run after the step that
-# started it. If it still runs when the job ends, the job can stay in
-# "Complete job" until the job time limit, and GitHub then cancels the job.
+# started it. This script stops it at the end of the job. The script always
+# exits 0, so that it does not fail the job.
 #
 # The script stops the process tree, not the process group: the runner can be
 # in the same process group.

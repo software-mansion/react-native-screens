@@ -22,7 +22,7 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
     grep -E '✗|^\s*(PASS|FAIL)|^(PASS|FAIL) ' "$LOG" || echo "(no failing step in the log — see argent-flows.log)"
     echo '```'
   else
-    echo "No test output — the tests did not start (see argent-server.log)."
+    echo "No test output — the tests did not start, or did not end. Read the log of the step that failed."
   fi
   echo
   echo "Download the **argent-$PLATFORM-failure** artifact:"
@@ -41,5 +41,7 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
   if [ -f "$LOG" ]; then
     echo "- \`argent-flows.log\` — full flow output"
   fi
-  echo "- \`argent-server.log\` — Argent tool-server log (for device/connection problems)"
+  if [ -f "$OUT/argent-server.log" ]; then
+    echo "- \`argent-server.log\` — Argent tool-server log (for device/connection problems)"
+  fi
 } >> "$SUMMARY"

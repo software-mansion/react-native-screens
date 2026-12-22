@@ -190,9 +190,8 @@ jobs:
     # the standard runner (3 CPUs), `simctl` then often stops answering and
     # Argent steps time out. xlarge has 5 CPUs.
     runs-on: xcode-27-xlarge
-    # The install step limit (20 min) plus the test step limit (15 min) must
-    # fit, with time for the other steps.
-    # GitHub can stop a step some minutes after its limit.
+    # The install step limit (20 min) and the test step limit (15 min) must fit,
+    # with time for the other steps. GitHub can stop a step some minutes late.
     timeout-minutes: 45
     env:
       # Same Xcode as the build, so the simulator runtime matches the SDK.
@@ -229,11 +228,8 @@ jobs:
       - name: Install Argent and start the tool-server
         timeout-minutes: 20
         uses: ./.github/actions/argent-server
-      # Installs the app, runs the tests and takes screen-at-failure.png.
-      # A step timeout fails the step, so the failure steps below run. A job
-      # timeout cancels the job and skips them. Keep this limit longer than all
-      # Argent tests take. Keep this limit plus the earlier steps shorter than
-      # the job timeout.
+      # Installs the app, starts it once (warm-up), runs the tests and takes
+      # screen-at-failure.png. The step limit lets the failure steps below run.
       - name: Run Argent tests
         timeout-minutes: 15
         run: scripts/e2e/run-argent-flows-ios.sh "$SIMULATOR_UDID" "$APP_PATH"
@@ -253,10 +249,11 @@ jobs:
           path: ${{ runner.temp }}/argent-out
           if-no-files-found: ignore
       # The tool-server and the simulator continue to run after their steps.
-      # Stop them, or the job can stay in "Complete job" until the job time
-      # limit.
+      # Stop them, so that the job can end. A cleanup problem must not fail
+      # the job.
       - name: Stop Argent tool-server and simulator
         if: ${{ always() }}
+        continue-on-error: true
         timeout-minutes: 3
         run: |
           scripts/e2e/stop-argent-server.sh

@@ -39,9 +39,9 @@ if [ -n "${GITHUB_ENV:-}" ]; then
 fi
 
 echo "Waiting for Argent tool-server on :$PORT..."
-# 3 min budget. Poll liveness too, so a server that dies on startup fails right
-# away with its log instead of at the end of the budget. The curl limit keeps a
-# server that accepts the connection but does not reply inside the budget.
+# Wait up to 3 minutes. Each request has a 5-second limit, so a server that
+# does not answer cannot extend the wait. If the server stops, fail at once
+# and print its log.
 DEADLINE=$((SECONDS + 180))
 while [ "$SECONDS" -lt "$DEADLINE" ]; do
   if ! kill -0 "$SERVER_PID" 2>/dev/null; then
