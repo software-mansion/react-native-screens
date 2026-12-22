@@ -96,25 +96,14 @@ static void *const RNSBackButtonMenuEnabledKVOContext = (void *)&RNSBackButtonMe
 - (nullable UIView *)hitTestHeaderItemContentInView:(UIView *)view atPoint:(CGPoint)point withEvent:(UIEvent *)event
 {
   if ([view isKindOfClass:RNSStackHeaderItemWrapperView.class]) {
-    return [self hitTestContentOfHeaderItemWrapperView:view atPoint:point withEvent:event];
+    return [RNSStackHeaderItemWrapperView hitTestContentView:view.subviews.firstObject
+                                                     atPoint:point
+                                                      inView:self
+                                                   withEvent:event];
   }
 
   for (UIView *subview in [view.subviews reverseObjectEnumerator]) {
     UIView *hitView = [self hitTestHeaderItemContentInView:subview atPoint:point withEvent:event];
-    if (hitView != nil) {
-      return hitView;
-    }
-  }
-  return nil;
-}
-
-- (nullable UIView *)hitTestContentOfHeaderItemWrapperView:(UIView *)wrapperView
-                                                   atPoint:(CGPoint)point
-                                                 withEvent:(UIEvent *)event
-{
-  UIView *contentView = wrapperView.subviews.firstObject;
-  for (UIView *hitableView in [contentView.subviews reverseObjectEnumerator]) {
-    UIView *hitView = [hitableView hitTest:[self convertPoint:point toView:hitableView] withEvent:event];
     if (hitView != nil) {
       return hitView;
     }
