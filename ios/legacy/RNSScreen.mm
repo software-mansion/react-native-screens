@@ -1585,6 +1585,8 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
   __weak id _previousFirstResponder;
   CGRect _lastViewFrame;
   UIView *_fakeView;
+  // Shows the progress instead of `_fakeView` while the animation of `_fakeView` is stuck at its end.
+  UIView *_interruptedProgressView;
   CADisplayLink *_animationTimer;
   CGFloat _currentAlpha;
   BOOL _closing;
@@ -1948,8 +1950,25 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
     auto animation = ^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
       [[context containerView] addSubview:self->_fakeView];
       self->_fakeView.alpha = 1.0;
-      self->_animationTimer = [CADisplayLink displayLinkWithTarget:self selector:@selector(handleAnimation)];
-      [self->_animationTimer addToRunLoop:[NSRunLoop currentRunLoop] forMode:NSDefaultRunLoopMode];
+      CADisplayLink *animationTimer = [CADisplayLink displayLinkWithTarget:self selector:@selector(handleAnimation)];
+      animationTimer.paused = YES;
+      [animationTimer addToRunLoop:[NSRunLoop currentRunLoop] forMode:NSDefaultRunLoopMode];
+      self->_animationTimer = animationTimer;
+
+      // UIKit sets the time offset of the animation after this block, and can release parts of the context by then.
+      const BOOL isInteractive = context.isInteractive;
+      const NSTimeInterval duration = context.transitionDuration;
+      const UIViewAnimationCurve curve = context.completionCurve;
+      dispatch_async(dispatch_get_main_queue(), ^{
+        const BOOL isTransitionRunning = self->_animationTimer == animationTimer && self->_fakeView.superview != nil;
+        if (!isTransitionRunning) {
+          return;
+        }
+        if ([self isProgressAnimationAtEnd]) {
+          [self addInterruptedProgressViewWithDuration:duration curve:curve animated:!isInteractive];
+        }
+        animationTimer.paused = NO;
+      });
     };
 
     BOOL notifyDismissWhenTransitionEnds = _closing;
@@ -1959,6 +1978,7 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
                           [self->_animationTimer setPaused:YES];
                           [self->_animationTimer invalidate];
                           [self->_fakeView removeFromSuperview];
+                          [self removeInterruptedProgressView];
                           // iOS 27 can skip viewDidDisappear when a tab switch
                           // interrupts popToRoot. If this screen was popped,
                           // notify JS when the transition ends.
@@ -1969,10 +1989,47 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
   }
 }
 
+// UIKit moves the animation of `_fakeView` by its time offset. When a pop interrupts a push, UIKit sets the offset to
+// the end at once, and only a gesture changes it later. Observed on iOS 27.2, not documented.
+- (BOOL)isProgressAnimationAtEnd
+{
+  CAAnimation *animation = [_fakeView.layer animationForKey:@"opacity"];
+  return animation != nil && animation.speed == 0 && animation.timeOffset > 0.99 * animation.duration;
+}
+
+- (void)addInterruptedProgressViewWithDuration:(NSTimeInterval)duration
+                                         curve:(UIViewAnimationCurve)curve
+                                      animated:(BOOL)animated
+{
+  UIView *view = [UIView new];
+  view.alpha = 0.0;
+  [_fakeView.superview addSubview:view];
+  _interruptedProgressView = view;
+  if (animated) {
+    [UIView animateWithDuration:duration
+                          delay:0
+                        options:curve << 16
+                     animations:^{
+                       view.alpha = 1.0;
+                     }
+                     completion:nil];
+  }
+}
+
+- (void)removeInterruptedProgressView
+{
+  [_interruptedProgressView removeFromSuperview];
+  _interruptedProgressView = nil;
+}
+
 - (void)handleAnimation
 {
   if ([[_fakeView layer] presentationLayer] != nil) {
-    CGFloat fakeViewAlpha = _fakeView.layer.presentationLayer.opacity;
+    if (_interruptedProgressView != nil && ![self isProgressAnimationAtEnd]) {
+      [self removeInterruptedProgressView];
+    }
+    UIView *progressView = _interruptedProgressView ?: _fakeView;
+    CGFloat fakeViewAlpha = progressView.layer.presentationLayer.opacity;
     if (_currentAlpha != fakeViewAlpha) {
       _currentAlpha = fmax(0.0, fmin(1.0, fakeViewAlpha));
       [self notifyTransitionProgress:_currentAlpha closing:_closing goingForward:_goingForward];
