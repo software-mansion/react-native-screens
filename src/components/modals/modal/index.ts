@@ -12,6 +12,7 @@ export type {
 export type {
   // iOS
   ModalBackgroundEffect,
+  ModalPreferredPlacement,
   ModalPropsIOS,
 } from './Modal.ios.types';
 

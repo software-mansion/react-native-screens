@@ -19,8 +19,8 @@
 
 ## Description
 
-Verify the `ios.preferredPlacement` prop of `FormSheet` and `PageSheet`. A
-sheet narrower than the screen sits at the left edge for `leading`, in the
+Verify the `ios.preferredPlacement` prop of `FormSheet`, `PageSheet` and
+`Modal`. A sheet narrower than the screen sits at the left edge for `leading`, in the
 middle for `center` and at the right edge for `trailing`, whether the value is
 set before opening or while the sheet is open.
 
@@ -28,7 +28,8 @@ set before opening or while the sheet is open.
 
 - Wait for every animation to finish before the next tap.
 - The selected placement is shown in brackets, for example "[leading]".
-- The FormSheet is 320 points wide; the PageSheet keeps its system width.
+- The FormSheet is 320 points wide; the PageSheet and the Modal keep their
+  system width.
 - Left and right assume a left-to-right system language.
 
 ## Steps - iPad
@@ -76,6 +77,26 @@ set before opening or while the sheet is open.
 
    - [ ] Depending on the screen size, the sheet either spans the full width
          of the screen or stays at the right edge.
+
+---
+
+### Modal
+
+1. Tap "Dismiss", tap "leading", then tap "Open Modal".
+
+   - [ ] A sheet titled "Modal: leading" opens at the left edge of the screen.
+
+2. In the sheet, tap "trailing".
+
+   - [ ] The sheet moves to the right edge of the screen.
+
+3. In the sheet, tap "center".
+
+   - [ ] The sheet moves to the middle of the screen.
+
+4. Tap "Dismiss", then tap "automatic".
+
+   - [ ] The screen shows "Placement: automatic".
 
 ## Steps - iPhone
 
