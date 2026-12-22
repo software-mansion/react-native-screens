@@ -98,86 +98,139 @@ static NSString *const kCornerRadiusSystem = @"system";
 
 + (nullable RNSStackAnimationTranslateTrackConfig *)translateTrackForKey:(NSString *)key in:(NSDictionary *)map
 {
-  NSDictionary *track = [self trackForKey:key
-                                       in:map
-                              allowedKeys:@[ kFromKey, kToKey, kDurationKey, kDelayKey, kEasingKey ]];
-  RNSStackAnimationTrackTimingConfig *timing = track == nil ? nil : [self timingFromTrack:track];
-  if (timing == nil) {
+  NSArray<NSDictionary *> *stepDictionaries = [self stepDictionariesForKey:key in:map firstStepKeys:@[]];
+  if (stepDictionaries == nil) {
     return nil;
   }
-  id fromValue = track[kFromKey];
-  RNSStackAnimationLength *from = fromValue == nil ? nil : [self lengthEndpointFromValue:fromValue];
+  id (^parseLength)(id) = ^id(id value) {
+    return [self lengthEndpointFromValue:value];
+  };
+  id fromValue = stepDictionaries.firstObject[kFromKey];
+  RNSStackAnimationLength *from = fromValue == nil ? nil : parseLength(fromValue);
   if (from == nil && fromValue != nil) {
     return nil;
   }
-  id toValue = track[kToKey];
-  RNSStackAnimationLength *to = toValue == nil ? nil : [self lengthEndpointFromValue:toValue];
-  if (to == nil && toValue != nil) {
-    return nil;
-  }
-  return [[RNSStackAnimationTranslateTrackConfig alloc] initWithFrom:from to:to timing:timing];
+  NSArray<RNSStackAnimationTrackStepConfig *> *steps = [self stepConfigsFromDictionaries:stepDictionaries
+                                                                         parsingEndpoint:parseLength];
+  return steps == nil ? nil : [[RNSStackAnimationTranslateTrackConfig alloc] initWithFrom:from steps:steps];
 }
 
 + (nullable RNSStackAnimationScalarTrackConfig *)scalarTrackForKey:(NSString *)key
                                                                 in:(NSDictionary *)map
                                                        isUnitRange:(BOOL)isUnitRange
 {
-  NSDictionary *track = [self trackForKey:key
-                                       in:map
-                              allowedKeys:@[ kFromKey, kToKey, kDurationKey, kDelayKey, kEasingKey ]];
-  RNSStackAnimationTrackTimingConfig *timing = track == nil ? nil : [self timingFromTrack:track];
-  if (timing == nil) {
+  NSArray<NSDictionary *> *stepDictionaries = [self stepDictionariesForKey:key in:map firstStepKeys:@[]];
+  if (stepDictionaries == nil) {
     return nil;
   }
-  id fromValue = track[kFromKey];
-  NSNumber *from = fromValue == nil ? nil : [self scalarEndpointFromValue:fromValue isUnitRange:isUnitRange];
+  id (^parseScalar)(id) = ^id(id value) {
+    return [self scalarEndpointFromValue:value isUnitRange:isUnitRange];
+  };
+  id fromValue = stepDictionaries.firstObject[kFromKey];
+  NSNumber *from = fromValue == nil ? nil : parseScalar(fromValue);
   if (from == nil && fromValue != nil) {
     return nil;
   }
-  id toValue = track[kToKey];
-  NSNumber *to = toValue == nil ? nil : [self scalarEndpointFromValue:toValue isUnitRange:isUnitRange];
-  if (to == nil && toValue != nil) {
-    return nil;
-  }
-  return [[RNSStackAnimationScalarTrackConfig alloc] initWithFrom:from to:to timing:timing];
+  NSArray<RNSStackAnimationTrackStepConfig *> *steps = [self stepConfigsFromDictionaries:stepDictionaries
+                                                                         parsingEndpoint:parseScalar];
+  return steps == nil ? nil : [[RNSStackAnimationScalarTrackConfig alloc] initWithFrom:from steps:steps];
 }
 
 + (nullable RNSStackAnimationDimTrackConfig *)dimTrackForKey:(NSString *)key in:(NSDictionary *)map
 {
-  NSDictionary *track = [self trackForKey:key
-                                       in:map
-                              allowedKeys:@[ kFromKey, kToKey, kDurationKey, kDelayKey, kEasingKey, kColorKey ]];
-  RNSStackAnimationTrackTimingConfig *timing = track == nil ? nil : [self timingFromTrack:track];
-  if (timing == nil) {
+  NSArray<NSDictionary *> *stepDictionaries = [self stepDictionariesForKey:key in:map firstStepKeys:@[ kColorKey ]];
+  if (stepDictionaries == nil) {
     return nil;
   }
-  id fromValue = track[kFromKey];
-  NSNumber *from = fromValue == nil ? nil : [self scalarEndpointFromValue:fromValue isUnitRange:YES];
+  id (^parseScalar)(id) = ^id(id value) {
+    return [self scalarEndpointFromValue:value isUnitRange:YES];
+  };
+  id fromValue = stepDictionaries.firstObject[kFromKey];
+  NSNumber *from = fromValue == nil ? nil : parseScalar(fromValue);
   if (from == nil && fromValue != nil) {
     return nil;
   }
-  id toValue = track[kToKey];
-  NSNumber *to = toValue == nil ? nil : [self scalarEndpointFromValue:toValue isUnitRange:YES];
-  if (to == nil && toValue != nil) {
-    return nil;
-  }
-  return [[RNSStackAnimationDimTrackConfig alloc] initWithColor:[self colorFromValue:track[kColorKey]]
-                                                           from:from
-                                                             to:to
-                                                         timing:timing];
+  NSArray<RNSStackAnimationTrackStepConfig *> *steps = [self stepConfigsFromDictionaries:stepDictionaries
+                                                                         parsingEndpoint:parseScalar];
+  return steps == nil ? nil
+                      : [[RNSStackAnimationDimTrackConfig alloc]
+                            initWithColor:[self colorFromValue:stepDictionaries.firstObject[kColorKey]]
+                                     from:from
+                                    steps:steps];
 }
 
-+ (nullable NSDictionary *)trackForKey:(NSString *)key in:(NSDictionary *)map allowedKeys:(NSArray<NSString *> *)allowed
++ (nullable NSArray<NSDictionary *> *)stepDictionariesForKey:(NSString *)key
+                                                          in:(NSDictionary *)map
+                                               firstStepKeys:(NSArray<NSString *> *)firstStepKeys
 {
   id value = map[key];
   if (value == nil) {
     return nil;
   }
-  if (![value isKindOfClass:NSDictionary.class]) {
+  NSArray *steps;
+  if ([value isKindOfClass:NSDictionary.class]) {
+    steps = @[ value ];
+  } else if ([value isKindOfClass:NSArray.class]) {
+    steps = value;
+  } else {
     return [RNSStackAnimationMapper
-        rejectWithReason:[NSString stringWithFormat:@"[RNScreens] %@ must be a track object.", key]];
+        rejectWithReason:[NSString
+                             stringWithFormat:@"[RNScreens] %@ must be a track object or a list of track objects.",
+                                              key]];
   }
-  return [RNSStackAnimationMapper dictionary:value hasOnlyKeys:allowed] ? value : nil;
+  if (steps.count == 0) {
+    return [RNSStackAnimationMapper
+        rejectWithReason:[NSString stringWithFormat:@"[RNScreens] %@ needs at least one step.", key]];
+  }
+  NSArray<NSString *> *stepKeys = @[ kToKey, kDurationKey, kDelayKey, kEasingKey ];
+  NSArray<NSString *> *onlyFirstStepKeys = [@[ kFromKey ] arrayByAddingObjectsFromArray:firstStepKeys];
+  for (NSUInteger index = 0; index < steps.count; index++) {
+    id step = steps[index];
+    if (![step isKindOfClass:NSDictionary.class]) {
+      return [RNSStackAnimationMapper
+          rejectWithReason:[NSString stringWithFormat:@"[RNScreens] Every step of %@ must be a track object.", key]];
+    }
+    if (index == 0) {
+      if (![RNSStackAnimationMapper dictionary:step
+                                   hasOnlyKeys:[onlyFirstStepKeys arrayByAddingObjectsFromArray:stepKeys]]) {
+        return nil;
+      }
+      continue;
+    }
+    for (NSString *firstStepKey in onlyFirstStepKeys) {
+      if (step[firstStepKey] != nil) {
+        return [RNSStackAnimationMapper
+            rejectWithReason:[NSString stringWithFormat:@"[RNScreens] Only the first step of %@ can have %@.",
+                                                        key,
+                                                        firstStepKey]];
+      }
+    }
+    if (![RNSStackAnimationMapper dictionary:step hasOnlyKeys:stepKeys]) {
+      return nil;
+    }
+  }
+  return steps;
+}
+
++ (nullable NSArray<RNSStackAnimationTrackStepConfig *> *)
+    stepConfigsFromDictionaries:(NSArray<NSDictionary *> *)stepDictionaries
+                parsingEndpoint:(id _Nullable (^)(id value))parseEndpoint
+{
+  NSMutableArray<RNSStackAnimationTrackStepConfig *> *configs =
+      [NSMutableArray arrayWithCapacity:stepDictionaries.count];
+  for (NSDictionary *step in stepDictionaries) {
+    RNSStackAnimationTrackTimingConfig *timing = [self timingFromTrack:step];
+    if (timing == nil) {
+      return nil;
+    }
+    id toValue = step[kToKey];
+    id to = toValue == nil ? nil : parseEndpoint(toValue);
+    if (to == nil && toValue != nil) {
+      return nil;
+    }
+    [configs addObject:[[RNSStackAnimationTrackStepConfig alloc] initWithTo:to timing:timing]];
+  }
+  return configs;
 }
 
 + (nullable RNSStackAnimationTrackTimingConfig *)timingFromTrack:(NSDictionary *)track
@@ -214,7 +267,7 @@ static NSString *const kCornerRadiusSystem = @"system";
   // `lround` is undefined past `NSIntegerMax`.
   NSInteger rounded = ms >= NSIntegerMax ? NSIntegerMax : lround(ms);
   if (rounded < 0) {
-    return [RNSStackAnimationMapper rejectWithReason:@"[RNScreens] A track cannot start before the transition."];
+    return [RNSStackAnimationMapper rejectWithReason:@"[RNScreens] delay cannot be negative."];
   }
   return @(rounded);
 }

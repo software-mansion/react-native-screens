@@ -1,6 +1,6 @@
 #import "RNSStackAnimationPresetTracks.h"
+#import "RNSStackAnimationKeyframes.h"
 #import "RNSStackAnimationLength.h"
-#import "RNSStackAnimationTiming.h"
 #import "RNSStackAnimationTrack.h"
 
 @implementation RNSStackAnimationPresetTracks
@@ -41,11 +41,13 @@
   }
   RNSStackAnimationLength *towardEdge = isTowardPositive ? distance : [distance negated];
   RNSStackAnimationLength *rest = RNSStackAnimationLength.zero;
-  return [[RNSStackAnimationTranslateTrack alloc]
-      initWithAxis:axis
-              from:isAppearing ? towardEdge : rest
-                to:isAppearing ? rest : [towardEdge negated]
-            timing:[[RNSStackAnimationTiming alloc] initWithStartMs:0 durationMs:durationMs easing:easing]];
+  return [[RNSStackAnimationTranslateTrack alloc] initWithAxis:axis
+                                                     keyframes:[RNSStackAnimationKeyframes<RNSStackAnimationLength *>
+                                                                      between:isAppearing ? towardEdge : rest
+                                                                          and:isAppearing ? rest : [towardEdge negated]
+                                                                      startMs:0
+                                                                   durationMs:durationMs
+                                                                       easing:easing]];
 }
 
 + (RNSStackAnimationPropertyTrack *)opacityTrackFrom:(CGFloat)from
@@ -56,11 +58,11 @@
 {
   return [[RNSStackAnimationPropertyTrack alloc]
       initWithViewProperty:RNSStackAnimationViewPropertyOpacity
-                      from:from
-                        to:to
-                    timing:[[RNSStackAnimationTiming alloc] initWithStartMs:startMs
-                                                                 durationMs:durationMs
-                                                                     easing:easing]];
+                 keyframes:[RNSStackAnimationKeyframes<NSNumber *> between:@(from)
+                                                                       and:@(to)
+                                                                   startMs:startMs
+                                                                durationMs:durationMs
+                                                                    easing:easing]];
 }
 
 + (RNSStackAnimationPropertyTrack *)scaleTrackFrom:(CGFloat)from
@@ -70,9 +72,11 @@
 {
   return [[RNSStackAnimationPropertyTrack alloc]
       initWithViewProperty:RNSStackAnimationViewPropertyScale
-                      from:from
-                        to:to
-                    timing:[[RNSStackAnimationTiming alloc] initWithStartMs:0 durationMs:durationMs easing:easing]];
+                 keyframes:[RNSStackAnimationKeyframes<NSNumber *> between:@(from)
+                                                                       and:@(to)
+                                                                   startMs:0
+                                                                durationMs:durationMs
+                                                                    easing:easing]];
 }
 
 + (RNSStackAnimationDimTrack *)dimTrackFrom:(CGFloat)from
@@ -81,11 +85,11 @@
                                      easing:(RNSStackAnimationEasing *)easing
 {
   return [[RNSStackAnimationDimTrack alloc] initWithColor:self.defaultDimColor
-                                                     from:from
-                                                       to:to
-                                                   timing:[[RNSStackAnimationTiming alloc] initWithStartMs:0
-                                                                                                durationMs:durationMs
-                                                                                                    easing:easing]];
+                                                keyframes:[RNSStackAnimationKeyframes<NSNumber *> between:@(from)
+                                                                                                      and:@(to)
+                                                                                                  startMs:0
+                                                                                               durationMs:durationMs
+                                                                                                   easing:easing]];
 }
 
 @end

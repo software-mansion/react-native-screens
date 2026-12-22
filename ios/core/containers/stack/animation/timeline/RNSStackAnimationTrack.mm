@@ -1,26 +1,28 @@
 #import "RNSStackAnimationTrack.h"
-#import "RNSStackAnimationTiming.h"
+#import "RNSStackAnimationKeyframes.h"
 
 @implementation RNSStackAnimationTrack
 
-- (instancetype)initWithTiming:(RNSStackAnimationTiming *)timing
+- (NSInteger)endMs
 {
-  if (self = [super init]) {
-    _timing = timing;
-  }
+  return 0;
+}
+
+- (instancetype)scaledBy:(double)factor
+{
   return self;
 }
 
-- (instancetype)withTiming:(RNSStackAnimationTiming *)timing
+- (instancetype)withEasing:(RNSStackAnimationEasing *)easing
 {
-  return [[[self class] alloc] initWithTiming:timing];
+  return self;
 }
 
 + (NSArray<RNSStackAnimationTrack *> *)tracks:(NSArray<RNSStackAnimationTrack *> *)tracks scaledBy:(double)factor
 {
   NSMutableArray<RNSStackAnimationTrack *> *scaled = [NSMutableArray arrayWithCapacity:tracks.count];
   for (RNSStackAnimationTrack *track in tracks) {
-    [scaled addObject:[track withTiming:[track.timing scaledBy:factor]]];
+    [scaled addObject:[track scaledBy:factor]];
   }
   return scaled;
 }
@@ -30,7 +32,7 @@
 {
   NSInteger endMs = 0;
   for (RNSStackAnimationTrack *track in tracks) {
-    endMs = MAX(endMs, track.timing.endMs);
+    endMs = MAX(endMs, track.endMs);
   }
   return endMs == 0 ? tracks : [self tracks:tracks scaledBy:durationMs / static_cast<double>(endMs)];
 }
@@ -40,9 +42,50 @@
 {
   NSMutableArray<RNSStackAnimationTrack *> *eased = [NSMutableArray arrayWithCapacity:tracks.count];
   for (RNSStackAnimationTrack *track in tracks) {
-    [eased addObject:[track withTiming:[track.timing withEasing:easing]]];
+    [eased addObject:[track withEasing:easing]];
   }
   return eased;
+}
+
+@end
+
+@interface RNSStackAnimationInterpolatedTrack ()
+
+- (instancetype)initWithKeyframes:(RNSStackAnimationKeyframes *)keyframes;
+
+- (instancetype)withKeyframes:(RNSStackAnimationKeyframes *)keyframes;
+
+@end
+
+@implementation RNSStackAnimationInterpolatedTrack
+
+- (instancetype)initWithKeyframes:(RNSStackAnimationKeyframes *)keyframes
+{
+  if (self = [super init]) {
+    _keyframes = keyframes;
+  }
+  return self;
+}
+
+- (instancetype)withKeyframes:(RNSStackAnimationKeyframes *)keyframes
+{
+  [self doesNotRecognizeSelector:_cmd];
+  return self;
+}
+
+- (NSInteger)endMs
+{
+  return _keyframes.endMs;
+}
+
+- (instancetype)scaledBy:(double)factor
+{
+  return [self withKeyframes:[_keyframes scaledBy:factor]];
+}
+
+- (instancetype)withEasing:(RNSStackAnimationEasing *)easing
+{
+  return [self withKeyframes:[_keyframes withEasing:easing]];
 }
 
 @end
@@ -50,21 +93,17 @@
 @implementation RNSStackAnimationTranslateTrack
 
 - (instancetype)initWithAxis:(RNSStackAnimationAxis)axis
-                        from:(RNSStackAnimationLength *)from
-                          to:(RNSStackAnimationLength *)to
-                      timing:(RNSStackAnimationTiming *)timing
+                   keyframes:(RNSStackAnimationKeyframes<RNSStackAnimationLength *> *)keyframes
 {
-  if (self = [super initWithTiming:timing]) {
+  if (self = [super initWithKeyframes:keyframes]) {
     _axis = axis;
-    _from = from;
-    _to = to;
   }
   return self;
 }
 
-- (instancetype)withTiming:(RNSStackAnimationTiming *)timing
+- (instancetype)withKeyframes:(RNSStackAnimationKeyframes *)keyframes
 {
-  return [[[self class] alloc] initWithAxis:_axis from:_from to:_to timing:timing];
+  return [[[self class] alloc] initWithAxis:_axis keyframes:keyframes];
 }
 
 @end
@@ -72,21 +111,17 @@
 @implementation RNSStackAnimationPropertyTrack
 
 - (instancetype)initWithViewProperty:(RNSStackAnimationViewProperty)viewProperty
-                                from:(CGFloat)from
-                                  to:(CGFloat)to
-                              timing:(RNSStackAnimationTiming *)timing
+                           keyframes:(RNSStackAnimationKeyframes<NSNumber *> *)keyframes
 {
-  if (self = [super initWithTiming:timing]) {
+  if (self = [super initWithKeyframes:keyframes]) {
     _viewProperty = viewProperty;
-    _from = from;
-    _to = to;
   }
   return self;
 }
 
-- (instancetype)withTiming:(RNSStackAnimationTiming *)timing
+- (instancetype)withKeyframes:(RNSStackAnimationKeyframes *)keyframes
 {
-  return [[[self class] alloc] initWithViewProperty:_viewProperty from:_from to:_to timing:timing];
+  return [[[self class] alloc] initWithViewProperty:_viewProperty keyframes:keyframes];
 }
 
 + (CGFloat)restValueOfViewProperty:(RNSStackAnimationViewProperty)property
@@ -106,42 +141,30 @@
 
 @implementation RNSStackAnimationDimTrack
 
-- (instancetype)initWithColor:(UIColor *)color
-                         from:(CGFloat)from
-                           to:(CGFloat)to
-                       timing:(RNSStackAnimationTiming *)timing
+- (instancetype)initWithColor:(UIColor *)color keyframes:(RNSStackAnimationKeyframes<NSNumber *> *)keyframes
 {
-  if (self = [super initWithTiming:timing]) {
+  if (self = [super initWithKeyframes:keyframes]) {
     _color = color;
-    _from = from;
-    _to = to;
   }
   return self;
 }
 
-- (instancetype)withTiming:(RNSStackAnimationTiming *)timing
+- (instancetype)withKeyframes:(RNSStackAnimationKeyframes *)keyframes
 {
-  return [[[self class] alloc] initWithColor:_color from:_from to:_to timing:timing];
+  return [[[self class] alloc] initWithColor:_color keyframes:keyframes];
 }
 
 @end
 
 @implementation RNSStackAnimationCornerRadiusTrack
 
-- (instancetype)initWithFrom:(RNSStackAnimationCornerRadius *)from
-                          to:(RNSStackAnimationCornerRadius *)to
-                      timing:(RNSStackAnimationTiming *)timing
+- (instancetype)initWithFrom:(RNSStackAnimationCornerRadius *)from to:(RNSStackAnimationCornerRadius *)to
 {
-  if (self = [super initWithTiming:timing]) {
+  if (self = [super init]) {
     _from = from;
     _to = to;
   }
   return self;
-}
-
-- (instancetype)withTiming:(RNSStackAnimationTiming *)timing
-{
-  return [[[self class] alloc] initWithFrom:_from to:_to timing:timing];
 }
 
 @end

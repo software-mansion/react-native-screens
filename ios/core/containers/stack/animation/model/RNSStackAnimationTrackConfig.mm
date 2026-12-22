@@ -1,4 +1,5 @@
 #import "RNSStackAnimationTrackConfig.h"
+#import "RNSAssert.h"
 
 @implementation RNSStackAnimationTrackTimingConfig
 
@@ -16,11 +17,12 @@
 
 @end
 
-@implementation RNSStackAnimationTrackConfig
+@implementation RNSStackAnimationTrackStepConfig
 
-- (instancetype)initWithTiming:(RNSStackAnimationTrackTimingConfig *)timing
+- (instancetype)initWithTo:(nullable id)to timing:(RNSStackAnimationTrackTimingConfig *)timing
 {
   if (self = [super init]) {
+    _to = to;
     _timing = timing;
   }
   return self;
@@ -31,12 +33,12 @@
 @implementation RNSStackAnimationScalarTrackConfig
 
 - (instancetype)initWithFrom:(nullable NSNumber *)from
-                          to:(nullable NSNumber *)to
-                      timing:(RNSStackAnimationTrackTimingConfig *)timing
+                       steps:(NSArray<RNSStackAnimationTrackStepConfig<NSNumber *> *> *)steps
 {
-  if (self = [super initWithTiming:timing]) {
+  RNSAssert(steps.count > 0, @"[RNScreens] A track needs at least one step.");
+  if (self = [super init]) {
     _from = from;
-    _to = to;
+    _steps = [steps copy];
   }
   return self;
 }
@@ -46,12 +48,12 @@
 @implementation RNSStackAnimationTranslateTrackConfig
 
 - (instancetype)initWithFrom:(nullable RNSStackAnimationLength *)from
-                          to:(nullable RNSStackAnimationLength *)to
-                      timing:(RNSStackAnimationTrackTimingConfig *)timing
+                       steps:(NSArray<RNSStackAnimationTrackStepConfig<RNSStackAnimationLength *> *> *)steps
 {
-  if (self = [super initWithTiming:timing]) {
+  RNSAssert(steps.count > 0, @"[RNScreens] A track needs at least one step.");
+  if (self = [super init]) {
     _from = from;
-    _to = to;
+    _steps = [steps copy];
   }
   return self;
 }
@@ -62,10 +64,9 @@
 
 - (instancetype)initWithColor:(nullable UIColor *)color
                          from:(nullable NSNumber *)from
-                           to:(nullable NSNumber *)to
-                       timing:(RNSStackAnimationTrackTimingConfig *)timing
+                        steps:(NSArray<RNSStackAnimationTrackStepConfig<NSNumber *> *> *)steps
 {
-  if (self = [super initWithFrom:from to:to timing:timing]) {
+  if (self = [super initWithFrom:from steps:steps]) {
     _color = color;
   }
   return self;

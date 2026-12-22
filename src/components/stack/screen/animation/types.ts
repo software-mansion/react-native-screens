@@ -514,7 +514,7 @@ export interface StackScreenAnimationTrackStep
   /**
    * Not taken by a step: it starts at the value the previous step ended on.
    *
-   * @platform android
+   * @platform android, ios
    */
   from?: undefined;
   /**
@@ -522,13 +522,13 @@ export interface StackScreenAnimationTrackStep
    *
    * @defaultValue The property's rest value: `1` for `opacity` and the scales,
    * `0` for `rotate` and `dim`.
-   * @platform android
+   * @platform android, ios
    */
   to?: number | undefined;
   /**
    * Not taken by a step: only the first track of a `dim` sequence has a color.
    *
-   * @platform android
+   * @platform android, ios
    */
   color?: undefined;
 }
@@ -542,14 +542,14 @@ export interface StackScreenAnimationTranslateTrackStep
   /**
    * Not taken by a step: it starts at the value the previous step ended on.
    *
-   * @platform android
+   * @platform android, ios
    */
   from?: undefined;
   /**
    * Value at the end of the step.
    *
    * @defaultValue `0`
-   * @platform android
+   * @platform android, ios
    */
   to?: StackScreenAnimationLength | undefined;
 }
@@ -559,8 +559,6 @@ export interface StackScreenAnimationTranslateTrackStep
  *
  * @remarks
  * Each step starts at the value the previous step ended on.
- *
- * Supported on Android only.
  *
  * @example
  * The screen shrinks, stays small for 100 ms, then grows back:
@@ -579,9 +577,6 @@ export type StackScreenAnimationTrackSequence = readonly [
 /**
  * A `translateX` or `translateY` track followed by steps; see
  * {@link StackScreenAnimationTrackSequence}.
- *
- * @remarks
- * Supported on Android only.
  */
 export type StackScreenAnimationTranslateTrackSequence = readonly [
   StackScreenAnimationTranslateTrack,
@@ -592,9 +587,6 @@ export type StackScreenAnimationTranslateTrackSequence = readonly [
  * A `dim` track followed by steps; see
  * {@link StackScreenAnimationTrackSequence}. Only the first step has a
  * `color`.
- *
- * @remarks
- * Supported on Android only.
  */
 export type StackScreenAnimationDimTrackSequence = readonly [
   StackScreenAnimationDimTrack,
