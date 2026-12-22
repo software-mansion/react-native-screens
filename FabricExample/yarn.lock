@@ -3904,7 +3904,7 @@ __metadata:
     react-native-reanimated: "npm:4.8.1"
     react-native-safe-area-context: "npm:5.11.1"
     react-native-screens: "link:../"
-    react-native-worklets: "npm:0.14.1"
+    react-native-worklets: "npm:0.14.2"
     react-test-renderer: "npm:19.3.0"
     ts-jest: "npm:^29.0.3"
     typescript: "npm:^6.0.3"
@@ -9604,9 +9604,9 @@ __metadata:
   languageName: node
   linkType: soft
 
-"react-native-worklets@npm:0.14.1":
-  version: 0.14.1
-  resolution: "react-native-worklets@npm:0.14.1"
+"react-native-worklets@npm:0.14.2":
+  version: 0.14.2
+  resolution: "react-native-worklets@npm:0.14.2"
   dependencies:
     "@babel/generator": "npm:^7.27.1"
     "@babel/plugin-transform-arrow-functions": "npm:^7.27.1"
@@ -9620,7 +9620,6 @@ __metadata:
     "@babel/preset-typescript": "npm:^7.28.5"
     "@babel/traverse": "npm:^7.27.1"
     "@babel/types": "npm:^7.27.1"
-    "@jridgewell/remapping": "npm:^2.3.5"
     "@jridgewell/sourcemap-codec": "npm:^1.5.5"
     "@jridgewell/trace-mapping": "npm:^0.3.31"
     convert-source-map: "npm:^2.0.0"
@@ -9631,7 +9630,7 @@ __metadata:
     "@react-native/metro-config": "*"
     react: "*"
     react-native: 0.87 - 0.89
-  checksum: 10c0/0806202e746bfc4561df82b48242fcbc1f3bfafd93b2a2c482e90a44275a249a8d0eddad134574f0bb20c6157e6427734a2cfd099921f4e7cf3f926e0402d899
+  checksum: 10c0/46fbeba9b0fad44a6b2a371fa2472b32e097ff952d18f5eadf223e002a94ee9f630e58674076153286ff835a6a6f2c089efd59bc2ef8cda17bf9790b71f117d8
   languageName: node
   linkType: hard
 
