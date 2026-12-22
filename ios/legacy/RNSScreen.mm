@@ -1971,6 +1971,12 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 
 - (void)handleAnimation
 {
+  // Until Core Animation commits the animation, the presentation layer shows the final opacity.
+  CAAnimation *animation = [_fakeView.layer animationForKey:@"opacity"];
+  if (animation != nil && animation.beginTime == 0) {
+    return;
+  }
+
   if ([[_fakeView layer] presentationLayer] != nil) {
     CGFloat fakeViewAlpha = _fakeView.layer.presentationLayer.opacity;
     if (_currentAlpha != fakeViewAlpha) {
