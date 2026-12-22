@@ -19,9 +19,8 @@ APP_PATH="$2"
 xcrun simctl install "$UDID" "$APP_PATH"
 
 # Start the app once before the tests. After the first boot, the simulator
-# keeps the runner busy for some minutes. Without this warm-up, the first
-# screenshot failed in CI run 50898564089 because the screenshot service did
-# not start in time. With it, run 50891833798 passed.
+# keeps the runner busy for some minutes, and the first launch of the app is
+# the slowest. The warm-up gives the simulator this time before the first test.
 BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")
 echo "Warming up $BUNDLE_ID"
 START=$(date +%s)

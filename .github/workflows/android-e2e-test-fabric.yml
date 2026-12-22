@@ -285,8 +285,8 @@ jobs:
       # Host process; it outlives this step and serves the emulator boot below.
       # The step limit covers the parts of the action that have no limit of
       # their own (the cache restore and save, `argent --version`). The limits
-      # inside the action add up to 19 minutes. In iOS run 50809159333 (the same action), this
-      # step hung for 46 minutes and GitHub kept no log.
+      # inside the action add up to 19 minutes. Without a step limit, a hang
+      # here runs to the job limit, and GitHub keeps no log of the job.
       - name: Install Argent and start the tool-server
         timeout-minutes: 20
         uses: ./.github/actions/argent-server
@@ -331,7 +331,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/argent-out"
           cp "${ARGENT_SERVER_LOG:-/nonexistent}" "$RUNNER_TEMP/argent-out/" 2>/dev/null || true
           scripts/e2e/argent-failure-summary.sh android "$RUNNER_TEMP/argent-out"
-      # This step hung in iOS run 50750826791. A normal upload took 14s.
+      # The upload can hang on a busy runner. A normal upload takes some seconds.
       - name: Upload Argent failure artifact
         if: ${{ failure() }}
         timeout-minutes: 5

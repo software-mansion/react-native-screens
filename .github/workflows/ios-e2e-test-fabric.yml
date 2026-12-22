@@ -187,14 +187,13 @@ jobs:
     # suites: own time budget and a freshly created simulator.
     needs: [changes, build]
     if: github.event_name != 'pull_request' || needs.changes.outputs.argent == 'true'
-    # The first boot of the simulator overloads the standard runner (3 CPUs):
-    # in run 50836331447, the load average was 580 and the boot took 5 minutes.
-    # On xlarge (5 CPUs, run 50891833798), the boot took 37 seconds.
+    # The first boot of a new iOS simulator starts many system processes. On
+    # the standard runner (3 CPUs), `simctl` then often stops answering and
+    # Argent steps time out. xlarge has 5 CPUs.
     runs-on: xcode-27-xlarge
     # The setup limits in .github/actions/argent-server (19 min at most) plus
     # the test step limit (15 min) must fit, with time for the other steps.
-    # GitHub can stop a step some minutes after its limit: in run 50759380425,
-    # a step with a 10-minute limit stopped after 16 minutes.
+    # GitHub can stop a step some minutes after its limit.
     timeout-minutes: 45
     env:
       # Same Xcode as the build, so the simulator runtime matches the SDK.
@@ -228,8 +227,8 @@ jobs:
         run: scripts/e2e/boot-argent-ios-simulator.sh com.apple.CoreSimulator.SimRuntime.iOS-27-0
       # The step limit covers the parts of the action that have no limit of
       # their own (the cache restore and save, `argent --version`). The limits
-      # inside the action add up to 19 minutes. In iOS run 50809159333, this
-      # step hung for 46 minutes and GitHub kept no log.
+      # inside the action add up to 19 minutes. Without a step limit, a hang
+      # here runs to the job limit, and GitHub keeps no log of the job.
       - name: Install Argent and start the tool-server
         timeout-minutes: 20
         uses: ./.github/actions/argent-server
@@ -247,7 +246,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/argent-out"
           cp "${ARGENT_SERVER_LOG:-/nonexistent}" "$RUNNER_TEMP/argent-out/" 2>/dev/null || true
           scripts/e2e/argent-failure-summary.sh ios "$RUNNER_TEMP/argent-out"
-      # This step hung in iOS run 50750826791. A normal upload took 14s.
+      # The upload can hang on a busy runner. A normal upload takes some seconds.
       - name: Upload Argent failure artifact
         if: ${{ failure() }}
         timeout-minutes: 5
@@ -258,7 +257,7 @@ jobs:
           if-no-files-found: ignore
       # The tool-server and the simulator continue to run after their steps.
       # Stop them, or the job can stay in "Complete job" until the job time
-      # limit. The simulator shutdown took 4 seconds in run 50891833798.
+      # limit.
       - name: Stop Argent tool-server and simulator
         if: ${{ always() }}
         timeout-minutes: 3
