@@ -66,4 +66,8 @@ jobs:
         # boot a simulator. On the xcode-27 image from December 2026, a booted
         # iOS simulator overloads the standard runner, and the build times out:
         # https://github.com/actions/runner-images/issues/15553
-        run: npx react-native build-ios --mode Debug
+        # This PR removes the cause from the image (the CoreSimulator of the
+        # Xcode 27.3 RC): https://github.com/actions/runner-images/pull/15551
+        # A generic destination has no active architecture, so ARCHS limits
+        # the build to the runner's architecture instead of arm64 and x86_64.
+        run: npx react-native build-ios --mode Debug --extra-params "ARCHS=arm64"
