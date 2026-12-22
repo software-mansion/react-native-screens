@@ -20,8 +20,8 @@
 
 ## Description
 
-Validates the `badgeValue` prop on `TabsScreen` and the
-badge appearance props (`tabBarItemBadgeBackgroundColor` and Android only: `tabBarItemBadgeTextColor`). The scenario covers
+Validates the `tabBarItemBadgeValue` prop on `TabsScreen` and the
+badge appearance props (`tabBarItemBadgeBackgroundColor` and Android only: `tabBarItemBadgeFontColor`). The scenario covers
 four badge cases: a badge with default system appearance, a
 long numeric string that overflows the max display width, a custom string
 badge, and an emoji badge. For iOS, it also exercises
@@ -32,21 +32,21 @@ customisation is driven by `standardAppearance`.
 
 - On Android, validate only the background color for Tab1 (empty badge) and Tab4 (emoji) - their text color cannot be observed.
 
-`badgeValue`:
+`tabBarItemBadgeValue`:
 
 - On Android the maximum badge string length rendered verbatim is 4
   characters; longer numeric strings are capped and shown as `999+`.
-  When `badgeValue` is set to an empty string it renders as "small dot" badge if
+  When `tabBarItemBadgeValue` is set to an empty string it renders as "small dot" badge if
   `tabBarItemBadgeBackgroundColor` is not `transparent`.
-- On iOS 18: badges render the full `badgeValue` string without truncation;
+- On iOS 18: badges render the full `tabBarItemBadgeValue` string without truncation;
   because the badge text color is white, any characters overflowing the badge's colored
   background will blend into a white screen background and become invisible.
-- On iOS 26: long badges render the `badgeValue` string with truncation, ending with "...".
+- On iOS 26: long badges render the `tabBarItemBadgeValue` string with truncation, ending with "...".
 
 `tabBarItemBadgeBackgroundColor`:
 
 - Setting a transparent `tabBarItemBadgeBackgroundColor` removes the badge's pill
-  background. On iOS, only the selected tab's badgeValue floats without a colored
+  background. On iOS, only the selected tab's tabBarItemBadgeValue floats without a colored
   background, while the background color of unselected badges remains visible.
   On Android, this property makes the background fully transparent for all tabs,
   effectively making Tab1 appear badgeless.

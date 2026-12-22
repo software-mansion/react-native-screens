@@ -13,7 +13,7 @@
 | ------------- | ------------ |
 | Android phone | API Level 36 |
 
-**E2E coverage details:** Covers the lifted/unlifted transitions of all steps, plus the app bar being attached, detached and pinned. Lift is read from the app bar's elevation, which Material drives off the same state_lifted that paints the tonal colour. Not automated: the lift's appearance (the tonal/colour shift in Baseline steps 1-2), because Detox reads no colours; flicker while the elevation animates (Baseline step 1) and the "no visible header rebuild/flash" in Baseline step 3, because Detox samples state, not animation frames. Baseline step 2 asserts that the lifted state ignores scrolling, not that elevation is zero: without liftOnScroll the app bar is not liftable, so it rests at a non-zero elevation.
+**E2E coverage details:** Covers the lifted/unlifted transitions of all steps, plus the app bar being attached, detached and pinned. Lift is read from the app bar's elevation, which Material drives off the same state_lifted that paints the tonal colour. Not automated: the lift's appearance (the tonal/colour shift in Baseline steps 1-2), because Detox reads no colours; flicker while the elevation animates (Baseline step 1) and the "no visible header rebuild/flash" in Baseline step 3, because Detox samples state, not animation frames. Baseline step 2 asserts that the lifted state ignores scrolling, not that elevation is zero: without liftsOnScroll the app bar is not liftable, so it rests at a non-zero elevation.
 
 <!-- scenario-metadata:end -->
 
@@ -23,17 +23,17 @@ Exercises the Android Material 3 header **lift-on-scroll**
 effect - the app bar's tonal/elevation shift applied when scrollable content
 moves beneath the pinned `small` header.
 
-`liftOnScroll` only applies to the `small` header, so this scenario fixes the
+`liftsOnScroll` only applies to the `small` header, so this scenario fixes the
 type to `small`.
 
 For `medium`/`large` headers the collapsing app bar instead paints a
 `CollapsingToolbarLayout` content scrim (driven by collapse, not by this prop),
-so `liftOnScroll` has no effect there; that path is out of scope for this test.
+so `liftsOnScroll` has no effect there; that path is out of scope for this test.
 
 ## Note
 
-- `liftOnScroll` defaults to `true`.
-- `liftOnScroll` has no effect while `layoutMode` is `overlay` (no scrolling
+- `liftsOnScroll` defaults to `true`.
+- `liftsOnScroll` has no effect while `layoutMode` is `overlay` (no scrolling
   content behavior is installed in that mode).
 
 ## Steps
@@ -41,7 +41,7 @@ so `liftOnScroll` has no effect there; that path is out of scope for this test.
 ### Baseline
 
 1. Navigate to **Stack v5 → Lift on scroll (Android)**. Leave defaults
-   (`liftOnScroll` = `undefined`).
+   (`liftsOnScroll` = `undefined`).
 
    - [ ] At rest the small header is flat (not lifted, lighter color).
    - [ ] Scrolling the content up lifts the header once (tonal/elevation shift,
@@ -49,11 +49,11 @@ so `liftOnScroll` has no effect there; that path is out of scope for this test.
          flat.
    - [ ] No flashing/flicker of the header elevation while scrolling.
 
-2. Set `liftOnScroll` = `false`, then scroll.
+2. Set `liftsOnScroll` = `false`, then scroll.
 
    - [ ] The header does not lift - it stays flat regardless of scroll position.
 
-3. Set `liftOnScroll` = `true` (or `undefined`) again, then scroll.
+3. Set `liftsOnScroll` = `true` (or `undefined`) again, then scroll.
 
    - [ ] Lift is restored and re-applies without a visible header rebuild/flash.
 

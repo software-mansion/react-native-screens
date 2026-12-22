@@ -24,10 +24,10 @@ import LongText from '@apps/shared/LongText';
 import { Colors } from '@apps/shared/styling';
 import {
   type StackHeaderConfigProps,
-  type StackHeaderTypeAndroid,
-  type StackHeaderTitleHorizontalGravityAndroid,
-  type StackHeaderCollapsedTitleGravityModeAndroid,
-  type StackHeaderToolbarMenuElementAndroid,
+  type StackHeaderConfigTypeAndroid,
+  type StackHeaderConfigTitleHorizontalGravityAndroid,
+  type StackHeaderConfigCollapsedTitleGravityModeAndroid,
+  type StackHeaderConfigToolbarMenuElementAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 
@@ -52,13 +52,14 @@ const DP_VALUES = options('default', '0', '16', '32', '64', '96');
 const PROBE_SIZES = options('none', 'ruler', 'wide');
 const CENTER_PROBE_SIZES = options('none', 'ruler');
 const MENU_ITEMS_VALUES = options('0', '1', '2');
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
-const HORIZONTAL_GRAVITY_OPTIONS: StackHeaderTitleHorizontalGravityAndroid[] = [
-  'start',
-  'center',
-  'end',
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
+  'small',
+  'medium',
+  'large',
 ];
-const GRAVITY_MODES: StackHeaderCollapsedTitleGravityModeAndroid[] = [
+const HORIZONTAL_GRAVITY_OPTIONS: StackHeaderConfigTitleHorizontalGravityAndroid[] =
+  ['start', 'center', 'end'];
+const GRAVITY_MODES: StackHeaderConfigCollapsedTitleGravityModeAndroid[] = [
   'entireSpace',
   'availableSpace',
 ];
@@ -69,13 +70,13 @@ export type CenterProbeSize = (typeof CENTER_PROBE_SIZES)[number];
 export type MenuItemsValue = (typeof MENU_ITEMS_VALUES)[number];
 
 interface Config {
-  contentInsetStart: DpValue;
-  contentInsetEnd: DpValue;
-  type: StackHeaderTypeAndroid;
+  toolbarContentInsetStart: DpValue;
+  toolbarContentInsetEnd: DpValue;
+  type: StackHeaderConfigTypeAndroid;
   titleCentered: boolean;
-  collapsedTitleHorizontalGravity: StackHeaderTitleHorizontalGravityAndroid;
-  collapsedTitleGravityMode: StackHeaderCollapsedTitleGravityModeAndroid;
-  backButtonHidden: boolean;
+  collapsedTitleHorizontalGravity: StackHeaderConfigTitleHorizontalGravityAndroid;
+  collapsedTitleGravityMode: StackHeaderConfigCollapsedTitleGravityModeAndroid;
+  backButtonVisible: boolean;
   menuItems: MenuItemsValue;
   leadingSubview: ProbeSize;
   centerSubview: CenterProbeSize;
@@ -83,13 +84,13 @@ interface Config {
 }
 
 const DEFAULT_CONFIG: Config = {
-  contentInsetStart: 'default',
-  contentInsetEnd: 'default',
+  toolbarContentInsetStart: 'default',
+  toolbarContentInsetEnd: 'default',
   type: 'small',
   titleCentered: false,
   collapsedTitleHorizontalGravity: 'start',
   collapsedTitleGravityMode: 'availableSpace',
-  backButtonHidden: false,
+  backButtonVisible: true,
   menuItems: '0',
   leadingSubview: 'ruler',
   centerSubview: 'none',
@@ -110,8 +111,8 @@ const OFF_CENTER_PRESET: Config = {
 
 const FIXED_PRESET: Config = {
   ...OFF_CENTER_PRESET,
-  contentInsetStart: '0',
-  contentInsetEnd: '0',
+  toolbarContentInsetStart: '0',
+  toolbarContentInsetEnd: '0',
 };
 
 const ConfigContext = React.createContext<{
@@ -150,7 +151,7 @@ function makeProbe(size: ProbeSize, label: string, testID: string) {
 
 function buildMenuItems(
   count: MenuItemsValue,
-): StackHeaderToolbarMenuElementAndroid[] {
+): StackHeaderConfigToolbarMenuElementAndroid[] {
   return Array.from({ length: Number(count) }, (_, i) => ({
     type: 'menuItem',
     id: `menu-item-${i}`,
@@ -162,11 +163,11 @@ function buildMenuItems(
 function buildHeaderConfig(config: Config): StackHeaderConfigProps {
   return {
     title: HEADER_TITLE,
-    backButtonHidden: config.backButtonHidden,
+    backButtonVisible: config.backButtonVisible,
     android: {
       type: config.type,
-      contentInsetStart: resolveDp(config.contentInsetStart),
-      contentInsetEnd: resolveDp(config.contentInsetEnd),
+      toolbarContentInsetStart: resolveDp(config.toolbarContentInsetStart),
+      toolbarContentInsetEnd: resolveDp(config.toolbarContentInsetEnd),
       titleCentered: config.titleCentered,
       collapsedTitleHorizontalGravity: config.collapsedTitleHorizontalGravity,
       collapsedTitleGravityMode: config.collapsedTitleGravityMode,
@@ -186,7 +187,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps {
           ? undefined
           : { children: buildMenuItems(config.menuItems) },
       // Keeps the collapsed state of medium/large reachable from any offset.
-      scrollFlagEnterAlways: config.type === 'small' ? undefined : true,
+      scrollFlagEnterAlwaysEnabled: config.type === 'small' ? undefined : true,
     },
   };
 }
@@ -248,8 +249,8 @@ function RtlControls() {
     <>
       <Text style={styles.heading}>Layout direction</Text>
       <Text style={styles.note}>
-        contentInsetStart/End are relative, so they swap under RTL. Restart or
-        reload the app after toggling.
+        toolbarContentInsetStart/End are relative, so they swap under RTL.
+        Restart or reload the app after toggling.
       </Text>
       <Text style={styles.note} testID="content-insets-is-rtl">
         {`I18nManager.isRTL == ${I18nManager.isRTL}`}
@@ -275,21 +276,21 @@ function ConfigControls() {
       <Text style={styles.heading}>Content insets</Text>
       <SettingsPicker<DpValue>
         testID="content-inset-start-picker"
-        label="contentInsetStart"
-        value={config.contentInsetStart}
-        onValueChange={v => updateConfig('contentInsetStart', v)}
+        label="toolbarContentInsetStart"
+        value={config.toolbarContentInsetStart}
+        onValueChange={v => updateConfig('toolbarContentInsetStart', v)}
         items={DP_VALUES}
       />
       <SettingsPicker<DpValue>
         testID="content-inset-end-picker"
-        label="contentInsetEnd"
-        value={config.contentInsetEnd}
-        onValueChange={v => updateConfig('contentInsetEnd', v)}
+        label="toolbarContentInsetEnd"
+        value={config.toolbarContentInsetEnd}
+        onValueChange={v => updateConfig('toolbarContentInsetEnd', v)}
         items={DP_VALUES}
       />
 
       <Text style={styles.heading}>Header</Text>
-      <SettingsPicker<StackHeaderTypeAndroid>
+      <SettingsPicker<StackHeaderConfigTypeAndroid>
         testID="header-type-picker"
         label="type"
         value={config.type}
@@ -302,14 +303,14 @@ function ConfigControls() {
         value={config.titleCentered}
         onValueChange={v => updateConfig('titleCentered', v)}
       />
-      <SettingsPicker<StackHeaderTitleHorizontalGravityAndroid>
+      <SettingsPicker<StackHeaderConfigTitleHorizontalGravityAndroid>
         testID="collapsed-title-gravity-picker"
         label="collapsedTitleHorizontalGravity"
         value={config.collapsedTitleHorizontalGravity}
         onValueChange={v => updateConfig('collapsedTitleHorizontalGravity', v)}
         items={HORIZONTAL_GRAVITY_OPTIONS}
       />
-      <SettingsPicker<StackHeaderCollapsedTitleGravityModeAndroid>
+      <SettingsPicker<StackHeaderConfigCollapsedTitleGravityModeAndroid>
         testID="collapsed-title-gravity-mode-picker"
         label="collapsedTitleGravityMode"
         value={config.collapsedTitleGravityMode}
@@ -318,9 +319,9 @@ function ConfigControls() {
       />
       <SettingsSwitch
         testID="back-button-hidden-switch"
-        label="backButtonHidden"
-        value={config.backButtonHidden}
-        onValueChange={v => updateConfig('backButtonHidden', v)}
+        label="backButtonVisible"
+        value={config.backButtonVisible}
+        onValueChange={v => updateConfig('backButtonVisible', v)}
       />
       <SettingsPicker<MenuItemsValue>
         testID="menu-items-picker"

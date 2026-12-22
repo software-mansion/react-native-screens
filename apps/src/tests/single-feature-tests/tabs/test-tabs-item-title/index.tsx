@@ -181,7 +181,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <LongTitleTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'A Very Long Tab Title That Should Truncate',
+      tabBarItemTitle: 'A Very Long Tab Title That Should Truncate',
     },
   },
   {
@@ -189,9 +189,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ColorTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Color',
+      tabBarItemTitle: 'Color',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'sfSymbol',
           name: 'house.fill',
         },
@@ -227,7 +227,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <FontTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Font',
+      tabBarItemTitle: 'Font',
       ios: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
         standardAppearance: {

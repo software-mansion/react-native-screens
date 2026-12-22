@@ -20,9 +20,11 @@ import type {
   TabsScreenAppearanceIOS,
   TabsScreenItemAppearanceIOS,
   TabsScreenItemStateAppearanceIOS,
+  TabsUserInterfaceStyleIOS,
 } from './TabsScreen.ios.types';
 import type { TabsScreenProps } from './TabsScreen.types';
-import type { TabsScreenIconIOS } from './TabsScreenIcon.types';
+import type { TabsPlatformIconIOS } from './TabsScreenIcon.types';
+import { mapTabsScreenPropsToNative } from './mapTabsScreenProps';
 import { useTabsScreen } from './useTabsScreen';
 
 function TabsScreen(props: TabsScreenProps) {
@@ -40,6 +42,10 @@ function TabsScreen(props: TabsScreenProps) {
     onWillDisappear,
     children,
     style,
+    tabBarItemTitle,
+    tabBarItemBadgeValue,
+    preventsNativeSelection,
+    specialEffects,
     ...filteredBaseProps
   } = baseProps;
 
@@ -53,7 +59,10 @@ function TabsScreen(props: TabsScreenProps) {
       screenKey: filteredBaseProps.screenKey,
     });
 
-  const iconProps = parseIconsToNativeProps(ios?.icon, ios?.selectedIcon);
+  const iconProps = parseIconsToNativeProps(
+    ios?.tabBarItemIcon,
+    ios?.tabBarItemSelectedIcon,
+  );
 
   return (
     <TabsScreenIOSNativeComponent
@@ -64,24 +73,38 @@ function TabsScreen(props: TabsScreenProps) {
       {...lifecycleCallbacks}
       {...iconProps}
       {...filteredBaseProps}
+      {...mapTabsScreenPropsToNative({
+        tabBarItemTitle,
+        tabBarItemBadgeValue,
+        preventsNativeSelection,
+        specialEffects,
+      })}
       // iOS-specific
       isTitleUndefined={
-        baseProps.title === null || baseProps.title === undefined
+        tabBarItemTitle === null || tabBarItemTitle === undefined
       }
       standardAppearance={mapAppearanceToNativeProp(ios?.standardAppearance)}
       scrollEdgeAppearance={mapAppearanceToNativeProp(
         ios?.scrollEdgeAppearance,
       )}
-      userInterfaceStyle={ios?.experimental_userInterfaceStyle}
+      userInterfaceStyle={mapUserInterfaceStyleToNative(
+        ios?.experimental_userInterfaceStyle,
+      )}
       systemItem={ios?.systemItem}
       tabRole={ios?.role}
       automaticallyActivatesSearch={ios?.automaticallyActivatesSearch}
       overrideScrollViewContentInsetAdjustmentBehavior={
-        ios?.overrideScrollViewContentInsetAdjustmentBehavior
+        ios?.overridesScrollViewContentInsetAdjustmentBehavior
       }>
       {children}
     </TabsScreenIOSNativeComponent>
   );
+}
+
+function mapUserInterfaceStyleToNative(
+  style: TabsUserInterfaceStyleIOS | undefined,
+): TabsScreenIOSNativeComponentProps['userInterfaceStyle'] {
+  return style === 'inherit' ? 'unspecified' : style;
 }
 
 function mapAppearanceToNativeProp(
@@ -94,6 +117,7 @@ function mapAppearanceToNativeProp(
     inline,
     compactInline,
     tabBarBackgroundColor,
+    tabBarBlurEffect,
     tabBarShadowColor,
   } = appearance;
 
@@ -103,6 +127,8 @@ function mapAppearanceToNativeProp(
     inline: mapItemAppearanceToNativeProp(inline),
     compactInline: mapItemAppearanceToNativeProp(compactInline),
     tabBarBackgroundColor: processColor(tabBarBackgroundColor),
+    tabBarBlurEffect:
+      tabBarBlurEffect === 'default' ? 'systemDefault' : tabBarBlurEffect,
     tabBarShadowColor: processColor(tabBarShadowColor),
   };
 }
@@ -149,8 +175,8 @@ function mapItemStateAppearanceToNativeProp(
 }
 
 function parseIconsToNativeProps(
-  icon: TabsScreenIconIOS | undefined,
-  selectedIcon: TabsScreenIconIOS | undefined,
+  icon: TabsPlatformIconIOS | undefined,
+  selectedIcon: TabsPlatformIconIOS | undefined,
 ): {
   imageIconResource?: ImageResolvedAssetSource | undefined;
   drawableIconResourceName?: string | undefined;
@@ -172,13 +198,15 @@ function parseIconsToNativeProps(
     parsedSelectedIcon.iconType !== undefined &&
     parsedIcon.iconType !== parsedSelectedIcon.iconType
   ) {
-    throw new Error('[RNScreens] icon and selectedIcon must be same type.');
+    throw new Error(
+      '[RNScreens] tabBarItemIcon and tabBarItemSelectedIcon must be same type.',
+    );
   } else if (
     parsedIcon.iconType === undefined &&
     parsedSelectedIcon.iconType !== undefined
   ) {
     throw new Error(
-      '[RNScreens] To use selectedIcon prop, the icon prop must also be provided.',
+      '[RNScreens] To use tabBarItemSelectedIcon prop, the tabBarItemIcon prop must also be provided.',
     );
   }
 
@@ -195,7 +223,15 @@ function parseIconsToNativeProps(
   };
 }
 
-function parseIconToNativeProps(icon: TabsScreenIconIOS | undefined): {
+function mapRenderingModeToNative<T extends string>(
+  renderingMode: T | undefined,
+): Exclude<T, 'automatic'> | 'default' | undefined {
+  return renderingMode === 'automatic'
+    ? 'default'
+    : (renderingMode as Exclude<T, 'automatic'> | undefined);
+}
+
+function parseIconToNativeProps(icon: TabsPlatformIconIOS | undefined): {
   iconType?: IconType | undefined;
   iconImageRenderingMode?: IconImageRenderingMode | undefined;
   iconSymbolRenderingMode?: IconSymbolRenderingMode | undefined;
@@ -209,13 +245,13 @@ function parseIconToNativeProps(icon: TabsScreenIconIOS | undefined): {
   if (icon.type === 'sfSymbol') {
     return {
       iconType: 'sfSymbol',
-      iconSymbolRenderingMode: icon.renderingMode,
+      iconSymbolRenderingMode: mapRenderingModeToNative(icon.renderingMode),
       iconResourceName: icon.name,
     };
   } else if (icon.type === 'imageSource') {
     return {
       iconType: 'image',
-      iconImageRenderingMode: icon.renderingMode,
+      iconImageRenderingMode: mapRenderingModeToNative(icon.renderingMode),
       iconImageSource: icon.imageSource,
     };
   } else {

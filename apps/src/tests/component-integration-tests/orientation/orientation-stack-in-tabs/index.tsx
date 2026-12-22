@@ -71,7 +71,7 @@ const TAB_ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <StackScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
     },
   },
   {
@@ -79,7 +79,7 @@ const TAB_ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <DummyScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab2',
+      tabBarItemTitle: 'Tab2',
     },
   },
 ];

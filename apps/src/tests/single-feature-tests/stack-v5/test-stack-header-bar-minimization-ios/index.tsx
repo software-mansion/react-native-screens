@@ -12,25 +12,25 @@ import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import { Colors } from '@apps/shared/styling';
 import type {
   StackHeaderConfigProps,
-  StackHeaderMinimizationBehaviorIOS,
-  StackHeaderRestorationBehaviorIOS,
+  StackHeaderConfigMinimizationBehaviorIOS,
+  StackHeaderConfigRestorationBehaviorIOS,
 } from 'react-native-screens';
 
-const MINIMIZATION_BEHAVIORS: StackHeaderMinimizationBehaviorIOS[] = [
+const MINIMIZATION_BEHAVIORS: StackHeaderConfigMinimizationBehaviorIOS[] = [
   'automatic',
   'never',
   'onScrollDown',
   'onScrollUp',
 ];
 
-const RESTORATION_BEHAVIORS: StackHeaderRestorationBehaviorIOS[] = [
+const RESTORATION_BEHAVIORS: StackHeaderConfigRestorationBehaviorIOS[] = [
   'automatic',
   'atScrollEdge',
 ];
 
 interface MinimizationConfig {
-  minimizationBehavior: StackHeaderMinimizationBehaviorIOS;
-  restorationBehavior: StackHeaderRestorationBehaviorIOS;
+  minimizationBehavior: StackHeaderConfigMinimizationBehaviorIOS;
+  restorationBehavior: StackHeaderConfigRestorationBehaviorIOS;
 }
 
 const INITIAL_CONFIG: MinimizationConfig = {
@@ -118,7 +118,7 @@ function ScrollScreen() {
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic">
-      <SettingsPicker<StackHeaderMinimizationBehaviorIOS>
+      <SettingsPicker<StackHeaderConfigMinimizationBehaviorIOS>
         label="minimizationBehavior"
         value={config.minimizationBehavior}
         onValueChange={value =>
@@ -126,7 +126,7 @@ function ScrollScreen() {
         }
         items={MINIMIZATION_BEHAVIORS}
       />
-      <SettingsPicker<StackHeaderRestorationBehaviorIOS>
+      <SettingsPicker<StackHeaderConfigRestorationBehaviorIOS>
         label="restorationBehavior"
         value={config.restorationBehavior}
         onValueChange={value =>

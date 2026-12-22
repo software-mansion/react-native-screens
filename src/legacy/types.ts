@@ -8,12 +8,15 @@ import {
 } from 'react-native';
 
 import type {
-  BlurEffect,
+  BlurEffectIOS,
   Direction,
   PlatformIconIOS,
-  ScrollEdgeEffect,
-  UserInterfaceStyle,
 } from '../components/shared/types';
+
+// v5 has its own versions of these two types: `ScrollEdgeEffectIOS` with `'none'`
+// and `UserInterfaceStyleIOS` with `'inherit'`. v4 keeps its names and values.
+export type ScrollEdgeEffect = 'automatic' | 'hard' | 'soft' | 'hidden';
+export type UserInterfaceStyle = 'unspecified' | 'light' | 'dark';
 
 /**
  * `react-native` 0.87 removed the `TextInputFocusEventData` export (in favor of `TextInputFocusEvent`).
@@ -73,7 +76,7 @@ export type StackAnimationTypes =
   | 'ios_from_right'
   | 'ios_from_left';
 
-export type BlurEffectTypes = BlurEffect;
+export type BlurEffectTypes = BlurEffectIOS;
 
 export type ScreenReplaceTypes = 'push' | 'pop';
 

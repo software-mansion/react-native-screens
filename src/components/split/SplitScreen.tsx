@@ -9,23 +9,25 @@ import type {
 } from './SplitScreen.types';
 
 function Column(props: SplitColumnProps) {
-  const { children, disableStackIntegration = false, ...restProps } = props;
+  const { children, ios, ...restProps } = props;
+  const { disablesStackIntegration = false, ...iosProps } = ios ?? {};
 
   // The integration with a stack is configured once, when the column is
   // mounted. `Stack.Host` and `Stack.Screen` read it from the context.
-  const [isStackIntegrationDisabled] = React.useState(disableStackIntegration);
+  const [isStackIntegrationDisabled] = React.useState(disablesStackIntegration);
 
   React.useEffect(() => {
     warnOnce(
-      disableStackIntegration !== isStackIntegrationDisabled,
-      '[RNScreens] `disableStackIntegration` of Split.Column cannot be changed after the column is mounted. The change is ignored.',
+      disablesStackIntegration !== isStackIntegrationDisabled,
+      '[RNScreens] `ios.disablesStackIntegration` of Split.Column cannot be changed after the column is mounted. The change is ignored.',
     );
-  }, [disableStackIntegration, isStackIntegrationDisabled]);
+  }, [disablesStackIntegration, isStackIntegrationDisabled]);
 
   return (
     <SplitScreenNativeComponent
       columnType="column"
       {...restProps}
+      {...iosProps}
       style={StyleSheet.absoluteFill}>
       <SplitColumnMarkerContext.Provider value={!isStackIntegrationDisabled}>
         {children}
@@ -35,12 +37,15 @@ function Column(props: SplitColumnProps) {
 }
 
 function Inspector(props: SplitInspectorProps) {
+  const { children, ios, ...restProps } = props;
+
   return (
     <SplitScreenNativeComponent
       columnType="inspector"
-      {...props}
+      {...restProps}
+      {...ios}
       style={StyleSheet.absoluteFill}>
-      {props.children}
+      {children}
     </SplitScreenNativeComponent>
   );
 }

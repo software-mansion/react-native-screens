@@ -16,7 +16,7 @@ import { CenteredLayoutView } from '@apps/shared/CenteredLayoutView';
 const DEFAULT_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
   tabBarBackgroundColor: Colors.NavyLight100,
   tabBarItemRippleColor: Colors.WhiteTransparentDark,
-  tabBarItemLabelVisibilityMode: 'labeled',
+  tabBarItemTitleVisibilityMode: 'labeled',
   normal: {
     tabBarItemIconColor: Colors.BlueLight100,
     tabBarItemTitleFontColor: Colors.BlueLight40,
@@ -29,15 +29,15 @@ const DEFAULT_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
     tabBarItemIconColor: Colors.YellowDark100,
     tabBarItemTitleFontColor: Colors.YellowDark40,
   },
-  tabBarItemActiveIndicatorEnabled: true,
+  tabBarItemActiveIndicatorVisible: true,
   tabBarItemActiveIndicatorColor: Colors.GreenLight40,
-  tabBarItemBadgeTextColor: Colors.White,
+  tabBarItemBadgeFontColor: Colors.White,
   tabBarItemBadgeBackgroundColor: Colors.GreenDark100,
 };
 
 const TAB4_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
   tabBarBackgroundColor: PlatformColor('@android:color/system_background'),
-  tabBarItemLabelVisibilityMode: 'labeled',
+  tabBarItemTitleVisibilityMode: 'labeled',
   normal: {
     tabBarItemIconColor: PlatformColor('@android:color/holo_blue_dark'),
     tabBarItemTitleFontColor: PlatformColor('@android:color/holo_blue_dark'),
@@ -46,11 +46,11 @@ const TAB4_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
     tabBarItemIconColor: PlatformColor('@android:color/holo_green_dark'),
     tabBarItemTitleFontColor: PlatformColor('@android:color/holo_green_dark'),
   },
-  tabBarItemActiveIndicatorEnabled: true,
+  tabBarItemActiveIndicatorVisible: true,
   tabBarItemActiveIndicatorColor: PlatformColor(
     '@android:color/system_accent1_100',
   ),
-  tabBarItemBadgeTextColor: PlatformColor('@android:color/white'),
+  tabBarItemBadgeFontColor: PlatformColor('@android:color/white'),
   tabBarItemBadgeBackgroundColor: PlatformColor(
     '@android:color/holo_orange_dark',
   ),
@@ -58,7 +58,7 @@ const TAB4_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
 
 const DEFAULT_APPEARANCE_IOS: TabsScreenAppearanceIOS = {
   tabBarBackgroundColor: Colors.NavyLight100,
-  tabBarBlurEffect: 'systemDefault',
+  tabBarBlurEffect: 'default',
   stacked: {
     normal: {
       tabBarItemIconColor: Colors.BlueLight100,
@@ -163,13 +163,13 @@ function TestTabsAppearanceDefinedBySelectedTab() {
           name: 'Tab1',
           element: <TabScreen />,
           options: {
-            title: 'Tab1',
+            tabBarItemTitle: 'Tab1',
             ios: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'sfSymbol',
                 name: 'house.fill',
               },
-              selectedIcon: {
+              tabBarItemSelectedIcon: {
                 type: 'sfSymbol',
                 name: 'house.fill',
               },
@@ -177,11 +177,11 @@ function TestTabsAppearanceDefinedBySelectedTab() {
               scrollEdgeAppearance: DEFAULT_APPEARANCE_IOS,
             },
             android: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon.png'),
               },
-              selectedIcon: {
+              tabBarItemSelectedIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon_fill.png'),
               },
@@ -193,9 +193,9 @@ function TestTabsAppearanceDefinedBySelectedTab() {
           name: 'Tab2',
           element: <TabScreen />,
           options: {
-            title: 'Tab2',
+            tabBarItemTitle: 'Tab2',
             ios: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon.png'),
                 renderingMode: 'template',
@@ -204,7 +204,7 @@ function TestTabsAppearanceDefinedBySelectedTab() {
               scrollEdgeAppearance: TAB2_APPEARANCE_IOS,
             },
             android: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'drawableResource',
                 name: 'sym_call_missed',
               },
@@ -238,10 +238,10 @@ function TestTabsAppearanceDefinedBySelectedTab() {
           name: 'Tab3',
           element: <TabScreen />,
           options: {
-            title: 'Tab3',
-            badgeValue: '123',
+            tabBarItemTitle: 'Tab3',
+            tabBarItemBadgeValue: '123',
             ios: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon_fill.png'),
                 renderingMode: 'template',
@@ -250,13 +250,13 @@ function TestTabsAppearanceDefinedBySelectedTab() {
               scrollEdgeAppearance: TAB3_APPEARANCE_IOS,
             },
             android: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon_fill.png'),
               },
               standardAppearance: {
                 ...DEFAULT_APPEARANCE_ANDROID,
-                tabBarItemBadgeTextColor: Colors.GreenDark100,
+                tabBarItemBadgeFontColor: Colors.GreenDark100,
                 tabBarItemBadgeBackgroundColor: Colors.RedDark100,
               },
             },
@@ -266,10 +266,10 @@ function TestTabsAppearanceDefinedBySelectedTab() {
           name: 'Tab4',
           element: <TabScreen />,
           options: {
-            title: 'Tab4',
-            badgeValue: 'Platform',
+            tabBarItemTitle: 'Tab4',
+            tabBarItemBadgeValue: 'Platform',
             ios: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'sfSymbol',
                 name: 'star.fill',
               },
@@ -277,7 +277,7 @@ function TestTabsAppearanceDefinedBySelectedTab() {
               scrollEdgeAppearance: TAB4_APPEARANCE_IOS,
             },
             android: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon_fill.png'),
               },

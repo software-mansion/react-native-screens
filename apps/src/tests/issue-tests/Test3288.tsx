@@ -27,8 +27,8 @@ import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import type {
-  TabBarMinimizeBehavior,
-  TabsBottomAccessoryEnvironment,
+  TabsHostTabBarMinimizationBehaviorIOS,
+  TabsHostBottomAccessoryEnvironmentIOS,
 } from 'react-native-screens';
 import { NavigationContainer } from '@react-navigation/native';
 
@@ -36,7 +36,7 @@ type BottomAccessoryConfig = {
   shown: boolean;
   backgroundColor: ColorValue;
   shouldAdaptToEnvironment: boolean;
-  tabBarMinimizeBehavior: TabBarMinimizeBehavior;
+  tabBarMinimizationBehavior: TabsHostTabBarMinimizationBehaviorIOS;
 };
 
 type BottomAccessoryContextInterface = {
@@ -48,7 +48,7 @@ const DEFAULT_BOTTOM_ACCESSORY_CONFIG: BottomAccessoryConfig = {
   shown: true,
   backgroundColor: 'transparent',
   shouldAdaptToEnvironment: true,
-  tabBarMinimizeBehavior: 'onScrollDown',
+  tabBarMinimizationBehavior: 'onScrollDown',
 };
 
 const BottomAccessoryContext =
@@ -94,13 +94,13 @@ function Config() {
           setConfig({ ...config, shouldAdaptToEnvironment: value })
         }
       />
-      <SettingsPicker<TabBarMinimizeBehavior>
-        label="tabBarMinimizeBehavior"
-        value={config.tabBarMinimizeBehavior}
+      <SettingsPicker<TabsHostTabBarMinimizationBehaviorIOS>
+        label="tabBarMinimizationBehavior"
+        value={config.tabBarMinimizationBehavior}
         onValueChange={value =>
           setConfig({
             ...config,
-            tabBarMinimizeBehavior: value,
+            tabBarMinimizationBehavior: value,
           })
         }
         items={['automatic', 'onScrollDown', 'onScrollUp', 'never']}
@@ -138,9 +138,9 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     name: 'Tab1',
     element: <Config />,
     options: {
-      title: 'Config',
+      tabBarItemTitle: 'Config',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'sfSymbol',
           name: 'gear',
         },
@@ -151,9 +151,9 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     name: 'Tab2',
     element: <TestScreen />,
     options: {
-      title: 'Test',
+      tabBarItemTitle: 'Test',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'sfSymbol',
           name: 'rectangle.stack',
         },
@@ -163,7 +163,7 @@ const TAB_CONFIGS: TabRouteConfig[] = [
 ];
 
 function getBottomAccessory(
-  environment: TabsBottomAccessoryEnvironment,
+  environment: TabsHostBottomAccessoryEnvironmentIOS,
   config: BottomAccessoryConfig,
 ) {
   const pressableStyle: PressableProps['style'] = ({ pressed }) => ({
@@ -229,7 +229,8 @@ function Tabs() {
       <TabsContainer
         routeConfigs={TAB_CONFIGS}
         ios={{
-          tabBarMinimizeBehavior: bottomAccessoryConfig.tabBarMinimizeBehavior,
+          tabBarMinimizationBehavior:
+            bottomAccessoryConfig.tabBarMinimizationBehavior,
           bottomAccessory: bottomAccessoryConfig.shown
             ? environment =>
                 getBottomAccessory(environment, bottomAccessoryConfig)

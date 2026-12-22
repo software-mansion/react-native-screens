@@ -30,15 +30,15 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     name: 'Tab1',
     element: makeTab('Tab 1'),
     options: {
-      title: 'Tab 1',
+      tabBarItemTitle: 'Tab 1',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: ICON,
         },
       },
       android: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: ICON,
         },
@@ -49,15 +49,15 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     name: 'Tab2',
     element: makeTab('Tab 2'),
     options: {
-      title: 'Tab 2',
+      tabBarItemTitle: 'Tab 2',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: ICON,
         },
       },
       android: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: ICON,
         },
@@ -68,7 +68,7 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     name: 'Tab3',
     element: makeTab('Tab 3'),
     options: {
-      title: 'Tab 3',
+      tabBarItemTitle: 'Tab 3',
       ios: {
         systemItem: 'search',
       },

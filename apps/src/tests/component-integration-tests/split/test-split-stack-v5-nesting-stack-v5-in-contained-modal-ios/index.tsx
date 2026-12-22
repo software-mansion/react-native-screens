@@ -11,11 +11,11 @@ import { StackContainer } from '@apps/shared/containers/stack';
 import { StackNavigationButtons } from '@apps/tests/shared/components/stack-v5/StackNavigationButtons';
 import { Colors } from '@apps/shared/styling';
 
-// The column does not set `disableStackIntegration`. The stack is rendered
+// The column does not set `disablesStackIntegration`. The stack is rendered
 // inside a contained modal, so it is not integrated with the column.
 function TestSplitStackV5InContainedModal() {
   return (
-    <Split.Host preferredDisplayMode="oneBesideSecondary">
+    <Split.Host ios={{ preferredDisplayMode: 'oneBesideSecondary' }}>
       <Split.Column>
         <View style={styles.primaryColumn}>
           <Text style={styles.title}>Primary column</Text>

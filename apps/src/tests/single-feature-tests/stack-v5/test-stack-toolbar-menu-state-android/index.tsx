@@ -16,19 +16,19 @@ import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
   type PlatformIconAndroid,
-  type StackHeaderConfigRef,
-  type StackHeaderToolbarMenuBaseAndroid,
-  type StackHeaderToolbarMenuElementOptionsAndroid,
-  type StackHeaderTypeAndroid,
-  type StackColorScheme,
+  type StackHeaderConfigCommands,
+  type StackHeaderConfigToolbarMenuBaseAndroid,
+  type StackHeaderConfigToolbarMenuElementOptionsAndroid,
+  type StackHeaderConfigTypeAndroid,
+  type StackColorSchemeAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
 
-// Long on purpose: `maxLines` only affects the expanded title of a
+// Long on purpose: `expandedTitleMaxLines` only affects the expanded title of a
 // `medium` / `large` header, so it needs a title that actually wraps.
 const HEADER_TITLE =
-  'Toolbar Menu State with a deliberately long header title for maxLines';
+  'Toolbar Menu State with a deliberately long header title for expandedTitleMaxLines';
 
 const ALL_IDS = [
   'action',
@@ -44,8 +44,16 @@ type AllIds = (typeof ALL_IDS)[number];
 
 // Annotated rather than `as const`: the union comes from the library, so the
 // annotation is what checks these are real values, not a duplicate of it.
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
-const HOST_COLOR_SCHEMES: StackColorScheme[] = ['inherit', 'light', 'dark'];
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
+  'small',
+  'medium',
+  'large',
+];
+const HOST_COLOR_SCHEMES: StackColorSchemeAndroid[] = [
+  'inherit',
+  'light',
+  'dark',
+];
 
 const MAX_LINES = ['1', '2'] as const;
 type MaxLinesOption = (typeof MAX_LINES)[number];
@@ -75,24 +83,24 @@ const COMMAND_ICON: PlatformIconAndroid = {
 // Set on StackContainer, so it has to travel down to the screen rendering the
 // controls.
 const HostColorSchemeContext = createContext<{
-  hostColorScheme: StackColorScheme;
-  setHostColorScheme: (value: StackColorScheme) => void;
+  hostColorScheme: StackColorSchemeAndroid;
+  setHostColorScheme: (value: StackColorSchemeAndroid) => void;
 }>({ hostColorScheme: 'inherit', setHostColorScheme: () => {} });
 
 function buildMenu(
   menuVersion: number,
   onItemPress: (id: string) => void,
-  onGroupChange: (groupId: string, selectedIds: string[]) => void,
-): StackHeaderToolbarMenuBaseAndroid {
+  onGroupChange: (groupID: string, selectedIds: string[]) => void,
+): StackHeaderConfigToolbarMenuBaseAndroid {
   return {
     groups: [
       {
-        groupId: 'filters',
+        groupID: 'filters',
         onSelectionChange: ids => onGroupChange('filters', ids),
       },
       {
-        groupId: 'sort',
-        singleSelection: true,
+        groupID: 'sort',
+        usesSingleSelection: true,
         onSelectionChange: ids => onGroupChange('sort', ids),
       },
     ],
@@ -112,27 +120,27 @@ function buildMenu(
         type: 'menuItem',
         id: 'filterA',
         title: 'Filter A',
-        groupId: 'filters',
-        initialToggleState: true,
+        groupID: 'filters',
+        defaultToggled: true,
       },
       {
         type: 'menuItem',
         id: 'filterB',
         title: 'Filter B',
-        groupId: 'filters',
+        groupID: 'filters',
       },
       {
         type: 'menuItem',
         id: 'sortAsc',
         title: 'Sort ascending',
-        groupId: 'sort',
-        initialToggleState: true,
+        groupID: 'sort',
+        defaultToggled: true,
       },
       {
         type: 'menuItem',
         id: 'sortDesc',
         title: 'Sort descending',
-        groupId: 'sort',
+        groupID: 'sort',
       },
       {
         type: 'menuItem',
@@ -160,7 +168,7 @@ function buildMenu(
 
 function TestStackToolbarMenuState() {
   const [hostColorScheme, setHostColorScheme] =
-    useState<StackColorScheme>('inherit');
+    useState<StackColorSchemeAndroid>('inherit');
 
   return (
     <HostColorSchemeContext.Provider
@@ -195,8 +203,9 @@ function MainScreen() {
     HostColorSchemeContext,
   );
 
-  const [headerType, setHeaderType] = useState<StackHeaderTypeAndroid>('small');
-  const [maxLines, setMaxLines] = useState<MaxLinesOption>('1');
+  const [headerType, setHeaderType] =
+    useState<StackHeaderConfigTypeAndroid>('small');
+  const [expandedTitleMaxLines, setMaxLines] = useState<MaxLinesOption>('1');
   const [headerHidden, setHeaderHidden] = useState(false);
   const [menuVersion, setMenuVersion] = useState(1);
   // Bumped by "Re-send menu" only, so the effect below rebuilds a deep-equal
@@ -214,7 +223,7 @@ function MainScreen() {
   const [cmdMenuTitle, setCmdMenuTitle] =
     useState<CmdMenuTitleOption>('no change');
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
 
   const handleItemPress = useCallback((id: string) => {
@@ -223,8 +232,8 @@ function MainScreen() {
   }, []);
 
   const handleGroupChange = useCallback(
-    (groupId: string, selectedIds: string[]) => {
-      setLastEvent(`${groupId}: ${JSON.stringify(selectedIds)}`);
+    (groupID: string, selectedIds: string[]) => {
+      setLastEvent(`${groupID}: ${JSON.stringify(selectedIds)}`);
       setEventCount(count => count + 1);
     },
     [],
@@ -235,10 +244,10 @@ function MainScreen() {
       headerConfig: {
         title: HEADER_TITLE,
         subtitle: 'Menu state survives header rebuilds',
-        hidden: headerHidden,
+        isVisible: !headerHidden,
         android: {
           type: headerType,
-          maxLines: Number(maxLines),
+          expandedTitleMaxLines: Number(expandedTitleMaxLines),
           toolbarMenu: buildMenu(
             menuVersion,
             handleItemPress,
@@ -252,7 +261,7 @@ function MainScreen() {
     setRouteOptions,
     routeKey,
     headerType,
-    maxLines,
+    expandedTitleMaxLines,
     headerHidden,
     menuVersion,
     resendCount,
@@ -261,13 +270,14 @@ function MainScreen() {
   ]);
 
   const sendCommand = useCallback(() => {
-    const options: StackHeaderToolbarMenuElementOptionsAndroid = {
-      ...(cmdChecked !== 'no change' && { checked: cmdChecked === 'true' }),
+    const options: StackHeaderConfigToolbarMenuElementOptionsAndroid = {
+      ...(cmdChecked !== 'no change' && { isToggled: cmdChecked === 'true' }),
       ...(cmdTitle !== 'no change' && {
         title: cmdTitle === 'undefined' ? undefined : cmdTitle,
       }),
       ...(cmdHidden !== 'no change' && {
-        hidden: cmdHidden === 'undefined' ? undefined : cmdHidden === 'true',
+        isVisible:
+          cmdHidden === 'undefined' ? undefined : cmdHidden === 'false',
       }),
       ...(cmdIcon !== 'no change' && {
         icon: cmdIcon === 'undefined' ? undefined : COMMAND_ICON,
@@ -298,7 +308,7 @@ function MainScreen() {
         </Text>
 
         <Text style={styles.heading}>Header rebuilds (state must survive)</Text>
-        <SettingsPicker<StackHeaderTypeAndroid>
+        <SettingsPicker<StackHeaderConfigTypeAndroid>
           label="headerType"
           value={headerType}
           items={HEADER_TYPES}
@@ -306,13 +316,13 @@ function MainScreen() {
           testID="header-type-picker"
         />
         <SettingsPicker<MaxLinesOption>
-          label="maxLines"
-          value={maxLines}
+          label="expandedTitleMaxLines"
+          value={expandedTitleMaxLines}
           items={[...MAX_LINES]}
           onValueChange={setMaxLines}
           testID="max-lines-picker"
         />
-        <SettingsPicker<StackColorScheme>
+        <SettingsPicker<StackColorSchemeAndroid>
           label="hostColorScheme"
           value={hostColorScheme}
           items={HOST_COLOR_SCHEMES}

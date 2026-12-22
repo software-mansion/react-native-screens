@@ -70,7 +70,7 @@ async function expectBottomAccessoryAbsent() {
   await expect(element(by.id(ACCESSORY_TEXT))).not.toExist();
 }
 
-describeIfIOSAtLeast('26.0')('Tabs: bottomAccessoryHidden (iOS 26+)', () => {
+describeIfIOSAtLeast('26.0')('Tabs: bottomAccessoryVisible (iOS 26+)', () => {
   beforeAll(async () => {
     await device.reloadReactNative();
     await selectSingleFeatureTestsScreen(

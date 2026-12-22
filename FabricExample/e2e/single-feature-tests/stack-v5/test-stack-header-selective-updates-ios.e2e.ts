@@ -68,7 +68,7 @@ describeIfIOS('Stack Header Selective Updates (iOS)', () => {
     await expect(element(by.id('menu-picker-0'))).toHaveLabel('Menu: single');
   });
 
-  describe('opening Item 1 menu by long press with singleSelection', () => {
+  describe('opening Item 1 menu by long press with usesSingleSelection', () => {
     it('should select Option-0-B via the menu and emit the selection toast', async () => {
       await openHeaderItemMenu('Bar 1', { gesture: 'longPress' });
       await expect(checkmarkFor('Option-0-A')).toBeVisible();

@@ -46,7 +46,7 @@ selection events, and take effect once the header is shown again.
 - **Change toolbarMenu prop** is the only real menu change on this screen.
 - `hostColorScheme` is only visible when it differs from the effective scheme
   already in use; if the device is already dark, pick `light` instead.
-- `maxLines` affects the **expanded** title of a `medium` / `large` header
+- `expandedTitleMaxLines` affects the **expanded** title of a `medium` / `large` header
   only — it is ignored for `small`, and a collapsed title is always a single
   line. The header title is long on purpose so the wrap is visible; step 6 of
   **B. State survives header rebuilds** therefore runs after step 4 of the
@@ -69,7 +69,7 @@ selection events, and take effect once the header is shown again.
          (with a submenu indicator).
    - [ ] Open **More**: its popup header reads "More options" — the `menuTitle`
          prop, not the "More" title — above a single **Nested** row.
-   - [ ] **Events: 0** — `initialToggleState` does not emit at mount.
+   - [ ] **Events: 0** — `defaultToggled` does not emit at mount.
 
 ---
 
@@ -108,7 +108,7 @@ selection events, and take effect once the header is shown again.
    - [ ] The submenu popup header reads "Header X". The row still reads
          "Changed".
 
-6. Change `maxLines` from `1` to `2`.
+6. Change `expandedTitleMaxLines` from `1` to `2`.
 
    - [ ] The expanded title now wraps onto two lines instead of being
          ellipsized.
@@ -148,7 +148,7 @@ selection events, and take effect once the header is shown again.
          prop one is back.
    - [ ] **Filter A** is checked, **Filter B** is unchecked and **Sort
          ascending** is selected: the selections are back to their
-         `initialToggleState`.
+         `defaultToggled`.
    - [ ] **Events: 2** — the reset does not emit `onSelectionChange`.
 
 ---

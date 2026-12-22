@@ -14,7 +14,7 @@ import {
 } from '@apps/shared/containers/stack';
 import type {
   StackHeaderConfigProps,
-  StackHeaderCustomItemIOS,
+  StackHeaderConfigCustomItemIOS,
 } from 'react-native-screens/components/stack/header';
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import { Button, ScrollView, StyleSheet } from 'react-native';
@@ -103,8 +103,8 @@ interface Config {
   largeSubtitle: LargeSubtitleOption;
   leadingItemsCount: number;
   trailingItemsCount: number;
-  hidesSharedBackground: boolean;
-  paddingRemoved: boolean;
+  sharedBackgroundVisible: boolean;
+  removesPadding: boolean;
   title: TitleOption;
   subtitle: TitleOption;
   hitSlop: HitSlopValue;
@@ -135,8 +135,8 @@ const DEFAULT_CONFIG: Config = {
   largeSubtitle: 'none',
   leadingItemsCount: 2,
   trailingItemsCount: 2,
-  hidesSharedBackground: false,
-  paddingRemoved: false,
+  sharedBackgroundVisible: true,
+  removesPadding: false,
   title: 'short',
   subtitle: 'short',
   hitSlop: '0',
@@ -180,11 +180,11 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
     Array.from({
       length: config.leadingItemsCount,
     }).map(
-      (_, i): StackHeaderCustomItemIOS => ({
+      (_, i): StackHeaderConfigCustomItemIOS => ({
         type: 'custom',
         id: `leading-${i}`,
-        hidesSharedBackground: config.hidesSharedBackground,
-        paddingRemoved: config.paddingRemoved,
+        sharedBackgroundVisible: config.sharedBackgroundVisible,
+        removesPadding: config.removesPadding,
         render: () => <ResizingItem />,
       }),
     );
@@ -200,11 +200,11 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
   let trailingItems: NonNullable<
     StackHeaderConfigProps['ios']
   >['trailingItems'] = Array.from({ length: config.trailingItemsCount }).map(
-    (_, i): StackHeaderCustomItemIOS => ({
+    (_, i): StackHeaderConfigCustomItemIOS => ({
       type: 'custom',
       id: `trailing-${i}`,
-      hidesSharedBackground: config.hidesSharedBackground,
-      paddingRemoved: config.paddingRemoved,
+      sharedBackgroundVisible: config.sharedBackgroundVisible,
+      removesPadding: config.removesPadding,
       render: () => <ResizingItem />,
     }),
   );
@@ -219,7 +219,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
   return {
     title: resolveTitle(config.title),
     subtitle: resolveTitle(config.subtitle),
-    hidden: config.hidden,
+    isVisible: !config.hidden,
     ios: {
       prompt: config.promptEnabled ? 'Header prompt' : undefined,
       largeTitleEnabled: config.largeTitleEnabled,
@@ -302,14 +302,14 @@ function ConfigScreen() {
         onValueChange={v => updateConfig('promptEnabled', v)}
       />
       <SettingsSwitch
-        label="hidesSharedBackground"
-        value={config.hidesSharedBackground}
-        onValueChange={v => updateConfig('hidesSharedBackground', v)}
+        label="sharedBackgroundVisible"
+        value={config.sharedBackgroundVisible}
+        onValueChange={v => updateConfig('sharedBackgroundVisible', v)}
       />
       <SettingsSwitch
-        label="paddingRemoved"
-        value={config.paddingRemoved}
-        onValueChange={v => updateConfig('paddingRemoved', v)}
+        label="removesPadding"
+        value={config.removesPadding}
+        onValueChange={v => updateConfig('removesPadding', v)}
       />
       <SettingsSwitch
         label="large header enabled"

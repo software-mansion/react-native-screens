@@ -32,7 +32,7 @@ function ConfigScreen() {
         bottomAccessory: rendered
           ? () => <BottomAccessoryContent />
           : undefined,
-        bottomAccessoryHidden: hidden,
+        bottomAccessoryVisible: !hidden,
       },
     });
   }, [rendered, hidden, updateHostConfig]);
@@ -63,7 +63,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ConfigScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Config',
+      tabBarItemTitle: 'Config',
     },
   },
 ];

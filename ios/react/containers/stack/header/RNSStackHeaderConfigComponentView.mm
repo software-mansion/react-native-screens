@@ -289,11 +289,11 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
                                                                      inHeaderItems:[self headerItems]
                                                                          titleMenu:_titleMenu];
   if (locator == nil) {
-    RCTLogWarn(@"[RNScreens] setMenuItemOptions: element with id \"%@\" not found", menuItemId);
+    RCTLogWarn(@"[RNScreens] updateMenuItemOptions: element with id \"%@\" not found", menuItemId);
     return;
   }
   if (![locator.searchResult.element isKindOfClass:[RNSStackHeaderMenuItemData class]]) {
-    RCTLogWarn(@"[RNScreens] setMenuItemOptions: element \"%@\" is a menu, expected menuItem", menuItemId);
+    RCTLogWarn(@"[RNScreens] updateMenuItemOptions: element \"%@\" is a menu, expected menuItem", menuItemId);
     return;
   }
 
@@ -351,11 +351,11 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
                                                                      inHeaderItems:[self headerItems]
                                                                          titleMenu:_titleMenu];
   if (locator == nil) {
-    RCTLogWarn(@"[RNScreens] setMenuOptions: element with id \"%@\" not found", menuElementId);
+    RCTLogWarn(@"[RNScreens] updateMenuOptions: element with id \"%@\" not found", menuElementId);
     return;
   }
   if (![locator.searchResult.element isKindOfClass:[RNSStackHeaderMenuData class]]) {
-    RCTLogWarn(@"[RNScreens] setMenuOptions: element \"%@\" is a menuItem, expected menu", menuElementId);
+    RCTLogWarn(@"[RNScreens] updateMenuOptions: element \"%@\" is a menuItem, expected menu", menuElementId);
     return;
   }
 

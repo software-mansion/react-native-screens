@@ -10,7 +10,9 @@ const SplitOrientation = ({
   splitBaseConfig: SplitBaseConfig;
 }) => {
   return (
-    <Split.Host {...splitBaseConfig} orientation="landscapeLeft">
+    <Split.Host
+      {...splitBaseConfig}
+      ios={{ ...splitBaseConfig.ios, orientation: 'landscapeLeft' }}>
       <Split.Column>
         <View style={[styles.container, { backgroundColor: Colors.White }]}>
           <Text style={styles.text}>Primary column</Text>

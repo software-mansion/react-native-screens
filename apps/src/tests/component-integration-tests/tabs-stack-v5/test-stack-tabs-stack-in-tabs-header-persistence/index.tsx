@@ -22,19 +22,23 @@ import {
   type StackRouteConfig,
 } from '@apps/shared/containers/stack';
 import type {
-  StackHeaderToolbarMenuBaseAndroid,
-  StackHeaderTypeAndroid,
+  StackHeaderConfigToolbarMenuBaseAndroid,
+  StackHeaderConfigTypeAndroid,
 } from 'react-native-screens';
 import { Colors } from '@apps/shared/styling';
 import { SafeAreaView } from 'react-native-screens/experimental';
 
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
+  'small',
+  'medium',
+  'large',
+];
 
 const PersistenceContext = createContext<{
   titleVersion: number;
   bumpTitleVersion: () => void;
-  headerType: StackHeaderTypeAndroid;
-  setHeaderType: (val: StackHeaderTypeAndroid) => void;
+  headerType: StackHeaderConfigTypeAndroid;
+  setHeaderType: (val: StackHeaderConfigTypeAndroid) => void;
   headerHidden: boolean;
   setHeaderHidden: (val: boolean) => void;
 }>({
@@ -55,7 +59,7 @@ function RebuildControls() {
   return (
     <View style={styles.section}>
       <Text style={styles.heading}>Header rebuild triggers</Text>
-      <SettingsPicker<StackHeaderTypeAndroid>
+      <SettingsPicker<StackHeaderConfigTypeAndroid>
         label={'type'}
         value={headerType}
         onValueChange={setHeaderType}
@@ -72,22 +76,22 @@ function RebuildControls() {
 
 function buildToolbarMenu(
   onSelectionChange: (selectedIds: string[]) => void,
-): StackHeaderToolbarMenuBaseAndroid {
+): StackHeaderConfigToolbarMenuBaseAndroid {
   return {
-    groups: [{ groupId: 'filters', onSelectionChange }],
+    groups: [{ groupID: 'filters', onSelectionChange }],
     children: [
       {
         type: 'menuItem',
         id: 'filterA',
         title: 'Filter A',
-        groupId: 'filters',
-        initialToggleState: true,
+        groupID: 'filters',
+        defaultToggled: true,
       },
       {
         type: 'menuItem',
         id: 'filterB',
         title: 'Filter B',
-        groupId: 'filters',
+        groupID: 'filters',
       },
     ],
   };
@@ -115,11 +119,11 @@ function HomeScreen() {
       headerConfig: {
         title: `Home v${titleVersion}`,
         subtitle: 'Tab persistence',
-        hidden: headerHidden,
+        isVisible: !headerHidden,
         android: {
           type: headerType,
-          scrollFlagScroll: true,
-          scrollFlagExitUntilCollapsed: true,
+          scrollFlagScrollEnabled: true,
+          scrollFlagExitUntilCollapsedEnabled: true,
           toolbarMenu,
         },
       },
@@ -136,7 +140,7 @@ function HomeScreen() {
   return (
     // Without a header there is nothing keeping the content below the status
     // bar, so the top inset has to take over while `hidden` is set.
-    <SafeAreaView edges={{ top: headerHidden ? 'additive' : 'off' }}>
+    <SafeAreaView edges={{ top: headerHidden ? 'additive' : 'none' }}>
       <ScrollView
         testID="header-persistence-home-scrollview"
         style={styles.container}
@@ -224,7 +228,7 @@ const TABS_ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Stack',
     element: <StackContainer routeConfigs={STACK_ROUTE_CONFIGS} />,
     options: {
-      title: 'Stack',
+      tabBarItemTitle: 'Stack',
       tabBarItemAccessibilityLabel: 'stack-tab-item-label',
       ...DEFAULT_TAB_ROUTE_OPTIONS,
     },
@@ -233,7 +237,7 @@ const TABS_ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Other',
     element: <OtherTabScreen />,
     options: {
-      title: 'Other',
+      tabBarItemTitle: 'Other',
       tabBarItemAccessibilityLabel: 'other-tab-item-label',
       ...DEFAULT_TAB_ROUTE_OPTIONS,
     },
@@ -243,7 +247,7 @@ const TABS_ROUTE_CONFIGS: TabRouteConfig[] = [
 export function TestStackTabsStackInTabsHeaderPersistence() {
   const [titleVersion, setTitleVersion] = useState(1);
   const [headerType, setHeaderType] =
-    useState<StackHeaderTypeAndroid>('medium');
+    useState<StackHeaderConfigTypeAndroid>('medium');
   const [headerHidden, setHeaderHidden] = useState(false);
 
   const bumpTitleVersion = useCallback(

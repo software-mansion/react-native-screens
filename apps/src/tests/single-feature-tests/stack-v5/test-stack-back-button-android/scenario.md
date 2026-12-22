@@ -9,11 +9,11 @@
 | E2E coverage | Incomplete                       |
 | Smoke test   | No                               |
 
-| Device        | Test on      | Setup                                                                                        |
-| ------------- | ------------ | -------------------------------------------------------------------------------------------- |
-| Android phone | API Level 36 | Hardware Input enabled in the emulator settings (needed to test backButtonTintColorFocused). |
+| Device        | Test on      | Setup                                                                                            |
+| ------------- | ------------ | ------------------------------------------------------------------------------------------------ |
+| Android phone | API Level 36 | Hardware Input enabled in the emulator settings (needed to test backButtonIconTintColorFocused). |
 
-**E2E coverage details:** Automated: all steps of Baseline, steps 7-8 of Icon: `default` and all steps of Config applied before push, asserting only that the back button is absent or present; step 1 of Config applied before push is reached by reloading the screen rather than navigating back. Manual only: steps 1-6 of Icon: `default`, steps 1-3 of Icon: `imageSource` and changes when hidden and steps 1-3 of Icon: `drawableResource` (tint colors and icon identity); steps 4-6 of Icon: `imageSource` and changes when hidden and steps 4-5 of Icon: `drawableResource` (the `backButtonHidden` toggle already covered by steps 7-8 of Icon: `default` for default button settings).
+**E2E coverage details:** Automated: all steps of Baseline, steps 7-8 of Icon: `default` and all steps of Config applied before push, asserting only that the back button is absent or present; step 1 of Config applied before push is reached by reloading the screen rather than navigating back. Manual only: steps 1-6 of Icon: `default`, steps 1-3 of Icon: `imageSource` and changes when hidden and steps 1-3 of Icon: `drawableResource` (tint colors and icon identity); steps 4-6 of Icon: `imageSource` and changes when hidden and steps 4-5 of Icon: `drawableResource` (the `backButtonVisible` toggle already covered by steps 7-8 of Icon: `default` for default button settings).
 
 <!-- scenario-metadata:end -->
 
@@ -27,7 +27,7 @@ changing props in runtime and ensure consistent behavior.
 
 ## Note
 
-- To test `backButtonTintColorFocused`: use arrow keys to enable keyboard
+- To test `backButtonIconTintColorFocused`: use arrow keys to enable keyboard
   focus and press **Ctrl+Tab** to move keyboard focus into the header toolbar
   (requires **Hardware Input**, see device setup).
 - To use the back button (step 1 of **Config applied before push**), run the
@@ -50,11 +50,11 @@ Interaction with prevent native dismiss mechanism is tested in separate tests
 Applying tint color to non-transparent image results in the entire image being
 covered in tint color.
 
-**Native platform limitation:** if `backButtonTintColorNormal` is left at its
-default (undefined) but `backButtonTintColorPressed` or
-`backButtonTintColorFocused` is explicitly set, the icon becomes invisible in
+**Native platform limitation:** if `backButtonIconTintColorNormal` is left at its
+default (undefined) but `backButtonIconTintColorPressed` or
+`backButtonIconTintColorFocused` is explicitly set, the icon becomes invisible in
 the normal state. This is Android platform behavior, not a library bug. Always
-set `backButtonTintColorNormal` alongside other state tints if you want the
+set `backButtonIconTintColorNormal` alongside other state tints if you want the
 icon visible in the normal state.
 
 When support for color scheme is added, we should check if default back arrow
@@ -105,11 +105,11 @@ adapts to color scheme change.
 
    - [ ] Pressed and focused states return to the normal purple tint.
 
-7. Toggle backButtonHidden = `true`.
+7. Toggle backButtonVisible = `false`.
 
    - [ ] Back button disappears from the header.
 
-8. Toggle backButtonHidden = `false`.
+8. Toggle backButtonVisible = `true`.
 
    - [ ] Back button reappears with default icon and purple tint.
 
@@ -134,7 +134,7 @@ adapts to color scheme change.
    - [ ] Custom image returns to its original appearance (white
          background, black arrow).
 
-4. Toggle backButtonHidden = `true`.
+4. Toggle backButtonVisible = `false`.
 
    - [ ] Back button disappears.
 
@@ -142,7 +142,7 @@ adapts to color scheme change.
 
    - [ ] No visible change (back button is hidden).
 
-6. Toggle backButtonHidden = `false`.
+6. Toggle backButtonVisible = `true`.
 
    - [ ] Back button reappears with `imageSource` icon and green tint
          already applied.
@@ -165,11 +165,11 @@ adapts to color scheme change.
 
    - [ ] Drawable icon returns to its native white and red appearance.
 
-4. Toggle backButtonHidden = `true`.
+4. Toggle backButtonVisible = `false`.
 
    - [ ] Back button disappears.
 
-5. Toggle backButtonHidden = `false`.
+5. Toggle backButtonVisible = `true`.
 
    - [ ] Back button reappears with `drawableResource` icon and
          default tint.

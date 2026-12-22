@@ -61,7 +61,8 @@ add new entries; remove an entry when you write its `scenario.md`.
 export const scenarioDescription: ScenarioDescription = {
   name: 'Tab Bar Item Badge',
   key: 'test-tabs-item-badge',
-  details: 'Validates the badgeValue prop on TabsScreen and badge colors.',
+  details:
+    'Validates the tabBarItemBadgeValue prop on TabsScreen and badge colors.',
   platforms: ['ios', 'android'],
   devices: ['iphone', 'iphone-duo', 'android-phone'],
   osVersions: {

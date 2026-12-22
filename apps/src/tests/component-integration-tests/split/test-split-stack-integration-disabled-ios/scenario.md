@@ -17,7 +17,7 @@
 
 ## Description
 
-`disableStackIntegration` on a `Split.Column` keeps the column a plain one even though its only child is a `Stack.Host`. The stack is nested in the column like any other content: the column keeps its own navigation controller and frame, the stack mounts inside it with its own navigation bar.
+`disablesStackIntegration` on a `Split.Column` keeps the column a plain one even though its only child is a `Stack.Host`. The stack is nested in the column like any other content: the column keeps its own navigation controller and frame, the stack mounts inside it with its own navigation bar.
 
 ## Note
 

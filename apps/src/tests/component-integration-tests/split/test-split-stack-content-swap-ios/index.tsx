@@ -19,7 +19,7 @@ function TestSplitStackContentSwap() {
   }, []);
 
   return (
-    <Split.Host preferredDisplayMode="oneBesideSecondary">
+    <Split.Host ios={{ preferredDisplayMode: 'oneBesideSecondary' }}>
       <Split.Column>
         <SafeAreaView edges={{ top: 'additive' }} style={styles.controls}>
           <Text style={styles.title}>Secondary content: {content}</Text>
@@ -39,10 +39,12 @@ function TestSplitStackContentSwap() {
         </SafeAreaView>
       </Split.Column>
       <Split.Column
-        onWillAppear={() => log('Secondary willAppear')}
-        onDidAppear={() => log('Secondary didAppear')}
-        onWillDisappear={() => log('Secondary willDisappear')}
-        onDidDisappear={() => log('Secondary didDisappear')}>
+        ios={{
+          onWillAppear: () => log('Secondary willAppear'),
+          onDidAppear: () => log('Secondary didAppear'),
+          onWillDisappear: () => log('Secondary willDisappear'),
+          onDidDisappear: () => log('Secondary didDisappear'),
+        }}>
         {content === 'plain' ? (
           <View style={[styles.screen, styles.plain]}>
             <Text style={styles.title}>Plain view</Text>

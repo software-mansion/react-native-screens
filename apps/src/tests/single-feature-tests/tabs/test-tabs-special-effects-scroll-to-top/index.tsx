@@ -17,8 +17,8 @@ function ScrollScreen({ tabName }: ScrollScreenProps) {
   return (
     <SafeAreaView
       edges={{
-        bottom: Platform.OS === 'android' ? 'additive' : 'off',
-        top: Platform.OS === 'android' ? 'additive' : 'off',
+        bottom: Platform.OS === 'android' ? 'additive' : 'none',
+        top: Platform.OS === 'android' ? 'additive' : 'none',
       }}>
       <ScrollView testID={`${tabName}-scrollview`}>
         <Text style={styles.hint}>
@@ -40,12 +40,12 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     element: <ScrollScreen tabName="tab1" />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
       tabBarItemTestID: 'tab1-tab-item',
       tabBarItemAccessibilityLabel: 'tab1-tab-item-label',
       specialEffects: {
         repeatedTabSelection: {
-          scrollToTop: true,
+          scrollsToTop: true,
         },
       },
     },
@@ -55,12 +55,12 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     element: <ScrollScreen tabName="tab2" />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab2',
+      tabBarItemTitle: 'Tab2',
       tabBarItemTestID: 'tab2-tab-item',
       tabBarItemAccessibilityLabel: 'tab2-tab-item-label',
       specialEffects: {
         repeatedTabSelection: {
-          scrollToTop: false,
+          scrollsToTop: false,
         },
       },
     },
@@ -70,7 +70,7 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     element: <ScrollScreen tabName="tab3" />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab3',
+      tabBarItemTitle: 'Tab3',
       tabBarItemTestID: 'tab3-tab-item',
       tabBarItemAccessibilityLabel: 'tab3-tab-item-label',
     },

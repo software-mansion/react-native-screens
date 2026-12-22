@@ -10,7 +10,7 @@ import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
   type StackHeaderConfigProps,
-  type StackHeaderLayoutModeAndroid,
+  type StackHeaderConfigLayoutModeAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import LongText from '@apps/shared/LongText';
@@ -19,18 +19,21 @@ export type TriState = 'undefined' | 'true' | 'false';
 
 const TRI_STATE_VALUES: TriState[] = ['undefined', 'true', 'false'];
 
-const LAYOUT_MODES: StackHeaderLayoutModeAndroid[] = ['inline', 'overlay'];
+const LAYOUT_MODES: StackHeaderConfigLayoutModeAndroid[] = [
+  'inline',
+  'overlay',
+];
 
 interface Config {
   enabled: boolean;
-  liftOnScroll: TriState;
-  layoutMode: StackHeaderLayoutModeAndroid;
+  liftsOnScroll: TriState;
+  layoutMode: StackHeaderConfigLayoutModeAndroid;
   hidden: boolean;
 }
 
 const DEFAULT_CONFIG: Config = {
   enabled: true,
-  liftOnScroll: 'undefined', // -> default (true)
+  liftsOnScroll: 'undefined', // -> default (true)
   layoutMode: 'inline',
   hidden: false,
 };
@@ -46,11 +49,11 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
 
   return {
     title: 'Lift on scroll',
-    hidden: config.hidden,
+    isVisible: !config.hidden,
     android: {
       type: 'small',
       layoutMode: config.layoutMode,
-      liftOnScroll: resolveTriState(config.liftOnScroll),
+      liftsOnScroll: resolveTriState(config.liftsOnScroll),
     },
   };
 }
@@ -101,12 +104,12 @@ function ConfigScreen() {
         />
         <SettingsPicker<TriState>
           testID="liftonscroll-picker"
-          label="liftOnScroll"
-          value={config.liftOnScroll}
-          onValueChange={v => updateConfig('liftOnScroll', v)}
+          label="liftsOnScroll"
+          value={config.liftsOnScroll}
+          onValueChange={v => updateConfig('liftsOnScroll', v)}
           items={TRI_STATE_VALUES}
         />
-        <SettingsPicker<StackHeaderLayoutModeAndroid>
+        <SettingsPicker<StackHeaderConfigLayoutModeAndroid>
           testID="layout-mode-picker"
           label="layoutMode"
           value={config.layoutMode}

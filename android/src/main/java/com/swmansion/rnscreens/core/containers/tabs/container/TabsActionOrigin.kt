@@ -20,7 +20,7 @@ enum class TabsActionOrigin {
     override fun toString(): String =
         when (this) {
             USER -> "user"
-            PROGRAMMATIC_JS -> "programmaticJs"
+            PROGRAMMATIC_JS -> "programmaticJS"
             PROGRAMMATIC_NATIVE -> "programmaticNative"
         }
 }

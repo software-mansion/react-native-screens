@@ -75,13 +75,13 @@ async function expectEventCountUnchanged(action: () => Promise<void>) {
 }
 
 // Parses an event-log entry into group id + ids.
-function parseLogEntry(raw: string): { groupId: string; ids: string[] } {
+function parseLogEntry(raw: string): { groupID: string; ids: string[] } {
   const text = raw.replace(/^(▶ | {2})/, '');
   const separator = text.indexOf(': ');
   if (separator === -1) {
     throw new Error(`Unrecognized event log entry: "${raw}"`);
   }
-  const groupId = text.slice(0, separator);
+  const groupID = text.slice(0, separator);
   const parsed: unknown = JSON.parse(text.slice(separator + 2));
   if (
     !Array.isArray(parsed) ||
@@ -89,26 +89,26 @@ function parseLogEntry(raw: string): { groupId: string; ids: string[] } {
   ) {
     throw new Error(`Expected a JSON array of string ids in: "${raw}"`);
   }
-  return { groupId, ids: parsed };
+  return { groupID, ids: parsed };
 }
 
 // Compares ids sorted — order-insensitive, duplicates still fail.
-async function expectLogEntry(index: number, groupId: string, ids: string[]) {
+async function expectLogEntry(index: number, groupID: string, ids: string[]) {
   const raw = await scrollToAndReadText(
     `event-log-entry-${index}`,
     SETTINGS_CONTROL,
   );
   const entry = parseLogEntry(raw);
-  jestExpect(entry.groupId).toBe(groupId);
+  jestExpect(entry.groupID).toBe(groupID);
   jestExpect([...entry.ids].sort()).toEqual([...ids].sort());
 }
 
-async function expectNewestEntry(groupId: string, ids: string[]) {
-  await expectLogEntry(0, groupId, ids);
+async function expectNewestEntry(groupID: string, ids: string[]) {
+  await expectLogEntry(0, groupID, ids);
 }
 
-async function expectSecondNewestEntry(groupId: string, ids: string[]) {
-  await expectLogEntry(1, groupId, ids);
+async function expectSecondNewestEntry(groupID: string, ids: string[]) {
+  await expectLogEntry(1, groupID, ids);
 }
 
 describeIfAndroid('Stack Toolbar Menu Batch Commands', () => {

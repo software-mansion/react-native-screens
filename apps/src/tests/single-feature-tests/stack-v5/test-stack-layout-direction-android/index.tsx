@@ -24,10 +24,10 @@ import LongText from '@apps/shared/LongText';
 import { Colors } from '@apps/shared/styling';
 import {
   type StackHeaderConfigProps,
-  type StackHeaderTitleHorizontalGravityAndroid,
-  type StackHeaderToolbarMenuBaseAndroid,
-  type StackHeaderTypeAndroid,
-  type StackDirection,
+  type StackHeaderConfigTitleHorizontalGravityAndroid,
+  type StackHeaderConfigToolbarMenuBaseAndroid,
+  type StackHeaderConfigTypeAndroid,
+  type StackDirectionAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 
@@ -43,26 +43,23 @@ const PUSH_LABEL = 'Push screen (adds a back button)';
 // derived from the array so the two can never drift apart.
 const options = <const T extends string>(...values: T[]): T[] => values;
 
-const DIRECTIONS: StackDirection[] = ['inherit', 'ltr', 'rtl'];
+const DIRECTIONS: StackDirectionAndroid[] = ['inherit', 'ltr', 'rtl'];
 const MENU_OPTIONS = options('none', 'action + overflow');
 // medium is the same Collapsing branch as large, differing only in type scale.
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'large'];
-const HORIZONTAL_GRAVITY_OPTIONS: StackHeaderTitleHorizontalGravityAndroid[] = [
-  'start',
-  'center',
-  'end',
-];
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = ['small', 'large'];
+const HORIZONTAL_GRAVITY_OPTIONS: StackHeaderConfigTitleHorizontalGravityAndroid[] =
+  ['start', 'center', 'end'];
 
 export type MenuOption = (typeof MENU_OPTIONS)[number];
 
 interface Config {
-  direction: StackDirection;
-  type: StackHeaderTypeAndroid;
+  direction: StackDirectionAndroid;
+  type: StackHeaderConfigTypeAndroid;
   centerSubview: boolean;
   titleCentered: boolean;
   subtitleCentered: boolean;
-  expandedTitleHorizontalGravity: StackHeaderTitleHorizontalGravityAndroid;
-  collapsedTitleHorizontalGravity: StackHeaderTitleHorizontalGravityAndroid;
+  expandedTitleHorizontalGravity: StackHeaderConfigTitleHorizontalGravityAndroid;
+  collapsedTitleHorizontalGravity: StackHeaderConfigTitleHorizontalGravityAndroid;
   menu: MenuOption;
 }
 
@@ -99,7 +96,7 @@ function makeProbe(label: string) {
 
 function buildMenu(
   option: MenuOption,
-): StackHeaderToolbarMenuBaseAndroid | undefined {
+): StackHeaderConfigToolbarMenuBaseAndroid | undefined {
   if (option === 'none') {
     return undefined;
   }
@@ -137,7 +134,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps {
       trailingSubview: makeProbe('T'),
       toolbarMenu: buildMenu(config.menu),
       // Keeps the collapsed state of the large header reachable from any offset.
-      scrollFlagEnterAlways: isSmall ? undefined : true,
+      scrollFlagEnterAlwaysEnabled: isSmall ? undefined : true,
     },
   };
 }
@@ -188,7 +185,7 @@ function ConfigControls() {
       />
 
       <Text style={styles.heading}>StackHost</Text>
-      <SettingsPicker<StackDirection>
+      <SettingsPicker<StackDirectionAndroid>
         testID="direction-picker"
         label="direction"
         value={config.direction}
@@ -197,7 +194,7 @@ function ConfigControls() {
       />
 
       <Text style={styles.heading}>Header</Text>
-      <SettingsPicker<StackHeaderTypeAndroid>
+      <SettingsPicker<StackHeaderConfigTypeAndroid>
         testID="header-type-picker"
         label="type"
         value={config.type}
@@ -234,7 +231,7 @@ function ConfigControls() {
         </>
       ) : (
         <>
-          <SettingsPicker<StackHeaderTitleHorizontalGravityAndroid>
+          <SettingsPicker<StackHeaderConfigTitleHorizontalGravityAndroid>
             testID="expanded-title-gravity-picker"
             label="expandedTitleHorizontalGravity"
             value={config.expandedTitleHorizontalGravity}
@@ -243,7 +240,7 @@ function ConfigControls() {
             }
             items={HORIZONTAL_GRAVITY_OPTIONS}
           />
-          <SettingsPicker<StackHeaderTitleHorizontalGravityAndroid>
+          <SettingsPicker<StackHeaderConfigTitleHorizontalGravityAndroid>
             testID="collapsed-title-gravity-picker"
             label="collapsedTitleHorizontalGravity"
             value={config.collapsedTitleHorizontalGravity}

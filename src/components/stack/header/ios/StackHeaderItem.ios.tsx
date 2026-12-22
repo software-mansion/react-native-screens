@@ -3,14 +3,22 @@ import StackHeaderItemIOSNativeComponent from '../../../../fabric/stack/StackHea
 import type { HeaderItemPressEvent } from '../../../../fabric/stack/StackHeaderItemIOSNativeComponent';
 import type { StackHeaderItemProps } from './StackHeaderItem.ios.types';
 import { NativeSyntheticEvent, StyleSheet } from 'react-native';
-import { resolveIconAssetSources, resolveMenuIcons } from './iconUtils.ios';
+import { resolveIconAssetSources } from './iconUtils.ios';
+import { mapMenuToNative } from './menuUtils.ios';
+import { negate } from '../../../helpers/negate';
 
 export default function StackHeaderItem(props: StackHeaderItemProps) {
-  const { render, onPress, icon, menu, menuRepresentation, ...rest } = props;
-
-  // `rest.menu` includes some JS callback within nested menu specification
-  // codegen strips JS functions and replaces them with NULLT and keys of such type
-  // are omitted inside RNSConvertFollyDynamicToId so we can safely pass `rest.menu` as-is
+  const {
+    render,
+    onPress,
+    icon,
+    menu,
+    menuRepresentation,
+    isEnabled,
+    sharedBackgroundVisible,
+    removesPadding,
+    ...rest
+  } = props;
 
   const handlePress = useCallback(
     (_event: NativeSyntheticEvent<HeaderItemPressEvent>) => {
@@ -21,13 +29,13 @@ export default function StackHeaderItem(props: StackHeaderItemProps) {
 
   const resolvedIcon = useMemo(() => resolveIconAssetSources(icon), [icon]);
   const resolvedMenu = useMemo(
-    () => (menu != null ? resolveMenuIcons(menu) : undefined),
+    () => (menu != null ? mapMenuToNative(menu) : undefined),
     [menu],
   );
   const resolvedMenuRepresentation = useMemo(
     () =>
       menuRepresentation != null
-        ? resolveMenuIcons(menuRepresentation)
+        ? mapMenuToNative(menuRepresentation)
         : undefined,
     [menuRepresentation],
   );
@@ -35,6 +43,9 @@ export default function StackHeaderItem(props: StackHeaderItemProps) {
   return (
     <StackHeaderItemIOSNativeComponent
       {...rest}
+      disabled={negate(isEnabled)}
+      hidesSharedBackground={negate(sharedBackgroundVisible)}
+      paddingRemoved={removesPadding}
       icon={resolvedIcon}
       menu={resolvedMenu}
       menuRepresentation={resolvedMenuRepresentation}

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {
-  type TabsOrientation,
+  type TabsInterfaceOrientationIOS,
   enableFreeze,
   ScreenOrientationTypes,
 } from 'react-native-screens';
@@ -59,7 +59,7 @@ function StackComponent(props: { orientation?: ScreenOrientationTypes }) {
 }
 
 interface TabOrientation {
-  tabScreen: TabsOrientation;
+  tabScreen: TabsInterfaceOrientationIOS;
   stackScreen?: ScreenOrientationTypes;
 }
 
@@ -82,24 +82,24 @@ function makeTabConfigs(
         <TabElement />
       ),
       options: {
-        title: 'Auto',
+        tabBarItemTitle: 'Auto',
         orientation: tabsOrientations.home.tabScreen,
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'house.fill',
           },
-          selectedIcon: {
+          tabBarItemSelectedIcon: {
             type: 'sfSymbol',
             name: 'house.fill',
           },
         },
         android: {
-          icon: {
+          tabBarItemIcon: {
             type: 'imageSource',
             imageSource: require('@assets/variableIcons/icon_fill.png'),
           },
-          selectedIcon: {
+          tabBarItemSelectedIcon: {
             type: 'imageSource',
             imageSource: require('@assets/variableIcons/icon_fill.png'),
           },
@@ -112,25 +112,25 @@ function makeTabConfigs(
         <TabElement orientation={tabsOrientations.portrait.stackScreen} />
       ),
       options: {
-        title: 'Portrait',
+        tabBarItemTitle: 'Portrait',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'imageSource',
             imageSource: require('@assets/variableIcons/icon.png'),
             renderingMode: 'template',
           },
-          selectedIcon: {
+          tabBarItemSelectedIcon: {
             type: 'imageSource',
             imageSource: require('@assets/variableIcons/icon_fill.png'),
             renderingMode: 'template',
           },
         },
         android: {
-          icon: {
+          tabBarItemIcon: {
             type: 'drawableResource',
             name: 'sym_call_missed',
           },
-          selectedIcon: {
+          tabBarItemSelectedIcon: {
             type: 'drawableResource',
             name: 'sym_call_missed',
           },
@@ -144,24 +144,24 @@ function makeTabConfigs(
         <TabElement orientation={tabsOrientations.landscape.stackScreen} />
       ),
       options: {
-        title: 'Landscape',
+        tabBarItemTitle: 'Landscape',
         orientation: tabsOrientations.landscape.tabScreen,
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'imageSource',
             imageSource: require('@assets/variableIcons/icon.png'),
           },
-          selectedIcon: {
+          tabBarItemSelectedIcon: {
             type: 'imageSource',
             imageSource: require('@assets/variableIcons/icon_fill.png'),
           },
         },
         android: {
-          icon: {
+          tabBarItemIcon: {
             type: 'imageSource',
             imageSource: require('@assets/variableIcons/icon.png'),
           },
-          selectedIcon: {
+          tabBarItemSelectedIcon: {
             type: 'imageSource',
             imageSource: require('@assets/variableIcons/icon_fill.png'),
           },

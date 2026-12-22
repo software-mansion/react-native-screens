@@ -42,13 +42,13 @@ export default function ConfigTab() {
         }
       />
       <Text style={styles.title}>Tabs configuration</Text>
-      <SettingsPicker<TabsSAVExampleConfig['tabBarMinimizeBehavior']>
-        label="tabBarMinimizeBehavior"
-        value={config.tabBarMinimizeBehavior}
+      <SettingsPicker<TabsSAVExampleConfig['tabBarMinimizationBehavior']>
+        label="tabBarMinimizationBehavior"
+        value={config.tabBarMinimizationBehavior}
         onValueChange={value =>
           setConfig({
             ...config,
-            tabBarMinimizeBehavior: value,
+            tabBarMinimizationBehavior: value,
           })
         }
         items={['automatic', 'onScrollDown', 'onScrollUp', 'never']}

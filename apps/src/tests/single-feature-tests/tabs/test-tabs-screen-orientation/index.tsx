@@ -37,7 +37,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ConfigScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
     },
   },
   {
@@ -45,7 +45,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <DummyScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab2',
+      tabBarItemTitle: 'Tab2',
     },
   },
 ];

@@ -91,7 +91,7 @@ function RuntimeConfigScreen() {
   const apply = (next: RuntimeConfig) => {
     setConfig(next);
     setRouteOptions(routeKey, {
-      title:
+      tabBarItemTitle:
         next.title === 'custom'
           ? 'Custom'
           : next.title === 'hidden'
@@ -99,13 +99,13 @@ function RuntimeConfigScreen() {
           : undefined,
       ios: {
         systemItem: next.systemItem,
-        icon:
+        tabBarItemIcon:
           next.icon === 'house'
             ? { type: 'sfSymbol', name: 'house' }
             : next.icon === 'heart'
             ? { type: 'sfSymbol', name: 'heart' }
             : undefined,
-        selectedIcon:
+        tabBarItemSelectedIcon:
           next.icon === 'house'
             ? { type: 'sfSymbol', name: 'house.fill' }
             : next.icon === 'heart'

@@ -9,7 +9,7 @@ import type { ImageSourcePropType, NativeSyntheticEvent } from 'react-native';
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiblureffect/style | UIBlurEffect.Style}
  */
-export type BlurEffectStyle =
+export type BlurEffectStyleIOS =
   | 'extraLight'
   | 'light'
   | 'dark'
@@ -35,12 +35,12 @@ export type BlurEffectStyle =
  * Blur effect applied to the background of a native view.
  *
  * @remarks
- * Accepts any {@link BlurEffectStyle} value, plus:
+ * Accepts any {@link BlurEffectStyleIOS} value, plus:
  * - `'none'` — disables the blur effect.
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiblureffect/style | UIBlurEffect.Style}
  */
-export type BlurEffect = 'none' | BlurEffectStyle;
+export type BlurEffectIOS = 'none' | BlurEffectStyleIOS;
 
 /**
  * Color scheme of a container and its child containers.
@@ -78,7 +78,7 @@ export type Direction = 'ltr' | 'rtl';
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiinterfaceorientationmask | UIInterfaceOrientationMask}
  */
-export type InterfaceOrientation =
+export type InterfaceOrientationIOS =
   | 'all'
   | 'allButUpsideDown'
   | 'portrait'
@@ -97,25 +97,26 @@ export type InterfaceOrientation =
  * - `'automatic'` — the automatic scroll edge effect style.
  * - `'hard'` — a scroll edge effect with a hard cutoff and dividing line.
  * - `'soft'` — a soft-edged scroll edge effect.
- * - `'hidden'` — no scroll edge effect.
+ * - `'none'` — no scroll edge effect.
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiscrolledgeeffect/style-swift.class/ | UIScrollEdgeEffect.Style}
  */
-export type ScrollEdgeEffect = 'automatic' | 'hard' | 'soft' | 'hidden';
+export type ScrollEdgeEffectIOS = 'automatic' | 'hard' | 'soft' | 'none';
 
 /**
  * Interface style of a native view.
  *
  * @remarks
  * The following values are supported:
- * - `'unspecified'` — an unspecified interface style; the style of the parent
- *   is used.
+ * - `'inherit'` — the interface style of the parent.
  * - `'light'` — the light interface style.
  * - `'dark'` — the dark interface style.
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiuserinterfacestyle | UIUserInterfaceStyle}
+ *
+ * @experimental
  */
-export type UserInterfaceStyle = 'unspecified' | 'light' | 'dark';
+export type UserInterfaceStyleIOS = 'inherit' | 'light' | 'dark';
 
 /**
  * Payload of a native event that carries no data.
@@ -142,7 +143,7 @@ export type NativeEventHandler<T> = (event: NativeSyntheticEvent<T>) => void;
  * of the source are used. On Android, only the `uri` of the source is used:
  * its other fields are ignored and animated images are not supported. SVG
  * images are not supported on Android either; use a
- * {@link PlatformIconAndroidDrawableResource | drawable resource} instead.
+ * {@link PlatformIconDrawableResourceAndroid | drawable resource} instead.
  */
 export interface PlatformIconShared {
   /**
@@ -167,7 +168,7 @@ export interface PlatformIconShared {
  * The resource is looked up by name among the drawables of the app first and
  * then among the drawables of the Android system.
  */
-export interface PlatformIconAndroidDrawableResource {
+export interface PlatformIconDrawableResourceAndroid {
   /**
    * Kind of the icon.
    *
@@ -196,7 +197,7 @@ export interface PlatformIconAndroidDrawableResource {
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiimage/renderingmode/alwaystemplate | UIImage.RenderingMode.alwaysTemplate}
  */
-export interface PlatformIconIOSTemplate {
+export interface PlatformIconTemplateIOS {
   /**
    * Kind of the icon.
    *
@@ -217,7 +218,7 @@ export interface PlatformIconIOSTemplate {
  *
  * @see {@link https://developer.apple.com/sf-symbols/ | SF Symbols}
  */
-export interface PlatformIconIOSSfSymbol {
+export interface PlatformIconSFSymbolIOS {
   /**
    * Kind of the icon.
    *
@@ -239,7 +240,7 @@ export interface PlatformIconIOSSfSymbol {
  * The image is looked up the way `UIImage(named:)` looks it up, so an image
  * file in the app bundle with the same name is found too.
  */
-export interface PlatformIconIOSXcasset {
+export interface PlatformIconXcassetIOS {
   /**
    * Kind of the icon.
    *
@@ -260,16 +261,16 @@ export interface PlatformIconIOSXcasset {
  * @remarks
  * The `type` field selects the kind of the icon. The following kinds are
  * supported:
- * - {@link PlatformIconIOSSfSymbol} — an SF Symbol.
- * - {@link PlatformIconIOSXcasset} — an image from the app's asset catalog.
- * - {@link PlatformIconIOSTemplate} — an image source rendered as a template
+ * - {@link PlatformIconSFSymbolIOS} — an SF Symbol.
+ * - {@link PlatformIconXcassetIOS} — an image from the app's asset catalog.
+ * - {@link PlatformIconTemplateIOS} — an image source rendered as a template
  *   image.
  * - {@link PlatformIconShared} — an image source.
  */
 export type PlatformIconIOS =
-  | PlatformIconIOSSfSymbol
-  | PlatformIconIOSXcasset
-  | PlatformIconIOSTemplate
+  | PlatformIconSFSymbolIOS
+  | PlatformIconXcassetIOS
+  | PlatformIconTemplateIOS
   | PlatformIconShared;
 
 /**
@@ -278,11 +279,11 @@ export type PlatformIconIOS =
  * @remarks
  * The `type` field selects the kind of the icon. The following kinds are
  * supported:
- * - {@link PlatformIconAndroidDrawableResource} — a drawable resource.
+ * - {@link PlatformIconDrawableResourceAndroid} — a drawable resource.
  * - {@link PlatformIconShared} — an image source.
  */
 export type PlatformIconAndroid =
-  | PlatformIconAndroidDrawableResource
+  | PlatformIconDrawableResourceAndroid
   | PlatformIconShared;
 
 /**
@@ -290,7 +291,7 @@ export type PlatformIconAndroid =
  *
  * @remarks
  * The following values are supported:
- * - `'default'` — the default of the element that shows the icon.
+ * - `'automatic'` — UIKit decides, based on the element that shows the icon.
  * - `'template'` — the image is used as a template image: its shape is drawn
  *   in the icon color of the element.
  * - `'original'` — the image keeps its own colors.
@@ -298,7 +299,7 @@ export type PlatformIconAndroid =
  * @see {@link https://developer.apple.com/documentation/uikit/uiimage/renderingmode-swift.enum | UIImage.RenderingMode}
  */
 export type PlatformIconImageRenderingModeIOS =
-  | 'default'
+  | 'automatic'
   | 'template'
   | 'original';
 
@@ -307,14 +308,14 @@ export type PlatformIconImageRenderingModeIOS =
  *
  * @remarks
  * The following values are supported:
- * - `'default'` — the default of the element that shows the icon.
+ * - `'automatic'` — UIKit decides, based on the element that shows the icon.
  * - `'monochrome'` — the symbol is rendered in a single color, the icon color
  *   of the element.
  * - `'original'` — the symbol keeps its own colors (Apple's "multicolor"
  *   rendering).
  */
 export type PlatformIconSymbolRenderingModeIOS =
-  | 'default'
+  | 'automatic'
   | 'monochrome'
   | 'original';
 

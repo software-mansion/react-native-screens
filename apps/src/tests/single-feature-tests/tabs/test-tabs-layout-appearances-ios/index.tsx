@@ -135,10 +135,10 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Info',
     element: <InfoScreen />,
     options: {
-      title: 'Info',
+      tabBarItemTitle: 'Info',
       ios: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
-        icon: { type: 'sfSymbol', name: 'info.circle.fill' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'info.circle.fill' },
         standardAppearance: APPEARANCE,
         scrollEdgeAppearance: APPEARANCE,
       },
@@ -148,11 +148,11 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab1',
     element: <TabScreen name="Tab 1" />,
     options: {
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
       tabBarItemTestID: 'tab-item-title-style-tab1',
       ios: {
         ...SHARED_IOS_OPTIONS,
-        icon: { type: 'sfSymbol', name: 'house.fill' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'house.fill' },
       },
     },
   },
@@ -160,11 +160,11 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab2',
     element: <TabScreen name="Tab 2" />,
     options: {
-      title: 'Tab2',
+      tabBarItemTitle: 'Tab2',
       tabBarItemTestID: 'tab-item-title-style-tab2',
       ios: {
         ...SHARED_IOS_OPTIONS,
-        icon: { type: 'sfSymbol', name: 'star.fill' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'star.fill' },
       },
     },
   },
@@ -172,11 +172,11 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab3',
     element: <TabScreen name="Tab 3" />,
     options: {
-      title: 'Tab3',
+      tabBarItemTitle: 'Tab3',
       tabBarItemTestID: 'tab-item-title-style-tab3',
       ios: {
         ...SHARED_IOS_OPTIONS,
-        icon: { type: 'sfSymbol', name: 'heart.fill' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'heart.fill' },
       },
     },
   },

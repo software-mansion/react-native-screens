@@ -1,12 +1,12 @@
 import {
-  StackHeaderMenuElementIOS,
-  StackHeaderMenuIOS,
+  StackHeaderConfigMenuElementIOS,
+  StackHeaderConfigMenuIOS,
 } from './ios/StackHeaderMenu.ios.types';
 
 export function findMenuElementByIdInMenus(
-  menus: StackHeaderMenuIOS[],
+  menus: StackHeaderConfigMenuIOS[],
   id: string,
-): StackHeaderMenuElementIOS | null {
+): StackHeaderConfigMenuElementIOS | null {
   for (const menu of menus) {
     const element = findMenuElementById(menu, id);
     if (element !== null) {
@@ -18,9 +18,9 @@ export function findMenuElementByIdInMenus(
 }
 
 export function findMenuElementById(
-  menu: StackHeaderMenuElementIOS,
+  menu: StackHeaderConfigMenuElementIOS,
   id: string,
-): StackHeaderMenuElementIOS | null {
+): StackHeaderConfigMenuElementIOS | null {
   if (menu.id === id) {
     return menu;
   }
@@ -37,18 +37,18 @@ export function findMenuElementById(
   return null;
 }
 
-export function validateMenuCallbacks(menu: StackHeaderMenuIOS): void {
+export function validateMenuCallbacks(menu: StackHeaderConfigMenuIOS): void {
   walkMenuTreeAndValidateCallbacks(menu, false);
 }
 
 function walkMenuTreeAndValidateCallbacks(
-  menu: StackHeaderMenuIOS,
+  menu: StackHeaderConfigMenuIOS,
   insideSingleSelection: boolean,
 ): void {
-  // If this menu starts a singleSelection hierarchy, mark it.
+  // If this menu starts a `usesSingleSelection` hierarchy, mark it.
   // If already inside one, stay inside.
   const isInsideSingleSelection =
-    insideSingleSelection || !!menu.singleSelection;
+    insideSingleSelection || !!menu.usesSingleSelection;
 
   for (const child of menu.children) {
     if (child.type === 'menuItem') {
@@ -69,8 +69,8 @@ function walkMenuTreeAndValidateCallbacks(
       if (isInsideSingleSelection && child.onSelectionChange) {
         console.warn(
           `[RNScreens] onSelectionChange on menu "${child.id}" will not fire ` +
-            'because it is nested inside a singleSelection hierarchy. ' +
-            'Place onSelectionChange on the topmost singleSelection menu instead.',
+            'because it is nested inside a usesSingleSelection hierarchy. ' +
+            'Place onSelectionChange on the topmost usesSingleSelection menu instead.',
         );
       }
 

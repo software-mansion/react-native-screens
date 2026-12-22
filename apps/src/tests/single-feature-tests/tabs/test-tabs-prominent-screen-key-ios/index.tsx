@@ -192,10 +192,10 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Config',
     element: <ConfigTab />,
     options: {
-      title: 'Config',
+      tabBarItemTitle: 'Config',
       tabBarItemTestID: 'config-tab-item',
       ios: {
-        icon: { type: 'sfSymbol', name: 'gear' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'gear' },
       },
     },
   },
@@ -203,10 +203,10 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Cart',
     element: <CartTab />,
     options: {
-      title: 'Cart',
+      tabBarItemTitle: 'Cart',
       tabBarItemTestID: 'cart-tab-item',
       ios: {
-        icon: { type: 'sfSymbol', name: 'cart' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'cart' },
       },
     },
   },
@@ -230,7 +230,7 @@ function TestTabsProminentScreenKey() {
       <NavigationContainer>
         <TabsContainerWithHostConfigContext
           routeConfigs={ROUTE_CONFIGS}
-          ios={{ tabBarMinimizeBehavior: 'onScrollDown' }}
+          ios={{ tabBarMinimizationBehavior: 'onScrollDown' }}
         />
       </NavigationContainer>
     </NavigationIndependentTree>

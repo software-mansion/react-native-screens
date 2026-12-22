@@ -13,7 +13,7 @@ import { describeIfAndroid } from '@e2e/framework/platform';
 import { stackV5BackButton } from '@e2e/framework/stack-header-android';
 
 /**
- * Stack v5 `preventNativeDismiss` — single stack. See the scenario for what is
+ * Stack v5 `preventsNativeDismiss` — single stack. See the scenario for what is
  * automated vs. manual, and for the direct-`App.tsx` launch Android needs.
  *
  * Interception survives software-mansion/react-native-screens-labs#1459:

@@ -76,17 +76,17 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <HomeTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Home',
+      tabBarItemTitle: 'Home',
       ios: {
-        icon: { type: 'sfSymbol', name: 'house' },
-        selectedIcon: { type: 'sfSymbol', name: 'house.fill' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'house' },
+        tabBarItemSelectedIcon: { type: 'sfSymbol', name: 'house.fill' },
       },
       android: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: { uri: 'https://picsum.photos/seed/icon1/48/48' },
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: { uri: 'https://picsum.photos/seed/icon1s/48/48' },
         },
@@ -98,16 +98,16 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <SearchTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Search',
+      tabBarItemTitle: 'Search',
       ios: {
-        icon: { type: 'sfSymbol', name: 'magnifyingglass' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'magnifyingglass' },
       },
       android: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: { uri: 'https://picsum.photos/seed/icon2/48/48' },
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: { uri: 'https://picsum.photos/seed/icon2s/48/48' },
         },
@@ -119,17 +119,17 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ProfileTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Profile',
+      tabBarItemTitle: 'Profile',
       ios: {
-        icon: { type: 'sfSymbol', name: 'person' },
-        selectedIcon: { type: 'sfSymbol', name: 'person.fill' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'person' },
+        tabBarItemSelectedIcon: { type: 'sfSymbol', name: 'person.fill' },
       },
       android: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: { uri: 'https://picsum.photos/seed/icon3/48/48' },
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: { uri: 'https://picsum.photos/seed/icon3s/48/48' },
         },

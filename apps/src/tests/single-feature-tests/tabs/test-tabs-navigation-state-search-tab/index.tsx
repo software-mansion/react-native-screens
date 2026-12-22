@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, Text } from 'react-native';
-import type { TabSelectedEvent } from 'react-native-screens';
+import type { TabsHostTabSelectEvent } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import {
@@ -10,11 +10,13 @@ import {
 } from '@apps/shared/containers/tabs';
 import { CenteredLayoutView } from '@apps/shared/CenteredLayoutView';
 
-// The last `onTabSelected` payload, shared with the tab screens - every
+// The last `onTabSelect` payload, shared with the tab screens - every
 // selection must advance the provenance by exactly one.
-const LastSelectionContext = React.createContext<TabSelectedEvent | null>(null);
+const LastSelectionContext = React.createContext<TabsHostTabSelectEvent | null>(
+  null,
+);
 
-function formatLastSelection(event: TabSelectedEvent | null) {
+function formatLastSelection(event: TabsHostTabSelectEvent | null) {
   if (event === null) {
     return 'Last selection: none';
   }
@@ -61,10 +63,10 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Home',
     element: <ContentView />,
     options: {
-      title: 'Home',
+      tabBarItemTitle: 'Home',
       tabBarItemTestID: 'home-tab-item',
       ios: {
-        icon: { type: 'sfSymbol', name: 'house' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'house' },
       },
     },
   },
@@ -83,13 +85,13 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
 
 function TestTabsNavigationStateSearchTab() {
   const [lastSelection, setLastSelection] =
-    React.useState<TabSelectedEvent | null>(null);
+    React.useState<TabsHostTabSelectEvent | null>(null);
 
   return (
     <LastSelectionContext value={lastSelection}>
       <TabsContainer
         routeConfigs={ROUTE_CONFIGS}
-        onTabSelected={event => setLastSelection(event.nativeEvent)}
+        onTabSelect={event => setLastSelection(event.nativeEvent)}
       />
     </LastSelectionContext>
   );

@@ -12,8 +12,8 @@ import { CenteredLayoutView } from '@apps/shared/CenteredLayoutView';
 import { ToastProvider, useToast } from '@apps/shared/';
 import { Colors } from '@apps/shared/styling';
 import type {
-  MoreTabSelectedEvent,
-  TabSelectedEvent,
+  TabsHostMoreTabSelectEventIOS,
+  TabsHostTabSelectEvent,
 } from 'react-native-screens';
 
 function ContentView() {
@@ -47,32 +47,32 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
   {
     name: 'First',
     element: <ContentView />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'First' },
+    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, tabBarItemTitle: 'First' },
   },
   {
     name: 'Second',
     element: <ContentView />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'Second' },
+    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, tabBarItemTitle: 'Second' },
   },
   {
     name: 'Third',
     element: <ContentView />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'Third' },
+    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, tabBarItemTitle: 'Third' },
   },
   {
     name: 'Fourth',
     element: <ContentView />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'Fourth' },
+    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, tabBarItemTitle: 'Fourth' },
   },
   {
     name: 'Fifth',
     element: <ContentView />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'Fifth' },
+    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, tabBarItemTitle: 'Fifth' },
   },
   {
     name: 'Sixth',
     element: <ContentView />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'Sixth' },
+    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, tabBarItemTitle: 'Sixth' },
   },
 ];
 
@@ -91,25 +91,25 @@ function AppContents() {
     <TabsContainerWithHostConfigContext
       routeConfigs={ROUTE_CONFIGS}
       ios={{
-        onMoreTabSelected: (
-          event: NativeSyntheticEvent<MoreTabSelectedEvent>,
+        onMoreTabSelect: (
+          event: NativeSyntheticEvent<TabsHostMoreTabSelectEventIOS>,
         ) => {
-          const message = `onMoreTabSelected: ${JSON.stringify(
+          const message = `onMoreTabSelect: ${JSON.stringify(
             event.nativeEvent,
             undefined,
             2,
           )}`;
           console.warn(message);
           toast.push({
-            message: 'onMoreTabSelected',
+            message: 'onMoreTabSelect',
             backgroundColor: Colors.GreenLight60,
           });
         },
       }}
-      onTabSelected={(event: NativeSyntheticEvent<TabSelectedEvent>) => {
+      onTabSelect={(event: NativeSyntheticEvent<TabsHostTabSelectEvent>) => {
         toast.push({
           backgroundColor: Colors.BlueLight100,
-          message: `onTabSelected: ${JSON.stringify(
+          message: `onTabSelect: ${JSON.stringify(
             event.nativeEvent.selectedScreenKey,
           )}`,
         });

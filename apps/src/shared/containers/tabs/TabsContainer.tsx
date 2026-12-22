@@ -1,7 +1,7 @@
 import React from 'react';
 import { I18nManager, type NativeSyntheticEvent } from 'react-native';
 import {
-  type TabSelectedEvent,
+  type TabsHostTabSelectEvent,
   Tabs,
   type TabsHostNavStateRequest,
   type TabsHostProps,
@@ -34,7 +34,7 @@ export function TabsContainer<
     routeConfigs,
     defaultRouteName,
     prominentRouteName,
-    onTabSelected,
+    onTabSelect: onTabSelect,
     ios,
     ...restProps
   } = props;
@@ -55,9 +55,9 @@ export function TabsContainer<
   const hostNavStateRequest = useTabsHostNavStateRequest(tabsNavState);
 
   const onTabSelectedCallback = React.useCallback(
-    (event: NativeSyntheticEvent<TabSelectedEvent>) => {
+    (event: NativeSyntheticEvent<TabsHostTabSelectEvent>) => {
       // First call user provided callback
-      onTabSelected?.(event);
+      onTabSelect?.(event);
 
       // Perform our logic
       const screenKey = event.nativeEvent.selectedScreenKey;
@@ -76,7 +76,7 @@ export function TabsContainer<
         });
       });
     },
-    [onTabSelected],
+    [onTabSelect],
   );
 
   const navMethods = useTabsNavigationMethods(dispatch);
@@ -86,7 +86,7 @@ export function TabsContainer<
   return (
     <Tabs.Host
       navStateRequest={hostNavStateRequest}
-      onTabSelected={onTabSelectedCallback}
+      onTabSelect={onTabSelectedCallback}
       direction={I18nManager.isRTL ? 'rtl' : 'ltr'}
       ios={hostIOSProps}
       {...restProps}>

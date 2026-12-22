@@ -18,9 +18,9 @@ import {
 
 const PICKER_ID = 'tab-bar-controller-mode-picker';
 
-type TabBarControllerMode = 'automatic' | 'tabBar' | 'tabSidebar';
+type TabsHostTabBarControllerModeIOS = 'automatic' | 'tabBar' | 'tabSidebar';
 
-const setTabBarControllerMode = (mode: TabBarControllerMode) =>
+const setTabBarControllerMode = (mode: TabsHostTabBarControllerModeIOS) =>
   selectPickerOption({
     pickerId: PICKER_ID,
     label: 'tabBarControllerMode',

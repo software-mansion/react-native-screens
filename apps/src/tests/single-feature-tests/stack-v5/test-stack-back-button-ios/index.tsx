@@ -10,15 +10,15 @@ import { CenteredLayoutView } from '@apps/shared/CenteredLayoutView';
 import { Colors } from '@apps/shared/styling';
 import { StackRouteInformation } from '@apps/tests/shared/components/stack-v5/StackRouteInformation';
 import type {
-  StackHeaderBackButtonDisplayModeIOS,
-  StackHeaderButtonItemIOS,
+  StackHeaderConfigBackButtonDisplayModeIOS,
+  StackHeaderConfigButtonItemIOS,
   StackHeaderConfigProps,
 } from 'react-native-screens';
 
 const TITLES = [undefined, 'Custom title', 'Longer custom title'];
 const BACK_TITLES = [undefined, 'Custom title', 'Longer custom title'];
-const DISPLAY_MODES: StackHeaderBackButtonDisplayModeIOS[] = [
-  'default',
+const DISPLAY_MODES: StackHeaderConfigBackButtonDisplayModeIOS[] = [
+  'automatic',
   'generic',
   'minimal',
 ];
@@ -27,7 +27,7 @@ const MAX_TRAILING_ITEMS_COUNT = 3;
 interface BackButtonConfig {
   title: string | undefined;
   backButtonTitle: string | undefined;
-  displayMode: StackHeaderBackButtonDisplayModeIOS;
+  displayMode: StackHeaderConfigBackButtonDisplayModeIOS;
   backButtonMenuEnabled: boolean;
   trailingItemsCount: number;
 }
@@ -35,7 +35,7 @@ interface BackButtonConfig {
 const INITIAL_CONFIG: BackButtonConfig = {
   title: undefined,
   backButtonTitle: undefined,
-  displayMode: 'default',
+  displayMode: 'automatic',
   backButtonMenuEnabled: true,
   trailingItemsCount: 0,
 };
@@ -70,7 +70,7 @@ function buildHeaderConfig(
       backButtonMenuEnabled: config.backButtonMenuEnabled,
       trailingItems: Array.from(
         { length: config.trailingItemsCount },
-        (_, index): StackHeaderButtonItemIOS => ({
+        (_, index): StackHeaderConfigButtonItemIOS => ({
           type: 'button',
           id: `trailing-item-${index}`,
           title: `Item ${index + 1}`,

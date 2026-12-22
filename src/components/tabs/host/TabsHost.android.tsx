@@ -7,6 +7,7 @@ import TabsHostAndroidNativeComponent, {
 } from '../../../fabric/tabs/TabsHostAndroidNativeComponent';
 import type { TabsHostProps } from './TabsHost.types';
 import { RNSLog } from '../../../private';
+import { negate } from '../../helpers/negate';
 import { useTabsHost } from './useTabsHost';
 
 function TabsHost(props: TabsHostProps) {
@@ -21,7 +22,9 @@ function TabsHost(props: TabsHostProps) {
     children,
     direction,
     nativeContainerStyle,
-    onTabSelected,
+    rejectsStaleNavStateUpdates,
+    tabBarVisible,
+    onTabSelect: onTabSelected,
     navStateRequest,
     ...filteredBaseProps
   } = baseProps;
@@ -46,6 +49,8 @@ function TabsHost(props: TabsHostProps) {
       // @ts-ignore suppress ref - debug only
       ref={componentNodeRef}
       {...filteredBaseProps}
+      rejectStaleNavStateUpdates={rejectsStaleNavStateUpdates}
+      tabBarHidden={negate(tabBarVisible)}
       // Android-specific
       tabBarRespectsIMEInsets={android?.tabBarRespectsIMEInsets}>
       {children}

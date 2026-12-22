@@ -11,7 +11,7 @@ import type { ColorScheme, Direction } from '../../shared/types';
  * - `'light'` — the light interface style,
  * - `'dark'` — the dark interface style.
  */
-export type StackColorScheme = ColorScheme | 'inherit';
+export type StackColorSchemeAndroid = ColorScheme | 'inherit';
 
 /**
  * Layout direction of a Stack, its views and child containers.
@@ -22,7 +22,7 @@ export type StackColorScheme = ColorScheme | 'inherit';
  * - `'ltr'` — forces left-to-right layout direction,
  * - `'rtl'` — forces right-to-left layout direction.
  */
-export type StackDirection = Direction | 'inherit';
+export type StackDirectionAndroid = Direction | 'inherit';
 
 /**
  * Props for {@link Stack.Host}.
@@ -55,7 +55,7 @@ export type StackHostProps = {
    * @defaultValue `'inherit'`
    * @platform android
    */
-  direction?: StackDirection | undefined;
+  direction?: StackDirectionAndroid | undefined;
   /**
    * Specifies the color scheme used by the container and any child
    * containers.
@@ -72,5 +72,5 @@ export type StackHostProps = {
    * @defaultValue `'inherit'`
    * @platform android
    */
-  colorScheme?: StackColorScheme | undefined;
+  colorScheme?: StackColorSchemeAndroid | undefined;
 };

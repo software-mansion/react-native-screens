@@ -9,7 +9,7 @@ import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { SettingsPicker } from '@apps/shared';
-import { TabBarMinimizeBehavior } from 'react-native-screens';
+import { TabsHostTabBarMinimizationBehaviorIOS } from 'react-native-screens';
 
 function ConfigScreen() {
   const { hostConfig, updateHostConfig } = useTabsHostConfig();
@@ -20,11 +20,11 @@ function ConfigScreen() {
           Controls when the tab bar minimizes. Switch to Tab2 and scroll up/down
           to observe the behaviour. Requires iOS 26+.
         </Text>
-        <SettingsPicker<TabBarMinimizeBehavior>
-          label="tabBarMinimizeBehavior"
-          value={hostConfig.ios?.tabBarMinimizeBehavior ?? 'automatic'}
+        <SettingsPicker<TabsHostTabBarMinimizationBehaviorIOS>
+          label="tabBarMinimizationBehavior"
+          value={hostConfig.ios?.tabBarMinimizationBehavior ?? 'automatic'}
           onValueChange={value =>
-            updateHostConfig({ ios: { tabBarMinimizeBehavior: value } })
+            updateHostConfig({ ios: { tabBarMinimizationBehavior: value } })
           }
           items={['automatic', 'onScrollDown', 'onScrollUp', 'never']}
         />
@@ -41,7 +41,7 @@ function TestScreen() {
       testID="test-screen-scroll">
       {Array.from({ length: 40 }, (_, i) => (
         <View key={i} style={styles.scrollItem}>
-          <Text>Row {i + 1} — scroll to test tabBarMinimizeBehavior</Text>
+          <Text>Row {i + 1} — scroll to test tabBarMinimizationBehavior</Text>
         </View>
       ))}
     </ScrollView>
@@ -54,7 +54,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ConfigScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
     },
   },
   {
@@ -62,7 +62,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <TestScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab2',
+      tabBarItemTitle: 'Tab2',
     },
   },
 ];

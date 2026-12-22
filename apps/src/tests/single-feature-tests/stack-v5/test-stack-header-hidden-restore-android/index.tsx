@@ -12,31 +12,35 @@ import { Colors } from '@apps/shared/styling';
 import {
   type StackHeaderConfigProps,
   type StackHeaderConfigPropsAndroid,
-  type StackHeaderTypeAndroid,
+  type StackHeaderConfigTypeAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import { SafeAreaView } from 'react-native-screens/experimental';
 import LongText from '@apps/shared/LongText';
 
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
+  'small',
+  'medium',
+  'large',
+];
 
 type ScrollFlags = Required<
   Pick<
     StackHeaderConfigPropsAndroid,
-    | 'scrollFlagScroll'
-    | 'scrollFlagEnterAlways'
-    | 'scrollFlagEnterAlwaysCollapsed'
-    | 'scrollFlagExitUntilCollapsed'
-    | 'scrollFlagSnap'
+    | 'scrollFlagScrollEnabled'
+    | 'scrollFlagEnterAlwaysEnabled'
+    | 'scrollFlagEnterAlwaysCollapsedEnabled'
+    | 'scrollFlagExitUntilCollapsedEnabled'
+    | 'scrollFlagSnapEnabled'
   >
 >;
 
 const ALL_FLAGS_OFF: ScrollFlags = {
-  scrollFlagScroll: false,
-  scrollFlagEnterAlways: false,
-  scrollFlagEnterAlwaysCollapsed: false,
-  scrollFlagExitUntilCollapsed: false,
-  scrollFlagSnap: false,
+  scrollFlagScrollEnabled: false,
+  scrollFlagEnterAlwaysEnabled: false,
+  scrollFlagEnterAlwaysCollapsedEnabled: false,
+  scrollFlagExitUntilCollapsedEnabled: false,
+  scrollFlagSnapEnabled: false,
 };
 
 // Only valid flag combinations: `enterAlwaysCollapsed` requires `enterAlways`,
@@ -44,26 +48,26 @@ const ALL_FLAGS_OFF: ScrollFlags = {
 const SCROLL_FLAG_PRESETS = {
   default: {
     ...ALL_FLAGS_OFF,
-    scrollFlagScroll: true,
-    scrollFlagExitUntilCollapsed: true,
-    scrollFlagSnap: true,
+    scrollFlagScrollEnabled: true,
+    scrollFlagExitUntilCollapsedEnabled: true,
+    scrollFlagSnapEnabled: true,
   },
   'no snap': {
     ...ALL_FLAGS_OFF,
-    scrollFlagScroll: true,
-    scrollFlagExitUntilCollapsed: true,
+    scrollFlagScrollEnabled: true,
+    scrollFlagExitUntilCollapsedEnabled: true,
   },
-  'scroll only': { ...ALL_FLAGS_OFF, scrollFlagScroll: true },
+  'scroll only': { ...ALL_FLAGS_OFF, scrollFlagScrollEnabled: true },
   enterAlways: {
     ...ALL_FLAGS_OFF,
-    scrollFlagScroll: true,
-    scrollFlagEnterAlways: true,
+    scrollFlagScrollEnabled: true,
+    scrollFlagEnterAlwaysEnabled: true,
   },
   enterAlwaysCollapsed: {
     ...ALL_FLAGS_OFF,
-    scrollFlagScroll: true,
-    scrollFlagEnterAlways: true,
-    scrollFlagEnterAlwaysCollapsed: true,
+    scrollFlagScrollEnabled: true,
+    scrollFlagEnterAlwaysEnabled: true,
+    scrollFlagEnterAlwaysCollapsedEnabled: true,
   },
   none: ALL_FLAGS_OFF,
 } satisfies Record<string, ScrollFlags>;
@@ -77,7 +81,7 @@ const SCROLL_FLAG_PRESET_NAMES = Object.keys(
 interface Config {
   hidden: boolean;
   headerConfig: boolean;
-  type: StackHeaderTypeAndroid;
+  type: StackHeaderConfigTypeAndroid;
   scrollFlags: ScrollFlagPreset;
 }
 
@@ -95,7 +99,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
 
   return {
     title: 'Hidden restore',
-    hidden: config.hidden,
+    isVisible: !config.hidden,
     android: {
       type: config.type,
       ...SCROLL_FLAG_PRESETS[config.scrollFlags],
@@ -125,7 +129,7 @@ function HomeScreen() {
   return (
     // Without a header there is nothing keeping the content below the status
     // bar, so the top inset has to take over while the header is gone.
-    <SafeAreaView edges={{ top: !hasHeader ? 'additive' : 'off' }}>
+    <SafeAreaView edges={{ top: !hasHeader ? 'additive' : 'none' }}>
       <ScrollViewMarker style={styles.scrollViewMarker}>
         <ScrollView
           nestedScrollEnabled
@@ -145,7 +149,7 @@ function HomeScreen() {
               value={config.headerConfig}
               onValueChange={v => updateConfig('headerConfig', v)}
             />
-            <SettingsPicker<StackHeaderTypeAndroid>
+            <SettingsPicker<StackHeaderConfigTypeAndroid>
               label="type"
               value={config.type}
               onValueChange={v => updateConfig('type', v)}
@@ -175,7 +179,7 @@ function DetailsScreen() {
     setRouteOptions(routeKey, {
       headerConfig: {
         title: 'Details',
-        hidden,
+        isVisible: !hidden,
         android: {
           type: 'large',
           ...SCROLL_FLAG_PRESETS.default,
@@ -186,7 +190,7 @@ function DetailsScreen() {
 
   return (
     <View style={styles.bg}>
-      <SafeAreaView edges={{ top: hidden ? 'additive' : 'off' }}>
+      <SafeAreaView edges={{ top: hidden ? 'additive' : 'none' }}>
         <ScrollViewMarker style={styles.scrollViewMarker}>
           <ScrollView
             nestedScrollEnabled
@@ -220,7 +224,7 @@ const STACK_ROUTE_CONFIGS: StackRouteConfig[] = [
     options: {
       headerConfig: {
         title: 'Details',
-        hidden: true,
+        isVisible: false,
       },
     },
   },

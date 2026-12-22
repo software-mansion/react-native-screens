@@ -208,7 +208,7 @@ verifies that `tabBarBlurEffect` updates live without a restart.
 
 1. Tap **Tab3**.
 
-   - [ ] Tab3 is selected, showing a `ScrollView` and tabBarBlurEffect set to `systemDefault`.
+   - [ ] Tab3 is selected, showing a `ScrollView` and tabBarBlurEffect set to `default`.
    - [ ] Background is semi-transparent navy and shadow is red.
    - [ ] Content is visible through the blurred background.
 

@@ -20,21 +20,29 @@ import type {
 import StackHeaderSubview from './android/StackHeaderSubview.android';
 import type {
   StackHeaderConfigPropsAndroid,
-  StackHeaderToolbarMenuBaseAndroid,
-  StackHeaderToolbarMenuElementAndroid,
-  StackHeaderToolbarMenuItemAndroid,
-  StackHeaderToolbarMenuItemBaseAndroid,
-  StackHeaderTypeAndroid,
-  StackHeaderToolbarMenuElementOptionsAndroid,
-  StackHeaderToolbarMenuElementUpdateAndroid,
-  StackHeaderToolbarMenuGroupAndroid,
+  StackHeaderConfigToolbarMenuBaseAndroid,
+  StackHeaderConfigToolbarMenuElementAndroid,
+  StackHeaderConfigToolbarMenuItemAndroid,
+  StackHeaderConfigToolbarMenuElementBaseAndroid,
+  StackHeaderConfigTypeAndroid,
+  StackHeaderConfigToolbarMenuElementOptionsAndroid,
+  StackHeaderConfigToolbarMenuElementUpdateAndroid,
+  StackHeaderConfigToolbarMenuGroupAndroid,
 } from './StackHeaderConfig.android.types';
+import { negate } from '../../helpers/negate';
 import { parseAndroidIconToNativeProps } from '../../shared';
 
 function StackHeaderConfig(props: StackHeaderConfigProps) {
   // ios props are safely dropped
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { ref: forwardedRef, android, ios, ...baseProps } = props;
+  const {
+    ref: forwardedRef,
+    android,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    ios,
+    isVisible,
+    backButtonVisible,
+    ...baseProps
+  } = props;
 
   const ref = useHeaderConfigRef(forwardedRef);
 
@@ -44,14 +52,27 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
     centerSubview,
     trailingSubview,
     backButtonIcon,
+    backButtonIconTintColorNormal,
+    backButtonIconTintColorPressed,
+    backButtonIconTintColorFocused,
     overflowIcon,
-    scrollFlagScroll,
-    scrollFlagEnterAlways,
-    scrollFlagEnterAlwaysCollapsed,
-    scrollFlagExitUntilCollapsed,
-    scrollFlagSnap,
+    scrollFlagScrollEnabled,
+    scrollFlagEnterAlwaysEnabled,
+    scrollFlagEnterAlwaysCollapsedEnabled,
+    scrollFlagExitUntilCollapsedEnabled,
+    scrollFlagSnapEnabled,
+    liftsOnScroll,
     toolbarMenu,
-    toolbarMenuGroupDividerEnabled,
+    toolbarMenuGroupDividerVisible,
+    toolbarContentInsetStart,
+    toolbarContentInsetEnd,
+    expandedTitleMaxLines,
+    titleFontColor,
+    subtitleFontColor,
+    expandedTitleFontColor,
+    collapsedTitleFontColor,
+    expandedSubtitleFontColor,
+    collapsedSubtitleFontColor,
     titleFontWeight,
     subtitleFontWeight,
     expandedTitleFontWeight,
@@ -97,11 +118,11 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
   const backButtonIconProps = parseBackButtonIconToNativeProps(backButtonIcon);
   const overflowIconProps = parseOverflowIconToNativeProps(overflowIcon);
   const scrollFlagProps = resolveScrollFlags(filteredAndroidProps.type, {
-    scrollFlagScroll,
-    scrollFlagEnterAlways,
-    scrollFlagEnterAlwaysCollapsed,
-    scrollFlagExitUntilCollapsed,
-    scrollFlagSnap,
+    scrollFlagScrollEnabled,
+    scrollFlagEnterAlwaysEnabled,
+    scrollFlagEnterAlwaysCollapsedEnabled,
+    scrollFlagExitUntilCollapsedEnabled,
+    scrollFlagSnapEnabled,
   });
 
   return (
@@ -110,11 +131,26 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
       collapsable={false}
       style={StyleSheet.absoluteFill}
       toolbarMenu={parsedToolbarMenu}
-      toolbarMenuGroupDividerEnabled={toolbarMenuGroupDividerEnabled}
+      toolbarMenuGroupDividerEnabled={toolbarMenuGroupDividerVisible}
       onToolbarMenuItemPress={handleToolbarMenuItemPress}
       onToolbarMenuGroupSelectionChange={handleToolbarMenuGroupSelectionChange}
       {...baseProps}
       {...filteredAndroidProps}
+      hidden={negate(isVisible)}
+      backButtonHidden={negate(backButtonVisible)}
+      backButtonTintColorNormal={backButtonIconTintColorNormal}
+      backButtonTintColorPressed={backButtonIconTintColorPressed}
+      backButtonTintColorFocused={backButtonIconTintColorFocused}
+      liftOnScroll={liftsOnScroll}
+      contentInsetStart={toolbarContentInsetStart}
+      contentInsetEnd={toolbarContentInsetEnd}
+      maxLines={expandedTitleMaxLines}
+      titleColor={titleFontColor}
+      subtitleColor={subtitleFontColor}
+      expandedTitleColor={expandedTitleFontColor}
+      collapsedTitleColor={collapsedTitleFontColor}
+      expandedSubtitleColor={expandedSubtitleFontColor}
+      collapsedSubtitleColor={collapsedSubtitleFontColor}
       {...fontWeightProps}
       {...backButtonIconProps}
       {...overflowIconProps}
@@ -192,7 +228,7 @@ type ScrollFlagFields = {
 };
 
 const SCROLL_FLAG_DEFAULTS_BY_TYPE: Record<
-  StackHeaderTypeAndroid,
+  StackHeaderConfigTypeAndroid,
   ScrollFlagFields
 > = {
   small: {
@@ -219,21 +255,25 @@ const SCROLL_FLAG_DEFAULTS_BY_TYPE: Record<
 };
 
 function resolveScrollFlags(
-  type: StackHeaderTypeAndroid | undefined,
-  overrides: Pick<StackHeaderConfigPropsAndroid, keyof ScrollFlagFields>,
+  type: StackHeaderConfigTypeAndroid | undefined,
+  overrides: Pick<
+    StackHeaderConfigPropsAndroid,
+    `${keyof ScrollFlagFields}Enabled`
+  >,
 ): ScrollFlagFields {
   const defaults = SCROLL_FLAG_DEFAULTS_BY_TYPE[type ?? 'small'];
   return {
-    scrollFlagScroll: overrides.scrollFlagScroll ?? defaults.scrollFlagScroll,
+    scrollFlagScroll:
+      overrides.scrollFlagScrollEnabled ?? defaults.scrollFlagScroll,
     scrollFlagEnterAlways:
-      overrides.scrollFlagEnterAlways ?? defaults.scrollFlagEnterAlways,
+      overrides.scrollFlagEnterAlwaysEnabled ?? defaults.scrollFlagEnterAlways,
     scrollFlagEnterAlwaysCollapsed:
-      overrides.scrollFlagEnterAlwaysCollapsed ??
+      overrides.scrollFlagEnterAlwaysCollapsedEnabled ??
       defaults.scrollFlagEnterAlwaysCollapsed,
     scrollFlagExitUntilCollapsed:
-      overrides.scrollFlagExitUntilCollapsed ??
+      overrides.scrollFlagExitUntilCollapsedEnabled ??
       defaults.scrollFlagExitUntilCollapsed,
-    scrollFlagSnap: overrides.scrollFlagSnap ?? defaults.scrollFlagSnap,
+    scrollFlagSnap: overrides.scrollFlagSnapEnabled ?? defaults.scrollFlagSnap,
   };
 }
 
@@ -251,7 +291,7 @@ function useHeaderConfigRef(forwardedRef: StackHeaderConfigProps['ref']) {
           return;
         }
 
-        const updatesArray: StackHeaderToolbarMenuElementUpdateAndroid[] =
+        const updatesArray: StackHeaderConfigToolbarMenuElementUpdateAndroid[] =
           Array.isArray(updates) ? updates : [updates];
 
         const nativeUpdates = updatesArray.map(({ id, options }) => ({
@@ -271,14 +311,14 @@ function useHeaderConfigRef(forwardedRef: StackHeaderConfigProps['ref']) {
 }
 
 function findToolbarMenuGroupById(
-  menu: StackHeaderToolbarMenuBaseAndroid | undefined,
+  menu: StackHeaderConfigToolbarMenuBaseAndroid | undefined,
   groupId: string,
-): StackHeaderToolbarMenuGroupAndroid | null {
+): StackHeaderConfigToolbarMenuGroupAndroid | null {
   if (!menu) {
     return null;
   }
   for (const group of menu.groups ?? []) {
-    if (group.groupId === groupId) {
+    if (group.groupID === groupId) {
       return group;
     }
   }
@@ -294,9 +334,9 @@ function findToolbarMenuGroupById(
 }
 
 function findToolbarMenuElementById(
-  elements: StackHeaderToolbarMenuElementAndroid[] | undefined,
+  elements: StackHeaderConfigToolbarMenuElementAndroid[] | undefined,
   id: string,
-): StackHeaderToolbarMenuElementAndroid | null {
+): StackHeaderConfigToolbarMenuElementAndroid | null {
   if (!elements) {
     return null;
   }
@@ -315,7 +355,7 @@ function findToolbarMenuElementById(
 }
 
 function parseToolbarMenuToNativeProps(
-  menu: StackHeaderToolbarMenuBaseAndroid | undefined,
+  menu: StackHeaderConfigToolbarMenuBaseAndroid | undefined,
 ): NativeToolbarMenuBaseAndroid | undefined {
   if (!menu?.children?.length) {
     return undefined;
@@ -331,19 +371,19 @@ function parseToolbarMenuToNativeProps(
 }
 
 function parseGroupsToNativeProps(
-  groups: StackHeaderToolbarMenuGroupAndroid[] | undefined,
+  groups: StackHeaderConfigToolbarMenuGroupAndroid[] | undefined,
 ) {
   if (!groups?.length) {
     return undefined;
   }
-  return groups.map(({ groupId, singleSelection }) => ({
-    groupId,
-    singleSelection,
+  return groups.map(({ groupID, usesSingleSelection }) => ({
+    groupId: groupID,
+    singleSelection: usesSingleSelection,
   }));
 }
 
 function parseElementToNativeProps(
-  element: StackHeaderToolbarMenuElementAndroid,
+  element: StackHeaderConfigToolbarMenuElementAndroid,
 ): NativeToolbarMenuElementAndroid {
   if (element.type === 'menu') {
     const { type, children, groups, ...baseProps } = element;
@@ -359,19 +399,19 @@ function parseElementToNativeProps(
   assertNoOnPressOnToggleItem(element);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { type, onPress, groupId, itemType, initialToggleState, ...baseProps } =
+  const { type, onPress, groupID, itemType, defaultToggled, ...baseProps } =
     element;
   return {
     type,
-    groupId,
+    groupId: groupID,
     itemType,
-    initialToggleState,
+    initialToggleState: defaultToggled,
     ...parseBaseItemToNativeProps(baseProps),
   };
 }
 
 function assertUniqueItemIds(
-  elements: StackHeaderToolbarMenuElementAndroid[],
+  elements: StackHeaderConfigToolbarMenuElementAndroid[],
   seen: Set<string> = new Set(),
 ): void {
   for (const element of elements) {
@@ -389,18 +429,18 @@ function assertUniqueItemIds(
 }
 
 function assertUniqueGroupIds(
-  menu: StackHeaderToolbarMenuBaseAndroid,
+  menu: StackHeaderConfigToolbarMenuBaseAndroid,
   seen: Set<string> = new Set(),
 ): void {
   if (menu.groups) {
     for (const group of menu.groups) {
-      if (seen.has(group.groupId)) {
+      if (seen.has(group.groupID)) {
         throw new Error(
-          `[RNScreens] Duplicate toolbar menu group id: '${group.groupId}'. ` +
+          `[RNScreens] Duplicate toolbar menu group id: '${group.groupID}'. ` +
             `Group IDs must be unique across the entire menu.`,
         );
       }
-      seen.add(group.groupId);
+      seen.add(group.groupID);
     }
   }
   if (menu.children) {
@@ -413,16 +453,16 @@ function assertUniqueGroupIds(
 }
 
 function assertGroupIdReferencesExist(
-  menu: StackHeaderToolbarMenuBaseAndroid,
+  menu: StackHeaderConfigToolbarMenuBaseAndroid,
 ): void {
-  const localGroupIds = new Set(menu.groups?.map(g => g.groupId));
+  const localGroupIds = new Set(menu.groups?.map(g => g.groupID));
   if (menu.children) {
     for (const element of menu.children) {
-      if (element.type === 'menuItem' && element.groupId != null) {
-        if (!localGroupIds.has(element.groupId)) {
+      if (element.type === 'menuItem' && element.groupID != null) {
+        if (!localGroupIds.has(element.groupID)) {
           throw new Error(
             `[RNScreens] Menu item '${element.id}' references group ` +
-              `'${element.groupId}' which is not defined at the same ` +
+              `'${element.groupID}' which is not defined at the same ` +
               `menu level. Groups cannot span submenus.`,
           );
         }
@@ -435,27 +475,27 @@ function assertGroupIdReferencesExist(
 }
 
 function assertRadioInitialSelection(
-  menu: StackHeaderToolbarMenuBaseAndroid,
+  menu: StackHeaderConfigToolbarMenuBaseAndroid,
 ): void {
   if (menu.groups && menu.children) {
     for (const group of menu.groups) {
-      if (!group.singleSelection) {
+      if (!group.usesSingleSelection) {
         continue;
       }
       let count = 0;
       for (const element of menu.children) {
         if (
           element.type === 'menuItem' &&
-          element.groupId === group.groupId &&
-          element.initialToggleState
+          element.groupID === group.groupID &&
+          element.defaultToggled
         ) {
           count++;
         }
       }
       if (count > 1) {
         throw new Error(
-          `[RNScreens] Radio group '${group.groupId}' has ${count} items ` +
-            `with initialToggleState=true. At most 1 is allowed for ` +
+          `[RNScreens] Radio group '${group.groupID}' has ${count} items ` +
+            `with defaultToggled=true. At most 1 is allowed for ` +
             `single-selection groups.`,
         );
       }
@@ -471,26 +511,26 @@ function assertRadioInitialSelection(
 }
 
 function assertItemTypeGroupIdConsistency(
-  element: StackHeaderToolbarMenuItemAndroid,
+  element: StackHeaderConfigToolbarMenuItemAndroid,
 ): void {
-  if (element.itemType === 'toggle' && element.groupId == null) {
+  if (element.itemType === 'toggle' && element.groupID == null) {
     throw new Error(
       `[RNScreens] Menu item '${element.id}' has itemType='toggle' ` +
-        `but no groupId. Toggle items must belong to a group.`,
+        `but no groupID. Toggle items must belong to a group.`,
     );
   }
 
-  if (element.itemType === 'action' && element.groupId != null) {
+  if (element.itemType === 'action' && element.groupID != null) {
     throw new Error(
       `[RNScreens] Menu item '${element.id}' has itemType='action' ` +
-        `and belongs to group '${element.groupId}'. ` +
+        `and belongs to group '${element.groupID}'. ` +
         `Action items cannot belong to groups.`,
     );
   }
 }
 
 function assertNoOnPressOnToggleItem(
-  element: StackHeaderToolbarMenuItemAndroid,
+  element: StackHeaderConfigToolbarMenuItemAndroid,
 ): void {
   if (!element.onPress) {
     return;
@@ -505,9 +545,9 @@ function assertNoOnPressOnToggleItem(
     );
   }
 
-  if (effectiveItemType === 'automatic' && element.groupId != null) {
+  if (effectiveItemType === 'automatic' && element.groupID != null) {
     throw new Error(
-      `[RNScreens] Menu item '${element.id}' belongs to group '${element.groupId}' ` +
+      `[RNScreens] Menu item '${element.id}' belongs to group '${element.groupID}' ` +
         `and defines onPress. Items in a group behave as toggles and do not emit press events. ` +
         `Use onSelectionChange on the group instead.`,
     );
@@ -520,10 +560,14 @@ function parseBaseItemToNativeProps({
   iconTintColorPressed,
   iconTintColorFocused,
   iconTintColorDisabled,
+  isVisible,
+  isEnabled,
   ...rest
-}: StackHeaderToolbarMenuItemBaseAndroid) {
+}: StackHeaderConfigToolbarMenuElementBaseAndroid) {
   return {
     ...rest,
+    hidden: negate(isVisible),
+    disabled: negate(isEnabled),
     ...parseAndroidIconToNativeProps(icon),
     iconTintColorNormal: processColor(iconTintColorNormal),
     iconTintColorPressed: processColor(iconTintColorPressed),
@@ -533,13 +577,13 @@ function parseBaseItemToNativeProps({
 }
 
 function parseToolbarMenuElementOptionsToNativeProps(
-  options: StackHeaderToolbarMenuElementOptionsAndroid,
+  options: StackHeaderConfigToolbarMenuElementOptionsAndroid,
 ): NativeToolbarMenuElementOptionsAndroid {
   const nativeOptions: NativeToolbarMenuElementOptionsAndroid =
     Object.fromEntries(
       Object.entries(options).flatMap(([key, value]): [string, unknown][] => {
         const typedKey =
-          key as keyof StackHeaderToolbarMenuElementOptionsAndroid;
+          key as keyof StackHeaderConfigToolbarMenuElementOptionsAndroid;
 
         switch (typedKey) {
           case 'iconTintColorNormal':
@@ -550,14 +594,14 @@ function parseToolbarMenuElementOptionsToNativeProps(
               [
                 key,
                 processColor(
-                  value as StackHeaderToolbarMenuElementOptionsAndroid[typeof typedKey],
+                  value as StackHeaderConfigToolbarMenuElementOptionsAndroid[typeof typedKey],
                 ) ?? null,
               ],
             ];
 
           case 'icon': {
             const iconValue =
-              value as StackHeaderToolbarMenuElementOptionsAndroid['icon'];
+              value as StackHeaderConfigToolbarMenuElementOptionsAndroid['icon'];
 
             // Explicit `undefined` means "reset the icon". The native side treats
             // an absent key as "no change", so to clear the icon we must send every
@@ -575,6 +619,16 @@ function parseToolbarMenuElementOptionsToNativeProps(
 
             return Object.entries(parseAndroidIconToNativeProps(iconValue));
           }
+
+          // Explicit `undefined` means "reset", see below.
+          case 'isVisible':
+            return [['hidden', value === undefined ? null : !value]];
+
+          case 'isEnabled':
+            return [['disabled', value === undefined ? null : !value]];
+
+          case 'isToggled':
+            return [['checked', value === undefined ? null : value]];
         }
 
         if (

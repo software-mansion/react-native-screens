@@ -72,7 +72,7 @@ describeIfIOS('Override Scroll View Content Inset (iOS)', () => {
     );
   });
 
-  describe('False tab (overrideScrollViewContentInsetAdjustmentBehavior: false)', () => {
+  describe('False tab (overridesScrollViewContentInsetAdjustmentBehavior: false)', () => {
     beforeAll(async () => {
       await forceTapByLabelIOS('override-inset-tab-false');
     });
@@ -95,7 +95,7 @@ describeIfIOS('Override Scroll View Content Inset (iOS)', () => {
     });
   });
 
-  describe('True tab (overrideScrollViewContentInsetAdjustmentBehavior: true)', () => {
+  describe('True tab (overridesScrollViewContentInsetAdjustmentBehavior: true)', () => {
     beforeAll(async () => {
       await forceTapByLabelIOS('override-inset-tab-true');
     });

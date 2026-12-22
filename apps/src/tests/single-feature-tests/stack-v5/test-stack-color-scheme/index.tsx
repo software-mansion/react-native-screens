@@ -26,16 +26,16 @@ import {
   type StackRouteConfig,
 } from '@apps/shared/containers/stack';
 import type {
-  StackHeaderConfigRef,
-  StackHeaderToolbarMenuBaseAndroid,
-  StackHeaderTypeAndroid,
-  StackColorScheme,
+  StackHeaderConfigCommands,
+  StackHeaderConfigToolbarMenuBaseAndroid,
+  StackHeaderConfigTypeAndroid,
+  StackColorSchemeAndroid,
 } from 'react-native-screens';
 import { Colors } from '@apps/shared/styling';
 
 const ColorSchemeContext = createContext<{
-  hostColorScheme: StackColorScheme;
-  setHostColorScheme: (val: StackColorScheme) => void;
+  hostColorScheme: StackColorSchemeAndroid;
+  setHostColorScheme: (val: StackColorSchemeAndroid) => void;
   reactColorScheme: Appearance.ColorSchemeOverride;
   setReactColorScheme: (val: Appearance.ColorSchemeOverride) => void;
 }>({
@@ -68,7 +68,7 @@ function ColorSchemePickers() {
 
       <View style={styles.section}>
         <Text style={styles.heading}>StackHost color scheme</Text>
-        <SettingsPicker<StackColorScheme>
+        <SettingsPicker<StackColorSchemeAndroid>
           label={'colorScheme'}
           value={hostColorScheme}
           onValueChange={setHostColorScheme}
@@ -80,18 +80,18 @@ function ColorSchemePickers() {
 }
 
 function buildToolbarMenu(
-  onGroupChange: (groupId: string, selectedIds: string[]) => void,
+  onGroupChange: (groupID: string, selectedIds: string[]) => void,
   textActionTitle: string,
-): StackHeaderToolbarMenuBaseAndroid {
+): StackHeaderConfigToolbarMenuBaseAndroid {
   return {
     groups: [
       {
-        groupId: 'filters',
+        groupID: 'filters',
         onSelectionChange: ids => onGroupChange('filters', ids),
       },
       {
-        groupId: 'sort',
-        singleSelection: true,
+        groupID: 'sort',
+        usesSingleSelection: true,
         onSelectionChange: ids => onGroupChange('sort', ids),
       },
     ],
@@ -118,27 +118,27 @@ function buildToolbarMenu(
         type: 'menuItem',
         id: 'filterA',
         title: 'Filter A',
-        groupId: 'filters',
-        initialToggleState: true,
+        groupID: 'filters',
+        defaultToggled: true,
       },
       {
         type: 'menuItem',
         id: 'filterB',
         title: 'Filter B',
-        groupId: 'filters',
+        groupID: 'filters',
       },
       {
         type: 'menuItem',
         id: 'sortAsc',
         title: 'Sort ascending',
-        groupId: 'sort',
-        initialToggleState: true,
+        groupID: 'sort',
+        defaultToggled: true,
       },
       {
         type: 'menuItem',
         id: 'sortDesc',
         title: 'Sort descending',
-        groupId: 'sort',
+        groupID: 'sort',
       },
     ],
   };
@@ -147,17 +147,18 @@ function buildToolbarMenu(
 function ConfigScreen() {
   const { push, setRouteOptions, routeKey } = useStackNavigationContext();
 
-  const [headerType, setHeaderType] = useState<StackHeaderTypeAndroid>('small');
+  const [headerType, setHeaderType] =
+    useState<StackHeaderConfigTypeAndroid>('small');
   const [headerHidden, setHeaderHidden] = useState(false);
   const [menuPropVersion, setMenuPropVersion] = useState(1);
   const [lastSelection, setLastSelection] = useState<string | null>(null);
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const iconSeedRef = useRef(0);
 
   const handleGroupChange = useCallback(
-    (groupId: string, selectedIds: string[]) => {
-      setLastSelection(`${groupId}: ${JSON.stringify(selectedIds)}`);
+    (groupID: string, selectedIds: string[]) => {
+      setLastSelection(`${groupID}: ${JSON.stringify(selectedIds)}`);
     },
     [],
   );
@@ -167,11 +168,11 @@ function ConfigScreen() {
       headerConfig: {
         title: 'Config',
         subtitle: 'Color scheme test',
-        hidden: headerHidden,
+        isVisible: !headerHidden,
         android: {
           type: headerType,
-          scrollFlagScroll: true,
-          scrollFlagExitUntilCollapsed: true,
+          scrollFlagScrollEnabled: true,
+          scrollFlagExitUntilCollapsedEnabled: true,
           toolbarMenu: buildToolbarMenu(
             handleGroupChange,
             menuPropVersion === 1 ? 'Text' : `Text v${menuPropVersion}`,
@@ -207,7 +208,7 @@ function ConfigScreen() {
   const checkFilterB = useCallback(() => {
     headerConfigRef.current?.android?.updateToolbarMenuElements({
       id: 'filterB',
-      options: { checked: true },
+      options: { isToggled: true },
     });
   }, []);
 
@@ -235,7 +236,7 @@ function ConfigScreen() {
 
       <View style={styles.section}>
         <Text style={styles.heading}>Header type (Android)</Text>
-        <SettingsPicker<StackHeaderTypeAndroid>
+        <SettingsPicker<StackHeaderConfigTypeAndroid>
           label={'type'}
           value={headerType}
           onValueChange={setHeaderType}
@@ -318,7 +319,7 @@ const ROUTE_CONFIGS: StackRouteConfig[] = [
 
 function TestStackColorScheme() {
   const [hostColorScheme, setHostColorScheme] =
-    useState<StackColorScheme>('inherit');
+    useState<StackColorSchemeAndroid>('inherit');
   const [reactColorScheme, setReactColorScheme] =
     useState<Appearance.ColorSchemeOverride>('auto');
 

@@ -17,9 +17,9 @@ export default function TabsComponent() {
       name: 'config',
       element: <ConfigTab />,
       options: {
-        title: 'Config',
+        tabBarItemTitle: 'Config',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'gear',
           },
@@ -30,9 +30,9 @@ export default function TabsComponent() {
       name: 'test',
       element: <TestTab />,
       options: {
-        title: 'Test',
+        tabBarItemTitle: 'Test',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'uiwindow.split.2x1',
           },
@@ -43,10 +43,10 @@ export default function TabsComponent() {
         },
         safeAreaConfiguration: {
           edges: {
-            top: config.safeAreaTopEdge ? 'additive' : 'off',
-            bottom: config.safeAreaBottomEdge ? 'additive' : 'off',
-            start: config.safeAreaStartEdge ? 'additive' : 'off',
-            end: config.safeAreaEndEdge ? 'additive' : 'off',
+            top: config.safeAreaTopEdge ? 'additive' : 'none',
+            bottom: config.safeAreaBottomEdge ? 'additive' : 'none',
+            start: config.safeAreaStartEdge ? 'additive' : 'none',
+            end: config.safeAreaEndEdge ? 'additive' : 'none',
           },
         },
       },
@@ -66,7 +66,7 @@ export default function TabsComponent() {
       <TabsContainer
         routeConfigs={TAB_CONFIGS}
         ios={{
-          tabBarMinimizeBehavior: config.tabBarMinimizeBehavior,
+          tabBarMinimizationBehavior: config.tabBarMinimizationBehavior,
         }}
       />
     </ConfigWrapperContext.Provider>

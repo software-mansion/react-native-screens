@@ -123,7 +123,7 @@ function ScrollDownTab() {
 
   useEffect(() => {
     if (!isSelected) return;
-    updateHostConfig({ ios: { tabBarMinimizeBehavior: 'onScrollDown' } });
+    updateHostConfig({ ios: { tabBarMinimizationBehavior: 'onScrollDown' } });
   }, [isSelected, updateHostConfig]);
 
   return (
@@ -150,7 +150,7 @@ function ScrollUpTab() {
 
   useEffect(() => {
     if (!isSelected) return;
-    updateHostConfig({ ios: { tabBarMinimizeBehavior: 'onScrollUp' } });
+    updateHostConfig({ ios: { tabBarMinimizationBehavior: 'onScrollUp' } });
   }, [isSelected, updateHostConfig]);
 
   const scrollViewRef = React.useRef<ScrollView>(null);
@@ -183,7 +183,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ConfigScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Config',
+      tabBarItemTitle: 'Config',
       tabBarItemTestID: 'config-tab-item',
       tabBarItemAccessibilityLabel: 'config-tab-item-label',
     },
@@ -193,7 +193,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ScrollDownTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'ScrollDown',
+      tabBarItemTitle: 'ScrollDown',
       tabBarItemTestID: 'scroll-down-tab-item',
       tabBarItemAccessibilityLabel: 'scroll-down-tab-item-label',
     },
@@ -203,7 +203,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ScrollUpTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'ScrollUp',
+      tabBarItemTitle: 'ScrollUp',
       tabBarItemTestID: 'scroll-up-tab-item',
       tabBarItemAccessibilityLabel: 'scroll-up-tab-item-label',
     },

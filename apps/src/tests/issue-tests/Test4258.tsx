@@ -126,7 +126,7 @@ function TabsScreen({ homeTab }: { homeTab: TabRouteConfig['element'] }) {
       element: homeTab,
       options: {
         ...DEFAULT_TAB_ROUTE_OPTIONS,
-        title: 'Home',
+        tabBarItemTitle: 'Home',
         android: {
           ...DEFAULT_TAB_ROUTE_OPTIONS.android,
           standardAppearance: {
@@ -146,7 +146,7 @@ function TabsScreen({ homeTab }: { homeTab: TabRouteConfig['element'] }) {
       element: <SecondTab />,
       options: {
         ...DEFAULT_TAB_ROUTE_OPTIONS,
-        title: 'Second',
+        tabBarItemTitle: 'Second',
         android: {
           ...DEFAULT_TAB_ROUTE_OPTIONS.android,
           standardAppearance: {

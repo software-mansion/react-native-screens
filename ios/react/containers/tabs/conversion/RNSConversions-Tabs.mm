@@ -165,7 +165,7 @@ react::RNSTabsHostIOSEventEmitter::OnTabSelectedActionOrigin RNSOnTabSelectedAct
     case RNSTabsActionOriginUser:
       return User;
     case RNSTabsActionOriginProgrammaticJs:
-      return ProgrammaticJs;
+      return ProgrammaticJS;
     case RNSTabsActionOriginProgrammaticNative:
       return ProgrammaticNative;
     case RNSTabsActionOriginImplicit:

@@ -20,8 +20,8 @@
 This test focuses on toolbar menu groups on the Stack v5 header
 for Android. It verifies multi-toggle (checkbox) and single-selection (radio)
 group behavior, `onSelectionChange` callbacks with correct IDs on groups of
-items, `onPress` on action items, `initialToggleState`,
-`toolbarMenuGroupDividerEnabled`, runtime props changes (group type change,
+items, `onPress` on action items, `defaultToggled`,
+`toolbarMenuGroupDividerVisible`, runtime props changes (group type change,
 adding/removing items, a real `toolbarMenu` change resetting command state),
 and imperative
 `updateToolbarMenuElements` commands for setting `checked`, `title`, `hidden`,
@@ -146,11 +146,11 @@ and hidden items preserving their selection in callbacks.
 
 ### Props update — change group type
 
-1. Toggle "singleSelection on colors" ON.
+1. Toggle "usesSingleSelection on colors" ON.
 
    - [ ] Props rebuild occurs. Open the overflow menu: the colors
          group now behaves as single-selection. Only Red is checked
-         (from `initialToggleState`).
+         (from `defaultToggled`).
 
 2. Open the overflow menu and tap "Green".
 
@@ -158,7 +158,7 @@ and hidden items preserving their selection in callbacks.
    - [ ] When the menu is reopened, Green is checked. Red is
          unchecked (radio behavior).
 
-3. Toggle "singleSelection on colors" OFF.
+3. Toggle "usesSingleSelection on colors" OFF.
 
    - [ ] Props rebuild occurs. The colors group reverts to
          multi-toggle. Open the menu: only Red is checked
@@ -176,7 +176,7 @@ and hidden items preserving their selection in callbacks.
 2. Toggle "include Blue" ON.
 
    - [ ] Blue reappears in the overflow menu (unchecked, since
-         `initialToggleState` is false/absent).
+         `defaultToggled` is false/absent).
 
 ---
 

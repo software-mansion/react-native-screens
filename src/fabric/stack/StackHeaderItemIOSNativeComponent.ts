@@ -23,7 +23,10 @@ export type StackHeaderMenuItemIOS = {
   id: string;
   type: 'menuItem';
   title?: string | undefined;
+  itemType?: 'action' | 'toggle' | 'automatic' | undefined;
+  initialToggleState?: boolean | undefined;
   keepsMenuPresented?: boolean | undefined;
+  icon?: object | undefined;
 };
 
 export type StackHeaderMenuIOS = {

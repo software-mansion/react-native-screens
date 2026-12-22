@@ -10,18 +10,22 @@ import { SettingsPicker } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import type {
   StackHeaderConfigProps,
-  StackHeaderTypeAndroid,
+  StackHeaderConfigTypeAndroid,
 } from 'react-native-screens';
 
 type TriState = 'undefined' | 'true' | 'false';
 
 const TRI_STATE_VALUES: TriState[] = ['undefined', 'true', 'false'];
 
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
+  'small',
+  'medium',
+  'large',
+];
 
 interface Config {
   toolbarClipsSubviews: TriState;
-  type: StackHeaderTypeAndroid;
+  type: StackHeaderConfigTypeAndroid;
 }
 
 const DEFAULT_CONFIG: Config = {
@@ -99,7 +103,7 @@ function ConfigScreen() {
         onValueChange={v => updateConfig('toolbarClipsSubviews', v)}
         items={TRI_STATE_VALUES}
       />
-      <SettingsPicker<StackHeaderTypeAndroid>
+      <SettingsPicker<StackHeaderConfigTypeAndroid>
         testID="header-type-picker"
         label="type"
         value={config.type}

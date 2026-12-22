@@ -16,7 +16,7 @@ import { SettingsPicker } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import LongText from '@apps/shared/LongText';
 import {
-  type StackHeaderAppearanceIOS,
+  type StackHeaderConfigAppearanceIOS,
   type StackHeaderConfigProps,
   ScrollViewMarker,
 } from 'react-native-screens';
@@ -66,7 +66,7 @@ function resolveBackgroundColor(value: ColorOption): ColorValue | undefined {
 // With `default` the appearance prop is not passed at all.
 function buildAppearance(
   value: ColorOption,
-): StackHeaderAppearanceIOS | undefined {
+): StackHeaderConfigAppearanceIOS | undefined {
   return value === 'default'
     ? undefined
     : { backgroundColor: resolveBackgroundColor(value) };

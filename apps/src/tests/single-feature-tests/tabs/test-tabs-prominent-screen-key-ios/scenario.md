@@ -27,7 +27,7 @@ and off.
 ## Note
 
 - On iOS 26 and lower the prop has no effect and a warning is logged.
-- The host presets `tabBarMinimizeBehavior: 'onScrollDown'`, the **Cart** tab
+- The host presets `tabBarMinimizationBehavior: 'onScrollDown'`, the **Cart** tab
   holds the scrollable list used to trigger the minimize.
 - The search tab hosts a legacy (v4) native stack with a header search bar that
   filters its list of places. UIKit activates that search bar automatically only

@@ -1,5 +1,6 @@
 import React from 'react';
 import ScrollViewMarkerNativeComponent from '../../fabric/ScrollViewMarkerNativeComponent';
+import type { ScrollViewMarkerScrollEdgeEffectIOS } from './ScrollViewMarker.ios.types';
 import type { ScrollViewMarkerProps } from './ScrollViewMarker.types';
 
 /**
@@ -18,11 +19,23 @@ export function ScrollViewMarker(props: ScrollViewMarkerProps) {
 
   return (
     <ScrollViewMarkerNativeComponent
-      leftScrollEdgeEffect={scrollEdgeEffects?.left}
-      topScrollEdgeEffect={scrollEdgeEffects?.top}
-      rightScrollEdgeEffect={scrollEdgeEffects?.right}
-      bottomScrollEdgeEffect={scrollEdgeEffects?.bottom}
+      leftScrollEdgeEffect={mapScrollEdgeEffectToNative(
+        scrollEdgeEffects?.left,
+      )}
+      topScrollEdgeEffect={mapScrollEdgeEffectToNative(scrollEdgeEffects?.top)}
+      rightScrollEdgeEffect={mapScrollEdgeEffectToNative(
+        scrollEdgeEffects?.right,
+      )}
+      bottomScrollEdgeEffect={mapScrollEdgeEffectToNative(
+        scrollEdgeEffects?.bottom,
+      )}
       {...baseProps}
     />
   );
+}
+
+function mapScrollEdgeEffectToNative(
+  effect: ScrollViewMarkerScrollEdgeEffectIOS | undefined,
+) {
+  return effect === 'none' ? 'hidden' : effect;
 }

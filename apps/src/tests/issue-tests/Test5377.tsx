@@ -97,12 +97,12 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
   {
     name: 'First',
     element: <StackInTab />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'First' },
+    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, tabBarItemTitle: 'First' },
   },
   {
     name: 'Second',
     element: <StackInTab />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'Second' },
+    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, tabBarItemTitle: 'Second' },
   },
 ];
 

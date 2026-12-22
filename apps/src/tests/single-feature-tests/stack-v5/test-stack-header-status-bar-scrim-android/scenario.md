@@ -34,7 +34,7 @@ the masking of toolbar content scrolling under the status bar.
 - The `small` strip is constant (always covers the status-bar area) while the
   `medium`/`large` scrim shows only while the header is collapsed — this
   asymmetry mirrors the native Material widgets and is expected.
-- The `scrollFlagExitUntilCollapsed` switch only takes effect for
+- The `scrollFlagExitUntilCollapsedEnabled` switch only takes effect for
   `medium`/`large` headers. When OFF, the collapsing header exits fully and
   its pinned toolbar passes under the status bar — the main masking case.
 - The whole stack is wrapped in a purple backdrop; it is visible through the
@@ -95,12 +95,12 @@ the masking of toolbar content scrolling under the status bar.
 ### Medium / large header
 
 1. Set `type` = `medium` (later repeat with `large`), all colors `default`,
-   `scrollFlagExitUntilCollapsed` ON. Collapse the header.
+   `scrollFlagExitUntilCollapsedEnabled` ON. Collapse the header.
 
    - [ ] The scrim fades in with the collapse; with the default color it is
          seamless — the status-bar area matches the collapsed toolbar color.
 
-2. Turn `scrollFlagExitUntilCollapsed` OFF and scroll the header fully away.
+2. Turn `scrollFlagExitUntilCollapsedEnabled` OFF and scroll the header fully away.
 
    - [ ] While the toolbar and title pass under the status bar they are masked
          by the scrim; the mask fades out again when the header re-expands.
@@ -117,7 +117,7 @@ the masking of toolbar content scrolling under the status bar.
    - [ ] Mid-fade the status-bar area is not darker than the fading scrims — the
          status bar scrim never stacks on top of the content scrim.
 
-5. Set `statusBarScrimColor` = `transparent`, `scrollFlagExitUntilCollapsed`
+5. Set `statusBarScrimColor` = `transparent`, `scrollFlagExitUntilCollapsedEnabled`
    OFF, and scroll the header away.
 
    - [ ] Toolbar content is visible through the status-bar area (no mask).

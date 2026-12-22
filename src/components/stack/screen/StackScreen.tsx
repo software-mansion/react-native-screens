@@ -23,7 +23,7 @@ function StackScreen({
   onNativeDismiss,
   onNativeDismissPrevented,
   // Configuration
-  preventNativeDismiss,
+  preventsNativeDismiss,
   animation,
   replaceAnimation,
 }: StackScreenProps) {
@@ -63,7 +63,7 @@ function StackScreen({
       onDismiss={onDismissWrapper}
       onNativeDismissPrevented={onNativeDismissPrevented}
       // Configuration
-      preventNativeDismiss={preventNativeDismiss}
+      preventNativeDismiss={preventsNativeDismiss}
       animation={animation}
       replaceAnimation={replaceAnimation}
       reportsFrameToShadowTree={isSplitColumnContent}>

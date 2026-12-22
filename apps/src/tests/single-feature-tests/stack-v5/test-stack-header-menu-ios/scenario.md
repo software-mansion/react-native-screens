@@ -66,30 +66,30 @@ initial state only when the menu itself changes or its header item is removed.
 
 ---
 
-### setMenuItemOptions view command
+### updateMenuItemOptions view command
 
 1. Relaunch the app and navigate to the **Stack Header Menu (iOS)** screen.
-2. In `setMenuItemOptions`, select `title` to be "New Title" and click `Send setMenuItemOptions`
+2. In `updateMenuItemOptions`, select `title` to be "New Title" and click `Send updateMenuItemOptions`
    - [ ] When Menu 1 is opened, first item is New Title
-3. Close the menu. Select `title` to be "no change", `icon` to be "star.fill" and click `Send setMenuItemOptions`
+3. Close the menu. Select `title` to be "no change", `icon` to be "star.fill" and click `Send updateMenuItemOptions`
    - [ ] When Menu 1 is opened, first item is New Title and has star icon
-4. Close the menu. Select `target id` to be "toggle-1-1", `toggleState` to be "true" and click `Send setMenuItemOptions`
+4. Close the menu. Select `target id` to be "toggle-1-1", `isToggled` to be "true" and click `Send updateMenuItemOptions`
    - [ ] When Menu 1 is opened, Toggle 1-1 is checked
    - [ ] A toast "Selected "toggle 1-1"" is displayed
-5. Close the menu. Select `target id` to be "radio-1-1", `toggleState` to be "false" and click `Send setMenuItemOptions`
+5. Close the menu. Select `target id` to be "radio-1-1", `isToggled` to be "false" and click `Send updateMenuItemOptions`
    - [ ] When Menu 1 > Submenu with Radio is opened, Radio 1-1 is still selected (no change)
-6. Close the menu. Select `target id` to be "radio-1-2", `toggleState` to be "true" and click `Send setMenuItemOptions`
+6. Close the menu. Select `target id` to be "radio-1-2", `isToggled` to be "true" and click `Send updateMenuItemOptions`
    - [ ] When Menu 1 > Submenu with Radio > SubSubMenu with Radio is opened, Radio 1-1 is deselected and Radio 1-2 is selected instead
    - [ ] A toast "Selected unique "radio 1-2"" is displayed
 
 ---
 
-### setMenuOptions view command
+### updateMenuOptions view command
 
 1. Relaunch the app and navigate to the **Stack Header Menu (iOS)** screen.
-2. In `setMenuOptions`, select `title` to be "New Title" and click `Send setMenuOptions`
+2. In `updateMenuOptions`, select `title` to be "New Title" and click `Send updateMenuOptions`
    - [ ] When Menu 1 is opened, the submenu is named "New Title"
-3. Close the menu. Select `title` to be "no change", `icon` to be "bell.fill" and click `Send setMenuOptions`
+3. Close the menu. Select `title` to be "no change", `icon` to be "bell.fill" and click `Send updateMenuOptions`
    - [ ] When Menu 1 is opened, the submenu is still named "New Title" and has bell icon
 
 ---
@@ -196,7 +196,7 @@ initial state only when the menu itself changes or its header item is removed.
 6. Click Repr 0 Radio 2
    - [ ] A toast "Repr 0 selected "repr-radio-0-2"" is displayed
    - [ ] When reopened, Repr 0 Radio 2 is checked and Radio 1 is not
-7. Under `setMenuItemOptions`, select "repr-radio-0-3", `title`: "New Title", `toggleState`: "true". Click "Send setMenuItemOptions". Open Repr 0.
+7. Under `updateMenuItemOptions`, select "repr-radio-0-3", `title`: "New Title", `isToggled`: "true". Click "Send updateMenuItemOptions". Open Repr 0.
    - [ ] A toast "Repr 0 selected "repr-radio-0-3"" is displayed
    - [ ] It contains three radio items: "Repr 0 Radio 1", "Repr 0 Radio 2", "New Title"
    - [ ] "New Title" item is selected

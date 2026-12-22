@@ -1,11 +1,11 @@
 import { createContext, Dispatch, SetStateAction, useContext } from 'react';
-import { ScrollEdgeEffect } from 'react-native-screens';
+import { ScrollEdgeEffectIOS } from 'react-native-screens';
 
 export interface ScrollEdgeEffects {
-  bottom: ScrollEdgeEffect;
-  top: ScrollEdgeEffect;
-  left: ScrollEdgeEffect;
-  right: ScrollEdgeEffect;
+  bottom: ScrollEdgeEffectIOS;
+  top: ScrollEdgeEffectIOS;
+  left: ScrollEdgeEffectIOS;
+  right: ScrollEdgeEffectIOS;
 }
 
 export interface ScrollEdgeEffectsConfigContext {

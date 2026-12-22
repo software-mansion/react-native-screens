@@ -1,6 +1,6 @@
 import type {
-  StackHeaderMenuSelectionHandler,
-  StackHeaderPressHandler,
+  StackHeaderConfigMenuSelectionHandler,
+  StackHeaderConfigPressHandler,
 } from '../StackHeaderConfig.types';
 import type { StackPlatformIconIOS } from '../StackHeaderConfig.ios.types';
 
@@ -10,35 +10,40 @@ import type { StackPlatformIconIOS } from '../StackHeaderConfig.ios.types';
  * @remarks
  * The following values are available:
  * - `'action'` — a button that fires
- *   {@link StackHeaderMenuItemIOS.onPress | onPress} when tapped. Cannot be
- *   used inside a {@link StackHeaderMenuIOS.singleSelection | singleSelection}
+ *   {@link StackHeaderConfigMenuItemIOS.onPress | onPress} when tapped. Cannot
+ *   be used inside a
+ *   {@link StackHeaderConfigMenuIOS.usesSingleSelection | usesSingleSelection}
  *   menu.
  * - `'toggle'` — a stateful item whose on/off state is tracked automatically.
  *   Toggle items do not fire `onPress`; instead, parent menu (or Single
  *   Selection Root in case of
- *   {@link StackHeaderMenuIOS.singleSelection | singleSelection}) is passed
- *   currently selected items with
- *   {@link StackHeaderMenuIOS.onSelectionChange | onSelectionChange}.
+ *   {@link StackHeaderConfigMenuIOS.usesSingleSelection | usesSingleSelection})
+ *   is passed currently selected items with
+ *   {@link StackHeaderConfigMenuIOS.onSelectionChange | onSelectionChange}.
  * - `'automatic'` — resolved at render time: becomes `'toggle'` when the item
- *   is under `singleSelection` hierarchy, `'action'` otherwise.
+ *   is under `usesSingleSelection` hierarchy, `'action'` otherwise.
  */
-export type StackHeaderMenuItemTypeIOS = 'action' | 'toggle' | 'automatic';
+export type StackHeaderConfigMenuItemTypeIOS =
+  | 'action'
+  | 'toggle'
+  | 'automatic';
 
 /**
- * Represents a single actionable item inside a {@link StackHeaderMenuIOS} menu.
+ * Represents a single actionable item inside a {@link StackHeaderConfigMenuIOS}
+ * menu.
  *
  * @remarks
  * A menu item is a leaf element that the user can interact with.
- * Depending on its {@link StackHeaderMenuItemIOS.itemType | itemType}, the item
- * behaves as a one-shot action or a stateful toggle.
+ * Depending on its {@link StackHeaderConfigMenuItemIOS.itemType | itemType},
+ * the item behaves as a one-shot action or a stateful toggle.
  */
-export interface StackHeaderMenuItemIOS {
+export interface StackHeaderConfigMenuItemIOS {
   /**
    * Unique identifier of the menu item.
    *
    * @remarks
    * Used to locate the item inside a menu tree and to identify selected items
-   * in {@link StackHeaderMenuIOS.onSelectionChange | onSelectionChange}
+   * in {@link StackHeaderConfigMenuIOS.onSelectionChange | onSelectionChange}
    * callback.
    *
    * @platform ios
@@ -62,19 +67,20 @@ export interface StackHeaderMenuItemIOS {
    * @defaultValue `'automatic'`
    * @platform ios
    */
-  itemType?: StackHeaderMenuItemTypeIOS | undefined;
+  itemType?: StackHeaderConfigMenuItemTypeIOS | undefined;
   /**
    * Initial on/off state of a toggle item.
    *
    * @remarks
-   * Only meaningful when {@link StackHeaderMenuItemIOS.itemType | itemType}
-   * resolves to `'toggle'`. Inside a
-   * {@link StackHeaderMenuIOS.singleSelection | singleSelection} hierarchy, at
-   * most one item can set this to `true`.
+   * Only meaningful when
+   * {@link StackHeaderConfigMenuItemIOS.itemType | itemType} resolves to
+   * `'toggle'`. Inside a
+   * {@link StackHeaderConfigMenuIOS.usesSingleSelection | usesSingleSelection}
+   * hierarchy, at most one item can set this to `true`.
    *
    * The initial state does not trigger
-   * {@link StackHeaderMenuIOS.onSelectionChange | onSelectionChange} at mount
-   * time.
+   * {@link StackHeaderConfigMenuIOS.onSelectionChange | onSelectionChange} at
+   * mount time.
    *
    * The selection returns to this value when the menu changes or when the
    * header item is removed and added again, which includes moving it between
@@ -87,7 +93,7 @@ export interface StackHeaderMenuItemIOS {
    * @defaultValue `false`
    * @platform ios
    */
-  initialToggleState?: boolean | undefined;
+  defaultToggled?: boolean | undefined;
   /**
    * Icon displayed for the menu item.
    *
@@ -104,12 +110,12 @@ export interface StackHeaderMenuItemIOS {
    * @remarks
    * Fires only for items whose effective type is `'action'`. For toggle items,
    * this callback will not fire — use
-   * {@link StackHeaderMenuIOS.onSelectionChange | onSelectionChange} on the
-   * parent menu instead.
+   * {@link StackHeaderConfigMenuIOS.onSelectionChange | onSelectionChange} on
+   * the parent menu instead.
    *
    * @platform ios
    */
-  onPress?: StackHeaderPressHandler | undefined;
+  onPress?: StackHeaderConfigPressHandler | undefined;
   /**
    * Keeps the menu presented after this item is tapped.
    *
@@ -127,24 +133,25 @@ export interface StackHeaderMenuItemIOS {
 
 /**
  * Represents a menu (or submenu) that groups
- * {@link StackHeaderMenuElementIOS} children.
+ * {@link StackHeaderConfigMenuElementIOS} children.
  *
  * @remarks
  * A menu is a container that can hold both leaf items
- * ({@link StackHeaderMenuItemIOS}) and nested menus. Set
- * {@link StackHeaderMenuIOS.singleSelection | singleSelection} to `true` to
- * make the menu behave like a radio group across its entire hierarchy.
+ * ({@link StackHeaderConfigMenuItemIOS}) and nested menus. Set
+ * {@link StackHeaderConfigMenuIOS.usesSingleSelection | usesSingleSelection} to
+ * `true` to make the menu behave like a radio group across its entire
+ * hierarchy.
  *
  * The topmost menu that enables this prop becomes Single Selection Root. Only
  * the root receives
- * {@link StackHeaderMenuIOS.onSelectionChange | onSelectionChange} event, with
- * exactly one item id passed to the callback. Only one item may be selected,
- * across the whole hierarchy under Single Selection Root (even when mixing
- * items and nested menus). Previously selected item is deselected
+ * {@link StackHeaderConfigMenuIOS.onSelectionChange | onSelectionChange} event,
+ * with exactly one item id passed to the callback. Only one item may be
+ * selected, across the whole hierarchy under Single Selection Root (even when
+ * mixing items and nested menus). Previously selected item is deselected
  * automatically. Multiple Single Selection Roots may exist only if their
  * hierarchy is completely separate.
  */
-export interface StackHeaderMenuIOS {
+export interface StackHeaderConfigMenuIOS {
   /**
    * Unique identifier of the menu.
    *
@@ -171,18 +178,18 @@ export interface StackHeaderMenuIOS {
    * Enables single selection mode for this menu and its descendants.
    *
    * @remarks
-   * The topmost menu with `singleSelection` enabled becomes Single Selection
-   * Root. At most one toggle item in the entire hierarchy rooted at this menu
-   * can be selected at a time.
+   * The topmost menu with `usesSingleSelection` enabled becomes Single
+   * Selection Root. At most one toggle item in the entire hierarchy rooted at
+   * this menu can be selected at a time.
    *
-   * Items with {@link StackHeaderMenuItemIOS.itemType | itemType} set to
-   * `'automatic'` are resolved to `'toggle'` inside a `singleSelection`
+   * Items with {@link StackHeaderConfigMenuItemIOS.itemType | itemType} set to
+   * `'automatic'` are resolved to `'toggle'` inside a `usesSingleSelection`
    * hierarchy. `'action'` items are disallowed.
    *
    * @defaultValue `false`
    * @platform ios
    */
-  singleSelection?: boolean | undefined;
+  usesSingleSelection?: boolean | undefined;
   /**
    * Icon displayed for the submenu.
    *
@@ -203,7 +210,7 @@ export interface StackHeaderMenuIOS {
    * @defaultValue `false`
    * @platform ios
    */
-  displayInline?: boolean | undefined;
+  displaysInline?: boolean | undefined;
   /**
    * Displays the menu as a row of compact items (palette).
    *
@@ -214,17 +221,18 @@ export interface StackHeaderMenuIOS {
    * @defaultValue `false`
    * @platform ios >= 17
    */
-  displayAsPalette?: boolean | undefined;
+  displaysAsPalette?: boolean | undefined;
   /**
    * Child elements of this menu.
    *
    * @remarks
-   * Each child is either a {@link StackHeaderMenuItemIOS} (leaf) or another
-   * {@link StackHeaderMenuIOS}, allowing arbitrarily nested menu trees.
+   * Each child is either a {@link StackHeaderConfigMenuItemIOS} (leaf) or
+   * another {@link StackHeaderConfigMenuIOS}, allowing arbitrarily nested menu
+   * trees.
    *
    * @platform ios
    */
-  children: StackHeaderMenuElementIOS[];
+  children: StackHeaderConfigMenuElementIOS[];
   /**
    * Callback invoked when the set of selected toggle items changes.
    *
@@ -237,16 +245,17 @@ export interface StackHeaderMenuIOS {
    *
    * @platform ios
    */
-  onSelectionChange?: StackHeaderMenuSelectionHandler | undefined;
+  onSelectionChange?: StackHeaderConfigMenuSelectionHandler | undefined;
 }
 
 /**
  * A menu element type.
  *
  * @remarks
- * A menu element is either a {@link StackHeaderMenuIOS | menu} (container with
- * children) or a {@link StackHeaderMenuItemIOS | menu item} (actionable leaf).
+ * A menu element is either a {@link StackHeaderConfigMenuIOS | menu} (container
+ * with children) or a {@link StackHeaderConfigMenuItemIOS | menu item}
+ * (actionable leaf).
  */
-export type StackHeaderMenuElementIOS =
-  | StackHeaderMenuIOS
-  | StackHeaderMenuItemIOS;
+export type StackHeaderConfigMenuElementIOS =
+  | StackHeaderConfigMenuIOS
+  | StackHeaderConfigMenuItemIOS;
