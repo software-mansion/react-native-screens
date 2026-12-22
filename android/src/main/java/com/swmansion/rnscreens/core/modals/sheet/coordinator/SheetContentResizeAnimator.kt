@@ -83,13 +83,17 @@ internal class SheetContentResizeAnimator(
         }
     }
 
+    internal fun endAnimation() {
+        offsetAnimator?.end()
+    }
+
     internal fun destroy() {
         BottomSheetBehavior.from(bottomSheetView).removeBottomSheetCallback(bottomSheetCallback)
         cancelAnimation()
     }
 
     private fun resizeWithoutAnimation(applyNewSheetHeight: () -> Unit) {
-        offsetAnimator?.end()
+        endAnimation()
         applyNewSheetHeight()
     }
 

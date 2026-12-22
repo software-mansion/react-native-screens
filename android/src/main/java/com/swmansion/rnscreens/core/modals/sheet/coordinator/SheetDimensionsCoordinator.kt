@@ -75,6 +75,11 @@ internal class SheetDimensionsCoordinator(
         initialDetentIndex: Int = 0,
         applyInitialDetent: Boolean = false,
     ) {
+        contentResizeAnimator?.endAnimation()
+        if (detents?.isFitToContents != true) {
+            currentContentHeight = 0
+        }
+
         currentDetents = detents
         currentInitialDetentIndex = initialDetentIndex
         shouldApplyInitialDetent = applyInitialDetent
@@ -97,6 +102,9 @@ internal class SheetDimensionsCoordinator(
     override fun onAvailableHeightMeasured(height: Int) {
         if (!isGeometryDirty && height == resolvedAvailableSpace) {
             return
+        }
+        if (height != resolvedAvailableSpace) {
+            contentResizeAnimator?.endAnimation()
         }
         isGeometryDirty = false
         resolvedAvailableSpace = height
