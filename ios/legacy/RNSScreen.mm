@@ -1947,6 +1947,7 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 
     _fakeView.alpha = 0.0;
 
+    __block BOOL waitsForGesture = NO;
     auto animation = ^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
       [[context containerView] addSubview:self->_fakeView];
       self->_fakeView.alpha = 1.0;
@@ -1956,7 +1957,7 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
       self->_animationTimer = animationTimer;
 
       // UIKit sets the time offset of the animation after this block, and can release parts of the context by then.
-      const BOOL isInteractive = context.isInteractive;
+      waitsForGesture = context.isInteractive;
       const NSTimeInterval duration = context.transitionDuration;
       const UIViewAnimationCurve curve = context.completionCurve;
       dispatch_async(dispatch_get_main_queue(), ^{
@@ -1965,11 +1966,23 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
           return;
         }
         if ([self isProgressAnimationAtEnd]) {
-          [self addInterruptedProgressViewWithDuration:duration curve:curve animated:!isInteractive];
+          [self addInterruptedProgressView];
+          if (!waitsForGesture) {
+            [self animateInterruptedProgressWithDuration:duration curve:curve];
+          }
         }
         animationTimer.paused = NO;
       });
     };
+
+    // A fast swipe can end before UIKit moves the animation of `_fakeView`.
+    [self.transitionCoordinator
+        notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+          waitsForGesture = context.isInteractive || context.isCancelled;
+          if (!waitsForGesture) {
+            [self animateInterruptedProgressWithDuration:context.transitionDuration curve:context.completionCurve];
+          }
+        }];
 
     BOOL notifyDismissWhenTransitionEnds = _closing;
     [self.transitionCoordinator
@@ -1997,23 +2010,22 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
   return animation != nil && animation.speed == 0 && animation.timeOffset > 0.99 * animation.duration;
 }
 
-- (void)addInterruptedProgressViewWithDuration:(NSTimeInterval)duration
-                                         curve:(UIViewAnimationCurve)curve
-                                      animated:(BOOL)animated
+- (void)addInterruptedProgressView
 {
-  UIView *view = [UIView new];
-  view.alpha = 0.0;
-  [_fakeView.superview addSubview:view];
-  _interruptedProgressView = view;
-  if (animated) {
-    [UIView animateWithDuration:duration
-                          delay:0
-                        options:curve << 16
-                     animations:^{
-                       view.alpha = 1.0;
-                     }
-                     completion:nil];
-  }
+  _interruptedProgressView = [UIView new];
+  _interruptedProgressView.alpha = 0.0;
+  [_fakeView.superview addSubview:_interruptedProgressView];
+}
+
+- (void)animateInterruptedProgressWithDuration:(NSTimeInterval)duration curve:(UIViewAnimationCurve)curve
+{
+  [UIView animateWithDuration:duration
+                        delay:0
+                      options:curve << 16
+                   animations:^{
+                     self->_interruptedProgressView.alpha = 1.0;
+                   }
+                   completion:nil];
 }
 
 - (void)removeInterruptedProgressView
