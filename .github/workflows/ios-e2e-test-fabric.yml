@@ -186,9 +186,10 @@ jobs:
     # suites: own time budget and a freshly created simulator.
     needs: [changes, build]
     if: github.event_name != 'pull_request' || needs.changes.outputs.argent == 'true'
-    # Standard runner: the job compiles nothing, it only drives one simulator
-    # with the app the build job made.
-    runs-on: xcode-27
+    # The first boot of a new iOS simulator starts many system processes. On
+    # the standard runner (3 CPUs), `simctl` then often stops answering and
+    # Argent steps time out. xlarge has 5 CPUs.
+    runs-on: xcode-27-xlarge
     timeout-minutes: 30
     env:
       # Same Xcode as the build, so the simulator runtime matches the SDK.
@@ -222,7 +223,8 @@ jobs:
         run: scripts/e2e/boot-argent-ios-simulator.sh com.apple.CoreSimulator.SimRuntime.iOS-27-0
       - name: Install Argent and start the tool-server
         uses: ./.github/actions/argent-server
-      # Installs the app, runs the tests and takes screen-at-failure.png.
+      # Installs the app, starts the app and Argent's simulator-server once
+      # (warm-up), runs the tests and takes screen-at-failure.png.
       - name: Run Argent tests
         run: scripts/e2e/run-argent-flows-ios.sh "$SIMULATOR_UDID" "$APP_PATH"
       - name: Summarize Argent failure
