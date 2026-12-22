@@ -20,7 +20,7 @@
 
   BOOL shouldSelectInitialDetent = [coordinator needsAny:RNSSheetUpdateFlagsInitialDetent];
 
-  BOOL shouldAnimate =
+  BOOL shouldAnimateDetents =
       behaviorProvider.defaultResizeAnimationEnabled || ![coordinator needsAny:RNSSheetUpdateFlagsContentsHeight];
 
   [coordinator updateIfAnyNeeded:configFlags
@@ -29,7 +29,7 @@
                                                behaviorProvider:behaviorProvider
                                                      controller:controller
                                             selectInitialDetent:shouldSelectInitialDetent
-                                                       animated:shouldAnimate];
+                                                 animateDetents:shouldAnimateDetents];
                }];
 }
 
@@ -39,7 +39,7 @@
                                 behaviorProvider:(id<RNSSheetBehaviorProvider>)behaviorProvider
                                       controller:(RNSSheetContentController *)controller
                              selectInitialDetent:(BOOL)selectInitialDetent
-                                        animated:(BOOL)animated
+                                  animateDetents:(BOOL)animateDetents
 {
 #if !TARGET_OS_TV
   UISheetPresentationController *sheet = controller.sheetPresentationController;
@@ -74,7 +74,6 @@
   // Sheet updates
   void (^updateSheet)(void) = ^{
     // Behavior updates
-    sheet.detents = nativeDetents;
     sheet.prefersScrollingExpandsWhenScrolledToEdge = prefersScrollingExpands;
     sheet.prefersEdgeAttachedInCompactHeight = prefersEdgeAttachedInCompactHeight;
     if (initialDetentIdentifier != nil) {
@@ -92,10 +91,18 @@
 #endif // !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(26_1)
   };
 
-  if (animated) {
-    [sheet animateChanges:updateSheet];
+  if (animateDetents) {
+    [sheet animateChanges:^{
+      sheet.detents = nativeDetents;
+      updateSheet();
+    }];
   } else {
-    updateSheet();
+    [UIView performWithoutAnimation:^{
+      sheet.detents = nativeDetents;
+      // Without this layout pass the new detents stay pending and `animateChanges:` below animates them as well.
+      [sheet.containerView layoutIfNeeded];
+    }];
+    [sheet animateChanges:updateSheet];
   }
 #endif // !TARGET_OS_TV
 
