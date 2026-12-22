@@ -34,8 +34,7 @@ import {
 const HEADER_TITLE = I18nManager.isRTL ? 'الحواف' : 'Insets';
 
 // Probes are rulers: a fixed dp width, printed on them, to judge offsets
-// against. Note the toolbar lays the title out before start-gravity children,
-// so on `small` the leading probe follows the title rather than the inset.
+// against.
 const RULER_PROBE_WIDTH = 40;
 const WIDE_PROBE_WIDTH = 160;
 const PROBE_HEIGHT = 32;
@@ -332,7 +331,7 @@ function ConfigControls() {
 
       <Text style={styles.heading}>Probe subviews</Text>
       <Text style={styles.note}>
-        {`Fixed-width rulers (${RULER_PROBE_WIDTH}dp / ${WIDE_PROBE_WIDTH}dp). The trailing gap is the end inset. On small the title is laid out first, so the title marks the start inset and the leading probe follows it.`}
+        {`Fixed-width rulers (${RULER_PROBE_WIDTH}dp / ${WIDE_PROBE_WIDTH}dp). The leading probe marks the start inset, the trailing gap the end inset.`}
       </Text>
       <SettingsPicker<ProbeSize>
         testID="leading-subview-picker"

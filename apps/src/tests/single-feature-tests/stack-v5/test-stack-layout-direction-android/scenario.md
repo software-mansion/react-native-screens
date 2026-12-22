@@ -35,10 +35,6 @@ pop transitions mirror. Header content insets under RTL are covered by
   and `C·48` the center one. `L` and `T` swap sides with the direction, `C`
   stays centered.
 - Wait for every transition to finish before the next tap.
-- **Known issue:** turning "titleCentered" on does not move a leading subview
-  to the leading edge; it keeps the offset from that edge it had while the
-  title was not centered
-  (https://github.com/software-mansion/react-native-screens-labs/issues/1835).
 
 ## Steps
 
@@ -46,8 +42,9 @@ pop transitions mirror. Header content insets under RTL are covered by
 
 1. Launch the app and navigate to the **Stack Layout Direction** screen.
 
-   - [ ] The header shows the title "Direction" and the subtitle "Subtitle"
-         left-aligned, `L·48` next to them and `T·48` on the right edge.
+   - [ ] The header shows `L·48` at the left, inset from the edge, the title
+         "Direction" and the subtitle "Subtitle" left-aligned after it, and
+         `T·48` on the right edge.
    - [ ] "direction" reads `inherit`, "type" reads `small`, "menu" reads `none`
          and the screen shows `I18nManager.isRTL == false`.
    - [ ] The content row reads "START" on the left and "END" on the right.
@@ -58,22 +55,21 @@ pop transitions mirror. Header content insets under RTL are covered by
 
 1. Set "direction" to `rtl`.
 
-   - [ ] The title and subtitle are right-aligned, `L·48` next to them and
-         `T·48` on the left edge.
+   - [ ] `L·48` is at the right, inset from the edge, the title and subtitle
+         are right-aligned to its left, and `T·48` is on the left edge.
    - [ ] The content row reads "END" on the left and "START" on the right.
 
 2. Turn "titleCentered" and "subtitleCentered" on.
 
    - [ ] The title and subtitle are horizontally centered.
-   - [ ] `L·48` does not move: it keeps the same gap from the right edge that
-         it had while the title was right-aligned (see Note).
+   - [ ] `L·48` stays at the right, inset from the edge.
 
 3. Turn "titleCentered" and "subtitleCentered" off, then set "menu" to
    `action + overflow`.
 
    - [ ] The title and subtitle are right-aligned again.
    - [ ] From the left edge the order is `⋮`, "Act", `T·48`, and `L·48` stays
-         next to the title on the right.
+         at the right, inset from the edge.
 
 4. Turn "centerSubview" on.
 
@@ -82,8 +78,8 @@ pop transitions mirror. Header content insets under RTL are covered by
 
 5. Set "direction" to `ltr`.
 
-   - [ ] The title and subtitle are left-aligned, `L·48` is next to them on
-         the left and `C·48` is still centered.
+   - [ ] `L·48` is at the left, inset from the edge, the title and subtitle
+         are left-aligned after it, and `C·48` is still centered.
    - [ ] From the right edge the order is `⋮`, "Act", `T·48`.
    - [ ] The content row reads "START" on the left again.
 
@@ -151,9 +147,9 @@ pop transitions mirror. Header content insets under RTL are covered by
 
 3. Tap "Push screen (adds a back button)", then set "direction" to `ltr`.
 
-   - [ ] The pushed screen's header and content flip: `L·48` moves to the
-         left next to the title, `T·48` to the right edge, and the back arrow
-         moves to the left edge and points left.
+   - [ ] The pushed screen's header and content flip: the back arrow moves to
+         the left edge and points left, `L·48` follows it with the title after
+         it, and `T·48` moves to the right edge.
 
 4. Tap the back arrow.
 
@@ -178,6 +174,6 @@ pop transitions mirror. Header content insets under RTL are covered by
    Direction** screen.
 
    - [ ] The screen matches step 1 of **Baseline**:
-         `I18nManager.isRTL == false`, the title
-         and subtitle left-aligned, `L·48` next to them and `T·48` on the
-         right edge.
+         `I18nManager.isRTL == false`, `L·48` at the left, inset from the edge,
+         the title and subtitle left-aligned after it, and `T·48` on the right
+         edge.
