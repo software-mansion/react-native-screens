@@ -135,16 +135,65 @@ interface StackScreenAnimationDimTrack extends StackScreenAnimationTrack {
   color?: ProcessedColorValue | null | undefined;
 }
 
+interface StackScreenAnimationTrackStep
+  extends StackScreenAnimationTrackTiming {
+  to?: number | undefined;
+}
+
+interface StackScreenAnimationTranslateTrackStep
+  extends StackScreenAnimationTrackTiming {
+  to?: StackScreenAnimationLength | undefined;
+}
+
+type StackScreenAnimationTrackSequence = readonly [
+  StackScreenAnimationTrack,
+  ...StackScreenAnimationTrackStep[],
+];
+
+type StackScreenAnimationTranslateTrackSequence = readonly [
+  StackScreenAnimationTranslateTrack,
+  ...StackScreenAnimationTranslateTrackStep[],
+];
+
+type StackScreenAnimationDimTrackSequence = readonly [
+  StackScreenAnimationDimTrack,
+  ...StackScreenAnimationTrackStep[],
+];
+
 interface StackScreenAnimationCustomMotion {
   type: 'custom';
-  translateX?: StackScreenAnimationTranslateTrack | undefined;
-  translateY?: StackScreenAnimationTranslateTrack | undefined;
-  opacity?: StackScreenAnimationTrack | undefined;
-  scale?: StackScreenAnimationTrack | undefined;
-  scaleX?: StackScreenAnimationTrack | undefined;
-  scaleY?: StackScreenAnimationTrack | undefined;
-  rotate?: StackScreenAnimationTrack | undefined;
-  dim?: StackScreenAnimationDimTrack | undefined;
+  translateX?:
+    | StackScreenAnimationTranslateTrack
+    | StackScreenAnimationTranslateTrackSequence
+    | undefined;
+  translateY?:
+    | StackScreenAnimationTranslateTrack
+    | StackScreenAnimationTranslateTrackSequence
+    | undefined;
+  opacity?:
+    | StackScreenAnimationTrack
+    | StackScreenAnimationTrackSequence
+    | undefined;
+  scale?:
+    | StackScreenAnimationTrack
+    | StackScreenAnimationTrackSequence
+    | undefined;
+  scaleX?:
+    | StackScreenAnimationTrack
+    | StackScreenAnimationTrackSequence
+    | undefined;
+  scaleY?:
+    | StackScreenAnimationTrack
+    | StackScreenAnimationTrackSequence
+    | undefined;
+  rotate?:
+    | StackScreenAnimationTrack
+    | StackScreenAnimationTrackSequence
+    | undefined;
+  dim?:
+    | StackScreenAnimationDimTrack
+    | StackScreenAnimationDimTrackSequence
+    | undefined;
   cornerRadius?: StackScreenAnimationCornerRadius | undefined;
 }
 

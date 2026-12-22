@@ -76,7 +76,7 @@ private fun createAnimator(
         addUpdateListener { animator ->
             val timeMs = animator.animatedFraction * durationMs
             // A seek-driven animator (predictive back) is never started: its tracks run linearly, but a pop
-            // committed before any gesture progress keeps the preset's curves, as androidx transitions do.
+            // committed before any gesture progress keeps their curves, as androidx transitions do.
             val eased = animator.isStarted || popAnimationChoice?.isBackGestureAnimation == false
             for (i in bindings.indices) {
                 bindings[i].apply(timeMs, eased)

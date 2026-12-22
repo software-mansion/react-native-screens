@@ -392,27 +392,30 @@ export interface StackScreenAnimationTrackTiming {
    * Duration in milliseconds.
    *
    * @remarks
-   * Whole milliseconds, at least 1. The transition lasts until the longest track
-   * of either screen ends, and both screens stay in place that long. On
-   * Android, a pop by predictive back does not run for this duration; see
+   * Whole milliseconds, at least 1. The transition lasts until every track of
+   * both screens has ended, and both screens stay in place that long. A list of
+   * steps lasts the sum of its delays and durations. On Android, a pop by
+   * predictive back does not run for this duration; see
    * {@link StackScreenAnimationTimingOptions.duration}.
    *
    * @platform android, ios
    */
   duration: number;
   /**
-   * Milliseconds after the transition starts before the track runs.
+   * Milliseconds after the transition starts before the track runs; for a
+   * later step of a list, after the previous step ends.
    *
    * @remarks
    * The property sits at `from` until the delay elapses, not at rest: a
-   * delayed `opacity: { from: 0 }` keeps the screen invisible that long.
+   * delayed `opacity: { from: 0 }` keeps the screen invisible that long. A
+   * later step holds the value the previous step ended on.
    *
    * @defaultValue `0`
    * @platform android, ios
    */
   delay?: number | undefined;
   /**
-   * Curve of the track.
+   * Curve of the track or step.
    *
    * @remarks
    * It does not apply to a back gesture (the predictive back gesture on
@@ -504,6 +507,101 @@ export interface StackScreenAnimationDimTrack
 }
 
 /**
+ * A step after the first of a {@link StackScreenAnimationTrackSequence}.
+ */
+export interface StackScreenAnimationTrackStep
+  extends StackScreenAnimationTrackTiming {
+  /**
+   * Not taken by a step: it starts at the value the previous step ended on.
+   *
+   * @platform android
+   */
+  from?: undefined;
+  /**
+   * Value at the end of the step.
+   *
+   * @defaultValue The property's rest value: `1` for `opacity` and the scales,
+   * `0` for `rotate` and `dim`.
+   * @platform android
+   */
+  to?: number | undefined;
+  /**
+   * Not taken by a step: only the first track of a `dim` sequence has a color.
+   *
+   * @platform android
+   */
+  color?: undefined;
+}
+
+/**
+ * A step after the first of a
+ * {@link StackScreenAnimationTranslateTrackSequence}.
+ */
+export interface StackScreenAnimationTranslateTrackStep
+  extends StackScreenAnimationTrackTiming {
+  /**
+   * Not taken by a step: it starts at the value the previous step ended on.
+   *
+   * @platform android
+   */
+  from?: undefined;
+  /**
+   * Value at the end of the step.
+   *
+   * @defaultValue `0`
+   * @platform android
+   */
+  to?: StackScreenAnimationLength | undefined;
+}
+
+/**
+ * A track followed by steps, played one after another.
+ *
+ * @remarks
+ * Each step starts at the value the previous step ended on.
+ *
+ * Supported on Android only.
+ *
+ * @example
+ * The screen shrinks, stays small for 100 ms, then grows back:
+ * ```ts
+ * scale: [
+ *   { to: 0.9, duration: 300 },
+ *   { to: 1, delay: 100, duration: 150 },
+ * ]
+ * ```
+ */
+export type StackScreenAnimationTrackSequence = readonly [
+  StackScreenAnimationTrack,
+  ...StackScreenAnimationTrackStep[],
+];
+
+/**
+ * A `translateX` or `translateY` track followed by steps; see
+ * {@link StackScreenAnimationTrackSequence}.
+ *
+ * @remarks
+ * Supported on Android only.
+ */
+export type StackScreenAnimationTranslateTrackSequence = readonly [
+  StackScreenAnimationTranslateTrack,
+  ...StackScreenAnimationTranslateTrackStep[],
+];
+
+/**
+ * A `dim` track followed by steps; see
+ * {@link StackScreenAnimationTrackSequence}. Only the first step has a
+ * `color`.
+ *
+ * @remarks
+ * Supported on Android only.
+ */
+export type StackScreenAnimationDimTrackSequence = readonly [
+  StackScreenAnimationDimTrack,
+  ...StackScreenAnimationTrackStep[],
+];
+
+/**
  * One screen's motion written as tracks, one per animated property.
  *
  * @remarks
@@ -525,19 +623,28 @@ export interface StackScreenAnimationCustomMotion {
    *
    * @platform android, ios
    */
-  translateX?: StackScreenAnimationTranslateTrack | undefined;
+  translateX?:
+    | StackScreenAnimationTranslateTrack
+    | StackScreenAnimationTranslateTrackSequence
+    | undefined;
   /**
    * Vertical translation.
    *
    * @platform android, ios
    */
-  translateY?: StackScreenAnimationTranslateTrack | undefined;
+  translateY?:
+    | StackScreenAnimationTranslateTrack
+    | StackScreenAnimationTranslateTrackSequence
+    | undefined;
   /**
    * Opacity of the screen, in `[0, 1]`.
    *
    * @platform android, ios
    */
-  opacity?: StackScreenAnimationTrack | undefined;
+  opacity?:
+    | StackScreenAnimationTrack
+    | StackScreenAnimationTrackSequence
+    | undefined;
   /**
    * Uniform scale about the center.
    *
@@ -548,19 +655,28 @@ export interface StackScreenAnimationCustomMotion {
    *
    * @platform android, ios
    */
-  scale?: StackScreenAnimationTrack | undefined;
+  scale?:
+    | StackScreenAnimationTrack
+    | StackScreenAnimationTrackSequence
+    | undefined;
   /**
    * Horizontal scale about the center.
    *
    * @platform android, ios
    */
-  scaleX?: StackScreenAnimationTrack | undefined;
+  scaleX?:
+    | StackScreenAnimationTrack
+    | StackScreenAnimationTrackSequence
+    | undefined;
   /**
    * Vertical scale about the center.
    *
    * @platform android, ios
    */
-  scaleY?: StackScreenAnimationTrack | undefined;
+  scaleY?:
+    | StackScreenAnimationTrack
+    | StackScreenAnimationTrackSequence
+    | undefined;
   /**
    * Rotation about the center, clockwise, in degrees.
    *
@@ -569,13 +685,19 @@ export interface StackScreenAnimationCustomMotion {
    *
    * @platform android, ios
    */
-  rotate?: StackScreenAnimationTrack | undefined;
+  rotate?:
+    | StackScreenAnimationTrack
+    | StackScreenAnimationTrackSequence
+    | undefined;
   /**
    * A scrim over this screen.
    *
    * @platform android, ios
    */
-  dim?: StackScreenAnimationDimTrack | undefined;
+  dim?:
+    | StackScreenAnimationDimTrack
+    | StackScreenAnimationDimTrackSequence
+    | undefined;
   /**
    * Rounds the screen's corners for the whole transition.
    *
