@@ -105,4 +105,3 @@ Use the buttons on the card, not the tab bar. The tabs keep the `animation` valu
 
    - [ ] iOS 26: `Fifth` is shown within the More tab with the system cross-fade, even though `Fifth` uses `animation: 'none'`.
    - [ ] iOS 27+: `Fifth` is shown within the More tab instantly.
-   - [ ] No crash and no visual glitch.
