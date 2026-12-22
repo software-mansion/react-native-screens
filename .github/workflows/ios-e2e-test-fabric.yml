@@ -186,10 +186,9 @@ jobs:
     # suites: own time budget and a freshly created simulator.
     needs: [changes, build]
     if: github.event_name != 'pull_request' || needs.changes.outputs.argent == 'true'
-    # The first boot of a new iOS simulator starts many system processes. On
-    # the standard runner (3 CPUs), `simctl` then often stops answering and
-    # Argent steps time out. xlarge has 5 CPUs.
-    runs-on: xcode-27-xlarge
+    # Standard runner: the job compiles nothing, it only drives one simulator
+    # with the app the build job made.
+    runs-on: xcode-27
     # The install step limit (10 min) and the test step limit (15 min) must fit,
     # with time for the other steps. GitHub can stop a step some minutes late.
     timeout-minutes: 45
@@ -228,8 +227,8 @@ jobs:
       - name: Install Argent and start the tool-server
         timeout-minutes: 10
         uses: ./.github/actions/argent-server
-      # Installs the app, starts it once (warm-up), runs the tests and takes
-      # screen-at-failure.png. The step limit lets the failure steps below run.
+      # Installs the app, runs the tests and takes screen-at-failure.png. The
+      # step limit lets the failure steps below run.
       - name: Run Argent tests
         timeout-minutes: 15
         run: scripts/e2e/run-argent-flows-ios.sh "$SIMULATOR_UDID" "$APP_PATH"
