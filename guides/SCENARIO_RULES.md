@@ -75,7 +75,7 @@ export const scenarioDescription: ScenarioDescription = {
     },
     // The Duo-only steps do not depend on the OS version.
     'iphone-duo': { createdOn: ['iOS 27.1'], testOn: ['latest'] },
-    'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
+    'android-phone': { createdOn: ['API Level 36.1'], testOn: ['latest'] },
   },
   deviceSetup: {
     'iphone-duo':
@@ -124,11 +124,17 @@ Write a version as `'iOS <version>'` for every iOS device (including iPad and
 iPhone Duo, not `'iPadOS 26'`) and as `'API Level <version>'` for Android. No
 patch versions. The two lists differ in precision:
 
-- `createdOn`: the exact version, as the simulator or emulator shows it. That
-  is the major and minor (`'iOS 26.2'`, `'iOS 27.0'`, `'API Level 36.1'`), or
-  the major alone when no minor is shown (`'API Level 36'`). Some older
-  scenarios hold an iOS major alone (`'iOS 27'`) because their minor was not
-  recorded. Do not write that form in a new scenario.
+- `createdOn`: the exact version the scenario was checked on.
+
+  - iOS: the major and minor, also `.0` (`'iOS 26.2'`, `'iOS 27.0'`).
+  - Android: the API level as Android Studio lists it for the system image
+    (`'API Level 36.0'`, `'API Level 36.1'`). API 35 and older have no minor
+    there, so write the major alone (`'API Level 35'`).
+
+  Some older scenarios hold a major alone (`'iOS 27'`, `'API Level 36'`)
+  because their minor was not recorded. Do not write that form in a new
+  scenario.
+
 - `testOn`: only as precise as needed. Usually `latest` or the major
   (`'iOS 26'`, the newest iOS 26 release). Write a minor (`'iOS 26.0'`,
   `'iOS 26.1'`) only when a result is known to differ on that release.

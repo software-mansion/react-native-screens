@@ -96,7 +96,7 @@ const OS_VERSION_FORMATS = {
     pattern: /^API Level [1-9]\d*(\.(0|[1-9]\d*))?$/,
     format: {
       createdOn:
-        "'API Level <major>' (e.g. 'API Level 36'), or 'API Level <major>.<minor>' (e.g. 'API Level 36.1') when the emulator shows a minor",
+        "'API Level <major>.<minor>' (e.g. 'API Level 36.1') when the emulator shows a minor, otherwise 'API Level <major>' (e.g. 'API Level 35')",
       testOn:
         "'latest', 'API Level <major>' (e.g. 'API Level 36') or 'API Level <major>.<minor>' (e.g. 'API Level 36.1')",
     },

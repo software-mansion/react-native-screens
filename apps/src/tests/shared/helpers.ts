@@ -13,9 +13,9 @@ export type ScenarioDevice =
 export interface ScenarioOsVersions {
   /**
    * Exact versions the steps and expected results were confirmed on
-   * (`'iOS 26.2'`, `'API Level 36'`). Some older scenarios hold an iOS major
-   * alone (`'iOS 27'`) because their minor was not recorded. `'latest'` is not
-   * allowed here.
+   * (`'iOS 26.2'`, `'API Level 36.1'`). Some older scenarios hold a major
+   * alone (`'iOS 27'`, `'API Level 36'`) because their minor was not recorded.
+   * `'latest'` is not allowed here.
    */
   createdOn: string[];
   /**
