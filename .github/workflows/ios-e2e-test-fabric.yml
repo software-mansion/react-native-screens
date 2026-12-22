@@ -190,7 +190,7 @@ jobs:
     # the standard runner (3 CPUs), `simctl` then often stops answering and
     # Argent steps time out. xlarge has 5 CPUs.
     runs-on: xcode-27-xlarge
-    # The install step limit (20 min) and the test step limit (15 min) must fit,
+    # The install step limit (10 min) and the test step limit (15 min) must fit,
     # with time for the other steps. GitHub can stop a step some minutes late.
     timeout-minutes: 45
     env:
@@ -226,7 +226,7 @@ jobs:
       # Without a step limit, a hang in the action runs to the job limit, and
       # GitHub keeps no log of the job.
       - name: Install Argent and start the tool-server
-        timeout-minutes: 20
+        timeout-minutes: 10
         uses: ./.github/actions/argent-server
       # Installs the app, starts it once (warm-up), runs the tests and takes
       # screen-at-failure.png. The step limit lets the failure steps below run.

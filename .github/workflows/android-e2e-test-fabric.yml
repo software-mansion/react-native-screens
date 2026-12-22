@@ -221,7 +221,7 @@ jobs:
     # CI has run on ubuntu-26.04 since the committed Android baselines landed.
     # A precaution: a change of ubuntu-latest must not change the emulator host.
     runs-on: ubuntu-26.04
-    # The install step limit (20 min) plus the test step limit (15 min) must
+    # The install step limit (10 min) plus the test step limit (15 min) must
     # fit, with time for the other steps (the AVD setup has no limit).
     timeout-minutes: 45
     env:
@@ -275,7 +275,7 @@ jobs:
       # Without a step limit, a hang in the action runs to the job limit, and
       # GitHub keeps no log of the job.
       - name: Install Argent and start the tool-server
-        timeout-minutes: 20
+        timeout-minutes: 10
         uses: ./.github/actions/argent-server
 
       # android-emulator-runner keeps the emulator alive only for its `script:`.
