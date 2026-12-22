@@ -1,0 +1,12 @@
+// Regression test for react-native-screens#5526. From FabricExample/android:
+// ./gradlew -I gradle/test-relocated-screens.gradle :app:assembleDebug -PreactNativeArchitectures=arm64-v8a
+gradle.beforeProject { project ->
+    if (project.path == ":react-native-screens") {
+        // Stale headers can make an incorrect CMake path appear to work.
+        def defaultJni = project.file("build/generated/source/codegen/jni")
+        if (defaultJni.exists()) {
+            throw new GradleException("Use a clean Screens checkout for this test; default codegen already exists at ${defaultJni}")
+        }
+        project.layout.buildDirectory.set(project.rootProject.layout.buildDirectory.dir("relocated screens"))
+    }
+}
