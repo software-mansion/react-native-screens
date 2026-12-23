@@ -19,6 +19,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSInteger)largestUndimmedDetentIndex;
 - (nullable UIColor *)nativeContainerBackgroundColor;
 - (nullable UIVisualEffect *)backgroundEffect;
+- (nullable UIView *)sourceView;
 
 @end
 
