@@ -26,7 +26,7 @@ Verify that `FormSheet` emits its lifecycle events (`onWillAppear`, `onDidAppear
 ## Note
 
 - `*WillAppear` / `*WillDisappear` are expected as soon as the transition starts, `*DidAppear` / `*DidDisappear` when it ends – wait for the animation to finish before reading the log.
-- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen), not as a full-width bottom sheet. The event flow is identical.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally, not as a full-width bottom sheet. The event flow is identical.
 
 ## Steps
 

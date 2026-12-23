@@ -26,7 +26,7 @@ Verify the `preventNativeDismiss` property and the `onNativeDismissPrevented` ev
 ## Note
 
 - **Android:** a prevented attempt makes the sheet return to its last stable detent; the system back gesture/button is intercepted the same way as the swipe.
-- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen); the backdrop is the dimmed area around the panel.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen with detents `[0.5, 1.0]`); the backdrop is the dimmed area around the panel.
 
 ## Steps
 

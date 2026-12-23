@@ -27,7 +27,7 @@ Verify `detents="fitToContents"` of the `FormSheet` component. This test ensures
 
 - **iOS:** the sheet has extra empty space at the bottom – the native bottom inset (home indicator area) is added below the content.
 - **Android:** when content is mounted/unmounted, the sheet updates its height immediately, without animation. Animating dynamic content size changes should be investigated separately.
-- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen); `fitToContents` applies to the panel height.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally; `fitToContents` applies to the panel height.
 
 ## Steps
 
