@@ -143,6 +143,9 @@ static void rns_pushViewController(__unsafe_unretained id self,
   NSString *_Nullable _prominentScreenKey;
 
   BOOL _needsUpdateOfProminentIdentifier;
+
+  /// The view's size when it last left the window; zero until then. See `viewIsAppearing:`.
+  CGSize _sizeAtLastDisappearance;
 }
 
 - (instancetype)init
@@ -237,6 +240,39 @@ static void rns_pushViewController(__unsafe_unretained id self,
   } else {
     [self detachFromParentContainerItem];
   }
+}
+
+- (void)viewDidDisappear:(BOOL)animated
+{
+  [super viewDidDisappear:animated];
+  _sizeAtLastDisappearance = self.view.bounds.size;
+}
+
+- (void)viewIsAppearing:(BOOL)animated
+{
+  [super viewIsAppearing:animated];
+  [self restoreTabBarAfterResizeWhileHiddenIfNeeded];
+}
+
+/// When the window changes size while another screen covers the tabs (e.g. a foldable iPhone opened
+/// while a pushed screen is on top), UIKit's tab container can drop the floating tab bar on the way
+/// back and not add it again: the `UITabBar` keeps its frame and stays visible to the API, but nothing
+/// draws it. Hiding and showing it once, without animation, makes UIKit add the bar again.
+- (void)restoreTabBarAfterResizeWhileHiddenIfNeeded
+{
+  const CGSize size = self.view.bounds.size;
+  if (CGSizeEqualToSize(_sizeAtLastDisappearance, CGSizeZero) ||
+      CGSizeEqualToSize(_sizeAtLastDisappearance, size)) {
+    return;
+  }
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV && !TARGET_OS_VISION
+  if (@available(iOS 26.0, *)) {
+    if (!self.isTabBarHidden) {
+      [self setTabBarHidden:YES animated:NO];
+      [self setTabBarHidden:NO animated:NO];
+    }
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV && !TARGET_OS_VISION
 }
 
 - (void)tabBar:(UITabBar *)tabBar didSelectItem:(UITabBarItem *)item
