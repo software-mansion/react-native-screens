@@ -27,7 +27,7 @@ import {
   type StackHeaderConfigTitleHorizontalGravityAndroid,
   type StackHeaderConfigToolbarMenuBaseAndroid,
   type StackHeaderConfigTypeAndroid,
-  type StackDirectionAndroid,
+  type StackDirection,
   ScrollViewMarker,
 } from 'react-native-screens';
 
@@ -43,7 +43,7 @@ const PUSH_LABEL = 'Push screen (adds a back button)';
 // derived from the array so the two can never drift apart.
 const options = <const T extends string>(...values: T[]): T[] => values;
 
-const DIRECTIONS: StackDirectionAndroid[] = ['inherit', 'ltr', 'rtl'];
+const DIRECTIONS: StackDirection[] = ['inherit', 'ltr', 'rtl'];
 const MENU_OPTIONS = options('none', 'action + overflow');
 // medium is the same Collapsing branch as large, differing only in type scale.
 const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = ['small', 'large'];
@@ -53,7 +53,7 @@ const HORIZONTAL_GRAVITY_OPTIONS: StackHeaderConfigTitleHorizontalGravityAndroid
 export type MenuOption = (typeof MENU_OPTIONS)[number];
 
 interface Config {
-  direction: StackDirectionAndroid;
+  direction: StackDirection;
   type: StackHeaderConfigTypeAndroid;
   centerSubview: boolean;
   titleCentered: boolean;
@@ -185,7 +185,7 @@ function ConfigControls() {
       />
 
       <Text style={styles.heading}>StackHost</Text>
-      <SettingsPicker<StackDirectionAndroid>
+      <SettingsPicker<StackDirection>
         testID="direction-picker"
         label="direction"
         value={config.direction}

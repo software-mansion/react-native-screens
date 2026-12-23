@@ -78,7 +78,7 @@ export type Direction = 'ltr' | 'rtl';
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiinterfaceorientationmask | UIInterfaceOrientationMask}
  */
-export type InterfaceOrientationIOS =
+export type InterfaceOrientation =
   | 'all'
   | 'allButUpsideDown'
   | 'portrait'
