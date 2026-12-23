@@ -1,5 +1,6 @@
 #import "RNSStackPopGestureRecognizerDelegate.h"
 #import "RNSDefines.h"
+#import "RNSStackEdgePopGestureRecognizer.h"
 #import "RNSStackNavigationController.h"
 #import "RNSStackScreenController.h"
 
@@ -60,6 +61,23 @@
       return NO;
     }
   }
+  // While UIKit plays its own transition the swipe stays UIKit's (undocumented): from iOS 26 only UIKit's recognizer
+  // continues a cancelled swipe, and UIKit finishes the transition inside the swipe's pop call, where a waiting change
+  // would pick up ours. Below iOS 26 the pop a swipe issues now is queued and never follows the finger, and an early
+  // release leaves the app unresponsive.
+  if ([navigationController isUIKitTransitionRunning]) {
+    if (@available(iOS 26.0, *)) {
+      return gestureRecognizer != navigationController.customTransitionEdgePopGestureRecognizer;
+    }
+    return NO;
+  }
+  // The edge swipe of a screen whose pop the stack plays itself drives that transition, and UIKit's edge recognizer
+  // plays UIKit's own pop. The content swipe stays UIKit's on every screen.
+  if ([self isEdgePopGestureRecognizer:gestureRecognizer] &&
+      (gestureRecognizer == navigationController.customTransitionEdgePopGestureRecognizer) !=
+          [navigationController isSwipePopCustom]) {
+    return NO;
+  }
   return YES;
 }
 
@@ -70,6 +88,12 @@
   return [top isKindOfClass:RNSStackScreenController.class]
       ? static_cast<RNSStackScreenController *>(top).configProvider
       : nil;
+}
+
+- (BOOL)isEdgePopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
+{
+  return gestureRecognizer == _navigationController.interactivePopGestureRecognizer ||
+      gestureRecognizer == _navigationController.customTransitionEdgePopGestureRecognizer;
 }
 
 - (BOOL)isContentPopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
@@ -87,8 +111,7 @@
 {
   // UIKit's own delegate makes every recognizer wait for the edge swipe; that priority is private and lost with any
   // other delegate (undocumented). The content pop recognizer needs no rule: UIKit's makes nothing wait.
-  return gestureRecognizer == _navigationController.interactivePopGestureRecognizer &&
-      [self shouldWaitForEdgeSwipe:otherGestureRecognizer];
+  return [self isEdgePopGestureRecognizer:gestureRecognizer] && [self shouldWaitForEdgeSwipe:otherGestureRecognizer];
 }
 
 - (BOOL)shouldWaitForEdgeSwipe:(UIGestureRecognizer *)recognizer

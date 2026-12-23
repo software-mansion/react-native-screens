@@ -35,8 +35,11 @@ button pops with the preset.
 - While both screens are translucent the background behind them shows through
   faintly: on Android the window background, on iOS the app's background behind
   the stack (in this example app: white in light mode, black in dark mode).
-- **Known issue:** on iOS the back swipe plays the `default` slide, whatever the
-  preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
+- **Known issue:** iOS: during a back swipe "Blue" changes only slightly
+  while the finger crosses the first third of the width, then catches up with
+  the finger.
+- **Known issue:** on iOS 26 and later a back swipe that starts away from the
+  screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 
@@ -213,8 +216,9 @@ button pops with the preset.
 
 ### Back swipe
 
-1. Tap "Push Blue", then swipe in from the left screen edge and release past
-   the middle.
+1. On "Home", set "next push" to `fade`, tap "Push Blue", then swipe in from
+   the left screen edge and release past the middle.
 
-   - [ ] "Blue" follows the finger and slides out to the right while "Home"
-         comes in from the left behind it (see Note).
+   - [ ] "Blue" fades out with the finger (see Note).
+   - [ ] Neither screen moves.
+   - [ ] After the release only "Home" is shown.

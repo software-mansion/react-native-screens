@@ -9,7 +9,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class RNSStackNavigationController;
 
 /**
- * Delegate of a navigation controller's system pop recognizers, in place of UIKit's own. UIKit's
+ * Delegate of a navigation controller's pop recognizers; replaces UIKit's delegate on UIKit's ones. UIKit's
  * delegate refuses every swipe once the navigation controller's delegate implements
  * `navigationController:animationControllerForOperation:fromViewController:toViewController:`, even
  * when it returns nil. See https://developer.apple.com/forums/thread/116977.

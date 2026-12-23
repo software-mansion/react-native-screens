@@ -160,8 +160,9 @@ multi-replace, are covered by `test-stack-animation-operations`.
    "Fade", tap "Replace with Ios" on "Right", then swipe from the left screen
    edge to the right and release past the middle.
 
-   - [ ] "Ios" follows the finger to the right on top of "Fade", then slides
-         out, and "Fade" is shown with the title "Fade · fade".
+   - [ ] "Ios" moves to the right with the finger on top of "Fade", which
+         comes in from the left by about a third of the width.
+   - [ ] After the release "Fade" is shown with the title "Fade · fade".
 
 2. Tap "Push Ios", then tap the back button on "Ios".
 

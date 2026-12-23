@@ -32,8 +32,12 @@ and `fadeFromTop` move, and an invalid value plays `default` instead.
 - Wait for every transition to finish before the next tap.
 - Static: the screen does not move and stays fully visible for the whole
   transition.
-- **Known issue:** iOS: the back swipe plays UIKit's own pop, whatever the
-  options (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
+- **Known issue:** iOS: during a back swipe with `slideFromRight 2000 ms` the
+  screens lag behind the finger in the first half and run ahead of it in the
+  second: with the finger at a quarter of the width, the left edge of "Blue" is
+  at about a seventh.
+- **Known issue:** on iOS 26 and later a back swipe that starts away from the
+  screen edge plays the `default` slide, whatever the preset (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 
@@ -215,4 +219,6 @@ and `fadeFromTop` move, and an invalid value plays `default` instead.
 1. Tap "Push Blue", then swipe in from the left screen edge and release past
    the middle.
 
-   - [ ] "Blue" follows the finger and pops when released (see Note).
+   - [ ] "Blue" and "Home" move to the right with the finger as one band (see
+         Note).
+   - [ ] "Blue" pops within about half a second of the release.
