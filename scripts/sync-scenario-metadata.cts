@@ -149,14 +149,6 @@ const SCENARIOS_WITHOUT_SCENARIO_MD = new Set([
   'single-feature-tests/tabs/test-tabs-screen-orientation',
 ]);
 
-// Scenarios with a `testOn` version that no `createdOn` version covers,
-// relative to testsRoot. Run the scenario on the missing version, add it to
-// `createdOn` and remove the entry. Do not add new entries.
-const SCENARIOS_WITH_UNCOVERED_TEST_ON = new Set<string>([
-  'single-feature-tests/stack-v5/test-stack-back-button-ios',
-  'single-feature-tests/stack-v5/test-stack-subviews-ios',
-]);
-
 function findScenarioDirs(dir: string): string[] {
   const result: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -478,17 +470,8 @@ function main(): void {
       continue;
     }
 
-    const uncoveredTestOn = findUncoveredTestOn(description);
-    if (SCENARIOS_WITH_UNCOVERED_TEST_ON.has(testsDir)) {
-      if (uncoveredTestOn.length === 0) {
-        problems.push(
-          `${relativeDir}: every \`testOn\` version is covered by \`createdOn\`, remove it from SCENARIOS_WITH_UNCOVERED_TEST_ON`,
-        );
-      }
-    } else {
-      for (const uncovered of uncoveredTestOn) {
-        problems.push(`${relativeDir}/scenario-description.ts: ${uncovered}`);
-      }
+    for (const uncovered of findUncoveredTestOn(description)) {
+      problems.push(`${relativeDir}/scenario-description.ts: ${uncovered}`);
     }
 
     // Checked after validating the description, so the exemption covers only
@@ -553,16 +536,11 @@ function main(): void {
 
   // Only a full run sees every scenario directory.
   if (dirs.length === 0) {
-    for (const [listName, list] of [
-      ['SCENARIOS_WITHOUT_SCENARIO_MD', SCENARIOS_WITHOUT_SCENARIO_MD],
-      ['SCENARIOS_WITH_UNCOVERED_TEST_ON', SCENARIOS_WITH_UNCOVERED_TEST_ON],
-    ] as const) {
-      for (const testsDir of list) {
-        if (!seenTestsDirs.has(testsDir)) {
-          problems.push(
-            `apps/src/tests/${testsDir}: listed in ${listName} but has no scenario-description.ts, remove the entry`,
-          );
-        }
+    for (const testsDir of SCENARIOS_WITHOUT_SCENARIO_MD) {
+      if (!seenTestsDirs.has(testsDir)) {
+        problems.push(
+          `apps/src/tests/${testsDir}: listed in SCENARIOS_WITHOUT_SCENARIO_MD but has no scenario-description.ts, remove the entry`,
+        );
       }
     }
   }

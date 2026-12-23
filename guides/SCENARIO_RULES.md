@@ -194,17 +194,12 @@ on `latest` gives a different result:
 `yarn sync-scenario-metadata --check` fails on a missing `osVersions`, a
 device without `createdOn` or `testOn`, an empty list, a version in another
 format or listed twice, `latest` in `createdOn`, or a `testOn` version not
-covered by `createdOn`. Exceptions, listed in
-`scripts/sync-scenario-metadata.cts`:
+covered by `createdOn`. One exception is listed in
+`scripts/sync-scenario-metadata.cts`: `SCENARIOS_WITHOUT_SCENARIO_MD`. Test
+screens without a `scenario.md` do not need `osVersions` (there are no steps to
+confirm yet). If they have it, it is validated as usual.
 
-- `SCENARIOS_WITHOUT_SCENARIO_MD` - test screens without a `scenario.md` do not
-  need `osVersions` (there are no steps to confirm yet). If they have it, it is
-  validated as usual.
-- `SCENARIOS_WITH_UNCOVERED_TEST_ON` - existing scenarios with a `testOn`
-  version not confirmed in `createdOn` yet. Run the scenario on that version,
-  add it to `createdOn` and remove the entry.
-
-Do not add new entries to these lists.
+Do not add new entries to this list.
 
 ### iPhone Duo posture set
 
