@@ -360,8 +360,8 @@ class SafeAreaView(
         this.providerId = newProviderId
         if (isAttachedToWindow) {
             updateProvider()
-            // Trigger a draw to recalculate insets.
-            invalidate()
+            // The insets are calculated before the next draw.
+            requestApplyInsets()
         }
     }
 
