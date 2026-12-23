@@ -37,6 +37,12 @@ namespace react = facebook::react;
 constexpr NSInteger SHEET_FIT_TO_CONTENTS = -1;
 constexpr NSInteger SHEET_LARGEST_UNDIMMED_DETENT_NONE = -1;
 
+// On iOS 27.2 a push and a pop have the private curve 7. A switch over the public curves would lose it.
+static UIViewAnimationOptions animationOptionsFromCurve(UIViewAnimationCurve curve)
+{
+  return curve << 16;
+}
+
 struct ContentWrapperBox {
   __weak RNSScreenContentWrapper *contentWrapper{nil};
   float contentHeightErrata{0.f};
@@ -2021,7 +2027,7 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 {
   [UIView animateWithDuration:duration
                         delay:0
-                      options:curve << 16
+                      options:animationOptionsFromCurve(curve)
                    animations:^{
                      self->_interruptedProgressView.alpha = 1.0;
                    }
