@@ -5,6 +5,8 @@ import android.view.WindowInsets
 import android.view.animation.Animation
 import android.view.animation.AnimationSet
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
 import com.facebook.react.uimanager.ReactPointerEventsView
 import com.swmansion.rnscreens.legacy.PointerEventsBoxNoneImpl
 import com.swmansion.rnscreens.legacy.ScreenStackFragment
@@ -22,6 +24,14 @@ internal class ScreensCoordinatorLayout(
         fragment,
         PointerEventsBoxNoneImpl(),
     )
+
+    init {
+        // If the CoordinatorLayout has no accessibility delegate, Material's AppBarLayout.Behavior sets one that
+        // reports it as a ScrollView. TalkBack then treats the whole screen as a list item and focuses it.
+        // The header here never scrolls (its scroll flags are always 0), so the scroll actions of that delegate
+        // are not needed. Setting a neutral delegate keeps it from being added.
+        ViewCompat.setAccessibilityDelegate(this, AccessibilityDelegateCompat())
+    }
 
     internal var blockFrameworkTransitionFinalization = false
     internal var needsTransitionFinalization = false
