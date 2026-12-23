@@ -6,6 +6,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class RNSStackAnimationCornerRadius;
 @class RNSStackAnimationEasing;
 @class RNSStackAnimationLength;
 @class RNSStackAnimationTiming;
@@ -72,6 +73,20 @@ NS_ASSUME_NONNULL_BEGIN
                          from:(CGFloat)from
                            to:(CGFloat)to
                        timing:(RNSStackAnimationTiming *)timing;
+
+@end
+
+/**
+ * The radius of the screen's corners, which clips the screen while the track's transition runs.
+ */
+@interface RNSStackAnimationCornerRadiusTrack : RNSStackAnimationTrack
+
+@property (nonatomic, readonly) RNSStackAnimationCornerRadius *from;
+@property (nonatomic, readonly) RNSStackAnimationCornerRadius *to;
+
+- (instancetype)initWithFrom:(RNSStackAnimationCornerRadius *)from
+                          to:(RNSStackAnimationCornerRadius *)to
+                      timing:(RNSStackAnimationTiming *)timing;
 
 @end
 

@@ -125,3 +125,23 @@
 }
 
 @end
+
+@implementation RNSStackAnimationCornerRadiusTrack
+
+- (instancetype)initWithFrom:(RNSStackAnimationCornerRadius *)from
+                          to:(RNSStackAnimationCornerRadius *)to
+                      timing:(RNSStackAnimationTiming *)timing
+{
+  if (self = [super initWithTiming:timing]) {
+    _from = from;
+    _to = to;
+  }
+  return self;
+}
+
+- (instancetype)withTiming:(RNSStackAnimationTiming *)timing
+{
+  return [[[self class] alloc] initWithFrom:_from to:_to timing:timing];
+}
+
+@end
