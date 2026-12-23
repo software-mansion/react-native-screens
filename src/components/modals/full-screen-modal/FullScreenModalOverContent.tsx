@@ -7,9 +7,9 @@ import type { FullScreenModalOverContentProps } from './FullScreenModalOverConte
  *
  * @remarks
  * The modal is presented from the top-most presented view controller of the
- * window when {@link FullScreenModalOverContentProps.isOpen | isOpen} becomes
- * `true`, and dismissed when it becomes `false`. On iOS, the user cannot
- * dismiss it.
+ * window when {@link FullScreenModalOverContentPropsBase.isOpen | isOpen}
+ * becomes `true`, and dismissed when it becomes `false`. On iOS, the user
+ * cannot dismiss it.
  *
  * The content underneath stays in the window and keeps updating. It shows
  * through the transparent parts of the modal, but does not receive touches,

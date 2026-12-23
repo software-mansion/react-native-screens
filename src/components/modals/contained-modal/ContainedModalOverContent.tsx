@@ -6,8 +6,8 @@ import type { ContainedModalOverContentProps } from './ContainedModalOverContent
  * A modal presented over the content of a `ContainedModalProvider`.
  *
  * @remarks
- * The modal is paired with the provider whose `containerId` equals its
- * `targetContainerId`; that provider must be an ancestor of the modal in the
+ * The modal is paired with the provider whose `containerID` equals its
+ * `targetContainerID`; that provider must be an ancestor of the modal in the
  * React tree. The modal fills the targeted provider's bounds. The provider's
  * children stay in place underneath and keep updating; touches inside the
  * provider are captured by the open modal, content outside stays interactive.

@@ -1,9 +1,9 @@
 import type { StyleProp, ViewProps } from 'react-native';
 import type { EmptyEventPayload, NativeEventHandler } from '../../shared/types';
 import type {
-  SheetDetentChangedEvent,
+  SheetDetentChangeEvent,
   SheetDetents,
-  SheetInitialDetentIndex,
+  SheetDefaultDetentIndex,
   SheetLargestUndimmedDetentIndex,
   SheetNativeContainerStyleProps,
   SheetPreferredCornerRadius,
@@ -11,12 +11,12 @@ import type {
 import type { ModalPropsIOS } from './Modal.ios.types';
 
 /**
- * Payload of the modal's `onDetentChanged` event.
+ * Payload of the modal's `onDetentChange` event.
  *
  * @remarks
- * See {@link SheetDetentChangedEvent} for its fields.
+ * See {@link SheetDetentChangeEvent} for its fields.
  */
-export type ModalDetentChangedEvent = SheetDetentChangedEvent;
+export type ModalDetentChangeEvent = SheetDetentChangeEvent;
 
 /**
  * Resting positions of a modal.
@@ -47,9 +47,9 @@ export type ModalLargestUndimmedDetentIndex = SheetLargestUndimmedDetentIndex;
  * Detent a modal opens at.
  *
  * @remarks
- * Accepts any {@link SheetInitialDetentIndex} value.
+ * Accepts any {@link SheetDefaultDetentIndex} value.
  */
-export type ModalInitialDetentIndex = SheetInitialDetentIndex;
+export type ModalDefaultDetentIndex = SheetDefaultDetentIndex;
 
 /**
  * Style of the native container hosting a modal's content.
@@ -121,10 +121,10 @@ export interface ModalPropsBase {
    * The corner radius that the sheet will attempt to present with.
    *
    * @remarks
-   * If set to `'systemDefault'` or a negative number, the system's default
+   * If set to `'default'` or a negative number, the system's default
    * corner radius is used.
    *
-   * @defaultValue `'systemDefault'`
+   * @defaultValue `'default'`
    * @platform android >= 33, ios
    */
   preferredCornerRadius?: ModalPreferredCornerRadius | undefined;
@@ -146,7 +146,7 @@ export interface ModalPropsBase {
    * @defaultValue `0`
    * @platform android, ios
    */
-  initialDetentIndex?: ModalInitialDetentIndex | undefined;
+  defaultDetentIndex?: ModalDefaultDetentIndex | undefined;
 
   /**
    * Determines whether scrolling expands the sheet to a larger detent.
@@ -177,7 +177,7 @@ export interface ModalPropsBase {
    * @defaultValue `false`
    * @platform android, ios
    */
-  preventNativeDismiss?: boolean | undefined;
+  preventsNativeDismiss?: boolean | undefined;
 
   /**
    * Style applied to the native container hosting the sheet content.
@@ -258,14 +258,14 @@ export interface ModalPropsBase {
    *
    * @platform android, ios
    */
-  onDetentChanged?: NativeEventHandler<ModalDetentChangedEvent> | undefined;
+  onDetentChange?: NativeEventHandler<ModalDetentChangeEvent> | undefined;
 
   /**
    * Called when the user attempts to dismiss the sheet by swiping down or
    * tapping the backdrop, but the dismissal is prevented.
    *
    * @remarks
-   * This event is only fired if `preventNativeDismiss` is set to `true`. It is
+   * This event is only fired if `preventsNativeDismiss` is set to `true`. It is
    * useful for triggering custom feedback, such as an alert to inform the user
    * why the sheet cannot be closed.
    *

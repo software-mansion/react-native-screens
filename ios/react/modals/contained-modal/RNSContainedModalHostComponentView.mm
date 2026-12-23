@@ -98,7 +98,7 @@ namespace react = facebook::react;
   }
 
   if (_targetContainerId == nil) {
-    RNSAssert(NO, @"[RNScreens] ContainedModal has a nil targetContainerId; cannot resolve a provider to present in.");
+    RNSAssert(NO, @"[RNScreens] ContainedModal has a nil targetContainerID; cannot resolve a provider to present in.");
     return nil;
   }
 
@@ -108,7 +108,7 @@ namespace react = facebook::react;
   // presentation detaches the provider's context view), so a miss there is not
   // a misconfiguration.
   RNSAssert(_cachedProviderView != nil || self.window == nil,
-            @"[RNScreens] No ContainedModalProvider found matching targetContainerId '%@'.",
+            @"[RNScreens] No ContainedModalProvider found matching targetContainerID '%@'.",
             _targetContainerId);
   return _cachedProviderView;
 }
@@ -179,7 +179,7 @@ namespace react = facebook::react;
 - (void)modalControllerDidRejectPresentation:(RNSContainedModalContentController *)controller
 {
   RCTLogWarn(
-      @"[RNScreens] ContainedModal (targetContainerId '%@') was not presented: no matching provider was found, its provider is already presenting another modal, or an ancestor presentation is being dismissed. The request was dropped, not queued.",
+      @"[RNScreens] ContainedModal (targetContainerID '%@') was not presented: no matching provider was found, its provider is already presenting another modal, or an ancestor presentation is being dismissed. The request was dropped, not queued.",
       _targetContainerId);
   [_reactEventEmitter emitOnPresentationRejected];
 }

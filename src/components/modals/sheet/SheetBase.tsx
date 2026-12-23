@@ -5,7 +5,7 @@ import SheetContentWrapperNativeComponent from '../../../fabric/modals/sheet/She
 import SplitColumnMarkerContext from '../../split/SplitColumnMarkerContext';
 import type { SheetProps } from './Sheet.types';
 import {
-  resolveInitialDetentIndex,
+  resolveDefaultDetentIndex,
   resolveLargestUndimmedDetentIndex,
   resolveNativeBackgroundEffect,
   resolveNativeCornerRadius,
@@ -34,11 +34,13 @@ export function SheetBase(props: SheetBaseProps) {
   const {
     children,
     detents,
-    initialDetentIndex,
+    defaultDetentIndex,
     largestUndimmedDetentIndex,
     preferredCornerRadius,
     nativeContainerStyle,
     presentationStyle,
+    preventsNativeDismiss,
+    onDetentChange,
     ...filteredBaseProps
   } = baseProps;
 
@@ -47,8 +49,8 @@ export function SheetBase(props: SheetBaseProps) {
 
   const detentsCount = nativeDetents?.length ?? 0;
 
-  const resolvedInitialDetentIndex = resolveInitialDetentIndex(
-    initialDetentIndex,
+  const resolvedDefaultDetentIndex = resolveDefaultDetentIndex(
+    defaultDetentIndex,
     detentsCount,
   );
 
@@ -64,9 +66,10 @@ export function SheetBase(props: SheetBaseProps) {
       style={styles.host}
       presentationStyle={presentationStyle}
       detents={nativeDetents}
-      initialDetentIndex={resolvedInitialDetentIndex}
+      initialDetentIndex={resolvedDefaultDetentIndex}
       largestUndimmedDetentIndex={resolvedUndimmedDetentIndex}
       preferredCornerRadius={nativeCornerRadius}
+      preventNativeDismiss={preventsNativeDismiss}
       prefersEdgeAttachedInCompactHeight={
         ios?.prefersEdgeAttachedInCompactHeight
       }
@@ -79,6 +82,7 @@ export function SheetBase(props: SheetBaseProps) {
       nativeContainerBackgroundColor={
         StyleSheet.flatten(nativeContainerStyle)?.backgroundColor
       }
+      onDetentChanged={onDetentChange}
       {...resolveNativeBackgroundEffect(ios?.backgroundEffect)}
       {...filteredBaseProps}>
       <SplitColumnMarkerContext.Provider value={false}>

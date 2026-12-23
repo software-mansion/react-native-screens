@@ -77,7 +77,7 @@ function TestFormSheetPreventNativeDismiss() {
         onNativeDismiss={() => setIsOpen(false)}
         onNativeDismissPrevented={handleDismissPrevented}
         detents={DETENTS[detentsKey]}
-        preventNativeDismiss={preventDismiss}>
+        preventsNativeDismiss={preventDismiss}>
         <View
           style={[
             styles.sheetContainer,

@@ -5,7 +5,7 @@ import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { Colors } from '@apps/shared/styling';
 
-type InitialDetentProp = FormSheetProps['initialDetentIndex'];
+type InitialDetentProp = FormSheetProps['defaultDetentIndex'];
 
 function TestFormSheetInitialDetentIndex() {
   const [isOpen, setIsOpen] = useState(false);
@@ -46,7 +46,7 @@ function TestFormSheetInitialDetentIndex() {
       <FormSheet
         isOpen={isOpen}
         onNativeDismiss={() => setIsOpen(false)}
-        initialDetentIndex={initialIndex}
+        defaultDetentIndex={initialIndex}
         detents={[0.3, 0.6, 1.0]}>
         <View style={styles.sheetContent}>
           <Text style={styles.sheetTitle}>

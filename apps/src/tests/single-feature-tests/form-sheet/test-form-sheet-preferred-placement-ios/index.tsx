@@ -3,13 +3,13 @@ import { Button, StyleSheet, Text, View } from 'react-native';
 import {
   FormSheet,
   PageSheet,
-  type SheetPreferredPlacement,
+  type SheetPreferredPlacementIOS,
 } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { Colors } from '@apps/shared/styling';
 
-const PLACEMENTS: SheetPreferredPlacement[] = [
+const PLACEMENTS: SheetPreferredPlacementIOS[] = [
   'automatic',
   'leading',
   'center',
@@ -21,8 +21,8 @@ function PlacementButtons({
   onChange,
   testIDPrefix,
 }: {
-  placement: SheetPreferredPlacement;
-  onChange: (value: SheetPreferredPlacement) => void;
+  placement: SheetPreferredPlacementIOS;
+  onChange: (value: SheetPreferredPlacementIOS) => void;
   testIDPrefix: string;
 }) {
   return (
@@ -47,8 +47,8 @@ function SheetContent({
   onDismiss,
 }: {
   label: string;
-  placement: SheetPreferredPlacement;
-  onPlacementChange: (value: SheetPreferredPlacement) => void;
+  placement: SheetPreferredPlacementIOS;
+  onPlacementChange: (value: SheetPreferredPlacementIOS) => void;
   onDismiss: () => void;
 }) {
   return (
@@ -73,7 +73,7 @@ function SheetContent({
 
 function TestFormSheetPreferredPlacement() {
   const [placement, setPlacement] =
-    useState<SheetPreferredPlacement>('automatic');
+    useState<SheetPreferredPlacementIOS>('automatic');
   const [openSheet, setOpenSheet] = useState<'form' | 'page' | null>(null);
   const close = () => setOpenSheet(null);
 

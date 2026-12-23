@@ -6,9 +6,9 @@ import type {
 } from '../../shared/types';
 
 /**
- * Payload of the `onDetentChanged` event.
+ * Payload of the `onDetentChange` event.
  */
-export interface SheetDetentChangedEvent {
+export interface SheetDetentChangeEvent {
   /**
    * Zero-based index of the detent the sheet settled at, in `detents`.
    *
@@ -35,9 +35,9 @@ export type SheetDetents = number[] | 'fitToContents';
  * @remarks
  * The following values are supported:
  * - a number — the radius in density-independent pixels.
- * - `'systemDefault'` — the system's default corner radius.
+ * - `'default'` — the system's default corner radius.
  */
-export type SheetPreferredCornerRadius = number | 'systemDefault';
+export type SheetPreferredCornerRadius = number | 'default';
 
 /**
  * Largest detent of a sheet at which the content underneath is not dimmed.
@@ -59,22 +59,22 @@ export type SheetLargestUndimmedDetentIndex = number | 'none' | 'last';
  * - a number — zero-based index of a detent in `detents`.
  * - `'last'` — the last, largest detent.
  */
-export type SheetInitialDetentIndex = number | 'last';
+export type SheetDefaultDetentIndex = number | 'last';
 
 /**
- * Blur style of a {@link SheetBackgroundEffectBlur}.
+ * Blur style of a {@link SheetBackgroundEffectBlurIOS}.
  *
  * @remarks
  * Accepts any {@link BlurEffectStyleIOS} value.
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiblureffect/style | UIBlurEffect.Style}
  */
-export type SheetBackgroundEffectBlurStyle = BlurEffectStyleIOS;
+export type SheetBackgroundEffectBlurStyleIOS = BlurEffectStyleIOS;
 
 /**
  * Flat fill rendered behind the sheet's content.
  */
-export interface SheetBackgroundEffectColor {
+export interface SheetBackgroundEffectColorIOS {
   /**
    * Discriminator of the effect.
    *
@@ -92,7 +92,7 @@ export interface SheetBackgroundEffectColor {
 /**
  * Blur material rendered behind the sheet's content.
  */
-export interface SheetBackgroundEffectBlur {
+export interface SheetBackgroundEffectBlurIOS {
   /**
    * Discriminator of the effect.
    *
@@ -104,7 +104,7 @@ export interface SheetBackgroundEffectBlur {
    *
    * @platform ios >= 26.1
    */
-  style: SheetBackgroundEffectBlurStyle;
+  style: SheetBackgroundEffectBlurStyleIOS;
 }
 
 /**
@@ -115,14 +115,14 @@ export interface SheetBackgroundEffectBlur {
  * - `'automatic'` — the system's default material for sheets.
  * - `'none'` — no material at all; the sheet is transparent and only its
  *   content is drawn.
- * - {@link SheetBackgroundEffectColor} — a flat fill of the given color.
- * - {@link SheetBackgroundEffectBlur} — a blur of the given style.
+ * - {@link SheetBackgroundEffectColorIOS} — a flat fill of the given color.
+ * - {@link SheetBackgroundEffectBlurIOS} — a blur of the given style.
  */
-export type SheetBackgroundEffect =
+export type SheetBackgroundEffectIOS =
   | 'automatic'
   | 'none'
-  | SheetBackgroundEffectColor
-  | SheetBackgroundEffectBlur;
+  | SheetBackgroundEffectColorIOS
+  | SheetBackgroundEffectBlurIOS;
 
 /**
  * Horizontal position of a sheet that does not span the width of the
@@ -138,7 +138,7 @@ export type SheetBackgroundEffect =
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/placement | UISheetPresentationController.Placement}
  */
-export type SheetPreferredPlacement =
+export type SheetPreferredPlacementIOS =
   | 'automatic'
   | 'leading'
   | 'center'
@@ -160,10 +160,10 @@ export type SheetNativeContainerStyleProps = {
 // iOS-specific props of `SheetBase`. Internal, like `SheetProps`.
 export interface SheetPropsIOS {
   prefersEdgeAttachedInCompactHeight?: boolean | undefined;
-  backgroundEffect?: SheetBackgroundEffect | undefined;
+  backgroundEffect?: SheetBackgroundEffectIOS | undefined;
   preferredContentSize?: { width: number; height: number } | undefined;
   widthFollowsPreferredContentSizeWhenEdgeAttached?: boolean | undefined;
-  preferredPlacement?: SheetPreferredPlacement | undefined;
+  preferredPlacement?: SheetPreferredPlacementIOS | undefined;
 }
 
 // Props of `SheetBase`. Internal: each sheet component declares and documents
@@ -175,9 +175,9 @@ export interface SheetProps {
   prefersGrabberVisible?: boolean | undefined;
   preferredCornerRadius?: SheetPreferredCornerRadius | undefined;
   largestUndimmedDetentIndex?: SheetLargestUndimmedDetentIndex | undefined;
-  initialDetentIndex?: SheetInitialDetentIndex | undefined;
+  defaultDetentIndex?: SheetDefaultDetentIndex | undefined;
   prefersScrollingExpandsWhenScrolledToEdge?: boolean | undefined;
-  preventNativeDismiss?: boolean | undefined;
+  preventsNativeDismiss?: boolean | undefined;
   nativeContainerStyle?: StyleProp<SheetNativeContainerStyleProps> | undefined;
   ios?: SheetPropsIOS | undefined;
 
@@ -188,6 +188,6 @@ export interface SheetProps {
   onDidDisappear?: NativeEventHandler<EmptyEventPayload> | undefined;
   onDismiss?: NativeEventHandler<EmptyEventPayload> | undefined;
   onNativeDismiss?: NativeEventHandler<EmptyEventPayload> | undefined;
-  onDetentChanged?: NativeEventHandler<SheetDetentChangedEvent> | undefined;
+  onDetentChange?: NativeEventHandler<SheetDetentChangeEvent> | undefined;
   onNativeDismissPrevented?: NativeEventHandler<EmptyEventPayload> | undefined;
 }

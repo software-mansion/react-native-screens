@@ -21,7 +21,7 @@
 
 ## Description
 
-Verify the `onDetentChanged` event of the `FormSheet` component with detents `[0.4, 0.7, 1.0]`. This test ensures that when the user drags the sheet between the configured detents, the event is fired once the sheet settles and reports the array index of the new detent, which the sheet displays in its "Active Index" card.
+Verify the `onDetentChange` event of the `FormSheet` component with detents `[0.4, 0.7, 1.0]`. This test ensures that when the user drags the sheet between the configured detents, the event is fired once the sheet settles and reports the array index of the new detent, which the sheet displays in its "Active Index" card.
 
 ## Note
 

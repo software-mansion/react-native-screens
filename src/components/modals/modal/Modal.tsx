@@ -11,7 +11,7 @@ import type { ModalProps } from './Modal.types';
  * `true` and dismissed when it becomes `false`. It rests at the heights given
  * by {@link ModalPropsBase.detents | detents}; the user can drag it between
  * them, and dismiss it natively unless
- * {@link ModalPropsBase.preventNativeDismiss | preventNativeDismiss} is set.
+ * {@link ModalPropsBase.preventsNativeDismiss | preventsNativeDismiss} is set.
  *
  * On iPhone, the sheet looks the same as {@link FormSheet} and
  * {@link PageSheet}: in portrait, it spans the full width of the screen and is

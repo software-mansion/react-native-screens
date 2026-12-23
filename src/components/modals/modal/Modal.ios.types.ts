@@ -1,12 +1,12 @@
-import type { SheetBackgroundEffect } from '../sheet';
+import type { SheetBackgroundEffectIOS } from '../sheet';
 
 /**
  * Material the system renders behind the modal's content.
  *
  * @remarks
- * Accepts any {@link SheetBackgroundEffect} value.
+ * Accepts any {@link SheetBackgroundEffectIOS} value.
  */
-export type ModalBackgroundEffect = SheetBackgroundEffect;
+export type ModalBackgroundEffectIOS = SheetBackgroundEffectIOS;
 
 /**
  * iOS-specific props for {@link Modal}.
@@ -38,5 +38,5 @@ export interface ModalPropsIOS {
    * @see {@link https://developer.apple.com/documentation/uikit/uipresentationcontroller/backgroundeffect | UIPresentationController.backgroundEffect}
    * @platform ios >= 26.1
    */
-  backgroundEffect?: ModalBackgroundEffect | undefined;
+  backgroundEffect?: ModalBackgroundEffectIOS | undefined;
 }

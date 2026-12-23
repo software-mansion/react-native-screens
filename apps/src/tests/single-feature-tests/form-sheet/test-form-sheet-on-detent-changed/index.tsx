@@ -20,7 +20,7 @@ function TestFormSheetOnDetentChanged() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>onDetentChanged Test</Text>
+      <Text style={styles.title}>onDetentChange Test</Text>
 
       <Button
         title="Open FormSheet"
@@ -32,7 +32,7 @@ function TestFormSheetOnDetentChanged() {
         isOpen={isOpen}
         onNativeDismiss={handleClose}
         detents={[0.4, 0.7, 1.0]}
-        onDetentChanged={e => setDetentIndex(e.nativeEvent.index)}>
+        onDetentChange={e => setDetentIndex(e.nativeEvent.index)}>
         <View style={styles.sheetContainer}>
           <Text style={styles.sheetTitle}>FormSheet Content</Text>
 
