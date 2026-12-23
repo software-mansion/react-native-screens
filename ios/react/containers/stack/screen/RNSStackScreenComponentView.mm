@@ -106,6 +106,7 @@ namespace react = facebook::react;
   _activityMode = RNSStackScreenActivityModeDetached;
   _animation = RNSStackAnimationPresetConfig.defaultConfig;
   _backGestureAnimation = nil;
+  _backGestureEasing = nil;
   _replaceAnimation = RNSStackAnimationTransitionKindPop;
   _backGestureEnabled = YES;
   _fullScreenBackGestureEnabled = YES;
@@ -262,6 +263,12 @@ RNS_IGNORE_SUPER_CALL_END
     _backGestureAnimation =
         [RNSStackAnimationMapper backGestureAnimationConfigFromProp:rnscreens::conversion::RNSConvertFollyDynamicToId(
                                                                         newComponentProps.backGestureAnimation)];
+  }
+
+  if (oldComponentProps.backGestureEasing != newComponentProps.backGestureEasing) {
+    _backGestureEasing =
+        [RNSStackAnimationMapper backGestureEasingFromProp:rnscreens::conversion::RNSConvertFollyDynamicToId(
+                                                               newComponentProps.backGestureEasing)];
   }
 
   if (oldComponentProps.replaceAnimation != newComponentProps.replaceAnimation) {

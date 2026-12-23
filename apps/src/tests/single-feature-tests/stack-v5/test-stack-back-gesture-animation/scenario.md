@@ -23,14 +23,15 @@
 Verify the `backGestureAnimation` prop of `Stack.Screen`: the back gesture plays
 the prop's pop, while the header back button and a pop from the screen play the
 pop of `animation`. Pass: each back plays its own pop to completion, and a
-screen without the prop follows `animation` under the gesture. On Android, the
-curve of `backGestureEasing` shapes only the gesture. The Android
-system back button is covered by Stack Back Gesture Animation System Button
-(Android).
+screen without the prop follows `animation` under the gesture. The curve of
+`backGestureEasing` shapes only the gesture. The Android system back button is
+covered by Stack Back Gesture Animation System Button (Android).
 
 ## Note
 
 - Wait for every animation to finish before the next action.
+- iOS: with `backGestureAnimation` set to `default`, the back swipe is the
+  system's own, which `backGestureEasing` does not change.
 
 ## Steps
 
@@ -152,7 +153,7 @@ system back button is covered by Stack Back Gesture Animation System Button
 
    - [ ] "Blue" slides down to the bottom edge and "Home" is shown.
 
-## Steps - Android
+---
 
 ### Gesture easing
 
@@ -170,7 +171,7 @@ system back button is covered by Stack Back Gesture Animation System Button
 
    - [ ] "Pink" moves back without a jump and is fully shown.
 
-4. Swipe in from the left screen edge to the middle and release.
+4. Swipe in from the left screen edge past the middle and release.
 
    - [ ] "Pink" leaves to the right without a jump and "Home" is shown.
 
@@ -185,10 +186,10 @@ system back button is covered by Stack Back Gesture Animation System Button
 1. Tap "Push Navy", then swipe in from the left screen edge to the middle and
    hold.
 
-   - [ ] "Navy" reads "animation: slide down" and "backGestureAnimation:
-         default".
+   - [ ] "Navy" reads "animation: slide down", "backGestureAnimation:
+         default" and "backGestureEasing: fast start".
    - [ ] The left edge of "Navy" stays under the finger, with "Home" to its
-         left.
+         left (see Note).
 
 2. Move the finger to the right screen edge and release.
 

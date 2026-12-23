@@ -1,4 +1,5 @@
 #import "RNSStackAnimationResolver.h"
+#import "RNSStackAnimationEasing.h"
 #import "RNSStackAnimationPresetConfig.h"
 #import "RNSStackAnimationPresets.h"
 #import "RNSStackScreenController.h"
@@ -24,6 +25,11 @@
   id<RNSStackAnimationConfig> config = configProvider.backGestureAnimation ?: configProvider.animation
       ?: RNSStackAnimationPresetConfig.defaultConfig;
   return [RNSStackAnimationPresets transitionTimelineForConfig:config kind:RNSStackAnimationTransitionKindPop];
+}
+
++ (RNSStackAnimationEasing *)backGestureEasingForOutgoing:(nullable RNSStackScreenController *)outgoing
+{
+  return outgoing.configProvider.backGestureEasing ?: [RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear];
 }
 
 @end

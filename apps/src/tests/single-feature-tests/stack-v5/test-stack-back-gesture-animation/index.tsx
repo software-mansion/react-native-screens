@@ -142,6 +142,7 @@ function TestStackBackGestureAnimation() {
             headerConfig: { title: 'Navy' },
             animation: SLIDE_DOWN,
             backGestureAnimation: 'default',
+            backGestureEasing: FAST_START,
           },
         },
         {

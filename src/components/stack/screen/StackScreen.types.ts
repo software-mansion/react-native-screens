@@ -227,12 +227,16 @@ export interface StackScreenPropsBase {
    * after the release. `'linear'` moves the screens with the finger. The value
    * is read when the gesture starts.
    *
+   * On iOS, the curve has no effect when the gesture plays `'default'`, which is
+   * UIKit's own swipe transition. The header follows the finger without the
+   * curve.
+   *
    * @note
    * An invalid value logs a warning and is treated as not set.
    *
    * @defaultValue The curve of the preset that the gesture plays, or `'linear'`
    * when it has none.
-   * @platform android
+   * @platform android, ios
    */
   backGestureEasing?: StackScreenAnimationEasing | undefined;
   /**

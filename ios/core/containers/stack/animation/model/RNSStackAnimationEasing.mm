@@ -78,6 +78,11 @@ static const CGPoint kRNSEmphasizedJoin = {1.0 / 6, 0.4};
   return nil;
 }
 
+- (BOOL)isLinear
+{
+  return NO;
+}
+
 - (CGFloat)valueAt:(CGFloat)progress
 {
   [self doesNotRecognizeSelector:_cmd];
@@ -94,6 +99,11 @@ static const CGPoint kRNSEmphasizedJoin = {1.0 / 6, 0.4};
     _name = name;
   }
   return self;
+}
+
+- (BOOL)isLinear
+{
+  return _name == RNSStackAnimationEasingNameLinear;
 }
 
 - (CGFloat)valueAt:(CGFloat)progress

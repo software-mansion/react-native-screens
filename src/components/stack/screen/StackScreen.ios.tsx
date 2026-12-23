@@ -22,6 +22,7 @@ function StackScreen({
   preventNativeDismiss,
   animation,
   backGestureAnimation,
+  backGestureEasing,
   replaceAnimation,
   // Platform-specific
   ios,
@@ -60,6 +61,7 @@ function StackScreen({
       preventNativeDismiss={preventNativeDismiss}
       animation={nativeAnimation}
       backGestureAnimation={nativeBackGestureAnimation}
+      backGestureEasing={backGestureEasing}
       replaceAnimation={replaceAnimation}
       // Platform-specific
       backGestureEnabled={ios?.backGestureEnabled}

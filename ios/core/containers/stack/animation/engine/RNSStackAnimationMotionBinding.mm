@@ -2,6 +2,7 @@
 #import "RNSAssert.h"
 #import "RNSDefines.h"
 #import "RNSStackAnimationCornerRadius.h"
+#import "RNSStackAnimationEasing.h"
 #import "RNSStackAnimationLength.h"
 #import "RNSStackAnimationMotionTimeline.h"
 #import "RNSStackAnimationSystemCornerRadiusResolver.h"
@@ -15,6 +16,9 @@
 // fastest an iPhone refreshes.
 // https://developer.apple.com/documentation/quartzcore/optimizing-promotion-refresh-rates-for-iphone-13-pro-and-ipad-pro
 static const double kRNSStackKeyframeStepMs = 8;
+// A curve over the whole transition can squeeze most of the motion into a few steps. The count has no reference; it
+// keeps `[0.1, 0.1, 0, 1]` within half a point on a slide across an iPhone.
+static const double kRNSStackMinEasedKeyframeCount = 128;
 
 @implementation RNSStackAnimationMotionBinding {
   RNSStackAnimationMotionTimeline *_motion;
@@ -117,7 +121,7 @@ static const double kRNSStackKeyframeStepMs = 8;
   }
 }
 
-- (void)addKeyframesForDurationMs:(NSInteger)durationMs
+- (void)addKeyframesForDurationMs:(NSInteger)durationMs progressEasing:(RNSStackAnimationEasing *)progressEasing
 {
   RNSAssert(_motion.durationMs <= durationMs, @"[RNScreens] A motion cannot outlast its transition.");
   if (_motion.tracks.count == 0 || durationMs == 0) {
@@ -131,12 +135,15 @@ static const double kRNSStackKeyframeStepMs = 8;
                                   [self applyAtMs:0];
                                 }];
 
-  // Every track start and end is a sample too, so no track starts or ends between two samples.
+  BOOL isEased = !progressEasing.isLinear;
+  double stepMs = isEased ? std::min(kRNSStackKeyframeStepMs, durationMs / kRNSStackMinEasedKeyframeCount)
+                          : kRNSStackKeyframeStepMs;
   std::vector<double> times;
-  for (double timeMs = 0; timeMs < _motion.durationMs; timeMs += kRNSStackKeyframeStepMs) {
+  for (double timeMs = 0; timeMs < durationMs; timeMs += stepMs) {
     times.push_back(timeMs);
   }
-  times.push_back(_motion.durationMs);
+  times.push_back(durationMs);
+  // Every track start and end is a sample too, so without a curve no track starts or ends between two samples.
   for (RNSStackAnimationTrack *track in _motion.tracks) {
     times.push_back(track.timing.startMs);
     times.push_back(track.timing.endMs);
@@ -149,10 +156,11 @@ static const double kRNSStackKeyframeStepMs = 8;
     double relativeStart = times[i - 1] / durationMs;
     // Derived from the clamped end, so that rounding never puts the end of a keyframe past the animation's.
     double relativeEnd = std::min(endMs / durationMs, 1.0);
+    double timelineMs = isEased ? [progressEasing valueAt:relativeEnd] * durationMs : endMs;
     [UIView addKeyframeWithRelativeStartTime:relativeStart
                             relativeDuration:relativeEnd - relativeStart
                                   animations:^{
-                                    [self applyAtMs:endMs];
+                                    [self applyAtMs:timelineMs];
                                   }];
   }
 }
