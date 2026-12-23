@@ -27,7 +27,7 @@ import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeProviding
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
-import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.findNearestAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.common.text.FontResolver
@@ -335,7 +335,7 @@ class TabsContainer internal constructor(
             applyDayNightUiMode(uiNightMode)
         }
 
-        val provider = findAncestorSafeAreaProvider()
+        val provider = findNearestAncestorSafeAreaProvider()
         provider?.addOnInterfaceInsetsChangeListener(this)
         ancestorProvider = WeakReference(provider)
         ancestorInterfaceInsets = provider?.getInterfaceInsets() ?: EdgeInsets.ZERO

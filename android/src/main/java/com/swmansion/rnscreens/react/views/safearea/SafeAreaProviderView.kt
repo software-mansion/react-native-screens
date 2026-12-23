@@ -11,7 +11,7 @@ import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProviderIdentifying
-import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.findNearestAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import java.lang.ref.WeakReference
@@ -44,7 +44,7 @@ class SafeAreaProviderView(
         super.onAttachedToWindow()
         viewTreeObserver.addOnPreDrawListener(this)
 
-        val provider = findAncestorSafeAreaProvider()
+        val provider = findNearestAncestorSafeAreaProvider()
         provider?.addOnInterfaceInsetsChangeListener(this)
         ancestorProvider = WeakReference(provider)
         ancestorInterfaceInsets = provider?.getInterfaceInsets() ?: EdgeInsets.ZERO

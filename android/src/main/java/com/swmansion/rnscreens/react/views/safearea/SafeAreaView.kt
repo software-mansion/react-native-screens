@@ -22,7 +22,8 @@ import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
-import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProviderWithId
+import com.swmansion.rnscreens.core.common.safearea.findNearestAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
@@ -98,7 +99,7 @@ class SafeAreaView(
     private fun updateProvider() {
         provider.get()?.removeOnInterfaceInsetsChangeListener(this)
 
-        val providerWithId = providerId?.let { findAncestorSafeAreaProvider(it) }
+        val providerWithId = providerId?.let { findAncestorSafeAreaProviderWithId(it) }
         if (providerId != null && providerWithId == null) {
             Log.e(
                 TAG,
@@ -106,7 +107,7 @@ class SafeAreaView(
                     "It gets its insets from the nearest provider.",
             )
         }
-        val newNearestProvider = findAncestorSafeAreaProvider()
+        val newNearestProvider = findNearestAncestorSafeAreaProvider()
         val newProvider = providerWithId ?: newNearestProvider
 
         newProvider?.addOnInterfaceInsetsChangeListener(this)
