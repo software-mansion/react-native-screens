@@ -4,7 +4,6 @@ package com.swmansion.rnscreens.react.views.safearea
 
 import android.annotation.SuppressLint
 import android.os.Build
-import android.util.Log
 import android.view.View
 import android.view.ViewParent
 import android.view.ViewTreeObserver
@@ -25,6 +24,7 @@ import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
 import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProviderWithId
 import com.swmansion.rnscreens.core.common.safearea.findNearestAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.positionIn
+import com.swmansion.rnscreens.core.utils.RNSLog
 import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
 
@@ -101,7 +101,7 @@ class SafeAreaView(
 
         val providerWithId = providerId?.let { findAncestorSafeAreaProviderWithId(it) }
         if (providerId != null && providerWithId == null) {
-            Log.e(
+            RNSLog.e(
                 TAG,
                 "[RNScreens] SafeAreaView found no ancestor with the safeAreaProviderId \"$providerId\". " +
                     "It gets its insets from the nearest provider.",
