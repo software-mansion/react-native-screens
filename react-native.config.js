@@ -19,6 +19,7 @@ module.exports = {
           'RNSModalScreenComponentDescriptor',
           'RNSTabsHostComponentDescriptor',
           'RNSSafeAreaViewComponentDescriptor',
+          'RNSLegacySafeAreaViewComponentDescriptor',
           'RNSStackScreenComponentDescriptor',
           'RNSStackHeaderConfigComponentDescriptor',
           'RNSStackHeaderSubviewComponentDescriptor',

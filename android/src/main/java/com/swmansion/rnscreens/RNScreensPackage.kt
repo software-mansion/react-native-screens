@@ -17,6 +17,7 @@ import com.swmansion.rnscreens.legacy.ScreenStackHeaderSubviewManager
 import com.swmansion.rnscreens.legacy.ScreenStackViewManager
 import com.swmansion.rnscreens.legacy.ScreenViewManager
 import com.swmansion.rnscreens.legacy.SearchBarManager
+import com.swmansion.rnscreens.legacy.safearea.LegacySafeAreaViewManager
 import com.swmansion.rnscreens.legacy.utils.ScreenDummyLayoutHelper
 import com.swmansion.rnscreens.react.containers.stack.header.config.StackHeaderConfigViewManager
 import com.swmansion.rnscreens.react.containers.stack.header.subview.StackHeaderSubviewViewManager
@@ -67,6 +68,7 @@ class RNScreensPackage : BaseReactPackage() {
             TabsHostViewManager(),
             TabsScreenViewManager(),
             SafeAreaViewManager(),
+            LegacySafeAreaViewManager(),
             StackHostViewManager(),
             StackScreenViewManager(),
             ScrollViewMarkerViewManager(),

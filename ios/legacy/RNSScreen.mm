@@ -20,7 +20,7 @@
 #import "RNSScreenViewEvent.h"
 
 #import "RNSConversions.h"
-#import "RNSSafeAreaViewComponentView.h"
+#import "RNSLegacySafeAreaViewComponentView.h"
 #import "RNSSafeAreaViewNotifications.h"
 #import "RNSScreenFooter.h"
 #import "RNSScreenStack.h"
@@ -783,10 +783,10 @@ RNS_IGNORE_SUPER_CALL_END
   }
 
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
-  // Fallback 2: Search through RNSSafeAreaViewComponentView subviews (iOS 26+ workaround with modified hierarchy)
+  // Fallback 2: Search through RNSLegacySafeAreaViewComponentView subviews (iOS 26+ workaround with modified hierarchy)
   if (@available(iOS 26.0, *)) {
     UIView *maybeSafeAreaView = contentWrapper.subviews.firstObject;
-    if ([maybeSafeAreaView isKindOfClass:RNSSafeAreaViewComponentView.class]) {
+    if ([maybeSafeAreaView isKindOfClass:RNSLegacySafeAreaViewComponentView.class]) {
       for (UIView *subview in maybeSafeAreaView.subviews) {
         if ([subview isKindOfClass:RCTScrollViewComponentView.class]) {
           return static_cast<RCTScrollViewComponentView *>(subview);
