@@ -11,8 +11,8 @@
 
 | Device        | Test on            |
 | ------------- | ------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 |
-| Android phone | API Level 36       |
+| iPhone        | iOS 18, Latest iOS |
+| Android phone | Latest Android     |
 
 **E2E coverage details:** Not automated. Detox cannot assert native background-color attributes on either platform, so visual verification must be done manually.
 
@@ -50,7 +50,7 @@ is a host-level setting: it is not per-route.
          picker shows `unset`.
    - [ ] The container background is the system default (no custom color visible).
    - [ ] **Android/iOS 18:** Tab bar background is red.
-   - [ ] **iOS 26:** The system default color is visible through the liquid glass tab bar.
+   - [ ] **iOS 26+:** The system default color is visible through the liquid glass tab bar.
 
 ---
 
@@ -61,7 +61,7 @@ is a host-level setting: it is not per-route.
    - [ ] The picker displays `blue`. The native container's background changes to blue.
    - [ ] The blue color is visible behind the tab content area.
    - [ ] **Android/iOS 18:** The tab bar retains red color.
-   - [ ] **iOS 26:** The blue color is visible through the liquid glass tab bar.
+   - [ ] **iOS 26+:** The blue color is visible through the liquid glass tab bar.
 
 2. Tap the **Transparent** tab in the tab bar.
 
@@ -69,7 +69,7 @@ is a host-level setting: it is not per-route.
          hint text).
    - [ ] The container background remains blue.
    - [ ] **Android/iOS 18:** The tab bar is transparent, making the blue background visible behind the tabs.
-   - [ ] **iOS 26:** The appearance of the tab bar area is identical to the previous step.
+   - [ ] **iOS 26+:** The blue color is still visible through the liquid glass tab bar.
 
 3. Tap the **Config** tab to switch back.
 
@@ -80,13 +80,13 @@ is a host-level setting: it is not per-route.
 
    - [ ] The yellow color is visible behind the tab content area.
    - [ ] **Android/iOS 18:** The tab bar retains red color.
-   - [ ] **iOS 26:** The yellow color is visible through the liquid glass tab bar.
+   - [ ] **iOS 26+:** The yellow color is visible through the liquid glass tab bar.
 
 5. Tap the **Transparent** tab, observe the background, then return to **Config**.
 
    - [ ] The container background remains yellow.
    - [ ] **Android/iOS 18:** The tab bar is transparent, making the yellow background visible behind the tabs.
-   - [ ] **iOS 26:** The appearance of the tab bar area is identical to the previous step.
+   - [ ] **iOS 26+:** The yellow color is still visible through the liquid glass tab bar.
 
 ---
 
@@ -96,7 +96,7 @@ is a host-level setting: it is not per-route.
 
    - [ ] The container background returns to the system default.
    - [ ] **Android/iOS 18:** The tab bar retains red color.
-   - [ ] **iOS 26:** The system default color is visible through the liquid glass tab bar.
+   - [ ] **iOS 26+:** The system default color is visible through the liquid glass tab bar.
 
 2. Tap the **Transparent** tab and observe the background.
 

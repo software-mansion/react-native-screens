@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                        |
 | Smoke test   | No                                |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 26.5 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 **E2E coverage details:** Not automated. The core checks of this scenario are visual (blur, fade, and the dividing line of the scroll edge effects) and Detox cannot verify any of them.
 

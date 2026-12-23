@@ -326,7 +326,7 @@ function ConfigControls() {
       {makeToggle('styleDisabled', 'Style disabled (purple thin; red at edge)')}
       {makeToggle(
         'styleHighlighted',
-        'Style highlighted (blue 24pt; magenta at edge)',
+        'Style highlighted (blue 22pt; magenta at edge)',
       )}
       {makeToggle('styleBackButton', 'Style back button (deep pink)')}
       {makeToggle(

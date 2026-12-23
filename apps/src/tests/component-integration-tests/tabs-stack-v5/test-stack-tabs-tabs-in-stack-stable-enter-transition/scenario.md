@@ -9,10 +9,10 @@
 | E2E coverage | TBD                                                     |
 | Smoke test   | No                                                      |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| iPhone        | not recorded |
-| Android phone | not recorded |
+| Device        | Test on        |
+| ------------- | -------------- |
+| iPhone        | Latest iOS     |
+| Android phone | Latest Android |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 

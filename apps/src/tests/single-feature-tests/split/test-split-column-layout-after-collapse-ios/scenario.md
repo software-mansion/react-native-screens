@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                           |
 | Smoke test   | No                                            |
 
-| Device | Test on  | Setup                                                                                                         |
-| ------ | -------- | ------------------------------------------------------------------------------------------------------------- |
-| iPad   | iOS 27.2 | Portrait, in a multitasking mode that allows resizing the app window. The window has its full size at launch. |
+| Device | Test on    | Setup                                                                                                         |
+| ------ | ---------- | ------------------------------------------------------------------------------------------------------------- |
+| iPad   | Latest iOS | Portrait, in a multitasking mode that allows resizing the app window. The window has its full size at launch. |
 
 <!-- scenario-metadata:end -->
 

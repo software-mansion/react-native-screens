@@ -8,8 +8,8 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['ipad', 'iphone-duo'],
   osVersions: {
-    ipad: { createdOn: ['iOS 27.2'], testOn: ['iOS 18.6', 'iOS 27.2'] },
-    'iphone-duo': { createdOn: ['iOS 27.2'], testOn: ['iOS 27.2'] },
+    ipad: { createdOn: ['iOS 18.6', 'iOS 27.2'], testOn: ['iOS 18', 'latest'] },
+    'iphone-duo': { createdOn: ['iOS 27.2'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'Landscape, full screen, so that both columns are visible.',

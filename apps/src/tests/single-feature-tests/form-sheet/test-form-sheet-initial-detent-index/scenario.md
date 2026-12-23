@@ -9,11 +9,11 @@
 | E2E coverage | TBD                                    |
 | Smoke test   | No                                     |
 
-| Device        | Test on            | Setup                                                                    |
-| ------------- | ------------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 | -                                                                        |
-| iPad          | iOS 26.5           | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36       | -                                                                        |
+| Device        | Test on        | Setup                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------ |
+| iPhone        | Latest iOS     | -                                                                        |
+| iPad          | Latest iOS     | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android | -                                                                        |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 
@@ -27,7 +27,7 @@ Verify the `initialDetentIndex` property of the `FormSheet` component with deten
 
 - `initialDetentIndex` is applied only when the sheet transitions from closed to open; changing it while the sheet is presented has no effect until the next presentation.
 - **Android:** the content box is laid out to the largest detent and anchored to the top, so the "Opened at Initial Index" title and the buttons stay at the top of the sheet at every detent.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width, not as a full-width bottom sheet.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen), not as a full-width bottom sheet.
 
 ## Steps
 

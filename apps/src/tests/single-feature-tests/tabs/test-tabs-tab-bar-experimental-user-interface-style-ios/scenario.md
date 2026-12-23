@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                                                |
 | Smoke test   | No                                                        |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 26.2 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 **E2E coverage details:** Not automated. Verification requires observing UI transitions (Tab Bar appearance and flicker detection) which are not reliably detectable by Detox snapshot or view-hierarchy testing.
 

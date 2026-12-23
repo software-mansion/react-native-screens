@@ -9,10 +9,10 @@
 | E2E coverage | TBD                                     |
 | Smoke test   | No                                      |
 
-| Device | Test on            | Setup                                                                    |
-| ------ | ------------------ | ------------------------------------------------------------------------ |
-| iPhone | iOS 26.5, iOS 27.0 | -                                                                        |
-| iPad   | iOS 26.5, iOS 27.0 | App in full-screen mode (regular width and regular height size classes). |
+| Device | Test on    | Setup                                                                    |
+| ------ | ---------- | ------------------------------------------------------------------------ |
+| iPhone | Latest iOS | -                                                                        |
+| iPad   | Latest iOS | App in full-screen mode (regular width and regular height size classes). |
 
 <!-- scenario-metadata:end -->
 
@@ -41,7 +41,7 @@ Verify the `ios.backgroundEffect` property of the `FormSheet` component with det
 
 1. Tap "Open FormSheet".
 
-   - [ ] The sheet presents at the lowest detent with the system material: Liquid Glass on iOS 26, with the stripes visible through it.
+   - [ ] The sheet presents at the lowest detent with the system material: Liquid Glass on iOS 26+, with the stripes visible through it.
 
 2. Drag the sheet slowly up and down between the two lower detents.
 

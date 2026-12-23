@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                                         |
 | Smoke test   | No                                                 |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 18.6 |
+| Device | Test on |
+| ------ | ------- |
+| iPhone | iOS 18  |
 
 **E2E coverage details:** Not automated. All observable outcomes are purely visual - background color, shadow color, and blur effect on the native tab bar. These cannot be reliably detected by Detox view-hierarchy or snapshot testing.
 

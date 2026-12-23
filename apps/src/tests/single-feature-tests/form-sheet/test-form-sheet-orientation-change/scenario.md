@@ -9,11 +9,11 @@
 | E2E coverage | TBD                                  |
 | Smoke test   | No                                   |
 
-| Device        | Test on      | Setup                                                                    |
-| ------------- | ------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 26.5     | -                                                                        |
-| iPad          | iOS 26.5     | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36 | Auto-rotate enabled.                                                     |
+| Device        | Test on        | Setup                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------ |
+| iPhone        | Latest iOS     | -                                                                        |
+| iPad          | Latest iOS     | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android | Auto-rotate enabled.                                                     |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 
@@ -26,7 +26,7 @@ Verify that a presented `FormSheet` keeps a correct size and position, and that 
 ## Note
 
 - On iPhone, landscape is a **compact height** size class. `UISheetPresentationController` presents sheets **full screen** there and the detents are inactive (the system `medium` detent is documented as "inactive in compact height", custom detents behave the same). Expect the sheet to cover the whole screen in landscape.
-- On iPad, both orientations are regular height, so the detents apply in both. The sheet is presented as a **centered floating panel**, so the checks below about the sheet spanning the full width do not apply.
+- On iPad, both orientations are regular height, so the detents apply in both. The sheet is presented as a **floating panel**, centered horizontally, so the checks below about the sheet spanning the full width do not apply.
 - On Android, the detents are always resolved against the current window height, so the sheet rests at the same fraction in both orientations.
 
 ## Steps

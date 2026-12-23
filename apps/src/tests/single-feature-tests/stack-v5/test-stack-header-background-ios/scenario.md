@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                         |
 | Smoke test   | No                                 |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 27.2 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 **E2E coverage details:** Not automated. Every assertion in this scenario is about rendered colors, which Detox cannot read.
 

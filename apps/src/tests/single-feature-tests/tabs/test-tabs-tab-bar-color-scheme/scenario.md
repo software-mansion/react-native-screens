@@ -9,10 +9,10 @@
 | E2E coverage | Incomplete                       |
 | Smoke test   | Yes                              |
 
-| Device        | Test on            |
-| ------------- | ------------------ |
-| iPhone        | iOS 18.6, iOS 26.2 |
-| Android phone | API Level 36       |
+| Device        | Test on        |
+| ------------- | -------------- |
+| iPhone        | Latest iOS     |
+| Android phone | Latest Android |
 
 **E2E coverage details:** Not automated. Detox does not have access to color attributes, so it is impossible to verify if the color has changed in response to a style update.
 

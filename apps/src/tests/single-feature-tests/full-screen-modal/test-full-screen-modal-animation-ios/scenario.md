@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                             |
 | Smoke test   | No                                     |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 27.3 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 **E2E coverage details:** No steps are automated. Animations are not assertable with Detox.
 

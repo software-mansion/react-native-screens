@@ -9,10 +9,10 @@
 | E2E coverage | TBD                           |
 | Smoke test   | No                            |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| iPhone        | iOS 27.2     |
-| Android phone | API Level 36 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| iPhone        | Latest iOS     |
+| Android phone | Latest Android |
 
 **E2E coverage details:** To be automated once adding tabs at runtime is fully supported on Android.
 

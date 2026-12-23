@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                   |
 | Smoke test   | No                                    |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 27.3 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 **E2E coverage details:** The event log is readable with Detox; automation is planned together with the other full-screen modal scenarios.
 

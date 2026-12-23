@@ -12,12 +12,9 @@ export const scenarioDescription: ScenarioDescription = {
   osVersions: {
     iphone: {
       createdOn: ['iOS 18.6', 'iOS 26.5'],
-      testOn: ['iOS 18.6', 'iOS 26.5'],
+      testOn: ['iOS 18', 'iOS 26', 'latest'],
     },
-    'android-phone': {
-      createdOn: ['API Level 36'],
-      testOn: ['API Level 36'],
-    },
+    'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
   },
   deviceSetup: {
     iphone:
@@ -25,6 +22,6 @@ export const scenarioDescription: ScenarioDescription = {
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
-    'The Argent test automates all steps, but only on the OS versions that CI runs. It covers Stability check step 1 only by its end state, not during rapid cycling. Do the steps manually on iOS 18.6 and iOS 26.5, where the expected results of step 1 of "`title` prop and long-string truncation" and of "`tabBarItemTitleFontColor` in different states" are different.',
+    'The Argent test automates all steps, but only on the OS versions that CI runs. It covers Stability check step 1 only by its end state, not during rapid cycling. Do the steps manually on iOS 18 and iOS 26, where the expected results of step 1 of "`title` prop and long-string truncation" and of "`tabBarItemTitleFontColor` in different states" are different.',
   smokeTest: false,
 };

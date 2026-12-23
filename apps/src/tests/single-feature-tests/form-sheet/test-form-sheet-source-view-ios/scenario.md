@@ -9,10 +9,10 @@
 | E2E coverage | TBD                               |
 | Smoke test   | No                                |
 
-| Device     | Test on  | Setup                                                                    |
-| ---------- | -------- | ------------------------------------------------------------------------ |
-| iPad       | iOS 27.3 | App in full-screen mode (regular width and regular height size classes). |
-| iPhone Duo | iOS 27.1 | Open (unfolded); closed only in the iPhone Duo section.                  |
+| Device     | Test on    | Setup                                                                    |
+| ---------- | ---------- | ------------------------------------------------------------------------ |
+| iPad       | Latest iOS | App in full-screen mode (regular width and regular height size classes). |
+| iPhone Duo | Latest iOS | Open (unfolded); closed only in the iPhone Duo section.                  |
 
 <!-- scenario-metadata:end -->
 

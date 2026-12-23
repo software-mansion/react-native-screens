@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                                   |
 | Smoke test   | No                                           |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 37 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** Not automated. Every assertion in this scenario is about rendered colors and animated transitions, neither of which Detox can read.
 
