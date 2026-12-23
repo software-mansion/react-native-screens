@@ -75,7 +75,7 @@ function SearchBar(props: SearchBarProps) {
     console.warn(
       'Importing SearchBar is only valid on iOS and Android devices.',
     );
-    return View as unknown as React.ReactNode;
+    return <View />;
   }
 
   const {
