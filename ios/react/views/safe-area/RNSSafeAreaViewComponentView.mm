@@ -163,6 +163,8 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
 - (UIEdgeInsets)safeAreaInsetsOfProviderOverlappingSelf:(UIView<RNSSafeAreaProviding> *)provider
 {
   CGRect frameInProvider = [self convertRect:self.bounds toView:provider];
+  CGFloat scrollViewBottomAdjustment = 0;
+  CGFloat scrollViewRightAdjustment = 0;
 
   // As in `safeAreaInsets`, a scroll view counts with its content at the start, not at the current offset.
   for (UIView *ancestor = self.superview; ancestor != nil && ancestor != provider; ancestor = ancestor.superview) {
@@ -170,23 +172,32 @@ static CGFloat RNSOverlappingInset(CGFloat inset, CGFloat distance)
       continue;
     }
     auto scrollView = static_cast<UIScrollView *>(ancestor);
-    const UIEdgeInsets contentInset = scrollView.adjustedContentInset;
-    const CGPoint startOffset = CGPointMake(-contentInset.left, -contentInset.top);
+    const UIEdgeInsets adjustedContentInset = scrollView.adjustedContentInset;
+    const CGPoint startOffset = CGPointMake(-adjustedContentInset.left, -adjustedContentInset.top);
     const CGPoint currentOffsetInProvider = [scrollView convertPoint:scrollView.contentOffset toView:provider];
     const CGPoint startOffsetInProvider = [scrollView convertPoint:startOffset toView:provider];
     frameInProvider = CGRectOffset(frameInProvider,
                                    currentOffsetInProvider.x - startOffsetInProvider.x,
                                    currentOffsetInProvider.y - startOffsetInProvider.y);
+
+    // The start offset has the adjustment of the top and left edges. On the other two edges the scroll view
+    // keeps the end of its content out of the safe area by itself.
+    scrollViewBottomAdjustment += adjustedContentInset.bottom - scrollView.contentInset.bottom;
+    scrollViewRightAdjustment += adjustedContentInset.right - scrollView.contentInset.right;
   }
 
   const UIEdgeInsets providerInsets = [provider providerSafeAreaInsets];
   const CGRect providerBounds = provider.bounds;
+  const CGFloat bottomInset =
+      RNSOverlappingInset(providerInsets.bottom, CGRectGetMaxY(providerBounds) - CGRectGetMaxY(frameInProvider));
+  const CGFloat rightInset =
+      RNSOverlappingInset(providerInsets.right, CGRectGetMaxX(providerBounds) - CGRectGetMaxX(frameInProvider));
 
   return UIEdgeInsetsMake(
       RNSOverlappingInset(providerInsets.top, CGRectGetMinY(frameInProvider) - CGRectGetMinY(providerBounds)),
       RNSOverlappingInset(providerInsets.left, CGRectGetMinX(frameInProvider) - CGRectGetMinX(providerBounds)),
-      RNSOverlappingInset(providerInsets.bottom, CGRectGetMaxY(providerBounds) - CGRectGetMaxY(frameInProvider)),
-      RNSOverlappingInset(providerInsets.right, CGRectGetMaxX(providerBounds) - CGRectGetMaxX(frameInProvider)));
+      MAX(0, bottomInset - scrollViewBottomAdjustment),
+      MAX(0, rightInset - scrollViewRightAdjustment));
 }
 
 - (void)updateState
