@@ -1587,6 +1587,9 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
   UIView *_fakeView;
   CADisplayLink *_animationTimer;
   CGFloat _currentAlpha;
+  // The coordinator of the stack pop reported by handleAnimation. A popped screen loses its own
+  // transitionCoordinator once it is removed from the stack, before its last frames are sampled.
+  __weak id<UIViewControllerTransitionCoordinator> _popCoordinator;
   BOOL _closing;
   BOOL _goingForward;
   int _dismissCount;
@@ -1953,12 +1956,17 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
     };
 
     BOOL notifyDismissWhenTransitionEnds = _closing;
+    // Only a stack pop can be reported as finished early (see handleAnimation).
+    BOOL isStackPop = !_goingForward && self.navigationController != nil && ![self isBeingPresented] &&
+        ![self isBeingDismissed];
+    _popCoordinator = isStackPop ? self.transitionCoordinator : nil;
     [self.transitionCoordinator
         animateAlongsideTransition:animation
                         completion:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
                           [self->_animationTimer setPaused:YES];
                           [self->_animationTimer invalidate];
                           [self->_fakeView removeFromSuperview];
+                          self->_popCoordinator = nil;
                           // iOS 27 can skip viewDidDisappear when a tab switch
                           // interrupts popToRoot. If this screen was popped,
                           // notify JS when the transition ends.
@@ -1969,10 +1977,22 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
   }
 }
 
+// How close to its end the progress of a released stack pop has to be to count as finished.
+static const CGFloat RNSLandedPopProgress = 0.998;
+
 - (void)handleAnimation
 {
   if ([[_fakeView layer] presentationLayer] != nil) {
     CGFloat fakeViewAlpha = _fakeView.layer.presentationLayer.opacity;
+    // UIKit finishes a released pop on a spring: the progress reaches 0.998 or more and then stays short of 1
+    // until viewDidAppear/viewDidDisappear, 180-330 ms later. Consumers that end the transition at exactly 1
+    // (e.g. Reanimated's shared element transitions) would hold their final frame for that long.
+    if (fakeViewAlpha >= RNSLandedPopProgress && fakeViewAlpha < 1.0) {
+      id<UIViewControllerTransitionCoordinator> coordinator = _popCoordinator;
+      if (coordinator != nil && !coordinator.isInteractive && !coordinator.isCancelled) {
+        fakeViewAlpha = 1.0;
+      }
+    }
     if (_currentAlpha != fakeViewAlpha) {
       _currentAlpha = fmax(0.0, fmin(1.0, fakeViewAlpha));
       [self notifyTransitionProgress:_currentAlpha closing:_closing goingForward:_goingForward];
