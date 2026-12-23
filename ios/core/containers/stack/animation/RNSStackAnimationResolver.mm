@@ -1,5 +1,4 @@
 #import "RNSStackAnimationResolver.h"
-#import "RNSStackAnimationEasing.h"
 #import "RNSStackAnimationPresetConfig.h"
 #import "RNSStackAnimationPresets.h"
 #import "RNSStackScreenController.h"
@@ -21,15 +20,20 @@
 + (nullable RNSStackAnimationTransitionTimeline *)backGesturePopTransitionTimelineForOutgoing:
     (nullable RNSStackScreenController *)outgoing
 {
-  id<RNSStackContainerItemConfigProviding> configProvider = outgoing.configProvider;
-  id<RNSStackAnimationConfig> config = configProvider.backGestureAnimation ?: configProvider.animation
-      ?: RNSStackAnimationPresetConfig.defaultConfig;
-  return [RNSStackAnimationPresets transitionTimelineForConfig:config kind:RNSStackAnimationTransitionKindPop];
+  return [RNSStackAnimationPresets transitionTimelineForConfig:[self backGestureConfigForOutgoing:outgoing]
+                                                          kind:RNSStackAnimationTransitionKindPop];
 }
 
 + (RNSStackAnimationEasing *)backGestureEasingForOutgoing:(nullable RNSStackScreenController *)outgoing
 {
-  return outgoing.configProvider.backGestureEasing ?: [RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear];
+  return outgoing.configProvider.backGestureEasing
+      ?: [RNSStackAnimationPresets defaultBackGestureEasingForConfig:[self backGestureConfigForOutgoing:outgoing]];
+}
+
++ (id<RNSStackAnimationConfig>)backGestureConfigForOutgoing:(nullable RNSStackScreenController *)outgoing
+{
+  id<RNSStackContainerItemConfigProviding> configProvider = outgoing.configProvider;
+  return configProvider.backGestureAnimation ?: configProvider.animation ?: RNSStackAnimationPresetConfig.defaultConfig;
 }
 
 @end

@@ -5,12 +5,13 @@
 | Field        | Value                                              |
 | ------------ | -------------------------------------------------- |
 | Key          | `test-stack-animation-android-full-screen-surface` |
-| Platforms    | Android                                            |
+| Platforms    | Android, iOS                                       |
 | E2E coverage | Incomplete                                         |
 | Smoke test   | No                                                 |
 
 | Device        | Test on      | Setup                                                                                          |
 | ------------- | ------------ | ---------------------------------------------------------------------------------------------- |
+| iPhone        | iOS 27.3     | System animations on (Settings → Accessibility → Motion → Reduce Motion is off).               |
 | Android phone | API Level 37 | System animations on (Settings → Accessibility → Color and motion → Remove animations is off). |
 
 **E2E coverage details:** No step is automated. For manual testing perform all steps. The scale and the opacity of the screens during a transition are not assertable with Detox.

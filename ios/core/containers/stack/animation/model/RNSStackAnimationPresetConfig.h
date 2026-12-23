@@ -32,9 +32,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (NSString *)stringFromName:(RNSStackAnimationPresetName)name;
 
-/**
- * `default` and `androidActivity` are not built from screen motions; `iosFrom*` has no single-screen motion.
- */
 + (BOOL)presetNamed:(RNSStackAnimationPresetName)name isAllowedAtLevel:(RNSStackAnimationPresetLevel)level;
 
 + (BOOL)presetNamed:(RNSStackAnimationPresetName)name

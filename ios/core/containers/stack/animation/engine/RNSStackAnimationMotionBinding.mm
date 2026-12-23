@@ -191,7 +191,8 @@ static const double kRNSStackMinEasedKeyframeCount = 128;
       CGFloat value = propertyTrack.from + (propertyTrack.to - propertyTrack.from) * progress;
       switch (propertyTrack.viewProperty) {
         case RNSStackAnimationViewPropertyOpacity:
-          alpha = value;
+          // An easing can leave 0..1 and a preset can fade over a part of its track; `alpha` takes only 0..1.
+          alpha = std::clamp<CGFloat>(value, 0, 1);
           break;
         case RNSStackAnimationViewPropertyScale:
           scaleX = value;

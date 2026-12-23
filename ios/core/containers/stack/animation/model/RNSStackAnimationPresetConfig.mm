@@ -22,6 +22,7 @@ static const struct {
     {RNSStackAnimationPresetNameIosFromTrailing, "iosFromTrailing"},
     {RNSStackAnimationPresetNameIosFromLeading, "iosFromLeading"},
     {RNSStackAnimationPresetNameAndroidActivity, "androidActivity"},
+    {RNSStackAnimationPresetNameAndroidFullScreenSurface, "androidFullScreenSurface"},
 };
 
 @implementation RNSStackAnimationPresetConfig
@@ -86,6 +87,7 @@ static const struct {
   switch (name) {
     case RNSStackAnimationPresetNameDefault:
     case RNSStackAnimationPresetNameAndroidActivity:
+    case RNSStackAnimationPresetNameAndroidFullScreenSurface:
       return level == RNSStackAnimationPresetLevelAnimation;
     case RNSStackAnimationPresetNameIosFromRight:
     case RNSStackAnimationPresetNameIosFromLeft:
@@ -111,6 +113,7 @@ static const struct {
     case RNSStackAnimationPresetNameIosFromTrailing:
     case RNSStackAnimationPresetNameIosFromLeading:
     case RNSStackAnimationPresetNameAndroidActivity:
+    case RNSStackAnimationPresetNameAndroidFullScreenSurface:
       return option != RNSStackAnimationPresetOptionDistance;
     // A shortened slide is the parallax recede of one screen (the background of `iosFrom*`); a whole transition keeps
     // the full width.
