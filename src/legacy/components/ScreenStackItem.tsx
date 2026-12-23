@@ -19,7 +19,7 @@ import ScreenStack from './ScreenStack';
 import { RNSScreensRefContext } from '../contexts';
 import { FooterComponent } from './ScreenFooter';
 import type {
-  Edge,
+  LegacySafeAreaViewEdge,
   LegacySafeAreaViewProps,
 } from './safe-area/LegacySafeAreaView.types';
 import { LegacySafeAreaView } from './safe-area/LegacySafeAreaView';
@@ -328,7 +328,7 @@ function getSafeAreaEdges(
   // (see `+[RNSScreenStackHeaderConfig screensExtendUnderOpaqueNavigationBar]`), so by default the
   // content is inset from the top whenever the header is visible and opaque. Translucent and hidden
   // headers keep the content under the bar / status bar, as on other iOS versions.
-  const edges: Partial<Record<Edge, boolean>> =
+  const edges: Partial<Record<LegacySafeAreaViewEdge, boolean>> =
     headerConfig?.translucent || headerConfig?.hidden ? {} : { top: true };
 
   // Only edges explicitly set by the user override the defaults. `undefined` must not be copied,
@@ -345,7 +345,12 @@ function getSafeAreaEdges(
   return edges;
 }
 
-const SAFE_AREA_EDGES: readonly Edge[] = ['top', 'right', 'bottom', 'left'];
+const SAFE_AREA_EDGES: readonly LegacySafeAreaViewEdge[] = [
+  'top',
+  'right',
+  'bottom',
+  'left',
+];
 
 const styles = StyleSheet.create({
   container: {

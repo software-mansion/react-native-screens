@@ -5,7 +5,7 @@ import { ViewProps } from 'react-native';
 /**
  * Edge of a view.
  */
-export type Edge = 'top' | 'right' | 'bottom' | 'left';
+export type LegacySafeAreaViewEdge = 'top' | 'right' | 'bottom' | 'left';
 
 /**
  * Kind of insets a {@link LegacySafeAreaView} takes into account on Android.
@@ -17,7 +17,7 @@ export type Edge = 'top' | 'right' | 'bottom' | 'left';
  *   the display cutout.
  * - `'interface'` — the insets of the native containers' own interface.
  */
-export type InsetType = 'all' | 'system' | 'interface';
+export type LegacySafeAreaViewInsetType = 'all' | 'system' | 'interface';
 
 /**
  * Props for {@link LegacySafeAreaView}.
@@ -35,12 +35,14 @@ export interface LegacySafeAreaViewProps extends ViewProps {
    * @defaultValue No edge is inset.
    * @platform android, ios
    */
-  edges?: Readonly<Partial<Record<Edge, boolean>>> | undefined;
+  edges?:
+    | Readonly<Partial<Record<LegacySafeAreaViewEdge, boolean>>>
+    | undefined;
   /**
    * Kind of insets the view takes into account.
    *
    * @defaultValue `'all'`
    * @platform android
    */
-  insetType?: InsetType | undefined;
+  insetType?: LegacySafeAreaViewInsetType | undefined;
 }

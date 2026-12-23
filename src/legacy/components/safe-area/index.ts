@@ -1,7 +1,7 @@
 export { LegacySafeAreaView } from './LegacySafeAreaView';
 
 export type {
-  Edge,
-  InsetType,
+  LegacySafeAreaViewEdge,
+  LegacySafeAreaViewInsetType,
   LegacySafeAreaViewProps,
 } from './LegacySafeAreaView.types';
