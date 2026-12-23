@@ -10,6 +10,7 @@ import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.transition.Transition
+import androidx.transition.TransitionManager
 import com.swmansion.rnscreens.core.common.colorscheme.ColorScheme
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeCoordinator
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeListener
@@ -196,6 +197,12 @@ internal class StackContainer(
     }
 
     private fun performOperations(fragmentManager: FragmentManager) {
+        // A batch committed during a running transition merges into the interrupted screen's
+        // operation, which FragmentManager then cancels, so the screen leaves without its transition
+        // (undocumented). FragmentManager also ends transitions before a predictive back gesture.
+        // While this container's transition runs, the call also ends every other androidx transition
+        // in the window, e.g. a nested stack's.
+        TransitionManager.endTransitions(this)
         applyOperationsAndComputeFragmentManagerOperations()
         fragmentOpExecutor.executeOperations(fragmentManager, fragmentOps, flushSync = false)
 
@@ -509,6 +516,8 @@ internal class StackContainer(
             return
         }
 
+        // See `performOperations`: a pop during a running transition would merge into it.
+        TransitionManager.endTransitions(this)
         // Mirrors FragmentManager's internal OnBackPressedCallback, which also runs
         // popBackStackImmediate. The synchronous pop makes the top-screen guard above
         // reliable against double taps: onBackStackChangeCommitted -> onNativeFragmentPop
