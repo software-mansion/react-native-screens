@@ -20,6 +20,8 @@ import TestStackAnimationCornerRadius from './test-stack-animation-corner-radius
 import TestStackAnimationSwipeDuringTransitionIOS from './test-stack-animation-swipe-during-transition-ios';
 import TestStackChangeDuringSwipeIOS from './test-stack-change-during-swipe-ios';
 import TestStackBackGestureIOS from './test-stack-back-gesture-ios';
+import TestStackBackGestureAnimation from './test-stack-back-gesture-animation';
+import TestStackBackGestureAnimationSystemButtonAndroid from './test-stack-back-gesture-animation-system-button-android';
 import TestStackPressableUnderBackSwipeIOS from './test-stack-pressable-under-back-swipe-ios';
 import TestStackBackSwipeArbitrationIOS from './test-stack-back-swipe-arbitration-ios';
 import TestStackInteractivePopIOS from './test-stack-interactive-pop-ios';
@@ -83,6 +85,8 @@ export { default as TestStackAnimationCornerRadius } from './test-stack-animatio
 export { default as TestStackAnimationSwipeDuringTransitionIOS } from './test-stack-animation-swipe-during-transition-ios';
 export { default as TestStackChangeDuringSwipeIOS } from './test-stack-change-during-swipe-ios';
 export { default as TestStackBackGestureIOS } from './test-stack-back-gesture-ios';
+export { default as TestStackBackGestureAnimation } from './test-stack-back-gesture-animation';
+export { default as TestStackBackGestureAnimationSystemButtonAndroid } from './test-stack-back-gesture-animation-system-button-android';
 export { default as TestStackPressableUnderBackSwipeIOS } from './test-stack-pressable-under-back-swipe-ios';
 export { default as TestStackBackSwipeArbitrationIOS } from './test-stack-back-swipe-arbitration-ios';
 export { default as TestStackInteractivePopIOS } from './test-stack-interactive-pop-ios';
@@ -145,6 +149,8 @@ const scenarios = {
   TestStackAnimationSwipeDuringTransitionIOS,
   TestStackChangeDuringSwipeIOS,
   TestStackBackGestureIOS,
+  TestStackBackGestureAnimation,
+  TestStackBackGestureAnimationSystemButtonAndroid,
   TestStackPressableUnderBackSwipeIOS,
   TestStackBackSwipeArbitrationIOS,
   TestStackInteractivePopIOS,

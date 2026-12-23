@@ -6,7 +6,7 @@ package com.swmansion.rnscreens.core.containers.stack.animation.engine.binding
  */
 internal interface TrackBinding {
     /**
-     * [eased] is false while a seek controller drives the timeline, see `createTimelineAnimator`.
+     * [eased] is false while a back gesture drives the timeline, see `createTimelineAnimator`.
      */
     fun apply(
         timeMs: Float,

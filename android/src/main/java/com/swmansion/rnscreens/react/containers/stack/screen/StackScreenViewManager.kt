@@ -15,6 +15,7 @@ import com.facebook.react.viewmanagers.RNSStackScreenAndroidManagerDelegate
 import com.facebook.react.viewmanagers.RNSStackScreenAndroidManagerInterface
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackAnimationConfig
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackTransitionKind
+import com.swmansion.rnscreens.react.containers.stack.animation.parseBackGestureAnimationConfig
 import com.swmansion.rnscreens.react.containers.stack.animation.parseStackAnimationConfig
 import com.swmansion.rnscreens.react.containers.stack.header.config.StackHeaderConfig
 import com.swmansion.rnscreens.react.containers.stack.screen.event.StackScreenDidAppearEvent
@@ -161,8 +162,25 @@ internal class StackScreenViewManager :
                 try {
                     parseStackAnimationConfig(value, view.context)
                 } catch (e: IllegalArgumentException) {
-                    Log.w(TAG, "${e.message} Falling back to the default animation.")
+                    Log.w(TAG, "${e.message} The prop falls back to its default.")
                     StackAnimationConfig.DEFAULT
+                }
+            }
+    }
+
+    override fun setBackGestureAnimation(
+        view: StackScreen,
+        value: Dynamic,
+    ) {
+        view.backGestureAnimation =
+            if (value.isNull) {
+                null
+            } else {
+                try {
+                    parseBackGestureAnimationConfig(value, view.context)
+                } catch (e: IllegalArgumentException) {
+                    Log.w(TAG, "${e.message} The prop falls back to its default.")
+                    null
                 }
             }
     }

@@ -48,6 +48,25 @@ internal fun parseStackAnimationConfig(
         }
     }
 
+/**
+ * Like [parseStackAnimationConfig], but the custom form holds only `pop`: a back gesture never pushes.
+ * The view manager treats a rejected value as not set.
+ */
+internal fun parseBackGestureAnimationConfig(
+    value: Dynamic,
+    context: Context,
+): StackAnimationConfig =
+    when (val shape = shapeOf(value)) {
+        is Shape.Preset -> StackAnimationConfig.Preset(shape.preset)
+        is Shape.Custom -> {
+            shape.map.requireOnlyKeys(KEY_TYPE, KEY_POP)
+            StackAnimationConfig.Custom(
+                push = TransitionConfig.Preset(PresetConfig(PresetName.NONE)),
+                pop = parseTransition(shape.map, KEY_POP, context),
+            )
+        }
+    }
+
 private fun parseTransition(
     map: ReadableMap,
     key: String,

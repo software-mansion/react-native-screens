@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.activity.BackEventCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.transition.Transition
@@ -21,6 +22,7 @@ import com.swmansion.rnscreens.core.containers.common.ParentContainerItemRegistr
 import com.swmansion.rnscreens.core.containers.stack.animation.StackFragmentTransitionProviding
 import com.swmansion.rnscreens.core.containers.stack.animation.StackOperationContext
 import com.swmansion.rnscreens.core.containers.stack.animation.StackOperationKind
+import com.swmansion.rnscreens.core.containers.stack.animation.engine.PopAnimationChoice
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.StackFragmentTransitionSlot
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.StackUnderlayProviding
 import com.swmansion.rnscreens.core.containers.stack.animation.resolveFragmentTransition
@@ -130,6 +132,7 @@ internal class StackContainer(
         super.onDetachedFromWindow()
         requireFragmentManager().removeOnBackStackChangedListener(this)
         operationContext = null
+        pendingPopAnimationChoice = null
         fragmentManager = null
         parentContainerRegistry.detach(this)
         colorSchemeCoordinator.teardown()
@@ -287,6 +290,10 @@ internal class StackContainer(
     // included.
     private var operationContext: StackOperationContext? = null
 
+    // The choice of the pop FragmentManager started itself and has not committed yet. Kept apart from
+    // operationContext, which is cleared as soon as a prepared pop has executed.
+    private var pendingPopAnimationChoice: PopAnimationChoice? = null
+
     /**
      * A batch computed while an earlier one is still pending in FragmentManager executes together
      * with it, so the outgoing screen stays the one the pending context names. FragmentManager's
@@ -404,19 +411,43 @@ internal class StackContainer(
             return
         }
 
+        val context = operationContext
+        if (context != null) {
+            // A later fragment of the pop that owns the pending choice keeps it; this container's batch ends it.
+            if (context.popAnimationChoice == null) pendingPopAnimationChoice = null
+            return
+        }
+        // Another transaction: FragmentManager reverses a prepared pop without a cancel callback (AndroidX does
+        // not document this).
+        pendingPopAnimationChoice = null
         // A pop FragmentManager starts itself (header back, system back, predictive back) has no
         // context yet. The model changes only in `onBackStackChangeCommitted`, so its top is still
         // the popped fragment.
         // A JS push and pop executed together also gets here without a context, but FragmentManager
         // starts no transition for it, so this context is never read.
-        if (pop && operationContext == null && stackModel.size > 1) {
+        if (pop && stackModel.size > 1) {
+            val choice = PopAnimationChoice()
+            pendingPopAnimationChoice = choice
             operationContext =
                 StackOperationContext(
                     StackOperationKind.POP,
                     outgoing = stackModel.last(),
                     incoming = stackModel[stackModel.lastIndex - 1],
+                    popAnimationChoice = choice,
                 )
         }
+    }
+
+    // Android does not document which back events carry progress, but a back key and a tap on the
+    // three-button bar report neither progress above 0 nor a swipe edge. A swipe's first events can be at 0.
+    override fun onBackStackChangeProgressed(backEventCompat: BackEventCompat) {
+        if (backEventCompat.progress > 0f || backEventCompat.isEdgeSwipe) {
+            pendingPopAnimationChoice?.choose(isBackGestureAnimation = true)
+        }
+    }
+
+    override fun onBackStackChangeCancelled() {
+        pendingPopAnimationChoice = null
     }
 
     // This is called before the special effects (animations) are dispatched, however mid transaction!
@@ -430,6 +461,9 @@ internal class StackContainer(
             Log.w(TAG, "[RNScreens] Unexpected type of fragment: ${fragment.javaClass.simpleName}")
             return
         }
+
+        pendingPopAnimationChoice?.choose(isBackGestureAnimation = false)
+        pendingPopAnimationChoice = null
 
         // This callback is called for every fragment involved in the back stack change, even
         // if its not added or removed, but e.g. set as a primary navigation fragment, hence
@@ -536,3 +570,6 @@ internal class StackContainer(
         const val TAG = "StackContainer"
     }
 }
+
+private val BackEventCompat.isEdgeSwipe: Boolean
+    get() = swipeEdge == BackEventCompat.EDGE_LEFT || swipeEdge == BackEventCompat.EDGE_RIGHT
