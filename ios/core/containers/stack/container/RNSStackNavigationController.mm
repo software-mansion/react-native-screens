@@ -270,6 +270,7 @@
   if ([target isEqualToArray:_stackModel]) {
     return;
   }
+  [self finishRunningCustomTransition];
   RNSStackScreenController *outgoing = _stackModel.lastObject;
   RNSStackScreenController *incoming = target.lastObject;
   BOOL animated = outgoing != nil;
@@ -297,6 +298,7 @@
 
 - (nullable UIViewController *)popViewControllerAnimated:(BOOL)animated
 {
+  [self finishRunningCustomTransition];
   // The system pop recognizers call this when they begin, which UIKit does not document. The swipe
   // can still cancel, so the screen leaves the model only when it commits.
   if ([self isSystemPopGestureBeginning]) {
@@ -312,12 +314,28 @@
 // The back button menu pops through here.
 - (nullable NSArray<UIViewController *> *)popToViewController:(UIViewController *)viewController animated:(BOOL)animated
 {
+  [self finishRunningCustomTransition];
   NSUInteger index = [_stackModel indexOfObject:static_cast<RNSStackScreenController *>(viewController)];
   if (index != NSNotFound) {
+    [self cutStackModelAboveIndex:index];
+  }
+  return [super popToViewController:viewController animated:animated];
+}
+
+// A tab bar re-selecting its tab pops to root through here.
+- (nullable NSArray<UIViewController *> *)popToRootViewControllerAnimated:(BOOL)animated
+{
+  [self finishRunningCustomTransition];
+  [self cutStackModelAboveIndex:0];
+  return [super popToRootViewControllerAnimated:animated];
+}
+
+- (void)cutStackModelAboveIndex:(NSUInteger)index
+{
+  if (index + 1 < _stackModel.count) {
     [_stackModel removeObjectsInRange:NSMakeRange(index + 1, _stackModel.count - index - 1)];
     [self dumpStackModel];
   }
-  return [super popToViewController:viewController animated:animated];
 }
 
 - (void)removeTopFromStackModel
@@ -340,6 +358,13 @@
           [strongSelf dumpStackModel];
         }
       }];
+}
+
+// UIKit queues a navigation call behind a running custom animator, and a swipe's queued pop then plays without the
+// finger (undocumented). This finishes ours first, as UIKit does with its own transition.
+- (void)finishRunningCustomTransition
+{
+  [_navigationControllerDelegate.transitionAnimator finish];
 }
 
 - (BOOL)isSystemPopGestureBeginning

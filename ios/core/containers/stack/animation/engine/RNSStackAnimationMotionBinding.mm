@@ -67,6 +67,22 @@ static const double kRNSStackKeyframeStepMs = 8;
   return self;
 }
 
+- (void)writePresentedValues
+{
+  // UIKit adds no keyframe for a value the property already has (undocumented). Right after a finished transition the
+  // model is at rest while the screen still shows the last frame, so the time-0 keyframe would be lost.
+  CALayer *presentationLayer = _view.layer.presentationLayer;
+  if (presentationLayer == nil) {
+    return;
+  }
+  if (_animatesTransform && CATransform3DIsAffine(presentationLayer.transform)) {
+    _view.transform = CATransform3DGetAffineTransform(presentationLayer.transform);
+  }
+  if (_animatesAlpha) {
+    _view.alpha = presentationLayer.opacity;
+  }
+}
+
 - (void)addKeyframesForDurationMs:(NSInteger)durationMs
 {
   RNSAssert(_motion.durationMs <= durationMs, @"[RNScreens] A motion cannot outlast its transition.");
