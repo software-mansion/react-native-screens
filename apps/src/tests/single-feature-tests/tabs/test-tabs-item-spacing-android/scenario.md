@@ -33,8 +33,6 @@ ends directly above the tab bar.
   the same settings.
 - Pill: the highlighted shape behind the icon of the selected tab.
 - "TabsScreen bottom": the gray strip at the bottom of the screen content.
-- With "tabBarItemIconGravity" set to `start` in portrait, the items stay at
-  the top of the tab bar, as in Material.
 - Wait for every rotation and tab animation to finish before the next action.
 
 ## Steps
@@ -137,8 +135,10 @@ ends directly above the tab bar.
 
 5. Set "tabBarItemPaddingTop" to `20`.
 
-   - [ ] The tab bar grows taller and the space above the other tabs' icons
-         grows; the pill of "Notifications and alerts" stays at the top edge.
+   - [ ] The tab bar grows taller and the space above the pill and the other
+         tabs' icons grows.
+   - [ ] The pill of "Notifications and alerts" stays centered vertically in the
+         tab bar, level with the icons of the other tabs.
    - [ ] "TabsScreen bottom" stays directly above the tab bar.
 
 6. Set "tabBarItemPaddingTop", "tabBarItemActiveIndicatorLabelPadding" and
