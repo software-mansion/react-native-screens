@@ -78,6 +78,13 @@ internal class StackHostViewManager :
         view.colorScheme = parseColorScheme(value)
     }
 
+    override fun setNativeContainerBackgroundColor(
+        view: StackHost,
+        value: Int?,
+    ) {
+        view.nativeContainerBackgroundColor = value
+    }
+
     override fun setHeadlessModeEnabled(
         view: StackHost,
         value: Boolean,

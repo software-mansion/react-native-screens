@@ -135,6 +135,11 @@ namespace react = facebook::react;
   }
   _didSetHeadlessModeEnabled = YES;
 
+  if (oldComponentProps.nativeContainerBackgroundColor != newComponentProps.nativeContainerBackgroundColor) {
+    _stackNavigationController.view.backgroundColor =
+        RCTUIColorFromSharedColor(newComponentProps.nativeContainerBackgroundColor);
+  }
+
   [super updateProps:props oldProps:oldProps];
 }
 

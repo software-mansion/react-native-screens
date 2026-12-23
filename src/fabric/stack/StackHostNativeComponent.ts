@@ -1,6 +1,7 @@
 'use client';
 
 import type {
+  ColorValue,
   HostComponent,
   ViewProps,
   CodegenTypes as CT,
@@ -11,6 +12,7 @@ type StackHostColorScheme = 'inherit' | 'light' | 'dark';
 
 export interface NativeProps extends ViewProps {
   // General
+  nativeContainerBackgroundColor?: ColorValue | undefined;
   colorScheme?: CT.WithDefault<StackHostColorScheme, 'inherit'>;
 
   // Internal, iOS. In headless mode the host does not show the stack itself.

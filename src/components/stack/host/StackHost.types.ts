@@ -1,5 +1,10 @@
 import React from 'react';
-import type { HostInstance, ViewProps } from 'react-native';
+import type {
+  HostInstance,
+  StyleProp,
+  ViewProps,
+  ViewStyle,
+} from 'react-native';
 import type { ColorScheme, Direction } from '../../shared/types';
 
 /**
@@ -25,6 +30,18 @@ export type StackColorScheme = ColorScheme | 'inherit';
 export type StackDirection = Direction | 'inherit';
 
 /**
+ * Style of the native container of {@link Stack.Host}.
+ */
+export type StackHostNativeContainerStyleProps = {
+  /**
+   * Specifies the background color of the native container.
+   *
+   * @platform android, ios
+   */
+  backgroundColor?: ViewStyle['backgroundColor'] | undefined;
+};
+
+/**
  * Props for {@link Stack.Host}.
  */
 export type StackHostProps = {
@@ -42,6 +59,19 @@ export type StackHostProps = {
    * @platform android, ios
    */
   ref?: React.Ref<HostInstance> | undefined;
+  /**
+   * Allows for native container view customization.
+   *
+   * @note
+   * This is an implementation detail and may change. On Android, style is
+   * applied to `FrameLayout` that wraps the screens. On iOS, style is applied
+   * to `UINavigationController`'s view.
+   *
+   * @platform android, ios
+   */
+  nativeContainerStyle?:
+    | StyleProp<StackHostNativeContainerStyleProps>
+    | undefined;
   /**
    * Specifies the layout direction of the native container, its views and
    * child containers.
