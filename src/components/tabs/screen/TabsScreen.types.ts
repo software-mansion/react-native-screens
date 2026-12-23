@@ -31,7 +31,7 @@ export type TabsInterfaceOrientation = InterfaceOrientation | 'inherit';
  * - `'default'` — the system transition (e.g. a cross-fade on iOS 18 and 26).
  * - `'none'` — the tab screen is shown immediately, without any animation.
  */
-export type TabsScreenAnimation = 'default' | 'none';
+export type TabsScreenAnimationIOS = 'default' | 'none';
 
 /**
  * Style of a {@link Tabs.Screen}.
@@ -193,7 +193,7 @@ export interface TabsScreenPropsBase {
    * @defaultValue `'default'`
    * @platform ios
    */
-  animation?: TabsScreenAnimation | undefined;
+  animation?: TabsScreenAnimationIOS | undefined;
   // Accessibility
   /**
    * testID for the {@link Tabs.Screen}
