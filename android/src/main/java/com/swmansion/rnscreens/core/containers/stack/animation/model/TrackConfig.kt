@@ -1,8 +1,8 @@
 package com.swmansion.rnscreens.core.containers.stack.animation.model
 
 /**
- * A `null` [easing] is `DEFAULT_EASING`. Until [delayMs] elapses the property sits at the track's
- * `from` value, not at rest.
+ * A `null` [easing] is the default curve, see `customMotionTracks`. Until [delayMs] elapses the
+ * property sits at the value the step starts from, not at rest.
  */
 internal data class TrackTimingConfig(
     val durationMs: Long,
@@ -11,29 +11,35 @@ internal data class TrackTimingConfig(
 ) {
     init {
         require(durationMs >= 1L) { "[RNScreens] duration must be at least 1 ms." }
-        require(delayMs >= 0L) { "[RNScreens] A track cannot start before the transition." }
+        require(delayMs >= 0L) { "[RNScreens] delay cannot be negative." }
     }
 }
 
 /**
- * An omitted endpoint is the property's rest value; with both omitted the track only lengthens the
- * transition.
+ * One step of a track. Its delay counts from the end of the previous step.
+ */
+internal data class TrackStepConfig<V>(
+    val to: V?,
+    val timing: TrackTimingConfig,
+)
+
+/**
+ * A track plays its [steps] one after another. An omitted endpoint is the property's rest value;
+ * with every endpoint omitted the track only lengthens the transition.
  */
 internal sealed interface TrackConfig {
-    val timing: TrackTimingConfig
-
     sealed interface Numeric : TrackConfig {
         val from: Float?
-        val to: Float?
+        val steps: List<TrackStepConfig<Float>>
     }
 
     data class Scalar(
         override val from: Float?,
-        override val to: Float?,
-        override val timing: TrackTimingConfig,
+        override val steps: List<TrackStepConfig<Float>>,
     ) : Numeric {
         init {
-            requireFiniteEndpoints(from, to)
+            requireSteps(steps)
+            requireFiniteEndpoints(from, steps)
         }
     }
 
@@ -42,11 +48,11 @@ internal sealed interface TrackConfig {
      */
     data class Fraction(
         override val from: Float?,
-        override val to: Float?,
-        override val timing: TrackTimingConfig,
+        override val steps: List<TrackStepConfig<Float>>,
     ) : Numeric {
         init {
-            requireUnitEndpoints(from, to)
+            requireSteps(steps)
+            requireUnitEndpoints(from, steps)
         }
     }
 
@@ -55,9 +61,12 @@ internal sealed interface TrackConfig {
      */
     data class Translate(
         val from: Length?,
-        val to: Length?,
-        override val timing: TrackTimingConfig,
-    ) : TrackConfig
+        val steps: List<TrackStepConfig<Length>>,
+    ) : TrackConfig {
+        init {
+            requireSteps(steps)
+        }
+    }
 
     /**
      * A scrim over the screen; an omitted endpoint is alpha 0, a `null` [color] is `DIM_COLOR`.
@@ -65,23 +74,27 @@ internal sealed interface TrackConfig {
     data class Dim(
         val color: Int?,
         override val from: Float?,
-        override val to: Float?,
-        override val timing: TrackTimingConfig,
+        override val steps: List<TrackStepConfig<Float>>,
     ) : Numeric {
         init {
-            requireUnitEndpoints(from, to)
+            requireSteps(steps)
+            requireUnitEndpoints(from, steps)
         }
     }
 }
 
+private fun requireSteps(steps: List<TrackStepConfig<*>>) {
+    require(steps.isNotEmpty()) { "[RNScreens] A track needs at least one step." }
+}
+
 private fun requireFiniteEndpoints(
     from: Float?,
-    to: Float?,
-) = require(from?.isFinite() != false && to?.isFinite() != false) { "[RNScreens] A track needs finite endpoints." }
+    steps: List<TrackStepConfig<Float>>,
+) = require(from?.isFinite() != false && steps.all { it.to?.isFinite() != false }) { "[RNScreens] A track needs finite endpoints." }
 
 private fun requireUnitEndpoints(
     from: Float?,
-    to: Float?,
-) = require(from?.let { it in 0f..1f } != false && to?.let { it in 0f..1f } != false) {
+    steps: List<TrackStepConfig<Float>>,
+) = require(from?.let { it in 0f..1f } != false && steps.all { step -> step.to?.let { it in 0f..1f } != false }) {
     "[RNScreens] opacity and dim values must be in [0, 1]."
 }

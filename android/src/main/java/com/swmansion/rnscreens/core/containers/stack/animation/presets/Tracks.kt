@@ -4,7 +4,7 @@ import android.graphics.Color
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Easing
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Length
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Axis
-import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Timing
+import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Keyframes
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Track
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.ViewProperty
 
@@ -42,7 +42,7 @@ internal fun translationTrack(
         } else {
             Length.ZERO to towardEdge.negated()
         }
-    return Track.Translate(axis, from, to, Timing(startMs, durationMs, easing))
+    return Track.Translate(axis, Keyframes.between(from, to, startMs, durationMs, easing))
 }
 
 internal fun opacityTrack(
@@ -51,7 +51,7 @@ internal fun opacityTrack(
     durationMs: Long,
     easing: Easing,
     startMs: Long = 0L,
-): Track.Property = Track.Property(ViewProperty.OPACITY, from, to, Timing(startMs, durationMs, easing))
+): Track.Property = Track.Property(ViewProperty.OPACITY, Keyframes.between(from, to, startMs, durationMs, easing))
 
 internal fun scaleTrack(
     from: Float,
@@ -59,7 +59,7 @@ internal fun scaleTrack(
     durationMs: Long,
     easing: Easing,
     startMs: Long = 0L,
-): Track.Property = Track.Property(ViewProperty.SCALE, from, to, Timing(startMs, durationMs, easing))
+): Track.Property = Track.Property(ViewProperty.SCALE, Keyframes.between(from, to, startMs, durationMs, easing))
 
 internal fun dimTrack(
     from: Float,
@@ -68,4 +68,4 @@ internal fun dimTrack(
     easing: Easing,
     startMs: Long = 0L,
     color: Int = DIM_COLOR,
-): Track.Dim = Track.Dim(color, from, to, Timing(startMs, durationMs, easing))
+): Track.Dim = Track.Dim(color, Keyframes.between(from, to, startMs, durationMs, easing))

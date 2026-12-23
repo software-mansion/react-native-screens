@@ -23,9 +23,10 @@
 Verify an `animation` prop of `Stack.Screen` where a screen's
 motion is written as tracks, one per animated property. Pass: each track moves
 its property between its endpoints for its own duration, an omitted endpoint is
-the property's rest value, a dim scrim tints the screen it is written on and
-fades out with it, and an invalid track plays `default` instead. Presets used
-as a screen's motion are covered by `test-stack-animation-preset-composition`.
+the property's rest value, a list of steps plays them one after another, a dim
+scrim tints the screen it is written on and fades out with it, and an invalid
+track plays `default` instead. Presets used as a screen's motion are covered
+by `test-stack-animation-preset-composition`.
 
 ## Note
 
@@ -171,7 +172,12 @@ as a screen's motion are covered by `test-stack-animation-preset-composition`.
 
    - [ ] "Blue" and "Home" move the same way as in Invalid values step 1.
 
-3. On "Blue", tap "Pop".
+3. On "Blue", tap "Pop". On "Home", set "next push" to
+   `invalid: from on a later step`, then tap "Push Blue".
+
+   - [ ] "Blue" and "Home" move the same way as in Invalid values step 1.
+
+4. On "Blue", tap "Pop".
 
    - [ ] Android: "Blue" slides about a quarter of the width to the right while
          fading out, and "Home" slides back in from the left.
@@ -196,6 +202,56 @@ as a screen's motion are covered by `test-stack-animation-preset-composition`.
    without moving it back.
 
    - [ ] "Blue" finishes turning clockwise, shrinking and darkening.
+   - [ ] Then "Home" fills the screen.
+
+---
+
+### Several steps per property
+
+1. On "Home", set "next push" to `dip + hold 3000 ms`, then tap "Push Blue".
+
+   - [ ] For about 1 second "Blue" slides in from the right while shrinking,
+         until its left edge is in the right half of the screen.
+   - [ ] Then "Blue" stays in place, small, for about 1 second.
+   - [ ] Then "Blue" slides on to the left edge while growing, until it fills
+         the screen.
+   - [ ] "Home" takes a blue tint during the first second, keeps it during the
+         next second, then loses it.
+
+2. On "Blue", tap "Pop".
+
+   - [ ] For about 1 second "Blue" slides right while shrinking, until its
+         left edge is in the right half of the screen.
+   - [ ] Then "Blue" stays in place, small, for about 1 second.
+   - [ ] Then "Blue" slides out to the right while growing.
+   - [ ] "Home" takes a blue tint during the first second, keeps it during the
+         next second, then loses it.
+
+3. On "Home", tap "Push Blue", then drag from the left screen edge to the
+   middle of the screen and hold.
+
+   - [ ] "Blue" is smaller than the screen, with its left edge in the right
+         half of the screen.
+   - [ ] "Home" has a blue tint.
+
+4. Drag the finger right to three fifths of the screen width and hold.
+
+   - [ ] "Blue" keeps its size and position.
+
+5. Drag the finger right to four fifths of the screen width and hold.
+
+   - [ ] "Blue" has moved right and grown.
+   - [ ] The blue tint on "Home" is lighter.
+
+6. Drag the finger back to the left screen edge and release.
+
+   - [ ] "Blue" fills the screen.
+
+7. Drag from the left screen edge to the middle of the screen and release
+   without moving it back.
+
+   - [ ] "Blue" slides out to the right while growing.
+   - [ ] The blue tint on "Home" fades out.
    - [ ] Then "Home" fills the screen.
 
 ## Steps - iOS

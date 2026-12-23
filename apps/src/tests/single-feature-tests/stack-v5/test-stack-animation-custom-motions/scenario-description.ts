@@ -6,8 +6,8 @@ export const scenarioDescription: ScenarioDescription = {
   details:
     "Test an animation of Stack.Screen with a screen's motion written as tracks: " +
     'translation, opacity, scale, rotation and a dim scrim, each track with its ' +
-    'own duration and delay, omitted endpoints and the fallback to default for ' +
-    'an invalid track',
+    'own duration and delay, lists of steps, omitted endpoints and the fallback ' +
+    'to default for an invalid track',
   platforms: ['android', 'ios'],
   devices: ['iphone', 'android-phone'],
   osVersions: {

@@ -4,7 +4,6 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.CornerRadii
-import com.swmansion.rnscreens.core.containers.stack.animation.engine.Interpolators
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.LayoutMetrics
 import com.swmansion.rnscreens.core.containers.stack.animation.model.CornerRadius
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Length
@@ -17,37 +16,27 @@ internal fun bindTrack(
     view: View,
     container: View,
     metrics: LayoutMetrics,
-): TrackBinding {
-    val interpolator = Interpolators.of(track.timing.easing, view.context)
-    return when (track) {
+): TrackBinding =
+    when (track) {
         is Track.Translate ->
             ViewPropertyBinding(
                 view,
                 set = translationSetter(track.axis),
-                from = metrics.toPx(track.from, track.axis),
-                to = metrics.toPx(track.to, track.axis),
+                keyframes = ResolvedKeyframes.of(track.keyframes, view.context) { metrics.toPx(it, track.axis) },
                 restValue = metrics.toPx(Length.ZERO, track.axis),
-                timing = track.timing,
-                interpolator = interpolator,
             )
         is Track.Property ->
             ViewPropertyBinding(
                 view,
                 set = propertySetter(track.property),
-                from = track.from,
-                to = track.to,
+                keyframes = ResolvedKeyframes.of(track.keyframes, view.context) { it },
                 restValue = track.property.restValue,
-                timing = track.timing,
-                interpolator = interpolator,
             )
         is Track.Dim ->
             ScrimBinding(
                 host = checkNotNull(view as? ViewGroup) { "[RNScreens] A dimmed screen root must be a ViewGroup" },
                 color = track.color,
-                from = track.from,
-                to = track.to,
-                timing = track.timing,
-                interpolator = interpolator,
+                keyframes = ResolvedKeyframes.of(track.keyframes, view.context) { it },
             )
         is Track.CornerRadius ->
             CornerRadiusBinding(view, cornerRadii(track.to, container, metrics.density))
@@ -58,7 +47,6 @@ internal fun bindTrack(
                 error("[RNScreens] Edges can be extended only on API 33+")
             }
     }
-}
 
 private fun cornerRadii(
     radius: CornerRadius,

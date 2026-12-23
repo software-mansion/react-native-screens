@@ -6,9 +6,10 @@ import com.swmansion.rnscreens.core.containers.stack.animation.model.EasingName
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Length
 import com.swmansion.rnscreens.core.containers.stack.animation.model.MotionConfig
 import com.swmansion.rnscreens.core.containers.stack.animation.model.TrackConfig
-import com.swmansion.rnscreens.core.containers.stack.animation.model.TrackTimingConfig
+import com.swmansion.rnscreens.core.containers.stack.animation.model.TrackStepConfig
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Axis
-import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Timing
+import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Keyframe
+import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Keyframes
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Track
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.ViewProperty
 
@@ -50,18 +51,39 @@ private fun scaleTracks(
 private fun translateTrack(
     config: TrackConfig.Translate,
     axis: Axis,
-): Track = Track.Translate(axis, config.from ?: Length.ZERO, config.to ?: Length.ZERO, timingOf(config.timing))
+): Track = Track.Translate(axis, keyframesOf(config.from, config.steps, Length.ZERO))
 
 private fun propertyTrack(
     config: TrackConfig.Numeric,
     property: ViewProperty,
-): Track = Track.Property(property, config.from ?: property.restValue, config.to ?: property.restValue, timingOf(config.timing))
+): Track = Track.Property(property, keyframesOf(config.from, config.steps, property.restValue))
 
 private fun dimTrack(config: TrackConfig.Dim): Track =
-    Track.Dim(config.color ?: DIM_COLOR, config.from ?: DIM_REST_ALPHA, config.to ?: DIM_REST_ALPHA, timingOf(config.timing))
+    Track.Dim(config.color ?: DIM_COLOR, keyframesOf(config.from, config.steps, DIM_REST_ALPHA))
 
-private fun cornerRadiusTrack(radius: CornerRadius): Track =
-    Track.CornerRadius(from = radius, to = radius, timing = Timing(startMs = 0L, durationMs = 0L, easing = DEFAULT_EASING))
+private fun cornerRadiusTrack(radius: CornerRadius): Track = Track.CornerRadius(from = radius, to = radius)
 
-private fun timingOf(config: TrackTimingConfig): Timing =
-    Timing(startMs = config.delayMs, durationMs = config.durationMs, easing = config.easing ?: DEFAULT_EASING)
+private fun <V> keyframesOf(
+    from: V?,
+    steps: List<TrackStepConfig<V>>,
+    restValue: V,
+): Keyframes<V> {
+    var timeMs = 0L
+    var value = from ?: restValue
+    return Keyframes(
+        buildList {
+            steps.forEachIndexed { index, step ->
+                val easing = step.timing.easing ?: DEFAULT_EASING
+                timeMs += step.timing.delayMs
+                when {
+                    index == 0 -> add(Keyframe(timeMs, value, easing))
+                    // A later step without a delay starts on the keyframe the previous step ended on.
+                    step.timing.delayMs > 0L -> add(Keyframe(timeMs, value, DEFAULT_EASING))
+                }
+                timeMs += step.timing.durationMs
+                value = step.to ?: restValue
+                add(Keyframe(timeMs, value, easing))
+            }
+        },
+    )
+}

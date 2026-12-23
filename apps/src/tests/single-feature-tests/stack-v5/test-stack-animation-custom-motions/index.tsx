@@ -12,6 +12,11 @@ import { Colors } from '@apps/shared/styling';
 // linear) is made against the linear preset.
 const SLOW = { duration: 2000 } as const;
 
+const DIP_DIM = [
+  { to: 0.6, color: 'blue', duration: 1000 },
+  { delay: 1000, duration: 1000 },
+] as const;
+
 const ANIMATION_OPTIONS = [
   {
     label: 'iosFromRight linear 2000 ms',
@@ -211,6 +216,42 @@ const ANIMATION_OPTIONS = [
     },
   },
   {
+    label: 'dip + hold 3000 ms',
+    animation: {
+      type: 'custom',
+      push: {
+        type: 'custom',
+        enter: {
+          type: 'custom',
+          translateX: [
+            { from: '100%', to: 200, duration: 1000 },
+            { delay: 1000, duration: 1000 },
+          ],
+          scale: [
+            { to: 0.8, duration: 1000 },
+            { to: 1, delay: 1000, duration: 1000 },
+          ],
+        },
+        exit: { type: 'custom', dim: DIP_DIM },
+      },
+      pop: {
+        type: 'custom',
+        enter: { type: 'custom', dim: DIP_DIM },
+        exit: {
+          type: 'custom',
+          translateX: [
+            { to: 200, duration: 1000 },
+            { to: '100%', delay: 1000, duration: 1000 },
+          ],
+          scale: [
+            { to: 0.8, duration: 1000 },
+            { to: 1, delay: 1000, duration: 1000 },
+          ],
+        },
+      },
+    },
+  },
+  {
     label: 'invalid: no duration',
     // The types reject it; the cast reaches the native fallback to `default`.
     animation: {
@@ -231,6 +272,23 @@ const ANIMATION_OPTIONS = [
         enter: { type: 'custom', opacity: { to: 2, duration: 600 } },
       },
     },
+  },
+  {
+    label: 'invalid: from on a later step',
+    // The types reject it; the cast reaches the native fallback to `default`.
+    animation: {
+      type: 'custom',
+      push: {
+        type: 'custom',
+        enter: {
+          type: 'custom',
+          opacity: [
+            { from: 0, to: 0.5, duration: 300 },
+            { from: 0.5, duration: 300 },
+          ],
+        },
+      },
+    } as unknown as StackScreenAnimation,
   },
 ] satisfies readonly AnimationPresetOption[];
 

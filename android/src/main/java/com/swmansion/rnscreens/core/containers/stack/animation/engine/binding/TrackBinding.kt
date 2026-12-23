@@ -2,7 +2,7 @@ package com.swmansion.rnscreens.core.containers.stack.animation.engine.binding
 
 /**
  * A track bound to one view's pixel space, evaluated per frame as a function of the screen
- * timeline's time. Endpoints and the interpolator are resolved once per animator.
+ * timeline's time. Values and interpolators are resolved once per animator.
  */
 internal interface TrackBinding {
     /**

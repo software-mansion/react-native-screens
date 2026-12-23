@@ -12,6 +12,8 @@ import type {
 } from './StackScreen.types';
 import type {
   StackScreenAnimation,
+  StackScreenAnimationDimTrack,
+  StackScreenAnimationDimTrackSequence,
   StackScreenAnimationMotion,
   StackScreenBackGestureAnimation,
   StackScreenAnimationTransition,
@@ -70,6 +72,7 @@ export function useStackScreen({
 
 type NativeTransition = Extract<NativeAnimation, { type: 'custom' }>['push'];
 type NativeMotion = Extract<NativeTransition, { type: 'custom' }>['enter'];
+type NativeDim = NonNullable<Extract<NativeMotion, { type: 'custom' }>['dim']>;
 
 // Only the `color` of a `dim` track needs processing; `null` reaches native as an omitted value.
 function parseAnimationToNativeProp(
@@ -133,5 +136,26 @@ function parseMotionToNativeProp(
   if (dim == null) {
     return tracks;
   }
-  return { ...tracks, dim: { ...dim, color: processColor(dim.color) } };
+  return { ...tracks, dim: parseDimToNativeProp(dim) };
+}
+
+function parseDimToNativeProp(
+  dim: StackScreenAnimationDimTrack | StackScreenAnimationDimTrackSequence,
+): NativeDim {
+  if (isDimTrackSequence(dim)) {
+    const [first, ...steps] = dim;
+    // Plain JS can pass a list without a first track; native warns about it.
+    if (typeof first !== 'object' || first === null) {
+      return dim as NativeDim;
+    }
+    return [{ ...first, color: processColor(first.color) }, ...steps];
+  }
+  return { ...dim, color: processColor(dim.color) };
+}
+
+// `Array.isArray` does not narrow a readonly tuple out of the union.
+function isDimTrackSequence(
+  dim: StackScreenAnimationDimTrack | StackScreenAnimationDimTrackSequence,
+): dim is StackScreenAnimationDimTrackSequence {
+  return Array.isArray(dim);
 }

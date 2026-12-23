@@ -24,7 +24,7 @@ internal class MotionTimeline private constructor(
             tracks: List<Track>,
             durationMs: Long,
         ): MotionTimeline {
-            require(tracks.all { it.timing.endMs <= durationMs }) {
+            require(tracks.all { it.endMs <= durationMs }) {
                 "[RNScreens] A track cannot end after its motion timeline."
             }
             return MotionTimeline(tracks, durationMs)
