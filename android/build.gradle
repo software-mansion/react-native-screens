@@ -105,15 +105,32 @@ if (shouldEnableAgpFallback()) {
 }
 
 // The autolinked CMake target is configured by the application, not this
-// library. Publish the codegen location alongside the application's generated
-// files, so moving either Gradle build directory does not break that target.
+// library. Publish the path as part of each consuming application's own
+// autolinking task, rather than writing to other apps from shared codegen.
 if (!isRunningInContextOfScreensRepo()) {
     def codegen = tasks.named("generateCodegenArtifactsFromSchema")
-    rootProject.allprojects { app ->
-        app.pluginManager.withPlugin("com.android.application") {
+    def jniPath = codegen.flatMap { it.generatedSrcDir.dir("jni") }.map {
+        it.asFile.absolutePath.replace(File.separator, "/")
+    }
+    def screensProjectPath = project.path
+
+    // React Native adds the autolinked project dependencies in the app's DSL.
+    // Inspect them after evaluation, when all applications are configured.
+    gradle.projectsEvaluated {
+        rootProject.allprojects { app ->
+            if (!app.plugins.hasPlugin("com.android.application") ||
+                    !app.plugins.hasPlugin("com.facebook.react")) {
+                return
+            }
+            def consumesScreens = app.configurations.any { configuration ->
+                configuration.dependencies.withType(ProjectDependency).any { it.path == screensProjectPath }
+            }
+            if (!consumesScreens) {
+                return
+            }
+
             def pathFile = app.layout.buildDirectory.file("generated/rnscreens/codegen-jni-dir.txt")
-            codegen.configure {
-                def jniPath = generatedSrcDir.dir("jni").map { it.asFile.absolutePath.replace(File.separator, "/") }
+            app.tasks.named("generateAutolinkingNewArchitectureFiles").configure {
                 inputs.property("rnscreensCodegenJniPath", jniPath)
                 outputs.file(pathFile)
                 doLast {
