@@ -12,6 +12,7 @@ import TestStackAnimationSlide from './test-stack-animation-slide';
 import TestStackAnimationFade from './test-stack-animation-fade';
 import TestStackAnimationIOSFrom from './test-stack-animation-ios-from';
 import TestStackAnimationNone from './test-stack-animation-none';
+import TestStackAnimationAndroidActivity from './test-stack-animation-android-activity';
 import TestStackAnimationOptions from './test-stack-animation-options';
 import TestStackAnimationReplace from './test-stack-animation-replace';
 import TestStackAnimationPresetComposition from './test-stack-animation-preset-composition';
@@ -77,6 +78,7 @@ export { default as TestStackAnimationSlide } from './test-stack-animation-slide
 export { default as TestStackAnimationFade } from './test-stack-animation-fade';
 export { default as TestStackAnimationIOSFrom } from './test-stack-animation-ios-from';
 export { default as TestStackAnimationNone } from './test-stack-animation-none';
+export { default as TestStackAnimationAndroidActivity } from './test-stack-animation-android-activity';
 export { default as TestStackAnimationOptions } from './test-stack-animation-options';
 export { default as TestStackAnimationReplace } from './test-stack-animation-replace';
 export { default as TestStackAnimationPresetComposition } from './test-stack-animation-preset-composition';
@@ -141,6 +143,7 @@ const scenarios = {
   TestStackAnimationFade,
   TestStackAnimationIOSFrom,
   TestStackAnimationNone,
+  TestStackAnimationAndroidActivity,
   TestStackAnimationOptions,
   TestStackAnimationReplace,
   TestStackAnimationPresetComposition,

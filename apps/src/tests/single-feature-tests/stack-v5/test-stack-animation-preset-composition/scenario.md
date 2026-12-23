@@ -140,7 +140,7 @@ options on the whole animation are covered by `test-stack-animation-options`.
    `invalid: enter iosFromRight`, then tap "Push Blue".
 
    - [ ] The `default` push plays instead.
-   - [ ] Android: "Blue" slides in from the right only about a tenth of the
+   - [ ] Android: "Blue" slides in from the right only about a quarter of the
          width while fading in, and "Home" slides the same distance to the
          left.
    - [ ] iOS: UIKit's push: "Blue" enters from the right, and "Home" moves
@@ -155,7 +155,7 @@ options on the whole animation are covered by `test-stack-animation-options`.
 3. On "Blue", tap "Pop".
 
    - [ ] The `default` pop plays.
-   - [ ] Android: "Blue" slides about a tenth of the width to the right while
+   - [ ] Android: "Blue" slides about a quarter of the width to the right while
          fading out, and "Home" slides back in from the left.
    - [ ] iOS: UIKit's pop: "Blue" leaves to the right, and "Home" returns from
          the left.

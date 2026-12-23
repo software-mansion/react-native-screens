@@ -126,7 +126,7 @@ with `default`.
    - [ ] iOS: "Blue" slides out to the right while "Home" comes in from the
          left.
    - [ ] Android: "Blue" fades out while moving a short way to the right, and
-         "Home" fades in from the left.
+         "Home" slides back in from the left.
 
 2. On "Home", set "next push" to `default`, then tap "Push Blue".
 

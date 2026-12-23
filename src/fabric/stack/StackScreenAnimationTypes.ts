@@ -91,6 +91,12 @@ interface StackScreenAnimationDefaultPresetConfig {
   name: 'default';
 }
 
+interface StackScreenAnimationAndroidActivityPresetConfig
+  extends StackScreenAnimationTimingOptions {
+  type: 'preset';
+  name: 'androidActivity';
+}
+
 type StackScreenAnimationMotionPresetName =
   | 'none'
   | 'fade'
@@ -172,11 +178,13 @@ interface StackScreenAnimationCustom {
 
 type StackScreenAnimationPresetName =
   | StackScreenAnimationTransitionPresetName
-  | 'default';
+  | 'default'
+  | 'androidActivity';
 
 type StackScreenAnimationPresetConfig =
   | StackScreenAnimationTransitionPresetConfig
-  | StackScreenAnimationDefaultPresetConfig;
+  | StackScreenAnimationDefaultPresetConfig
+  | StackScreenAnimationAndroidActivityPresetConfig;
 
 export type StackScreenAnimation =
   | StackScreenAnimationPresetName

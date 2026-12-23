@@ -37,6 +37,7 @@ export type {
   StackScreenAnimationIosFromPresetConfig,
   StackScreenAnimationNonePresetConfig,
   StackScreenAnimationDefaultPresetConfig,
+  StackScreenAnimationAndroidActivityPresetConfig,
   StackScreenAnimationTimingOptions,
   StackScreenAnimationEasing,
   StackScreenAnimationEasingName,
