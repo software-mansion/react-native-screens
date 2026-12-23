@@ -2,9 +2,9 @@
 #import "RNSStackAnimationCornerRadius.h"
 #import "RNSStackAnimationCustomMotionConfig.h"
 #import "RNSStackAnimationEasing.h"
+#import "RNSStackAnimationKeyframes.h"
 #import "RNSStackAnimationLength.h"
 #import "RNSStackAnimationPresetTracks.h"
-#import "RNSStackAnimationTiming.h"
 #import "RNSStackAnimationTrack.h"
 #import "RNSStackAnimationTrackConfig.h"
 
@@ -62,47 +62,58 @@
                                                axis:(RNSStackAnimationAxis)axis
 {
   return [[RNSStackAnimationTranslateTrack alloc] initWithAxis:axis
-                                                          from:config.from ?: RNSStackAnimationLength.zero
-                                                            to:config.to ?: RNSStackAnimationLength.zero
-                                                        timing:[self timingForConfig:config.timing]];
+                                                     keyframes:[self keyframesFrom:config.from
+                                                                             steps:config.steps
+                                                                         restValue:RNSStackAnimationLength.zero]];
 }
 
 + (RNSStackAnimationPropertyTrack *)propertyTrack:(RNSStackAnimationScalarTrackConfig *)config
                                          property:(RNSStackAnimationViewProperty)property
 {
   CGFloat rest = [RNSStackAnimationPropertyTrack restValueOfViewProperty:property];
-  return
-      [[RNSStackAnimationPropertyTrack alloc] initWithViewProperty:property
-                                                              from:config.from != nil ? config.from.doubleValue : rest
-                                                                to:config.to != nil ? config.to.doubleValue : rest
-                                                            timing:[self timingForConfig:config.timing]];
+  return [[RNSStackAnimationPropertyTrack alloc] initWithViewProperty:property
+                                                            keyframes:[self keyframesFrom:config.from
+                                                                                    steps:config.steps
+                                                                                restValue:@(rest)]];
 }
 
 // A scrim at rest is absent.
 + (RNSStackAnimationDimTrack *)dimTrack:(RNSStackAnimationDimTrackConfig *)config
 {
   return [[RNSStackAnimationDimTrack alloc] initWithColor:config.color ?: RNSStackAnimationPresetTracks.defaultDimColor
-                                                     from:config.from != nil ? config.from.doubleValue : 0
-                                                       to:config.to != nil ? config.to.doubleValue : 0
-                                                   timing:[self timingForConfig:config.timing]];
+                                                keyframes:[self keyframesFrom:config.from
+                                                                        steps:config.steps
+                                                                    restValue:@0]];
 }
 
 + (RNSStackAnimationCornerRadiusTrack *)cornerRadiusTrack:(RNSStackAnimationCornerRadius *)radius
 {
-  RNSStackAnimationTiming *timing = [[RNSStackAnimationTiming alloc]
-      initWithStartMs:0
-           durationMs:0
-               easing:[RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear]];
-  return [[RNSStackAnimationCornerRadiusTrack alloc] initWithFrom:radius to:radius timing:timing];
+  return [[RNSStackAnimationCornerRadiusTrack alloc] initWithFrom:radius to:radius];
 }
 
 // A track without an `easing` plays linearly: the one curve that means the same on every platform.
-+ (RNSStackAnimationTiming *)timingForConfig:(RNSStackAnimationTrackTimingConfig *)config
++ (RNSStackAnimationKeyframes *)keyframesFrom:(nullable id)from
+                                        steps:(NSArray<RNSStackAnimationTrackStepConfig *> *)steps
+                                    restValue:(id)restValue
 {
-  return [[RNSStackAnimationTiming alloc]
-      initWithStartMs:config.delayMs
-           durationMs:config.durationMs
-               easing:config.easing ?: [RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear]];
+  RNSStackAnimationEasing *linear = [RNSStackAnimationEasing named:RNSStackAnimationEasingNameLinear];
+  NSMutableArray<RNSStackAnimationKeyframe *> *keyframes = [NSMutableArray new];
+  NSInteger timeMs = 0;
+  id value = from ?: restValue;
+  for (RNSStackAnimationTrackStepConfig *step in steps) {
+    RNSStackAnimationEasing *easing = step.timing.easing ?: linear;
+    timeMs += step.timing.delayMs;
+    if (keyframes.count == 0) {
+      [keyframes addObject:[[RNSStackAnimationKeyframe alloc] initWithTimeMs:timeMs value:value easing:easing]];
+    } else if (step.timing.delayMs > 0) {
+      // A later step without a delay starts on the keyframe the previous step ended on.
+      [keyframes addObject:[[RNSStackAnimationKeyframe alloc] initWithTimeMs:timeMs value:value easing:linear]];
+    }
+    timeMs += step.timing.durationMs;
+    value = step.to ?: restValue;
+    [keyframes addObject:[[RNSStackAnimationKeyframe alloc] initWithTimeMs:timeMs value:value easing:easing]];
+  }
+  return [[RNSStackAnimationKeyframes alloc] initWithList:keyframes];
 }
 
 @end

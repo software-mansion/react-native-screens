@@ -9,15 +9,18 @@ NS_ASSUME_NONNULL_BEGIN
 @class RNSStackAnimationCornerRadius;
 @class RNSStackAnimationEasing;
 @class RNSStackAnimationLength;
-@class RNSStackAnimationTiming;
+@class RNSStackAnimationKeyframes<ValueType>;
 
+/**
+ * A track without keyframes, such as a corner radius, ends at 0 ms and stays the same when scaled or eased.
+ */
 @interface RNSStackAnimationTrack : NSObject
 
-@property (nonatomic, readonly) RNSStackAnimationTiming *timing;
+@property (nonatomic, readonly) NSInteger endMs;
 
-- (instancetype)initWithTiming:(RNSStackAnimationTiming *)timing;
+- (instancetype)scaledBy:(double)factor;
 
-- (instancetype)withTiming:(RNSStackAnimationTiming *)timing;
+- (instancetype)withEasing:(RNSStackAnimationEasing *)easing;
 
 + (NSArray<RNSStackAnimationTrack *> *)tracks:(NSArray<RNSStackAnimationTrack *> *)tracks scaledBy:(double)factor;
 
@@ -32,29 +35,27 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
-@interface RNSStackAnimationTranslateTrack : RNSStackAnimationTrack
+@interface RNSStackAnimationInterpolatedTrack : RNSStackAnimationTrack
 
-@property (nonatomic, readonly) RNSStackAnimationAxis axis;
-@property (nonatomic, readonly) RNSStackAnimationLength *from;
-@property (nonatomic, readonly) RNSStackAnimationLength *to;
-
-- (instancetype)initWithAxis:(RNSStackAnimationAxis)axis
-                        from:(RNSStackAnimationLength *)from
-                          to:(RNSStackAnimationLength *)to
-                      timing:(RNSStackAnimationTiming *)timing;
+@property (nonatomic, readonly) RNSStackAnimationKeyframes *keyframes;
 
 @end
 
-@interface RNSStackAnimationPropertyTrack : RNSStackAnimationTrack
+@interface RNSStackAnimationTranslateTrack : RNSStackAnimationInterpolatedTrack
+
+@property (nonatomic, readonly) RNSStackAnimationAxis axis;
+
+- (instancetype)initWithAxis:(RNSStackAnimationAxis)axis
+                   keyframes:(RNSStackAnimationKeyframes<RNSStackAnimationLength *> *)keyframes;
+
+@end
+
+@interface RNSStackAnimationPropertyTrack : RNSStackAnimationInterpolatedTrack
 
 @property (nonatomic, readonly) RNSStackAnimationViewProperty viewProperty;
-@property (nonatomic, readonly) CGFloat from;
-@property (nonatomic, readonly) CGFloat to;
 
 - (instancetype)initWithViewProperty:(RNSStackAnimationViewProperty)viewProperty
-                                from:(CGFloat)from
-                                  to:(CGFloat)to
-                              timing:(RNSStackAnimationTiming *)timing;
+                           keyframes:(RNSStackAnimationKeyframes<NSNumber *> *)keyframes;
 
 /**
  * The `UIView` default of `property`: what an omitted endpoint of a custom track stands for.
@@ -63,16 +64,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
-@interface RNSStackAnimationDimTrack : RNSStackAnimationTrack
+@interface RNSStackAnimationDimTrack : RNSStackAnimationInterpolatedTrack
 
 @property (nonatomic, readonly) UIColor *color;
-@property (nonatomic, readonly) CGFloat from;
-@property (nonatomic, readonly) CGFloat to;
 
-- (instancetype)initWithColor:(UIColor *)color
-                         from:(CGFloat)from
-                           to:(CGFloat)to
-                       timing:(RNSStackAnimationTiming *)timing;
+- (instancetype)initWithColor:(UIColor *)color keyframes:(RNSStackAnimationKeyframes<NSNumber *> *)keyframes;
 
 @end
 
@@ -84,9 +80,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) RNSStackAnimationCornerRadius *from;
 @property (nonatomic, readonly) RNSStackAnimationCornerRadius *to;
 
-- (instancetype)initWithFrom:(RNSStackAnimationCornerRadius *)from
-                          to:(RNSStackAnimationCornerRadius *)to
-                      timing:(RNSStackAnimationTiming *)timing;
+- (instancetype)initWithFrom:(RNSStackAnimationCornerRadius *)from to:(RNSStackAnimationCornerRadius *)to;
 
 @end
 

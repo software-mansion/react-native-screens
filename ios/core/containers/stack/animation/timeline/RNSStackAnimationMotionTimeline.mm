@@ -1,6 +1,5 @@
 #import "RNSStackAnimationMotionTimeline.h"
 #import "RNSAssert.h"
-#import "RNSStackAnimationTiming.h"
 #import "RNSStackAnimationTrack.h"
 
 @implementation RNSStackAnimationMotionTimeline
@@ -17,7 +16,7 @@
 + (instancetype)timelineSpanning:(NSInteger)durationMs tracks:(NSArray<RNSStackAnimationTrack *> *)tracks
 {
   for (RNSStackAnimationTrack *track in tracks) {
-    RNSAssert(track.timing.endMs <= durationMs, @"[RNScreens] A track cannot end after its motion timeline.");
+    RNSAssert(track.endMs <= durationMs, @"[RNScreens] A track cannot end after its motion timeline.");
   }
   return [[self alloc] initWithTracks:tracks durationMs:durationMs];
 }

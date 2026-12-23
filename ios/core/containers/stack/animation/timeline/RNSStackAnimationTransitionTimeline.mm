@@ -1,6 +1,5 @@
 #import "RNSStackAnimationTransitionTimeline.h"
 #import "RNSStackAnimationMotionTimeline.h"
-#import "RNSStackAnimationTiming.h"
 #import "RNSStackAnimationTrack.h"
 
 // Scaling rounds each track on its own, so a short transition can round every track to 0 ms; the transition must stay
@@ -85,9 +84,9 @@ static const NSInteger kRNSMinDurationMs = 1;
   NSInteger durationMs = 0;
   BOOL animatesScreens = NO;
   for (RNSStackAnimationTrack *track in [enterTracks arrayByAddingObjectsFromArray:exitTracks]) {
-    // A corner radius does not move a screen, so it does not lengthen a transition without motion.
-    if (![track isKindOfClass:RNSStackAnimationCornerRadiusTrack.class]) {
-      durationMs = MAX(durationMs, track.timing.endMs);
+    // A track without keyframes does not move a screen, so it does not lengthen a transition without motion.
+    if ([track isKindOfClass:RNSStackAnimationInterpolatedTrack.class]) {
+      durationMs = MAX(durationMs, track.endMs);
       animatesScreens = YES;
     }
   }

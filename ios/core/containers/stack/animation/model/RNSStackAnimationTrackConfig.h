@@ -9,7 +9,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * A nil `easing` is the default curve, see `RNSStackAnimationCustomMotion`. Until `delayMs` elapses the property sits
- * at the track's `from` value, not at rest. `durationMs` is at least 1, `delayMs` not negative.
+ * at the value the step starts from, not at rest. `durationMs` is at least 1, `delayMs` not negative.
  */
 @interface RNSStackAnimationTrackTimingConfig : NSObject
 
@@ -24,41 +24,41 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /**
- * An omitted endpoint is the property's rest value; with both omitted the track only lengthens the transition.
+ * One step of a track. Its delay counts from the end of the previous step.
  */
-@interface RNSStackAnimationTrackConfig : NSObject
+@interface RNSStackAnimationTrackStepConfig<ValueType> : NSObject
 
+@property (nonatomic, readonly, nullable) ValueType to;
 @property (nonatomic, readonly) RNSStackAnimationTrackTimingConfig *timing;
 
-- (instancetype)initWithTiming:(RNSStackAnimationTrackTimingConfig *)timing;
+- (instancetype)initWithTo:(nullable ValueType)to timing:(RNSStackAnimationTrackTimingConfig *)timing;
 
 @end
 
 /**
- * Opacity and dim values are in [0, 1].
+ * A track plays its `steps`, at least one, one after another. An omitted endpoint is the property's rest value; with
+ * every endpoint omitted the track only lengthens the transition. Opacity and dim values are in [0, 1].
  */
-@interface RNSStackAnimationScalarTrackConfig : RNSStackAnimationTrackConfig
+@interface RNSStackAnimationScalarTrackConfig : NSObject
 
 @property (nonatomic, readonly, nullable) NSNumber *from;
-@property (nonatomic, readonly, nullable) NSNumber *to;
+@property (nonatomic, readonly) NSArray<RNSStackAnimationTrackStepConfig<NSNumber *> *> *steps;
 
 - (instancetype)initWithFrom:(nullable NSNumber *)from
-                          to:(nullable NSNumber *)to
-                      timing:(RNSStackAnimationTrackTimingConfig *)timing;
+                       steps:(NSArray<RNSStackAnimationTrackStepConfig<NSNumber *> *> *)steps;
 
 @end
 
 /**
  * An omitted endpoint is zero.
  */
-@interface RNSStackAnimationTranslateTrackConfig : RNSStackAnimationTrackConfig
+@interface RNSStackAnimationTranslateTrackConfig : NSObject
 
 @property (nonatomic, readonly, nullable) RNSStackAnimationLength *from;
-@property (nonatomic, readonly, nullable) RNSStackAnimationLength *to;
+@property (nonatomic, readonly) NSArray<RNSStackAnimationTrackStepConfig<RNSStackAnimationLength *> *> *steps;
 
 - (instancetype)initWithFrom:(nullable RNSStackAnimationLength *)from
-                          to:(nullable RNSStackAnimationLength *)to
-                      timing:(RNSStackAnimationTrackTimingConfig *)timing;
+                       steps:(NSArray<RNSStackAnimationTrackStepConfig<RNSStackAnimationLength *> *> *)steps;
 
 @end
 
@@ -71,8 +71,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (instancetype)initWithColor:(nullable UIColor *)color
                          from:(nullable NSNumber *)from
-                           to:(nullable NSNumber *)to
-                       timing:(RNSStackAnimationTrackTimingConfig *)timing;
+                        steps:(NSArray<RNSStackAnimationTrackStepConfig<NSNumber *> *> *)steps;
 
 @end
 

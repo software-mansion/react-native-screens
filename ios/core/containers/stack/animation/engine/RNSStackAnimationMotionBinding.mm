@@ -3,10 +3,10 @@
 #import "RNSDefines.h"
 #import "RNSStackAnimationCornerRadius.h"
 #import "RNSStackAnimationEasing.h"
+#import "RNSStackAnimationKeyframes.h"
 #import "RNSStackAnimationLength.h"
 #import "RNSStackAnimationMotionTimeline.h"
 #import "RNSStackAnimationSystemCornerRadiusResolver.h"
-#import "RNSStackAnimationTiming.h"
 #import "RNSStackAnimationTrack.h"
 
 #import <algorithm>
@@ -15,10 +15,10 @@
 // UIKit joins keyframes with straight lines, so the curve is exact only at the samples: one per frame at 120 Hz, the
 // fastest an iPhone refreshes.
 // https://developer.apple.com/documentation/quartzcore/optimizing-promotion-refresh-rates-for-iphone-13-pro-and-ipad-pro
-static const double kRNSStackKeyframeStepMs = 8;
-// A curve over the whole transition can squeeze most of the motion into a few steps. The count has no reference; it
-// keeps `[0.1, 0.1, 0, 1]` within half a point on a slide across an iPhone.
-static const double kRNSStackMinEasedKeyframeCount = 128;
+static const double kRNSStackSampleIntervalMs = 8;
+// A curve over the whole transition can squeeze most of the motion into a few samples. The count has no reference; it
+// keeps `[0.1, 0.1, 0, 1]` within half a point on a one-way slide across an iPhone.
+static const double kRNSStackMinEasedSampleCount = 128;
 
 @implementation RNSStackAnimationMotionBinding {
   RNSStackAnimationMotionTimeline *_motion;
@@ -66,7 +66,8 @@ static const double kRNSStackMinEasedKeyframeCount = 128;
         _scrim = [UIView new];
         _scrim.frame = view.bounds;
         _scrim.backgroundColor = dim.color;
-        _scrim.alpha = dim.from;
+        RNSStackAnimationKeyframe<NSNumber *> *firstKeyframe = dim.keyframes.list.firstObject;
+        _scrim.alpha = firstKeyframe.value.doubleValue;
         _scrim.userInteractionEnabled = NO;
         // Relies on the screen's children being inserted by index: as the last subview, the scrim keeps their
         // indices, and a child inserted during the transition goes below it.
@@ -136,17 +137,21 @@ static const double kRNSStackMinEasedKeyframeCount = 128;
                                 }];
 
   BOOL isEased = !progressEasing.isLinear;
-  double stepMs = isEased ? std::min(kRNSStackKeyframeStepMs, durationMs / kRNSStackMinEasedKeyframeCount)
-                          : kRNSStackKeyframeStepMs;
+  double sampleIntervalMs = isEased ? std::min(kRNSStackSampleIntervalMs, durationMs / kRNSStackMinEasedSampleCount)
+                                    : kRNSStackSampleIntervalMs;
   std::vector<double> times;
-  for (double timeMs = 0; timeMs < durationMs; timeMs += stepMs) {
+  for (double timeMs = 0; timeMs < durationMs; timeMs += sampleIntervalMs) {
     times.push_back(timeMs);
   }
   times.push_back(durationMs);
-  // Every track start and end is a sample too, so without a curve no track starts or ends between two samples.
+  // Every keyframe is a sample too, so without a curve no track turns, starts or ends between two samples.
   for (RNSStackAnimationTrack *track in _motion.tracks) {
-    times.push_back(track.timing.startMs);
-    times.push_back(track.timing.endMs);
+    if ([track isKindOfClass:RNSStackAnimationInterpolatedTrack.class]) {
+      auto interpolated = static_cast<RNSStackAnimationInterpolatedTrack *>(track);
+      for (RNSStackAnimationKeyframe *keyframe in interpolated.keyframes.list) {
+        times.push_back(keyframe.timeMs);
+      }
+    }
   }
   std::sort(times.begin(), times.end());
   times.erase(std::unique(times.begin(), times.end()), times.end());
@@ -175,12 +180,12 @@ static const double kRNSStackMinEasedKeyframeCount = 128;
   CGFloat alpha = 1;
   CGFloat scrimAlpha = 0;
   for (RNSStackAnimationTrack *track in _motion.tracks) {
-    CGFloat progress = [track.timing progressAtMs:timeMs];
     if ([track isKindOfClass:RNSStackAnimationTranslateTrack.class]) {
       auto translate = static_cast<RNSStackAnimationTranslateTrack *>(track);
-      CGFloat from = [self pointsForLength:translate.from axis:translate.axis];
-      CGFloat to = [self pointsForLength:translate.to axis:translate.axis];
-      CGFloat value = from + (to - from) * progress;
+      RNSStackAnimationKeyframeSegment<RNSStackAnimationLength *> *segment = [translate.keyframes segmentAtMs:timeMs];
+      CGFloat from = [self pointsForLength:segment.from axis:translate.axis];
+      CGFloat to = [self pointsForLength:segment.to axis:translate.axis];
+      CGFloat value = from + (to - from) * segment.progress;
       if (translate.axis == RNSStackAnimationAxisY) {
         translationY += value;
       } else {
@@ -188,7 +193,7 @@ static const double kRNSStackMinEasedKeyframeCount = 128;
       }
     } else if ([track isKindOfClass:RNSStackAnimationPropertyTrack.class]) {
       auto propertyTrack = static_cast<RNSStackAnimationPropertyTrack *>(track);
-      CGFloat value = propertyTrack.from + (propertyTrack.to - propertyTrack.from) * progress;
+      CGFloat value = [self valueOfSegment:[propertyTrack.keyframes segmentAtMs:timeMs]];
       switch (propertyTrack.viewProperty) {
         case RNSStackAnimationViewPropertyOpacity:
           // An easing can leave 0..1 and a preset can fade over a part of its track; `alpha` takes only 0..1.
@@ -210,7 +215,7 @@ static const double kRNSStackMinEasedKeyframeCount = 128;
       }
     } else if ([track isKindOfClass:RNSStackAnimationDimTrack.class]) {
       auto dim = static_cast<RNSStackAnimationDimTrack *>(track);
-      scrimAlpha = dim.from + (dim.to - dim.from) * progress;
+      scrimAlpha = [self valueOfSegment:[dim.keyframes segmentAtMs:timeMs]];
     }
   }
   if (_animatesTransform) {
@@ -257,6 +262,13 @@ static const double kRNSStackMinEasedKeyframeCount = 128;
   if (_clipsToCorners) {
     _view.clipsToBounds = NO;
   }
+}
+
+- (CGFloat)valueOfSegment:(RNSStackAnimationKeyframeSegment<NSNumber *> *)segment
+{
+  CGFloat from = segment.from.doubleValue;
+  CGFloat to = segment.to.doubleValue;
+  return from + (to - from) * segment.progress;
 }
 
 - (CGFloat)pointsForLength:(RNSStackAnimationLength *)length axis:(RNSStackAnimationAxis)axis

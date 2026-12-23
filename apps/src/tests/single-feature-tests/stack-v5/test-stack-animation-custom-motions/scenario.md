@@ -11,7 +11,7 @@
 
 | Device        | Test on      | Setup                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| iPhone        | iOS 27.2     | System animations on (Settings → Accessibility → Motion → Reduce Motion is off).                                                                                                                                                                                                                                                                                                    |
+| iPhone        | iOS 27.3     | System animations on (Settings → Accessibility → Motion → Reduce Motion is off).                                                                                                                                                                                                                                                                                                    |
 | Android phone | API Level 37 | Gesture navigation enabled. System animations on (Settings → Accessibility → Color and motion → Remove animations is off). Run the screen directly: in `apps/App.tsx` import and render `TestStackAnimationCustomMotions` as the root component instead of `Example` (opened through the in-app menu, system back leaves the screen instead of popping the stack). API 34 or newer. |
 
 **E2E coverage details:** No step is automated. For manual testing perform all steps. Which screen moves, in which direction, for how long, the scrim, the header during the transition and the interactive back gestures are not assertable with Detox.
@@ -157,6 +157,29 @@ by `test-stack-animation-preset-composition`.
 
 ---
 
+### Several steps per property
+
+1. On "Home", set "next push" to `dip + hold 3000 ms`, then tap "Push Blue".
+
+   - [ ] For about 1 second "Blue" slides in from the right while shrinking,
+         until its left edge is in the right half of the screen.
+   - [ ] Then "Blue" stays in place, small, for about 1 second.
+   - [ ] Then "Blue" slides on to the left edge while growing, until it fills
+         the screen.
+   - [ ] "Home" takes a blue tint during the first second, keeps it during the
+         next second, then loses it.
+
+2. On "Blue", tap "Pop".
+
+   - [ ] For about 1 second "Blue" slides right while shrinking, until its
+         left edge is in the right half of the screen.
+   - [ ] Then "Blue" stays in place, small, for about 1 second.
+   - [ ] Then "Blue" slides out to the right while growing.
+   - [ ] "Home" takes a blue tint during the first second, keeps it during the
+         next second, then loses it.
+
+---
+
 ### Invalid values
 
 1. On "Home", set "next push" to `invalid: no duration`, then tap "Push Blue".
@@ -206,48 +229,29 @@ by `test-stack-animation-preset-composition`.
 
 ---
 
-### Several steps per property
+### Predictive back gesture with several steps
 
-1. On "Home", set "next push" to `dip + hold 3000 ms`, then tap "Push Blue".
-
-   - [ ] For about 1 second "Blue" slides in from the right while shrinking,
-         until its left edge is in the right half of the screen.
-   - [ ] Then "Blue" stays in place, small, for about 1 second.
-   - [ ] Then "Blue" slides on to the left edge while growing, until it fills
-         the screen.
-   - [ ] "Home" takes a blue tint during the first second, keeps it during the
-         next second, then loses it.
-
-2. On "Blue", tap "Pop".
-
-   - [ ] For about 1 second "Blue" slides right while shrinking, until its
-         left edge is in the right half of the screen.
-   - [ ] Then "Blue" stays in place, small, for about 1 second.
-   - [ ] Then "Blue" slides out to the right while growing.
-   - [ ] "Home" takes a blue tint during the first second, keeps it during the
-         next second, then loses it.
-
-3. On "Home", tap "Push Blue", then drag from the left screen edge to the
-   middle of the screen and hold.
+1. On "Home", set "next push" to `dip + hold 3000 ms`, tap "Push Blue", then
+   drag from the left screen edge to the middle of the screen and hold.
 
    - [ ] "Blue" is smaller than the screen, with its left edge in the right
          half of the screen.
    - [ ] "Home" has a blue tint.
 
-4. Drag the finger right to three fifths of the screen width and hold.
+2. Drag the finger right to three fifths of the screen width and hold.
 
    - [ ] "Blue" keeps its size and position.
 
-5. Drag the finger right to four fifths of the screen width and hold.
+3. Drag the finger right to four fifths of the screen width and hold.
 
    - [ ] "Blue" has moved right and grown.
    - [ ] The blue tint on "Home" is lighter.
 
-6. Drag the finger back to the left screen edge and release.
+4. Drag the finger back to the left screen edge and release.
 
    - [ ] "Blue" fills the screen.
 
-7. Drag from the left screen edge to the middle of the screen and release
+5. Drag from the left screen edge to the middle of the screen and release
    without moving it back.
 
    - [ ] "Blue" slides out to the right while growing.
@@ -255,6 +259,37 @@ by `test-stack-animation-preset-composition`.
    - [ ] Then "Home" fills the screen.
 
 ## Steps - iOS
+
+### Back swipe with several steps
+
+1. On "Home", set "next push" to `dip + hold 3000 ms`, tap "Push Blue", then
+   swipe in from the left screen edge to the middle of the screen and hold.
+
+   - [ ] "Blue" is smaller than the screen, with its left edge in the right
+         half of the screen.
+   - [ ] "Home" has a blue tint.
+
+2. Drag the finger right to three fifths of the screen width and hold.
+
+   - [ ] "Blue" keeps its size and position.
+
+3. Drag the finger right to four fifths of the screen width and hold.
+
+   - [ ] "Blue" has moved right and grown.
+   - [ ] The blue tint on "Home" is lighter.
+
+4. Drag the finger back to the left screen edge and release.
+
+   - [ ] "Blue" fills the screen.
+
+5. Swipe in from the left screen edge past four fifths of the screen width and
+   release.
+
+   - [ ] "Blue" slides out to the right while growing.
+   - [ ] The blue tint on "Home" fades out.
+   - [ ] Then "Home" fills the screen.
+
+---
 
 ### Header back button
 
