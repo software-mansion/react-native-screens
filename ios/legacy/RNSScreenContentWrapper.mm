@@ -7,7 +7,7 @@
 #import <react/renderer/components/rnscreens/Props.h>
 #import <react/renderer/components/rnscreens/RCTComponentViewHelpers.h>
 #import "RNSDefines.h"
-#import "RNSSafeAreaViewComponentView.h"
+#import "RNSLegacySafeAreaViewComponentView.h"
 #import "RNSScreen.h"
 #import "RNSScreenStack.h"
 #import "RNSScreenStackHeaderConfig.h"
@@ -124,11 +124,11 @@ namespace react = facebook::react;
     }
   }
 
-  // Fallback 1: Search through RNSSafeAreaViewComponentView subviews (iOS 26+ workaround with modified hierarchy)
+  // Fallback 1: Search through RNSLegacySafeAreaViewComponentView subviews (iOS 26+ workaround with modified hierarchy)
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
   if (@available(iOS 26.0, *)) {
     UIView *maybeSafeAreaView = self.subviews.firstObject;
-    if ([maybeSafeAreaView isKindOfClass:RNSSafeAreaViewComponentView.class]) {
+    if ([maybeSafeAreaView isKindOfClass:RNSLegacySafeAreaViewComponentView.class]) {
       for (UIView *subview in maybeSafeAreaView.subviews) {
         if ([subview isKindOfClass:RCTScrollViewComponentView.class]) {
           return (RNSScrollViewSearchResult){.scrollViewComponent = static_cast<RCTScrollViewComponentView *>(subview),
