@@ -363,6 +363,8 @@ class SafeAreaView(
             updateProvider()
             // The insets are calculated before the next draw.
             requestApplyInsets()
+            // Whether the provider is found by id changes the insets that this view provides.
+            notifyInterfaceInsetsChangeListeners()
         }
     }
 
