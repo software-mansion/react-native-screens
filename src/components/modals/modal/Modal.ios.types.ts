@@ -1,4 +1,4 @@
-import type { SheetBackgroundEffect } from '../sheet';
+import type { SheetBackgroundEffect, SheetPreferredPlacement } from '../sheet';
 
 /**
  * Material the system renders behind the modal's content.
@@ -7,6 +7,15 @@ import type { SheetBackgroundEffect } from '../sheet';
  * Accepts any {@link SheetBackgroundEffect} value.
  */
 export type ModalBackgroundEffect = SheetBackgroundEffect;
+
+/**
+ * Horizontal position of a modal that does not span the width of the
+ * presenting view.
+ *
+ * @remarks
+ * Accepts any {@link SheetPreferredPlacement} value.
+ */
+export type ModalPreferredPlacement = SheetPreferredPlacement;
 
 /**
  * iOS-specific props for {@link Modal}.
@@ -39,6 +48,16 @@ export interface ModalPropsIOS {
    * @platform ios >= 26.1
    */
   backgroundEffect?: ModalBackgroundEffect | undefined;
+
+  /**
+   * Horizontal position of the modal when it does not span the width of the
+   * presenting view.
+   *
+   * @defaultValue `'automatic'`
+   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/preferredplacement | UISheetPresentationController.preferredPlacement}
+   * @platform ios >= 27
+   */
+  preferredPlacement?: ModalPreferredPlacement | undefined;
 
   /**
    * `id` of the {@link SheetSourceView} the modal anchors to.
