@@ -62,7 +62,10 @@ internal class MotionVisibility(
     private fun animate(
         view: View,
         sceneRoot: ViewGroup,
-    ): Animator = createTimelineAnimator(view, timeline, LayoutMetrics.of(view, sceneRoot.containerOrSelf()), rootTransition)
+    ): Animator {
+        val container = sceneRoot.containerOrSelf()
+        return createTimelineAnimator(view, timeline, container, LayoutMetrics.of(view, container), rootTransition)
+    }
 
     /**
      * The metrics come from the real container also when the scene root is its underlay.
