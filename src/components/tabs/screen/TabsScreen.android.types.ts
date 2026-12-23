@@ -154,7 +154,7 @@ export interface TabsScreenAppearanceAndroid {
   /**
    * Specifies the font family used for the title of each tab bar item.
    *
-   * @defaultValue The platform's default font family is used.
+   * @defaultValue Material's default label font is used.
    * @platform android
    */
   tabBarItemTitleFontFamily?: TextStyle['fontFamily'] | undefined;
@@ -162,7 +162,9 @@ export interface TabsScreenAppearanceAndroid {
    * Specifies the font size used for the title of unselected tab bar items.
    *
    * @remarks
-   * The size is represented in scale-independent pixels (sp).
+   * The size is represented in scale-independent pixels (sp). The size follows
+   * the system font scale, like `Text` with `allowFontScaling` enabled; there is
+   * no way to opt out.
    *
    * @defaultValue Material's default label size is used.
    * @platform android
@@ -172,7 +174,9 @@ export interface TabsScreenAppearanceAndroid {
    * Specifies the font size used for the title of selected tab bar item.
    *
    * @remarks
-   * The size is represented in scale-independent pixels (sp).
+   * The size is represented in scale-independent pixels (sp). The size follows
+   * the system font scale, like `Text` with `allowFontScaling` enabled; there is
+   * no way to opt out.
    *
    * @defaultValue Material's default label size is used.
    * @platform android
@@ -181,7 +185,7 @@ export interface TabsScreenAppearanceAndroid {
   /**
    * Specifies the font weight used for the title of each tab bar item.
    *
-   * @defaultValue `'normal'`
+   * @defaultValue Material's default label font is used.
    * @platform android
    */
   tabBarItemTitleFontWeight?: TextStyle['fontWeight'] | undefined;
