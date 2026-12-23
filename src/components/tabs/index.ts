@@ -25,8 +25,8 @@ export type {
 } from './host';
 
 export type {
-  TabsInterfaceOrientationIOS,
-  TabsScreenAnimationIOS,
+  TabsInterfaceOrientation,
+  TabsScreenAnimation,
   TabsScreenStyleProps,
   TabsScreenSpecialEffects,
   TabsScreenRepeatedTabSelectionEffects,

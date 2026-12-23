@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {
-  type TabsInterfaceOrientationIOS,
+  type TabsInterfaceOrientation,
   enableFreeze,
   ScreenOrientationTypes,
 } from 'react-native-screens';
@@ -59,7 +59,7 @@ function StackComponent(props: { orientation?: ScreenOrientationTypes }) {
 }
 
 interface TabOrientation {
-  tabScreen: TabsInterfaceOrientationIOS;
+  tabScreen: TabsInterfaceOrientation;
   stackScreen?: ScreenOrientationTypes;
 }
 

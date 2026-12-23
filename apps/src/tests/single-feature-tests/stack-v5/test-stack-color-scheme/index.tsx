@@ -29,13 +29,13 @@ import type {
   StackHeaderConfigCommands,
   StackHeaderConfigToolbarMenuBaseAndroid,
   StackHeaderConfigTypeAndroid,
-  StackColorSchemeAndroid,
+  StackColorScheme,
 } from 'react-native-screens';
 import { Colors } from '@apps/shared/styling';
 
 const ColorSchemeContext = createContext<{
-  hostColorScheme: StackColorSchemeAndroid;
-  setHostColorScheme: (val: StackColorSchemeAndroid) => void;
+  hostColorScheme: StackColorScheme;
+  setHostColorScheme: (val: StackColorScheme) => void;
   reactColorScheme: Appearance.ColorSchemeOverride;
   setReactColorScheme: (val: Appearance.ColorSchemeOverride) => void;
 }>({
@@ -68,7 +68,7 @@ function ColorSchemePickers() {
 
       <View style={styles.section}>
         <Text style={styles.heading}>StackHost color scheme</Text>
-        <SettingsPicker<StackColorSchemeAndroid>
+        <SettingsPicker<StackColorScheme>
           label={'colorScheme'}
           value={hostColorScheme}
           onValueChange={setHostColorScheme}
@@ -319,7 +319,7 @@ const ROUTE_CONFIGS: StackRouteConfig[] = [
 
 function TestStackColorScheme() {
   const [hostColorScheme, setHostColorScheme] =
-    useState<StackColorSchemeAndroid>('inherit');
+    useState<StackColorScheme>('inherit');
   const [reactColorScheme, setReactColorScheme] =
     useState<Appearance.ColorSchemeOverride>('auto');
 

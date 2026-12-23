@@ -3,7 +3,7 @@ export type {
   BlurEffectStyleIOS,
   ColorScheme,
   Direction,
-  InterfaceOrientationIOS,
+  InterfaceOrientation,
   ScrollEdgeEffectIOS,
   UserInterfaceStyleIOS,
   EmptyEventPayload,

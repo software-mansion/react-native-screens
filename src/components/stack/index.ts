@@ -2,11 +2,7 @@ import { StackHost } from './host';
 import { StackScreen } from './screen';
 import { StackHeaderConfig } from './header';
 
-export type {
-  StackHostProps,
-  StackColorSchemeAndroid,
-  StackDirectionAndroid,
-} from './host';
+export type { StackHostProps, StackColorScheme, StackDirection } from './host';
 
 export type {
   StackScreenActivityMode,

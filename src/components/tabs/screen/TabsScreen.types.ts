@@ -4,7 +4,7 @@ import type { TabsScreenPropsIOS } from './TabsScreen.ios.types';
 import type { TabsScreenPropsAndroid } from './TabsScreen.android.types';
 import type {
   EmptyEventPayload,
-  InterfaceOrientationIOS,
+  InterfaceOrientation,
   NativeEventHandler,
 } from '../../shared/types';
 
@@ -15,13 +15,13 @@ import type {
  * Interface orientations a tab screen supports.
  *
  * @remarks
- * Accepts any {@link InterfaceOrientationIOS} value, plus:
+ * Accepts any {@link InterfaceOrientation} value, plus:
  * - `'inherit'` — tab screen supports the same orientations as parent
  *   component.
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiinterfaceorientationmask | UIInterfaceOrientationMask}
  */
-export type TabsInterfaceOrientationIOS = InterfaceOrientationIOS | 'inherit';
+export type TabsInterfaceOrientation = InterfaceOrientation | 'inherit';
 
 /**
  * Transition played when switching to a tab screen.
@@ -31,7 +31,7 @@ export type TabsInterfaceOrientationIOS = InterfaceOrientationIOS | 'inherit';
  * - `'default'` — the system transition (e.g. a cross-fade on iOS 18 and 26).
  * - `'none'` — the tab screen is shown immediately, without any animation.
  */
-export type TabsScreenAnimationIOS = 'default' | 'none';
+export type TabsScreenAnimation = 'default' | 'none';
 
 /**
  * Style of a {@link Tabs.Screen}.
@@ -169,7 +169,7 @@ export interface TabsScreenPropsBase {
    * @defaultValue `'inherit'`
    * @platform ios
    */
-  orientation?: TabsInterfaceOrientationIOS | undefined;
+  orientation?: TabsInterfaceOrientation | undefined;
   /**
    * Specifies the transition played when this tab screen gets selected.
    *
@@ -193,7 +193,7 @@ export interface TabsScreenPropsBase {
    * @defaultValue `'default'`
    * @platform ios
    */
-  animation?: TabsScreenAnimationIOS | undefined;
+  animation?: TabsScreenAnimation | undefined;
   // Accessibility
   /**
    * testID for the {@link Tabs.Screen}

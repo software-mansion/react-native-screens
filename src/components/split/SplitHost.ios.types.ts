@@ -1,5 +1,5 @@
 import type {
-  InterfaceOrientationIOS,
+  InterfaceOrientation,
   ColorScheme,
   EmptyEventPayload,
   NativeEventHandler,
@@ -140,14 +140,14 @@ export type SplitHostDisplayModeIOS =
  * Supported orientations of a Split.
  *
  * @remarks
- * Accepts any {@link InterfaceOrientationIOS} value, plus:
+ * Accepts any {@link InterfaceOrientation} value, plus:
  * - `'inherit'` — Split supports the same orientations as parent component.
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiinterfaceorientationmask | UIInterfaceOrientationMask}
  *
  * @experimental
  */
-export type SplitInterfaceOrientationIOS = InterfaceOrientationIOS | 'inherit';
+export type SplitInterfaceOrientationIOS = InterfaceOrientation | 'inherit';
 
 /**
  * Color scheme used by a Split and any child containers.
