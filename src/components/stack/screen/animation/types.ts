@@ -185,13 +185,13 @@ export interface StackScreenAnimationFadeFromPresetConfig
   /**
    * Discriminator of the object.
    *
-   * @platform android
+   * @platform android, ios
    */
   type: 'preset';
   /**
    * Name of the preset.
    *
-   * @platform android
+   * @platform android, ios
    */
   name: StackScreenAnimationFadeFromPresetName;
   /**
@@ -230,13 +230,13 @@ export interface StackScreenAnimationIosFromPresetConfig
   /**
    * Discriminator of the object.
    *
-   * @platform android
+   * @platform android, ios
    */
   type: 'preset';
   /**
    * Name of the preset.
    *
-   * @platform android
+   * @platform android, ios
    */
   name: StackScreenAnimationIosFromPresetName;
 }
@@ -630,9 +630,11 @@ export interface StackScreenAnimationCustom {
  *
  * @remarks
  * Accepts any {@link StackScreenAnimationTransitionPresetName} value, plus:
- * - `'default'` — the platform's transition: a cross-zoom below Android 13
- *   and, from Android 13 on, the horizontal slide of Android 13, which follows
- *   the layout direction. Takes no options.
+ * - `'default'` — the platform's transition. On iOS UIKit's own push and pop
+ *   of the navigation controller, which follow the layout direction. On
+ *   Android a cross-zoom below Android 13 and, from Android 13 on, the
+ *   horizontal slide of Android 13, which follows the layout direction. Takes
+ *   no options.
  *
  * A preset's pop transition is the push transition of the preset whose vector
  * points the other way, so `'slideFromRight'` pops to the right.
