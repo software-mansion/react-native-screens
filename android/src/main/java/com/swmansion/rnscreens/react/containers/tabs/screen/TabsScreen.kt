@@ -184,6 +184,13 @@ class TabsScreen(
         containerItemSupport.registerScrollView(scrollView)
     }
 
+    override fun unregisterScrollView(
+        marker: ScrollViewMarker,
+        scrollView: ViewGroup,
+    ) {
+        containerItemSupport.unregisterScrollView(scrollView)
+    }
+
     // endregion
 
     // region ContainerItem

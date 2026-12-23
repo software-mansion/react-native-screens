@@ -13,6 +13,7 @@ import com.swmansion.rnscreens.core.containers.common.ContainerItemSupport
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackAnimationConfig
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackReplaceAnimation
 import com.swmansion.rnscreens.core.containers.stack.header.config.OnHeaderConfigurationAttachListener
+import com.swmansion.rnscreens.core.containers.stack.screen.ContentScrollViewChangeObserver
 import com.swmansion.rnscreens.core.containers.stack.screen.PreventNativeDismissChangeObserver
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenFragment
@@ -67,6 +68,13 @@ internal class StackScreen(
     override var animation: StackAnimationConfig = StackAnimationConfig.DEFAULT
 
     override var replaceAnimation: StackReplaceAnimation = StackReplaceAnimation.POP
+
+    override var automaticallyAdjustsContentScrollViewInsets: Boolean by Delegates.observable(true) { _, oldValue, newValue ->
+        if (oldValue != newValue) {
+            // The stack sets the insets before a draw.
+            invalidate()
+        }
+    }
 
     var screenKey: String? = null
         set(value) {
@@ -148,6 +156,16 @@ internal class StackScreen(
     ) {
         containerItemSupport.registerScrollView(scrollView)
         headerConfig?.onContentScrollViewChanged()
+        contentScrollViewChangeObserver?.onContentScrollViewChanged()
+    }
+
+    override fun unregisterScrollView(
+        marker: ScrollViewMarker,
+        scrollView: ViewGroup,
+    ) {
+        containerItemSupport.unregisterScrollView(scrollView)
+        headerConfig?.onContentScrollViewChanged()
+        contentScrollViewChangeObserver?.onContentScrollViewChanged()
     }
 
     // endregion
@@ -155,6 +173,8 @@ internal class StackScreen(
     internal lateinit var eventEmitter: StackScreenEventEmitter
 
     override var preventNativeDismissChangeObserver: PreventNativeDismissChangeObserver? = null
+
+    override var contentScrollViewChangeObserver: ContentScrollViewChangeObserver? = null
 
     internal fun onViewManagerAddEventEmitters() {
         // When this is called from View Manager the view tag is already set

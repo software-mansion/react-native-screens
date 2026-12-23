@@ -14,6 +14,7 @@ import com.swmansion.rnscreens.core.common.colorscheme.ColorScheme
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeCoordinator
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeListener
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeProviding
+import com.swmansion.rnscreens.core.common.safearea.ScrollViewInsetsApplicator
 import com.swmansion.rnscreens.core.containers.common.Container
 import com.swmansion.rnscreens.core.containers.common.ContainerItem
 import com.swmansion.rnscreens.core.containers.common.ParentContainerItemRegistry
@@ -37,6 +38,7 @@ internal class StackContainer(
     context: Context,
     private val delegate: WeakReference<StackContainerDelegate>,
     viewIdProvider: ViewIdProviding,
+    private val scrollViewInsetsApplicator: ScrollViewInsetsApplicator,
 ) : FrameLayout(context),
     Container,
     FragmentManager.OnBackStackChangedListener,
@@ -348,6 +350,7 @@ internal class StackContainer(
             updateBatchStateProvider = WeakReference(this),
             colorSchemeProvider = WeakReference(this),
             transitionProvider = WeakReference(this),
+            scrollViewInsetsApplicator = scrollViewInsetsApplicator,
         ).also {
             RNSLog.d(TAG, "Created Fragment $it for item ${item.itemKey}")
         }
