@@ -3,6 +3,7 @@ package com.swmansion.rnscreens.core.containers.stack.screen
 import android.view.View
 import com.swmansion.rnscreens.core.common.event.ViewAppearanceEventEmitter
 import com.swmansion.rnscreens.core.containers.common.ContainerItem
+import com.swmansion.rnscreens.core.containers.stack.animation.model.Easing
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackAnimationConfig
 import com.swmansion.rnscreens.core.containers.stack.animation.model.StackTransitionKind
 import com.swmansion.rnscreens.core.containers.stack.header.config.OnHeaderConfigurationAttachListener
@@ -29,6 +30,8 @@ internal interface StackContainerItem : ContainerItem {
      * The `backGestureAnimation` prop value; `null` follows [animation].
      */
     val backGestureAnimation: StackAnimationConfig?
+
+    val backGestureEasing: Easing?
 
     val replaceAnimation: StackTransitionKind
 

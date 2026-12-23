@@ -23,7 +23,8 @@
 Verify the `backGestureAnimation` prop of `Stack.Screen`: the back gesture plays
 the prop's pop, while the header back button and a pop from the screen play the
 pop of `animation`. Pass: each back plays its own pop to completion, and a
-screen without the prop follows `animation` under the gesture. The Android
+screen without the prop follows `animation` under the gesture. On Android, the
+curve of `backGestureEasing` shapes only the gesture. The Android
 system back button is covered by Stack Back Gesture Animation System Button
 (Android).
 
@@ -39,7 +40,7 @@ system back button is covered by Stack Back Gesture Animation System Button
    (on Android, launch the screen directly, see Setup).
 
    - [ ] The screen reads "Name: Home" and shows "Push Blue", "Push Red",
-         "Push Purple", "Push Green" and "Push Navy".
+         "Push Purple", "Push Green", "Push Navy" and "Push Pink".
 
 ---
 
@@ -150,6 +151,32 @@ system back button is covered by Stack Back Gesture Animation System Button
 4. Release the finger.
 
    - [ ] "Blue" slides down to the bottom edge and "Home" is shown.
+
+## Steps - Android
+
+### Gesture easing
+
+1. Tap "Push Pink".
+
+   - [ ] "Pink" reads "animation: slow slide right", "backGestureAnimation: not
+         set" and "backGestureEasing: fast start".
+
+2. Swipe in from the left screen edge to the middle and hold.
+
+   - [ ] The left edge of "Pink" is far ahead of the finger, close to the right
+         screen edge.
+
+3. Move the finger back to the left screen edge and release.
+
+   - [ ] "Pink" moves back without a jump and is fully shown.
+
+4. Swipe in from the left screen edge to the middle and release.
+
+   - [ ] "Pink" leaves to the right without a jump and "Home" is shown.
+
+5. Tap "Push Pink", then tap the back button in the header of "Pink".
+
+   - [ ] "Pink" slides out to the right at an even speed, for 2 seconds.
 
 ## Steps - iOS
 

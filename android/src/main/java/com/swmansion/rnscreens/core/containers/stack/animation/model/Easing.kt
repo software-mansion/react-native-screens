@@ -1,7 +1,6 @@
 package com.swmansion.rnscreens.core.containers.stack.animation.model
 
 internal enum class EasingName(
-    /** The value accepted by the `easing` option of the `animation` prop. */
     internal val stringName: String,
 ) {
     LINEAR("linear"),
@@ -28,6 +27,10 @@ internal enum class EasingName(
 }
 
 internal sealed interface Easing {
+    companion object {
+        internal val LINEAR: Easing = Named(EasingName.LINEAR)
+    }
+
     data class Named(
         val name: EasingName,
     ) : Easing

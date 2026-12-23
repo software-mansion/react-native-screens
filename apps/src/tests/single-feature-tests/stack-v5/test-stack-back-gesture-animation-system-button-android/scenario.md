@@ -22,7 +22,8 @@
 Verify the `backGestureAnimation` prop of `Stack.Screen` on Android with the
 system back button of 3-button navigation: a tap plays the pop of `animation`,
 while holding the button plays the pop of `backGestureAnimation`, which is
-cancelled when the finger moves off the button. The back gesture is covered by
+cancelled when the finger moves off the button. Only the held button follows the
+curve of `backGestureEasing`. The back gesture is covered by
 Stack Back Gesture Animation.
 
 ## Note
@@ -35,7 +36,8 @@ Stack Back Gesture Animation.
 
 1. Launch the screen directly (see Setup).
 
-   - [ ] The screen reads "Name: Home" and shows "Push Blue".
+   - [ ] The screen reads "Name: Home" and shows "Push Blue" and
+         "Push Red".
 
 ---
 
@@ -67,3 +69,23 @@ Stack Back Gesture Animation.
 
    - [ ] "Blue" slides down to the bottom edge at full size and opacity.
    - [ ] "Home" is shown.
+
+---
+
+### Gesture easing
+
+1. Tap "Push Red".
+
+   - [ ] "Red" reads "animation: slide right" and "backGestureEasing: turns
+         back".
+
+2. Tap the system back button.
+
+   - [ ] "Red" slides out to the right without turning back.
+
+3. Tap "Push Red", press and hold the system back button for one second, then
+   release it.
+
+   - [ ] While the button is held, "Red" moves to the right, turns back to the
+         left, then moves to the right again.
+   - [ ] After the release only "Home" is shown.

@@ -4,7 +4,7 @@ export const scenarioDescription: ScenarioDescription = {
   name: 'Stack Back Gesture Animation System Button (Android)',
   key: 'test-stack-back-gesture-animation-system-button-android',
   details:
-    'Test that a tap on the system back button plays the pop of `animation`, while holding it plays the pop of `backGestureAnimation`, cancelled by moving the finger off the button',
+    'Test that a tap on the system back button plays the pop of `animation`, while holding it plays the pop of `backGestureAnimation`, cancelled by moving the finger off the button, and that only the held button follows `backGestureEasing`',
   platforms: ['android'],
   devices: ['android-phone'],
   osVersions: {

@@ -9,6 +9,7 @@ import { codegenNativeComponent } from 'react-native';
 import type { UnsafeMixed } from '../codegenUtils';
 import type {
   StackScreenAnimation,
+  StackScreenAnimationEasing,
   StackScreenBackGestureAnimation,
 } from './StackScreenAnimationTypes';
 
@@ -50,6 +51,7 @@ export interface NativeProps extends ViewProps {
   backGestureAnimation?:
     | UnsafeMixed<StackScreenBackGestureAnimation>
     | undefined;
+  backGestureEasing?: UnsafeMixed<StackScreenAnimationEasing> | undefined;
   replaceAnimation?: CT.WithDefault<StackScreenReplaceAnimation, 'pop'>;
 }
 

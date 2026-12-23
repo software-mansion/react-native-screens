@@ -2,6 +2,7 @@ import type { ViewProps } from 'react-native';
 import type { EmptyEventPayload, NativeEventHandler } from '../../shared/types';
 import type {
   StackScreenAnimation,
+  StackScreenAnimationEasing,
   StackScreenBackGestureAnimation,
 } from './animation';
 import type { StackScreenPropsIOS } from './StackScreen.ios.types';
@@ -185,10 +186,10 @@ export interface StackScreenPropsBase {
    * Animation the back gesture plays when it pops this screen.
    *
    * @remarks
-   * The gesture plays the pop transition of the value, and the screens follow
-   * the finger linearly: `easing` options, a preset's own curves and the
-   * `duration` of a preset that is the whole pop have no effect inside the
-   * value. Every other pop plays
+   * The gesture plays the pop transition of the value along the curve of
+   * {@link StackScreenPropsBase.backGestureEasing | backGestureEasing}.
+   * `easing` options, a preset's own curves and the `duration` of a preset that
+   * is the whole pop have no effect inside the value. Every other pop plays
    * {@link StackScreenPropsBase.animation | animation}, such as the header back
    * button and a pop from JS. The value is read when the gesture starts.
    *
@@ -217,6 +218,23 @@ export interface StackScreenPropsBase {
    * @platform android, ios
    */
   backGestureAnimation?: StackScreenBackGestureAnimation | undefined;
+  /**
+   * Curve that maps the back gesture's progress to the progress of the
+   * animation it plays.
+   *
+   * @remarks
+   * It applies only to a pop by the back gesture, both under the finger and
+   * after the release. `'linear'` moves the screens with the finger. The value
+   * is read when the gesture starts.
+   *
+   * @note
+   * An invalid value logs a warning and is treated as not set.
+   *
+   * @defaultValue The curve of the preset that the gesture plays, or `'linear'`
+   * when it has none.
+   * @platform android
+   */
+  backGestureEasing?: StackScreenAnimationEasing | undefined;
   /**
    * Which transition a replace plays when this screen is the one replacing the
    * top of the stack.

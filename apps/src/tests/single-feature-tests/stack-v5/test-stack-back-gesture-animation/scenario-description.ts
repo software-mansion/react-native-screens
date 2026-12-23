@@ -4,7 +4,7 @@ export const scenarioDescription: ScenarioDescription = {
   name: 'Stack Back Gesture Animation',
   key: 'test-stack-back-gesture-animation',
   details:
-    'Test that the back gesture plays the pop of `backGestureAnimation` while every other pop plays `animation`, and that an unset value follows `animation`',
+    'Test that the back gesture plays the pop of `backGestureAnimation` while every other pop plays `animation`, that an unset value follows `animation`, and that `backGestureEasing` shapes only the gesture',
   platforms: ['android', 'ios'],
   devices: ['iphone', 'android-phone'],
   osVersions: {

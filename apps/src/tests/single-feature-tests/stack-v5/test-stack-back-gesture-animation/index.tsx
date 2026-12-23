@@ -2,6 +2,7 @@ import React from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 import type {
   StackScreenAnimation,
+  StackScreenAnimationEasing,
   StackScreenBackGestureAnimation,
 } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
@@ -44,6 +45,20 @@ const ROUNDED_WITH_DIM: StackScreenBackGestureAnimation = {
   },
 };
 
+const SLOW_SLIDE_RIGHT: StackScreenAnimation = {
+  type: 'custom',
+  push: 'slideFromRight',
+  pop: {
+    type: 'custom',
+    exit: {
+      type: 'custom',
+      translateX: { to: '100%', duration: 2000, easing: 'linear' },
+    },
+  },
+};
+
+const FAST_START: StackScreenAnimationEasing = [0.1, 0.1, 0, 1];
+
 function labelOf(
   value: StackScreenAnimation | StackScreenBackGestureAnimation | undefined,
 ) {
@@ -54,6 +69,8 @@ function labelOf(
       return 'slide down';
     case FADE_AND_SHRINK:
       return 'fade and shrink';
+    case SLOW_SLIDE_RIGHT:
+      return 'slow slide right';
     case SLIDE_RIGHT:
       return 'slide right';
     case ROUNDED_WITH_DIM:
@@ -77,7 +94,7 @@ function TestStackBackGestureAnimation() {
             <RouteScreen
               name="Home"
               color={Colors.YellowLight100}
-              routeNames={['Blue', 'Red', 'Purple', 'Green', 'Navy']}
+              routeNames={['Blue', 'Red', 'Purple', 'Green', 'Navy', 'Pink']}
             />
           ),
           options: { headerConfig: { title: 'Home' } },
@@ -127,6 +144,15 @@ function TestStackBackGestureAnimation() {
             backGestureAnimation: 'default',
           },
         },
+        {
+          name: 'Pink',
+          element: <RouteScreen name="Pink" color={Colors.RedLight40} />,
+          options: {
+            headerConfig: { title: 'Pink' },
+            animation: SLOW_SLIDE_RIGHT,
+            backGestureEasing: FAST_START,
+          },
+        },
       ]}
     />
   );
@@ -155,6 +181,9 @@ function RouteScreen({
           <Text>
             backGestureAnimation: {labelOf(routeOptions.backGestureAnimation)}
           </Text>
+          {routeOptions.backGestureEasing !== undefined && (
+            <Text>backGestureEasing: fast start</Text>
+          )}
         </View>
       )}
       {hasGestureControls && (

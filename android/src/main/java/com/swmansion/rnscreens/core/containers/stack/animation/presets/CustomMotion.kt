@@ -13,7 +13,7 @@ import com.swmansion.rnscreens.core.containers.stack.animation.timeline.Track
 import com.swmansion.rnscreens.core.containers.stack.animation.timeline.ViewProperty
 
 // A track without an `easing` plays linearly: the one curve that means the same on every
-// platform, and what a predictive back gesture plays anyway.
+// platform.
 private val DEFAULT_EASING = Easing.Named(EasingName.LINEAR)
 
 private const val DIM_REST_ALPHA = 0f
