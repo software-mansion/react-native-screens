@@ -189,7 +189,9 @@ jobs:
     # Standard runner: the job compiles nothing, it only drives one simulator
     # with the app the build job made.
     runs-on: xcode-27
-    timeout-minutes: 30
+    # The install step limit (10 min) and the test step limit (15 min) must fit,
+    # with time for the other steps. GitHub can stop a step some minutes late.
+    timeout-minutes: 45
     env:
       # Same Xcode as the build, so the simulator runtime matches the SDK.
       DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
@@ -220,7 +222,10 @@ jobs:
       # on (1206x2622); see the script for why the runtime is pinned.
       - name: Boot iPhone 17 simulator
         run: scripts/e2e/boot-argent-ios-simulator.sh com.apple.CoreSimulator.SimRuntime.iOS-27-0
+      # Without a step limit, a hang in the action runs to the job limit, and
+      # GitHub keeps no log of the job.
       - name: Install Argent and start the tool-server
+        timeout-minutes: 10
         uses: ./.github/actions/argent-server
       # Installs the app, runs the tests and takes screen-at-failure.png.
       - name: Run Argent tests
@@ -231,10 +236,22 @@ jobs:
           mkdir -p "$RUNNER_TEMP/argent-out"
           cp "${ARGENT_SERVER_LOG:-/nonexistent}" "$RUNNER_TEMP/argent-out/" 2>/dev/null || true
           scripts/e2e/argent-failure-summary.sh ios "$RUNNER_TEMP/argent-out"
+      # The upload can hang on a busy runner. A normal upload takes some seconds.
       - name: Upload Argent failure artifact
         if: ${{ failure() }}
+        timeout-minutes: 5
         uses: actions/upload-artifact@v4
         with:
           name: argent-ios-failure
           path: ${{ runner.temp }}/argent-out
           if-no-files-found: ignore
+      # The tool-server and the simulator continue to run after their steps.
+      # Stop them, so that the job can end. A cleanup problem must not fail
+      # the job.
+      - name: Stop Argent tool-server and simulator
+        if: ${{ always() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          scripts/e2e/stop-argent-server.sh
+          xcrun simctl shutdown all || true

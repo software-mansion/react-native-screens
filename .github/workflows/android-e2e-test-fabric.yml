@@ -50,6 +50,14 @@ concurrency:
   # first run.
   group: android-e2e-fabric-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || '' }}
   cancel-in-progress: true
+env:
+  # Emulator 37.3.10. The pin stops a new emulator release from changing the
+  # Argent screenshots. The Detox and Argent jobs share it and the AVD cache.
+  # To update it, take the stable (channel-0) build ID from
+  # https://dl.google.com/android/repository/repository2-3.xml and run the
+  # Android Argent job. If only the emulator changes a screenshot, commit the
+  # new baseline.
+  EMULATOR_BUILD: 16970787
 jobs:
   changes:
     # Path filters only the PR leg of the workflow uses: a PR that touches
@@ -146,7 +154,9 @@ jobs:
     if: >-
       !inputs.argent-only &&
       (github.event_name != 'pull_request' || needs.changes.outputs.detox == 'true')
-    runs-on: ubuntu-latest
+    # Same host as the argent job: both jobs share the AVD cache, and the cache
+    # key does not include the host.
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     env:
       WORKING_DIRECTORY: FabricExample
@@ -175,10 +185,12 @@ jobs:
           api-level: ${{ env.API_LEVEL }}
           profile: ${{ env.AVD_PROFILE }}
           cores: ${{ env.AVD_CORES }}
+          emulator-build: ${{ env.EMULATOR_BUILD }}
 
       - name: Run emulator and tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
+          emulator-build: ${{ env.EMULATOR_BUILD }}
           working-directory: ${{ env.WORKING_DIRECTORY }}
           api-level: ${{ env.API_LEVEL }}
           target: default
@@ -206,8 +218,12 @@ jobs:
     # budget and a fresh emulator.
     needs: [changes, build]
     if: github.event_name != 'pull_request' || needs.changes.outputs.argent == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # CI has run on ubuntu-26.04 since the committed Android baselines landed.
+    # A precaution: a change of ubuntu-latest must not change the emulator host.
+    runs-on: ubuntu-26.04
+    # The install step limit (10 min) plus the test step limit (15 min) must
+    # fit, with time for the other steps (the AVD setup has no limit).
+    timeout-minutes: 45
     env:
       API_LEVEL: 34
       AVD_PROFILE: pixel_7
@@ -253,9 +269,13 @@ jobs:
           api-level: ${{ env.API_LEVEL }}
           profile: ${{ env.AVD_PROFILE }}
           cores: ${{ env.AVD_CORES }}
+          emulator-build: ${{ env.EMULATOR_BUILD }}
 
       # Host process; it outlives this step and serves the emulator boot below.
+      # Without a step limit, a hang in the action runs to the job limit, and
+      # GitHub keeps no log of the job.
       - name: Install Argent and start the tool-server
+        timeout-minutes: 10
         uses: ./.github/actions/argent-server
 
       # android-emulator-runner keeps the emulator alive only for its `script:`.
@@ -263,9 +283,12 @@ jobs:
       # $XDG_RUNTIME_DIR. `-gpu swiftshader`, not swiftshader_indirect: with the
       # latter Argent's gRPC screenshot comes back as a square 2400x2400 frame
       # and every snapshot step errors.
+      # The step limit lets the failure steps below run.
       - name: Run Argent tests
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
+          emulator-build: ${{ env.EMULATOR_BUILD }}
           api-level: ${{ env.API_LEVEL }}
           target: default
           profile: ${{ env.AVD_PROFILE }}
@@ -277,20 +300,34 @@ jobs:
           emulator-options: -no-window -gpu swiftshader -noaudio -no-boot-anim -camera-back none -no-snapshot-save -grpc 8554
           avd-name: e2e_emulator
           arch: x86_64
-          script: ./scripts/e2e/run-argent-flows-android.sh
+          # Each line runs as a separate command. The first line logs the system
+          # image build, which sdkmanager does not let us pin.
+          script: |
+            echo "System image build: $(adb shell getprop ro.build.fingerprint)"
+            ./scripts/e2e/run-argent-flows-android.sh
 
       # The emulator is gone after the step above, so its script already took
-      # screen-at-failure.png.
+      # screen-at-failure.png. After a step timeout there is no screenshot: the
+      # script takes it only when `argent e2e run` returns.
       - name: Summarize Argent failure
         if: ${{ failure() }}
         run: |
           mkdir -p "$RUNNER_TEMP/argent-out"
           cp "${ARGENT_SERVER_LOG:-/nonexistent}" "$RUNNER_TEMP/argent-out/" 2>/dev/null || true
           scripts/e2e/argent-failure-summary.sh android "$RUNNER_TEMP/argent-out"
+      # The upload can hang on a busy runner. A normal upload takes some seconds.
       - name: Upload Argent failure artifact
         if: ${{ failure() }}
+        timeout-minutes: 5
         uses: actions/upload-artifact@v4
         with:
           name: argent-android-failure
           path: ${{ runner.temp }}/argent-out
           if-no-files-found: ignore
+      # The tool-server continues to run after its step. Stop it at the end of
+      # the job. A cleanup problem must not fail the job.
+      - name: Stop Argent tool-server
+        if: ${{ always() }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: scripts/e2e/stop-argent-server.sh
