@@ -1969,10 +1969,21 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
   }
 }
 
+// Until Core Animation commits the animation, the presentation layer shows the final opacity.
+// Observed on iOS 18.7, not documented.
+- (BOOL)isProgressAnimationCommitted
+{
+  CAAnimation *animation = [_fakeView.layer animationForKey:@"opacity"];
+  return animation == nil || animation.beginTime != 0;
+}
+
 - (void)handleAnimation
 {
   if ([[_fakeView layer] presentationLayer] != nil) {
     CGFloat fakeViewAlpha = _fakeView.layer.presentationLayer.opacity;
+    if (fakeViewAlpha == 1.0 && ![self isProgressAnimationCommitted]) {
+      return;
+    }
     if (_currentAlpha != fakeViewAlpha) {
       _currentAlpha = fmax(0.0, fmin(1.0, fakeViewAlpha));
       [self notifyTransitionProgress:_currentAlpha closing:_closing goingForward:_goingForward];
