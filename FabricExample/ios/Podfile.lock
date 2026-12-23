@@ -2842,10 +2842,10 @@ SPEC CHECKSUMS:
   ReactCommon: 8993991dc1ae9b5a84bc2523225545882049b7aa
   ReactNativeDependencies: fe439fc670258c9021396f9bc87dab9f7eb30653
   RNGestureHandler: 636f1dcab56ba96a0a2947311acf6e7299bce46a
-  RNReanimated: 6fc948ab40612a8b23d200c871177c0cdb814831
+  RNReanimated: bcf8c43a41d74570af78157c7b57f66894c18cdd
   RNScreens: f405bb72fe3ea76d72d641ed1c2667c9b4c82bb8
   RNScreensApps: 7430daecd638a6ecd6caf621d1dc62c68e3786a3
-  RNWorklets: eaaa8218080bc6ad6414cdaa6263d014fe2f1207
+  RNWorklets: 54fbe15ef280757ac775f3de13ee8fae0003d07d
   SocketRocket: d57b1af80c029e12a75cd9b218287c67381e4593
   Yoga: 1dfb375407008cb091a2f6db0b9224b36f6a7826
 
