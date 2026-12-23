@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import SafeAreaProviderNativeComponent from '../../fabric/safe-area/SafeAreaProviderNativeComponent';
 import type { SafeAreaProviderProps } from './SafeAreaProvider.types';
 import { useSafeAreaProviderId } from './useSafeAreaProviderId';
@@ -18,14 +19,21 @@ import { useSafeAreaProviderId } from './useSafeAreaProviderId';
  * @experimental
  */
 export function SafeAreaProvider(props: SafeAreaProviderProps) {
-  const { safeAreaProviderId, ...rest } = props;
+  const { safeAreaProviderId, style, ...rest } = props;
 
   const initialSafeAreaProviderId = useSafeAreaProviderId(safeAreaProviderId);
 
   return (
     <SafeAreaProviderNativeComponent
       {...rest}
+      style={[styles.flex, style]}
       safeAreaProviderId={initialSafeAreaProviderId}
     />
   );
 }
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+});
