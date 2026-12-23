@@ -22,8 +22,9 @@
 Verify that the tab bar item layout follows the window width
 without a relaunch: the icon sits above the label below 600dp and next to it
 from 600dp. Verify that `tabBarItemIconGravity` and `tabBarItemGravity` override
-that layout. Pass: after every rotation or prop change the tab bar shows the
-expected layout, and pills, badges, fonts and colors match it.
+that layout and that `tabBarItemGravity` set to `auto` follows a set
+`tabBarItemIconGravity`. Pass: after every rotation or prop change the tab bar
+shows the expected layout, and pills, badges, fonts and colors match it.
 
 ## Note
 
@@ -96,17 +97,20 @@ expected layout, and pills, badges, fonts and colors match it.
          only their icons.
    - [ ] The "Config" label wraps onto 3 or more lines, breaking inside the
          word.
-   - [ ] The pill touches the top edge of the tab bar.
+   - [ ] There is space between the pill and the top edge of the tab bar, and
+         the "Config" icon is level with the icons of the other tabs.
 
-2. Set "tabBarItemGravity" to `center`.
+2. Set "tabBarItemGravity" to `topCenter`.
 
-   - [ ] The pill moves down and is centered vertically in the tab bar.
+   - [ ] The pill moves up and touches the top edge of the tab bar.
+   - [ ] The "Config" icon still sits next to its label.
 
-3. Rotate the device to landscape.
+3. Set "tabBarItemGravity" to `auto`, then rotate the device to landscape.
 
    - [ ] The selected tab's icon still sits next to its label; the other tabs
          show only their icons.
    - [ ] The "Config" label fits on one line.
+   - [ ] The pill is centered vertically in the tab bar.
 
 4. Set "tabBarItemIconGravity" to `top`.
 
@@ -114,7 +118,11 @@ expected layout, and pills, badges, fonts and colors match it.
          wide.
    - [ ] The "Config" label is fully visible.
 
-5. Rotate the device to portrait.
+5. Set "tabBarItemGravity" to `topCenter`.
+
+   - [ ] The "Config" icon, pill and label stay in place.
+
+6. Rotate the device to portrait.
 
    - [ ] Every icon still sits above its label.
 

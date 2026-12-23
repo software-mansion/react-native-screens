@@ -49,15 +49,25 @@ internal data class TabsItemLayout(
                 TabsItemGravity.fromMaterial(bar.itemGravity),
             )
 
-        /** Each override replaces exactly one of the style's two values; null keeps the style's. */
+        /**
+         * Null means auto. An auto [itemGravity] follows a set [iconGravity], paired as in the Material style; with
+         * both auto, the layout is the style's.
+         */
         fun resolve(
             iconGravity: TabsItemIconGravity?,
             itemGravity: TabsItemGravity?,
             defaults: TabsAppearanceDefaults,
-        ): TabsItemLayout =
-            TabsItemLayout(
+        ): TabsItemLayout {
+            val autoItemGravity =
+                when (iconGravity) {
+                    TabsItemIconGravity.TOP -> TabsItemGravity.TOP_CENTER
+                    TabsItemIconGravity.START -> TabsItemGravity.CENTER
+                    null -> defaults.itemGravity
+                }
+            return TabsItemLayout(
                 iconGravity ?: defaults.itemIconGravity,
-                itemGravity ?: defaults.itemGravity,
+                itemGravity ?: autoItemGravity,
             )
+        }
     }
 }

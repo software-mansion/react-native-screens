@@ -22,9 +22,9 @@ export type TabsHostTabBarItemIconGravityAndroid = 'auto' | 'top' | 'start';
  *
  * @remarks
  * The following values are supported:
- * - `'auto'` — the value of the Material bottom navigation style for the
- *   window width: `'topCenter'` below 600dp and `'center'` from 600dp,
- *   regardless of `tabBarItemIconGravity`.
+ * - `'auto'` — follows the placement of the icon, as in the Material bottom
+ *   navigation style: `'topCenter'` with the icon above the label and
+ *   `'center'` with the icon next to it.
  * - `'topCenter'` — the block is centered horizontally and placed at the top
  *   of the item.
  * - `'center'` — the block is centered in the item.
@@ -79,12 +79,6 @@ export interface TabsHostPropsAndroid {
    * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorHeight | tabBarItemActiveIndicatorHeight}
    * have no effect.
    *
-   * @tip
-   * Pair a fixed value with
-   * {@link TabsHostPropsAndroid.tabBarItemGravity | tabBarItemGravity}:
-   * `'top'` with `'topCenter'` and `'start'` with `'center'`, as the Material
-   * style does.
-   *
    * @defaultValue `'auto'`
    * @platform android
    */
@@ -94,18 +88,19 @@ export interface TabsHostPropsAndroid {
    * inside the item.
    *
    * @remarks
-   * With `'auto'`, the placement follows the Material bottom navigation style
-   * and is re-resolved on every configuration change: the block moves to the
-   * center when the window becomes at least 600dp wide and back to the top
-   * when it becomes narrower, whatever
-   * {@link TabsHostPropsAndroid.tabBarItemIconGravity | tabBarItemIconGravity}
-   * is.
+   * With `'auto'`, the placement follows
+   * {@link TabsHostPropsAndroid.tabBarItemIconGravity | tabBarItemIconGravity},
+   * both when it is set and when it is resolved from the window width. A fixed
+   * value applies in every window and does not move the icon relative to the
+   * label.
    *
    * @tip
-   * Pair a fixed value with
-   * {@link TabsHostPropsAndroid.tabBarItemIconGravity | tabBarItemIconGravity}:
-   * `'topCenter'` with `'top'` and `'center'` with `'start'`, as the Material
-   * style does.
+   * A fixed value can give a layout that Material does not use. With the icon
+   * above the label, `'center'` and `'startCenter'` place items that show their
+   * label lower, closer to the bottom of the tab bar, and `'startCenter'` also
+   * moves them to the start while items without a label stay centered. With the
+   * icon next to the label, `'topCenter'` puts the active indicator at the top
+   * edge of the tab bar, with empty space below it.
    *
    * @defaultValue `'auto'`
    * @platform android

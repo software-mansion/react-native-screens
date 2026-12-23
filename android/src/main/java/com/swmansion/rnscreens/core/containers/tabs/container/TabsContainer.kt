@@ -177,8 +177,6 @@ class TabsContainer internal constructor(
         }
     }
 
-    // For both item layout overrides, null keeps the value the bar style resolves to in the current
-    // configuration.
     internal var tabBarItemIconGravity: TabsItemIconGravity? by Delegates.observable(null) { _, oldValue, newValue ->
         if (newValue != oldValue) {
             invalidateTabBarAppearance()
