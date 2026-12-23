@@ -20,6 +20,7 @@ typedef NS_ENUM(NSInteger, RNSStackAnimationPresetName) {
   RNSStackAnimationPresetNameIosFromLeft,
   RNSStackAnimationPresetNameIosFromTrailing,
   RNSStackAnimationPresetNameIosFromLeading,
+  RNSStackAnimationPresetNameAndroidActivity,
 };
 
 NS_ASSUME_NONNULL_END

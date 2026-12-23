@@ -5,12 +5,13 @@
 | Field        | Value                                   |
 | ------------ | --------------------------------------- |
 | Key          | `test-stack-animation-android-activity` |
-| Platforms    | Android                                 |
+| Platforms    | Android, iOS                            |
 | E2E coverage | Incomplete                              |
 | Smoke test   | No                                      |
 
 | Device        | Test on                    | Setup                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iPhone        | iOS 27.3                   | System animations on (Settings → Accessibility → Motion → Reduce Motion is off).                                                                                                                                                                                                                                                                                                                                                                                           |
 | Android phone | API Level 37, API Level 30 | Gesture navigation enabled. System animations on (Settings → Accessibility → Color and motion → Remove animations is off). Run the screen directly: in `apps/App.tsx` import and render `TestStackAnimationAndroidActivity` as the root component instead of `Example` (opened through the in-app menu, system back leaves the screen instead of popping the stack). API 34 or newer for all groups except "Below API 33", which needs a second device on API 32 or older. |
 
 **E2E coverage details:** No step is automated. For manual testing perform all steps. The travel distance, the scale and the opacity during a transition and the interactive back gesture are not assertable with Detox.
@@ -22,19 +23,22 @@
 Verify the `androidActivity` preset of the `animation` prop of `Stack.Screen`,
 also with a duration and an easing. Pass: both screens slide the same short
 distance and only the pushed or popped one fades, also under the back gesture;
-below API 33 both screens zoom instead. A nested container and a right-to-left
-host are covered by `test-stack-animation-android`, whose `default` is the same
-animation.
+on Android below API 33 both screens zoom instead. On Android, a nested
+container and a right-to-left host are covered by
+`test-stack-animation-android`, whose `default` is the same animation.
 
 ## Note
 
 - Wait for every transition to finish before the next tap.
+- iOS: a strip of the app's background shows at the right edge while the screens
+  move.
 
 ## Steps
 
 ### Baseline
 
-1. Launch the screen directly (see Setup).
+1. Launch the app and navigate to the **Stack Animation Android Activity**
+   screen (on Android, launch the screen directly, see Setup).
 
    - [ ] "Home" is yellow with a dark frame at the screen edge.
    - [ ] "next push" and "this screen" both read `androidActivity`.
@@ -48,29 +52,37 @@ animation.
 
    - [ ] "Blue" slides in from the right a short distance while fading in.
    - [ ] The motion slows down smoothly towards the end.
+   - [ ] iOS: the header with the title "Blue" and a back button fades in
+         without moving.
 
 2. Tap the back button in the header.
 
    - [ ] "Blue" slides the short distance to the right while fading out.
    - [ ] "Home" slides back in from the left by the same distance.
+   - [ ] iOS: the header fades out without moving.
 
 3. Set "next push" to `androidActivity 2000 ms linear`, then tap "Push Blue".
 
    - [ ] "Blue" and "Home" move left together at a constant speed for about 2
          seconds, by about a quarter of the width.
    - [ ] "Blue" fades in early and is fully opaque well before it stops.
-   - [ ] Once "Blue" is opaque, blue also fills the screen left of it and hides
-         "Home".
+   - [ ] iOS: "Home" does not fade.
+   - [ ] Android: once "Blue" is opaque, blue also fills the screen left of it and
+         hides "Home".
+   - [ ] iOS: the header with the title "Blue" and a back button fades in over the
+         whole 2 seconds without moving.
 
 4. Tap the back button in the header.
 
    - [ ] "Blue" and "Home" move right together at a constant speed for about 2
          seconds, by about a quarter of the width.
    - [ ] "Blue" fades out early.
-   - [ ] "Home" shows only as "Blue" fades out, as blue also fills the screen
-         left of "Blue".
+   - [ ] iOS: "Home" does not fade.
+   - [ ] Android: "Home" shows only as "Blue" fades out, as blue also fills the
+         screen left of "Blue".
+   - [ ] iOS: the header fades out over the whole 2 seconds without moving.
 
----
+## Steps - Android
 
 ### Predictive back gesture
 
@@ -102,3 +114,17 @@ animation.
 
    - [ ] "Blue" shrinks slightly and fades out.
    - [ ] "Home" shrinks back to its own size at full brightness.
+
+## Steps - iOS
+
+### Back swipe
+
+1. On "Home", set "next push" to `androidActivity`, tap "Push Blue", then swipe
+   in from the left screen edge and hold just past the middle.
+
+   - [ ] "Blue" is gone and "Home" stops short of its place, with a strip at the
+         right edge (see Note).
+
+2. Release the finger.
+
+   - [ ] Only "Home" is shown, with no strip and no header.

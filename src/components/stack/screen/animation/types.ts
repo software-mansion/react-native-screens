@@ -322,13 +322,13 @@ export interface StackScreenAnimationAndroidActivityPresetConfig
   /**
    * Discriminator of the object.
    *
-   * @platform android
+   * @platform android, ios
    */
   type: 'preset';
   /**
    * Name of the preset.
    *
-   * @platform android
+   * @platform android, ios
    */
   name: 'androidActivity';
 }
@@ -704,11 +704,11 @@ export interface StackScreenAnimationCustom {
  * - `'default'` — the platform's transition. On iOS UIKit's own push and pop
  *   of the navigation controller, which follow the layout direction. On
  *   Android the same as `'androidActivity'`. Takes no options.
- * - `'androidActivity'` (Android only) — the system's transition between
- *   activities. From Android 13 on, both screens slide a short distance, which
- *   follows the layout direction, and the pushed or popped screen fades. Below
- *   Android 13, the zoom of Android 10: both screens zoom, the pushed or popped
- *   one fades and the covered one darkens.
+ * - `'androidActivity'` — Android's transition between activities. On iOS and
+ *   from Android 13 on, both screens slide a short distance, which follows the
+ *   layout direction, and the pushed or popped screen fades. Below Android 13,
+ *   the zoom of Android 10: both screens zoom, the pushed or popped one fades
+ *   and the covered one darkens.
  *
  * The pop transition of every preset but `'default'` and `'androidActivity'` is
  * the push transition of the preset whose vector points the other way, so
