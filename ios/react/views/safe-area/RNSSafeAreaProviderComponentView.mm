@@ -1,5 +1,6 @@
 #import "RNSSafeAreaProviderComponentView.h"
 #import <React/RCTConversions.h>
+#import <React/RCTLog.h>
 #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
 #import <react/renderer/components/rnscreens/Props.h>
 #import "RNSSafeAreaViewNotifications.h"
@@ -47,7 +48,11 @@ namespace react = facebook::react;
   const auto &newComponentProps = *std::static_pointer_cast<const react::RNSSafeAreaProviderProps>(props);
 
   if (oldComponentProps.safeAreaProviderId != newComponentProps.safeAreaProviderId) {
-    _safeAreaProviderId = RCTNSStringFromStringNilIfEmpty(newComponentProps.safeAreaProviderId);
+    if (_safeAreaProviderId == nil) {
+      _safeAreaProviderId = RCTNSStringFromStringNilIfEmpty(newComponentProps.safeAreaProviderId);
+    } else {
+      RCTLogWarn(@"[RNScreens] safeAreaProviderId cannot be changed after it is set. The change is ignored.");
+    }
   }
 
   [super updateProps:props oldProps:oldProps];

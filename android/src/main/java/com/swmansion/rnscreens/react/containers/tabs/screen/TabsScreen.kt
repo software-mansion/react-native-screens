@@ -72,6 +72,16 @@ class TabsScreen(
         }
 
     override var safeAreaProviderId: String? = null
+        set(value) {
+            if (field != null && field != value) {
+                RNSLog.w(
+                    TAG,
+                    "[RNScreens] safeAreaProviderId cannot be changed after it is set. The change is ignored.",
+                )
+                return
+            }
+            field = value
+        }
 
     override var tabTitle: String? by invalidatingProperty(null, TabsItemInvalidationFlags.TITLE)
 

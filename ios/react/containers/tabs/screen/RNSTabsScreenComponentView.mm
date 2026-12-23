@@ -252,7 +252,11 @@ RNS_IGNORE_SUPER_CALL_END
   }
 
   if (newComponentProps.safeAreaProviderId != oldComponentProps.safeAreaProviderId) {
-    _safeAreaProviderId = RCTNSStringFromStringNilIfEmpty(newComponentProps.safeAreaProviderId);
+    if (_safeAreaProviderId == nil) {
+      _safeAreaProviderId = RCTNSStringFromStringNilIfEmpty(newComponentProps.safeAreaProviderId);
+    } else {
+      RCTLogWarn(@"[RNScreens] safeAreaProviderId cannot be changed after it is set. The change is ignored.");
+    }
   }
 
   if (newComponentProps.badgeValue != oldComponentProps.badgeValue) {

@@ -18,6 +18,7 @@ import com.swmansion.rnscreens.core.containers.stack.screen.ContentScrollViewCha
 import com.swmansion.rnscreens.core.containers.stack.screen.PreventNativeDismissChangeObserver
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import com.swmansion.rnscreens.core.containers.stack.screen.StackScreenFragment
+import com.swmansion.rnscreens.core.utils.RNSLog
 import com.swmansion.rnscreens.core.utils.findFragmentOrNull
 import com.swmansion.rnscreens.react.common.ShadowStateProxy
 import com.swmansion.rnscreens.react.containers.stack.header.config.StackHeaderConfig
@@ -87,6 +88,16 @@ internal class StackScreen(
         }
 
     override var safeAreaProviderId: String? = null
+        set(value) {
+            if (field != null && field != value) {
+                RNSLog.w(
+                    TAG,
+                    "[RNScreens] safeAreaProviderId cannot be changed after it is set. The change is ignored.",
+                )
+                return
+            }
+            field = value
+        }
 
     // region Shadow State synchronization
 
@@ -222,4 +233,8 @@ internal class StackScreen(
     override fun wantsToPreventStackNativeDismiss(): ContainerItem? =
         resolveNestedContainer()?.wantsToPreventStackNativeDismiss()
             ?: takeIf { isPreventNativeDismissEnabled }
+
+    companion object {
+        const val TAG = "StackScreen"
+    }
 }

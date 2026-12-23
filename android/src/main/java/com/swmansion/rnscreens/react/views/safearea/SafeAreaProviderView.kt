@@ -14,6 +14,7 @@ import com.swmansion.rnscreens.core.common.safearea.SafeAreaProviderIdentifying
 import com.swmansion.rnscreens.core.common.safearea.findNearestAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
+import com.swmansion.rnscreens.core.utils.RNSLog
 import java.lang.ref.WeakReference
 
 /**
@@ -28,6 +29,16 @@ class SafeAreaProviderView(
     OnInterfaceInsetsChangeListener,
     ViewTreeObserver.OnPreDrawListener {
     override var safeAreaProviderId: String? = null
+        set(value) {
+            if (field != null && field != value) {
+                RNSLog.w(
+                    TAG,
+                    "[RNScreens] safeAreaProviderId cannot be changed after it is set. The change is ignored.",
+                )
+                return
+            }
+            field = value
+        }
 
     private var ancestorProvider = WeakReference<SafeAreaProvider>(null)
 
@@ -93,5 +104,9 @@ class SafeAreaProviderView(
     private fun resolveInterfaceInsets(): EdgeInsets {
         val positionInAncestor = (ancestorProvider.get() as? View)?.let { positionIn(it) }
         return positionInAncestor?.let { ancestorInterfaceInsets.overlapping(it) } ?: ancestorInterfaceInsets
+    }
+
+    companion object {
+        const val TAG = "SafeAreaProviderView"
     }
 }
