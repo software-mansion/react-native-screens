@@ -69,4 +69,5 @@ jobs:
 
       - name: Build app
         working-directory: ${{ env.WORKING_DIRECTORY }}
-        run: npx react-native run-ios --no-packager --simulator="iPhone 17"
+        # Build without booting a simulator to save runner resources.
+        run: npx react-native build-ios --mode Debug --extra-params "ARCHS=arm64"
