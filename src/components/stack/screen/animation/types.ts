@@ -85,8 +85,9 @@ export interface StackScreenAnimationTimingOptions {
    * Curve of every animated property of what the option is written on.
    *
    * @remarks
-   * On Android, a predictive back gesture always scrubs linearly with the
-   * finger.
+   * A back gesture (the predictive back gesture on Android, the back swipe on
+   * iOS) always scrubs linearly with the finger, and this curve does not apply
+   * after the release either.
    *
    * @defaultValue The preset's own curves.
    * @platform android, ios
@@ -350,8 +351,9 @@ export interface StackScreenAnimationTrackTiming {
    * Curve of the track.
    *
    * @remarks
-   * On Android, a predictive back gesture always scrubs linearly with the
-   * finger.
+   * A back gesture (the predictive back gesture on Android, the back swipe on
+   * iOS) always scrubs linearly with the finger, and this curve does not apply
+   * after the release either.
    *
    * @defaultValue `'linear'`
    * @platform android, ios
