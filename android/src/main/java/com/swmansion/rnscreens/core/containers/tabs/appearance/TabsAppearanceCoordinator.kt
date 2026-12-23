@@ -1,6 +1,5 @@
 package com.swmansion.rnscreens.core.containers.tabs.appearance
 
-import android.content.Context
 import android.view.MenuItem
 import com.swmansion.rnscreens.core.common.text.FontResolver
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsBottomNavigationView
@@ -18,16 +17,16 @@ internal class TabsAppearanceCoordinator(
     private var appliedIconBoxDp: Float? = null
 
     // Icon box is bar-wide: the largest effective size across tabs.
-    internal fun resolveIconBoxDp(): Float {
+    internal fun resolveIconBoxDp(defaults: TabsAppearanceDefaults): Float {
         if (tabsScreenFragments.isEmpty()) {
-            return appearanceApplicator.defaultIconSizeDp
+            return appearanceApplicator.defaultIconSizeDp(defaults)
         }
         var largestIconDp = 0f
         var tallestIndicatorDp = 0f
         var shortestIndicatorDp = Float.MAX_VALUE
         tabsScreenFragments.forEach {
-            largestIconDp = maxOf(largestIconDp, appearanceApplicator.effectiveIconSizeDp(it.item))
-            val indicatorHeightDp = appearanceApplicator.effectiveIndicatorHeightDp(it.item)
+            largestIconDp = maxOf(largestIconDp, appearanceApplicator.effectiveIconSizeDp(it.item, defaults))
+            val indicatorHeightDp = appearanceApplicator.effectiveIndicatorHeightDp(it.item, defaults)
             tallestIndicatorDp = maxOf(tallestIndicatorDp, indicatorHeightDp)
             shortestIndicatorDp = minOf(shortestIndicatorDp, indicatorHeightDp)
         }
@@ -41,25 +40,25 @@ internal class TabsAppearanceCoordinator(
      * invalidated.
      */
     internal fun updateBarAppearance(
-        context: Context,
         appearance: TabsAppearance?,
+        defaults: TabsAppearanceDefaults,
         isTabBarHidden: Boolean,
     ): Float {
-        val iconBoxDp = resolveIconBoxDp()
+        val iconBoxDp = resolveIconBoxDp(defaults)
         if (iconBoxDp != appliedIconBoxDp) {
             appliedIconBoxDp = iconBoxDp
             bottomNavigationView.invalidateAllMenuItems(TabsItemInvalidationFlags.ICON)
         }
         appearanceApplicator.applyIconBox(iconBoxDp)
-        appearanceApplicator.updateSharedAppearance(context, appearance, isTabBarHidden)
+        appearanceApplicator.updateSharedAppearance(appearance, defaults, isTabBarHidden)
         return iconBoxDp
     }
 
     internal fun updateFontStyles(
-        context: Context,
         appearance: TabsAppearance?,
+        defaults: TabsAppearanceDefaults,
     ) {
-        appearanceApplicator.updateFontStyles(context, appearance)
+        appearanceApplicator.updateFontStyles(appearance, defaults)
     }
 
     /**
@@ -67,10 +66,10 @@ internal class TabsAppearanceCoordinator(
      * consumed [flags] from the menu item's state.
      */
     internal fun updateMenuItemAppearance(
-        context: Context,
         menuItem: MenuItem,
         item: TabsContainerItem,
         appearance: TabsAppearance?,
+        defaults: TabsAppearanceDefaults,
         iconBoxDp: Float,
         flags: TabsItemInvalidationFlags,
     ) {
@@ -79,18 +78,19 @@ internal class TabsAppearanceCoordinator(
         }
 
         if (flags.containsAny(TabsItemInvalidationFlags.ICON or TabsItemInvalidationFlags.ICON_SIZE)) {
-            appearanceApplicator.applyIcon(menuItem, item, iconBoxDp)
+            appearanceApplicator.applyIcon(menuItem, item, defaults, iconBoxDp)
         }
 
         if (flags.containsAny(TabsItemInvalidationFlags.ICON_SIZE or TabsItemInvalidationFlags.ACTIVE_INDICATOR_SIZE)) {
-            if (!appearanceApplicator.applyActiveIndicatorSize(menuItem, item, bottomNavigationView.menuItemState(menuItem.itemId))) {
+            val state = bottomNavigationView.menuItemState(menuItem.itemId)
+            if (!appearanceApplicator.applyActiveIndicatorSize(menuItem, item, state, defaults)) {
                 // The menu item's view doesn't exist yet; keep it pending for the menu item's next update.
                 bottomNavigationView.invalidateMenuItem(menuItem.itemId, TabsItemInvalidationFlags.ACTIVE_INDICATOR_SIZE)
             }
         }
 
         if (flags.containsAny(TabsItemInvalidationFlags.BADGE)) {
-            appearanceApplicator.updateBadgeAppearance(context, menuItem, item, appearance)
+            appearanceApplicator.updateBadgeAppearance(menuItem, item, appearance, defaults)
         }
     }
 }
