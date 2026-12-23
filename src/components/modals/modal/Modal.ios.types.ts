@@ -53,11 +53,6 @@ export interface ModalPropsIOS {
    * Horizontal position of the modal when it does not span the width of the
    * presenting view.
    *
-   * @remarks
-   * Follows the style the modal resolves to, a form sheet on iOS 18 and later.
-   * It takes effect only while the modal is narrower than the presenting
-   * view.
-   *
    * @defaultValue `'automatic'`
    * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/preferredplacement | UISheetPresentationController.preferredPlacement}
    * @platform ios >= 27

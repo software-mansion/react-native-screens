@@ -20,9 +20,9 @@
 ## Description
 
 Verify the `ios.preferredPlacement` prop of `FormSheet`, `PageSheet` and
-`Modal`. A sheet narrower than the screen sits at the left edge for `leading`, in the
-middle for `center` and at the right edge for `trailing`, whether the value is
-set before opening or while the sheet is open.
+`Modal`. A sheet narrower than the screen sits at the left edge for
+`leading`, in the middle for `center` and at the right edge for `trailing`,
+whether the value is set before opening or while the sheet is open.
 
 ## Note
 
@@ -94,9 +94,9 @@ set before opening or while the sheet is open.
 
    - [ ] The sheet moves to the middle of the screen.
 
-4. Tap "Dismiss", then tap "automatic".
+4. Tap "Dismiss", tap "automatic", then tap "Open Modal".
 
-   - [ ] The screen shows "Placement: automatic".
+   - [ ] A sheet titled "Modal: automatic" opens in the middle of the screen.
 
 ## Steps - iPhone
 
@@ -160,6 +160,15 @@ set before opening or while the sheet is open.
 
    - [ ] The sheet moves to the right edge of the screen.
 
-7. Tap "Dismiss", then tap "automatic".
+7. Tap "Dismiss", then tap "Open Modal".
+
+   - [ ] A sheet titled "Modal: trailing" opens at the right edge of the
+         screen.
+
+8. In the sheet, tap "leading".
+
+   - [ ] The sheet moves to the left edge of the screen.
+
+9. Tap "Dismiss", then tap "automatic".
 
    - [ ] The screen shows "Placement: automatic".
