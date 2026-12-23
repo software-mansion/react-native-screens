@@ -60,6 +60,8 @@ function labelOf(
       return 'rounded corners and dim';
     case 'none':
       return 'none';
+    case 'default':
+      return 'default';
     default:
       return 'custom';
   }
@@ -75,7 +77,7 @@ function TestStackBackGestureAnimation() {
             <RouteScreen
               name="Home"
               color={Colors.YellowLight100}
-              routeNames={['Blue', 'Red', 'Purple', 'Green']}
+              routeNames={['Blue', 'Red', 'Purple', 'Green', 'Navy']}
             />
           ),
           options: { headerConfig: { title: 'Home' } },
@@ -114,6 +116,15 @@ function TestStackBackGestureAnimation() {
           options: {
             headerConfig: { title: 'Green' },
             backGestureAnimation: 'none',
+          },
+        },
+        {
+          name: 'Navy',
+          element: <RouteScreen name="Navy" color={Colors.NavyLight40} />,
+          options: {
+            headerConfig: { title: 'Navy' },
+            animation: SLIDE_DOWN,
+            backGestureAnimation: 'default',
           },
         },
       ]}

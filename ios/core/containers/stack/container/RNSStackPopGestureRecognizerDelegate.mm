@@ -77,8 +77,7 @@
     }
     return NO;
   }
-  // The stack's recognizers drive the pop of a screen whose transition the stack plays itself, and UIKit's play
-  // UIKit's own pop.
+  // The stack's recognizers drive a swipe whose pop the stack plays itself, and UIKit's play UIKit's own pop.
   return [self isCustomTransitionPopGestureRecognizer:gestureRecognizer] == [navigationController isSwipePopCustom];
 }
 

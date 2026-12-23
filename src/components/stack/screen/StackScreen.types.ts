@@ -162,17 +162,16 @@ export interface StackScreenPropsBase {
    *
    * @remarks
    * The value on the incoming screen drives a push; the value on the outgoing
-   * screen drives a pop. A replace plays the pop transition of the outgoing
-   * screen or the push transition of the incoming one, see
+   * screen drives a pop, including the back gesture unless
+   * {@link StackScreenPropsBase.backGestureAnimation | backGestureAnimation}
+   * is set. A replace plays the pop transition of the outgoing screen or the
+   * push transition of the incoming one, see
    * {@link StackScreenPropsBase.replaceAnimation | replaceAnimation}. Changing
    * the value on the top screen takes effect for the next pop.
    *
-   * On Android, the back gesture plays this pop unless
-   * {@link StackScreenPropsBase.backGestureAnimation | backGestureAnimation}
-   * is set.
-   *
-   * On iOS, a pop by the back swipe plays UIKit's transition when the pop is
-   * `'default'`, and the screen's own pop otherwise.
+   * On Android with predictive back, a back key and a tap on the back button
+   * of three-button navigation pop in about half a second, whatever the
+   * duration; see {@link StackScreenAnimationTimingOptions.duration | duration}.
    *
    * @note
    * A value the native side cannot use logs a warning and falls back to
@@ -187,20 +186,26 @@ export interface StackScreenPropsBase {
    *
    * @remarks
    * The gesture plays the pop transition of the value, and the screens follow
-   * the finger linearly: `easing` options and a preset's own curves inside the
-   * value have no effect. Every other pop plays
-   * {@link StackScreenPropsBase.animation | animation}: the header back
-   * button, a pop from JS, a back key, and a tap on the back button of
-   * three-button navigation. Holding that button plays this prop where the
-   * system previews the back while the button is held. It plays the whole
-   * transition, so the previous screen can be fully shown before the button is
-   * released.
+   * the finger linearly: `easing` options, a preset's own curves and the
+   * `duration` of a preset that is the whole pop have no effect inside the
+   * value. Every other pop plays
+   * {@link StackScreenPropsBase.animation | animation}, such as the header back
+   * button and a pop from JS. The value is read when the gesture starts.
    *
-   * The prop needs the predictive back gesture: Android 14 or later, with
-   * predictive back enabled for the app. Without it the system back plays
-   * `animation`.
+   * On Android, the prop needs the predictive back gesture: Android 14 or
+   * later, with predictive back enabled for the app. Without it the system back
+   * plays `animation`. With it, a back key and a tap on the back button of
+   * three-button navigation pop in about half a second, whatever the duration;
+   * see
+   * {@link StackScreenAnimationTimingOptions.duration | duration}. Holding that
+   * button plays this prop where the system previews the back while the button
+   * is held. It plays the whole transition, so the previous screen can be fully
+   * shown before the button is released.
    *
-   * The value is read when the gesture starts.
+   * On iOS, the gesture is the back swipe from the screen edge and, on iOS 26
+   * and later, from the content. `'default'` plays UIKit's own swipe
+   * transition, in which the navigation bar follows the finger. With `'none'`
+   * nothing moves and the screen is popped at the release.
    *
    * @note
    * Android reports a very short gesture like a back key, so it can play
@@ -209,7 +214,7 @@ export interface StackScreenPropsBase {
    * An invalid value logs a warning and is treated as not set.
    *
    * @defaultValue The pop transition of `animation`.
-   * @platform android
+   * @platform android, ios
    */
   backGestureAnimation?: StackScreenBackGestureAnimation | undefined;
   /**

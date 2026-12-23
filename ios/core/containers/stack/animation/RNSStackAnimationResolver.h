@@ -19,6 +19,13 @@ NS_ASSUME_NONNULL_BEGIN
                      outgoing:(nullable RNSStackScreenController *)outgoing
                      incoming:(nullable RNSStackScreenController *)incoming;
 
+/**
+ * The pop a back swipe plays for `outgoing`: the pop of its back gesture animation, or of its animation when it has
+ * none.
+ */
++ (nullable RNSStackAnimationTransitionTimeline *)backGesturePopTransitionTimelineForOutgoing:
+    (nullable RNSStackScreenController *)outgoing;
+
 @end
 
 NS_ASSUME_NONNULL_END

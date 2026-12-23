@@ -5,15 +5,21 @@ export const scenarioDescription: ScenarioDescription = {
   key: 'test-stack-back-gesture-animation',
   details:
     'Test that the back gesture plays the pop of `backGestureAnimation` while every other pop plays `animation`, and that an unset value follows `animation`',
-  platforms: ['android'],
-  devices: ['android-phone'],
+  platforms: ['android', 'ios'],
+  devices: ['iphone', 'android-phone'],
   osVersions: {
+    iphone: {
+      createdOn: ['iOS 18.6', 'iOS 27.2'],
+      testOn: ['iOS 18.6', 'iOS 27.2'],
+    },
     'android-phone': {
-      createdOn: ['API Level 36', 'API Level 37'],
+      createdOn: ['API Level 37'],
       testOn: ['API Level 37'],
     },
   },
   deviceSetup: {
+    iphone:
+      'System animations on (Settings → Accessibility → Motion → Reduce Motion is off).',
     'android-phone':
       'Gesture navigation enabled. System animations on (Settings → Accessibility → Color and motion → Remove animations is off). Run the screen directly: in `apps/App.tsx` import and render `TestStackBackGestureAnimation` as the root component instead of `Example` (opened through the in-app menu, system back leaves the screen instead of popping the stack).',
   },
