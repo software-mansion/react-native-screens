@@ -40,4 +40,11 @@
  */
 - (void)finishRunningCustomTransition;
 
+#if !TARGET_OS_TV
+/**
+ * Writes every screen's back-button config onto the navigation item of the screen below it, from the stack model.
+ */
+- (void)applyBackButtonConfigs;
+#endif // !TARGET_OS_TV
+
 @end
