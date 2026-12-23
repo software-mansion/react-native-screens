@@ -136,12 +136,11 @@ internal class ScreenDummyLayoutHelper(
                         ).apply { scrollFlags = 0 }
             }
 
-        // We know the title text view will be there, cause we've just set title.
-        val titleTextView =
-            checkNotNull(ScreenStackHeaderConfig.findTitleTextViewInToolbar(newToolbar)) {
-                "[RNScreens] Failed to find TextView in children of Toolbar"
-            }
-        defaultFontSize = titleTextView.textSize
+        // This runs while the app starts, so a missing title view must not throw: it only makes
+        // the computed header height less exact.
+        ScreenStackHeaderConfig.findTitleTextViewInToolbar(newToolbar)?.let {
+            defaultFontSize = it.textSize
+        }
         defaultContentInsetStartWithNavigation = newToolbar.contentInsetStartWithNavigation
 
         newAppBarLayout.addView(newToolbar)

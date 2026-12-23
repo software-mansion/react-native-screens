@@ -535,15 +535,22 @@ class ScreenStackHeaderConfig(
 
     companion object {
         fun findTitleTextViewInToolbar(toolbar: Toolbar): TextView? {
+            var firstTextView: TextView? = null
             for (i in 0 until toolbar.childCount) {
                 val view = toolbar.getChildAt(i)
                 if (view is TextView) {
                     if (TextUtils.equals(view.text, toolbar.title)) {
                         return view
                     }
+                    if (!TextUtils.equals(view.text, toolbar.subtitle)) {
+                        firstTextView = firstTextView ?: view
+                    }
                 }
             }
-            return null
+            // On some devices the title view does not return the text the toolbar set on it, so
+            // fall back to the first text view that is not the subtitle. A theme can set a
+            // subtitle, and without a title the toolbar has no title view at all.
+            return if (TextUtils.isEmpty(toolbar.title)) null else firstTextView
         }
     }
 }
