@@ -1,4 +1,5 @@
 import React from 'react';
+import { View } from 'react-native';
 import type { SheetSourceViewProps } from './SheetSourceView.types';
 
 /**
@@ -9,10 +10,10 @@ import type { SheetSourceViewProps } from './SheetSourceView.types';
  * `ios.sourceViewId` equals this view's `id` moves over it, such as on iPad. The sheet follows the view
  * when it mounts or unmounts, also while the sheet is open.
  *
- * Falls back to `React.Fragment` on platforms other than iOS.
+ * Falls back to a plain `View` on platforms other than iOS.
  *
  * @platform ios
  */
-export function SheetSourceView({ children }: SheetSourceViewProps) {
-  return <>{children}</>;
+export function SheetSourceView({ id: _, ...rest }: SheetSourceViewProps) {
+  return <View {...rest} />;
 }
