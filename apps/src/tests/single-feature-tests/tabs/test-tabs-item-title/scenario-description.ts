@@ -25,6 +25,6 @@ export const scenarioDescription: ScenarioDescription = {
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
-    'The Argent test automates all steps except Font and Position steps 3-8, but only on the OS versions that CI runs. It covers Stability check step 1 only by its end state, not during rapid cycling. Do Font and Position steps 1 and 3-8 manually on Android. Do the steps manually on iOS 18.6 and iOS 26.5, where the expected results of step 1 of "`title` prop and long-string truncation" and of "`tabBarItemTitleFontColor` in different states" are different.',
+    'The Argent test automates all steps except Font and Position steps 3-8, but only on the OS versions that CI runs. It covers Stability check step 1 only by its end state, not during rapid cycling. Do Font and Position steps 1 and 3-8 manually on Android. Do the steps manually on iOS 18.6 and iOS 26.5, where the expected results of step 1 of "`title` prop and long titles" and of "`tabBarItemTitleFontColor` in different states" are different.',
   smokeTest: false,
 };
