@@ -6,6 +6,7 @@
 #import "RNSStackHeaderConfigShadowStateProxy.h"
 #import "RNSStackHeaderItemComponentView.h"
 #import "RNSStackHeaderItemSpacerComponentView.h"
+#import "RNSStackHeaderItemWrapperView.h"
 #import "RNSStackHeaderMenuCoordinator.h"
 #import "RNSStackHeaderMenuFinder.h"
 #import "RNSStackHeaderMenuMapper.h"
@@ -100,13 +101,12 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 {
   for (UIView *child in [_children reverseObjectEnumerator]) {
     if ([child isKindOfClass:RNSStackHeaderItemComponentView.class] && child.window != nil) {
-      for (UIView *hitableView in [child.subviews reverseObjectEnumerator]) {
-        CGPoint convertedPoint = [self convertPoint:point toView:hitableView];
-        UIView *hitTestResult = [hitableView hitTest:convertedPoint withEvent:event];
-
-        if (hitTestResult != nil) {
-          return hitTestResult;
-        }
+      UIView *hitTestResult = [RNSStackHeaderItemWrapperView hitTestContentView:child
+                                                                        atPoint:point
+                                                                         inView:self
+                                                                      withEvent:event];
+      if (hitTestResult != nil) {
+        return hitTestResult;
       }
     }
   }
