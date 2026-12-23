@@ -14,6 +14,8 @@ export type {
   TabsHostPropsBase,
   TabsHostProps,
   // Android
+  TabsHostTabBarItemIconGravityAndroid,
+  TabsHostTabBarItemGravityAndroid,
   TabsHostPropsAndroid,
   // iOS
   MoreTabSelectedEvent,
