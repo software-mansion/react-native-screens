@@ -22,13 +22,10 @@ xcrun simctl install "$UDID" "$APP_PATH"
 # https://github.com/actions/runner-images/issues/15553. Remove it together
 # with the xlarge runner of the job when that issue is fixed.
 #
-# The tool-server starts the simulator-server at its first use in a test, and
-# waits 30 seconds for it. On a busy runner, this wait can run out, and the
-# test fails. In CI, a second start was ready in 9 to 24 seconds.
-# If all attempts fail, continue: the tests then show the error.
-#
-# In CI, the second attempt was sufficient. The third attempt is a margin. A
-# failed attempt takes about 30 seconds, so all attempts fit in the step limit.
+# The tool-server starts the simulator-server at its first use and waits 30
+# seconds for it. On a busy runner, this wait can run out, and the test fails.
+# In CI, the second start was ready in 9 to 24 seconds. The third attempt is a
+# margin. If all attempts fail, the tests run and show the error.
 WARM_UP_ATTEMPTS=3
 echo "Warming up the Argent simulator-server"
 START=$(date +%s)
