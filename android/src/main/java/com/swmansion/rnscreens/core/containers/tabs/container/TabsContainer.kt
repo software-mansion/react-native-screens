@@ -27,7 +27,7 @@ import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeProviding
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
-import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.findNearestAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.common.text.FontResolver
@@ -183,6 +183,8 @@ class TabsContainer internal constructor(
     // The part of ancestorInterfaceInsets that overlaps this view.
     private var inheritedInterfaceInsets = EdgeInsets.ZERO
 
+    private var dispatchedSystemInsets = EdgeInsets.ZERO
+
     internal var tabBarHidden: Boolean by Delegates.observable(false) { _, oldValue, newValue ->
         if (newValue != oldValue) {
             updateInterfaceInsets()
@@ -333,7 +335,7 @@ class TabsContainer internal constructor(
             applyDayNightUiMode(uiNightMode)
         }
 
-        val provider = findAncestorSafeAreaProvider()
+        val provider = findNearestAncestorSafeAreaProvider()
         provider?.addOnInterfaceInsetsChangeListener(this)
         ancestorProvider = WeakReference(provider)
         ancestorInterfaceInsets = provider?.getInterfaceInsets() ?: EdgeInsets.ZERO
@@ -364,6 +366,9 @@ class TabsContainer internal constructor(
         if (insets?.isConsumed ?: true) {
             return insets
         }
+
+        dispatchedSystemInsets =
+            EdgeInsets.fromSystemBarsAndDisplayCutout(WindowInsetsCompat.toWindowInsetsCompat(insets, this))
 
         for (child in children) {
             if (child === bottomNavigationView) {
@@ -414,6 +419,8 @@ class TabsContainer internal constructor(
     }
 
     override fun getInterfaceInsets(): EdgeInsets = resolveInterfaceInsets()
+
+    override fun getDispatchedSystemBarsAndDisplayCutoutInsets(): EdgeInsets = dispatchedSystemInsets
 
     override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
         ancestorInterfaceInsets = newInterfaceInsets

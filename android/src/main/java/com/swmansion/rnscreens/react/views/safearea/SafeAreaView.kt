@@ -5,6 +5,7 @@ package com.swmansion.rnscreens.react.views.safearea
 import android.annotation.SuppressLint
 import android.os.Build
 import android.view.View
+import android.view.ViewParent
 import android.view.ViewTreeObserver
 import androidx.core.graphics.Insets
 import androidx.core.view.OnApplyWindowInsetsListener
@@ -20,8 +21,10 @@ import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
-import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProviderWithId
+import com.swmansion.rnscreens.core.common.safearea.findNearestAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.positionIn
+import com.swmansion.rnscreens.core.utils.RNSLog
 import com.swmansion.rnscreens.core.utils.pxToDp
 import java.lang.ref.WeakReference
 
@@ -35,6 +38,12 @@ class SafeAreaView(
     OnInterfaceInsetsChangeListener,
     SafeAreaProvider {
     private var provider = WeakReference<SafeAreaProvider>(null)
+
+    // Whether provider is the one that the ancestor with providerId gives that id to.
+    private var isProviderFoundById = false
+
+    // This view provides the insets of the nearest provider, also when it names another one.
+    private var nearestProvider = WeakReference<SafeAreaProvider>(null)
     private var windowInsetsBoundary = WeakReference<View>(null)
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
@@ -44,8 +53,11 @@ class SafeAreaView(
     // Measured from the edges of the window.
     private var windowSystemInsets: EdgeInsets = EdgeInsets.ZERO
 
-    // The part of providerInterfaceInsets that overlaps this view.
-    private var overlappingInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
+    // What this view dispatches to its children: windowSystemInsets with 0 on the selected edges.
+    private var dispatchedSystemInsets: EdgeInsets = EdgeInsets.ZERO
+
+    // The part of the nearest provider's interface insets that overlaps this view.
+    private var inheritedInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
 
     // The larger of the interface and the system insets that overlap this view.
     private var shadowStateInsets: EdgeInsets = EdgeInsets.ZERO
@@ -56,6 +68,7 @@ class SafeAreaView(
     private var needsInsetsUpdate = false
     private var stateWrapper: StateWrapper? = null
     private var edges: SafeAreaViewEdges? = null
+    private var providerId: String? = null
     private var resolvedLayoutDirection = LAYOUT_DIRECTION_LTR
 
     private val isRtl: Boolean
@@ -78,25 +91,41 @@ class SafeAreaView(
         // the prop setters cause no dispatch of the insets.
         requestApplyInsets()
 
-        windowInsetsBoundary = WeakReference(findAncestorWindowInsetsBoundary())
-
-        val newProvider = findAncestorSafeAreaProvider()
-        if (newProvider == null) {
-            super.onAttachedToWindow()
-            return
-        }
-
-        newProvider.addOnInterfaceInsetsChangeListener(this)
-        provider = WeakReference(newProvider)
-        providerInterfaceInsets = newProvider.getInterfaceInsets()
+        updateProvider()
 
         super.onAttachedToWindow()
+    }
+
+    private fun updateProvider() {
+        provider.get()?.removeOnInterfaceInsetsChangeListener(this)
+
+        val providerWithId = providerId?.let { findAncestorSafeAreaProviderWithId(it) }
+        if (providerId != null && providerWithId == null) {
+            RNSLog.e(
+                TAG,
+                "[RNScreens] SafeAreaView found no ancestor with the safeAreaProviderId \"$providerId\". " +
+                    "It gets its insets from the nearest provider.",
+            )
+        }
+        val newNearestProvider = findNearestAncestorSafeAreaProvider()
+        val newProvider = providerWithId ?: newNearestProvider
+
+        newProvider?.addOnInterfaceInsetsChangeListener(this)
+        provider = WeakReference(newProvider)
+        isProviderFoundById = providerWithId != null
+        nearestProvider = WeakReference(newNearestProvider)
+        providerInterfaceInsets = newProvider?.getInterfaceInsets() ?: EdgeInsets.ZERO
+
+        // The system insets of a provider found by id are measured from the boundary it is in.
+        val nearestPossibleBoundary = providerWithId as? ViewParent ?: parent
+        windowInsetsBoundary = WeakReference(findWindowInsetsBoundary(nearestPossibleBoundary))
     }
 
     override fun onDetachedFromWindow() {
         provider.get()?.removeOnInterfaceInsetsChangeListener(this)
         provider.clear()
         providerInterfaceInsets = EdgeInsets.ZERO
+        nearestProvider.clear()
         windowInsetsBoundary.clear()
 
         viewTreeObserver.removeOnPreDrawListener(this)
@@ -131,16 +160,24 @@ class SafeAreaView(
     }
 
     override fun getInterfaceInsets(): EdgeInsets {
+        // With the insets of a named provider this view can apply less than the nearest one gives.
+        // A descendant lies below the padding of this view, so its position takes that part off.
+        if (isProviderFoundById) {
+            return inheritedInterfaceInsets
+        }
+
         val isLeftSelected = (if (isRtl) edges?.end else edges?.start) ?: false
         val isRightSelected = (if (isRtl) edges?.start else edges?.end) ?: false
 
         return EdgeInsets(
-            if (isLeftSelected) 0.0f else overlappingInterfaceInsets.left,
-            if (edges?.top ?: false) 0.0f else overlappingInterfaceInsets.top,
-            if (isRightSelected) 0.0f else overlappingInterfaceInsets.right,
-            if (edges?.bottom ?: false) 0.0f else overlappingInterfaceInsets.bottom,
+            if (isLeftSelected) 0.0f else inheritedInterfaceInsets.left,
+            if (edges?.top ?: false) 0.0f else inheritedInterfaceInsets.top,
+            if (isRightSelected) 0.0f else inheritedInterfaceInsets.right,
+            if (edges?.bottom ?: false) 0.0f else inheritedInterfaceInsets.bottom,
         )
     }
+
+    override fun getDispatchedSystemBarsAndDisplayCutoutInsets(): EdgeInsets = dispatchedSystemInsets
 
     private fun notifyInterfaceInsetsChangeListeners() {
         val interfaceInsets = getInterfaceInsets()
@@ -175,6 +212,8 @@ class SafeAreaView(
             consumedInsets = consumedInsets.consumeDisplayCutout()
         }
 
+        dispatchedSystemInsets = EdgeInsets.fromSystemBarsAndDisplayCutout(consumedInsets)
+
         return consumedInsets
     }
 
@@ -189,12 +228,13 @@ class SafeAreaView(
         }
         lastSafeAreaGeometry = geometry
 
-        val interfaceInsets = geometry.overlappingInterfaceInsets()
-        if (interfaceInsets != overlappingInterfaceInsets) {
-            overlappingInterfaceInsets = interfaceInsets
+        val inheritedInsets = geometry.inheritedInterfaceInsets()
+        if (inheritedInsets != inheritedInterfaceInsets) {
+            inheritedInterfaceInsets = inheritedInsets
             notifyInterfaceInsetsChangeListeners()
         }
 
+        val interfaceInsets = geometry.overlappingInterfaceInsets()
         val systemInsets = geometry.overlappingSystemInsets()
         val insets = EdgeInsets.max(interfaceInsets, systemInsets)
 
@@ -208,15 +248,42 @@ class SafeAreaView(
     }
 
     private fun readSafeAreaGeometry(): SafeAreaGeometry {
+        val provider = provider.get()
+        val providerView = provider as? View
+        val positionInProvider = providerView?.let { positionIn(it) }
+        val boundary = windowInsetsBoundary.get()
+
         // The content of such a scroll view is already below the top inset and above the bottom one.
         val isInInsetScrollView = isInInsetScrollView()
+        val interfaceInsets =
+            if (isInInsetScrollView) providerInterfaceInsets.copy(top = 0f, bottom = 0f) else providerInterfaceInsets
 
-        return SafeAreaGeometry(
-            if (isInInsetScrollView) providerInterfaceInsets.copy(top = 0f, bottom = 0f) else providerInterfaceInsets,
-            if (isInInsetScrollView) windowSystemInsets.copy(top = 0f, bottom = 0f) else windowSystemInsets,
-            positionInProvider = (provider.get() as? View)?.let { positionIn(it) },
-            positionInBoundary = windowInsetsBoundary.get()?.let { positionIn(it) },
-            positionInRoot = positionIn(rootView),
+        if (provider == null || !isProviderFoundById) {
+            return SafeAreaGeometry.Nearest(
+                interfaceInsets,
+                if (isInInsetScrollView) windowSystemInsets.copy(top = 0f, bottom = 0f) else windowSystemInsets,
+                positionInProvider = positionInProvider,
+                positionInBoundary = boundary?.let { positionIn(it) },
+                positionInRoot = positionIn(rootView),
+            )
+        }
+
+        // The views between this one and the provider can consume a part of the insets that
+        // the dispatch brings to this view.
+        val providerSystemInsets = provider.getDispatchedSystemBarsAndDisplayCutoutInsets()
+
+        val nearestProvider = nearestProvider.get()
+        val nearestInsets = nearestProvider?.getInterfaceInsets() ?: EdgeInsets.ZERO
+
+        return SafeAreaGeometry.Named(
+            interfaceInsets,
+            if (isInInsetScrollView) providerSystemInsets.copy(top = 0f, bottom = 0f) else providerSystemInsets,
+            positionInProvider = positionInProvider,
+            providerPositionInBoundary = boundary?.let { providerView?.positionIn(it) },
+            providerPositionInRoot = providerView?.positionIn(rootView),
+            nearestProviderInterfaceInsets =
+                if (isInInsetScrollView) nearestInsets.copy(top = 0f, bottom = 0f) else nearestInsets,
+            positionInNearestProvider = (nearestProvider as? View)?.let { positionIn(it) },
         )
     }
 
@@ -234,12 +301,12 @@ class SafeAreaView(
     private fun ReactScrollView.hasInsets() =
         reactScrollViewScrollState.scrollAwayPaddingTop > 0 || reactScrollViewScrollState.scrollAwayPaddingBottom > 0
 
-    private fun findAncestorWindowInsetsBoundary(): View? {
-        var ancestor = parent
-        while (ancestor != null && ancestor !is WindowInsetsBoundary) {
-            ancestor = ancestor.parent
+    private fun findWindowInsetsBoundary(start: ViewParent?): View? {
+        var current = start
+        while (current != null && current !is WindowInsetsBoundary) {
+            current = current.parent
         }
-        return ancestor as? View
+        return current as? View
     }
 
     private fun updateState(safeAreaInsets: EdgeInsets) {
@@ -283,6 +350,22 @@ class SafeAreaView(
         // update is eventually executed.
         needsInsetsUpdate = true
         notifyInterfaceInsetsChangeListeners()
+    }
+
+    fun setProviderId(providerId: String?) {
+        val newProviderId = providerId?.takeIf { it.isNotEmpty() }
+        if (newProviderId == this.providerId) {
+            return
+        }
+
+        this.providerId = newProviderId
+        if (isAttachedToWindow) {
+            updateProvider()
+            // The insets are calculated before the next draw.
+            requestApplyInsets()
+            // Whether the provider is found by id changes the insets that this view provides.
+            notifyInterfaceInsetsChangeListeners()
+        }
     }
 
     override fun onPreDraw(): Boolean {

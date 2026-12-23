@@ -4,12 +4,14 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
 import android.view.ViewTreeObserver
+import android.view.WindowInsets
 import android.widget.FrameLayout
+import androidx.core.view.WindowInsetsCompat
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
 import com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.WindowInsetsBoundary
-import com.swmansion.rnscreens.core.common.safearea.findAncestorSafeAreaProvider
+import com.swmansion.rnscreens.core.common.safearea.findNearestAncestorSafeAreaProvider
 import com.swmansion.rnscreens.core.common.safearea.overlapping
 import com.swmansion.rnscreens.core.common.safearea.positionIn
 import com.swmansion.rnscreens.core.containers.stack.header.StackHeaderCoordinatorLayout
@@ -48,12 +50,14 @@ internal class StackScreenWrapper(
     private var interfaceInsets = EdgeInsets.ZERO
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
+    private var dispatchedSystemInsets = EdgeInsets.ZERO
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         viewTreeObserver.addOnPreDrawListener(this)
         contentScrollViewInsetsController.onContentScrollViewChanged()
 
-        val provider = findAncestorSafeAreaProvider()
+        val provider = findNearestAncestorSafeAreaProvider()
         provider?.addOnInterfaceInsetsChangeListener(this)
         ancestorProvider = WeakReference(provider)
         ancestorInterfaceInsets = provider?.getInterfaceInsets() ?: EdgeInsets.ZERO
@@ -79,6 +83,14 @@ internal class StackScreenWrapper(
     }
 
     override fun getInterfaceInsets(): EdgeInsets = interfaceInsets
+
+    override fun getDispatchedSystemBarsAndDisplayCutoutInsets(): EdgeInsets = dispatchedSystemInsets
+
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        dispatchedSystemInsets =
+            EdgeInsets.fromSystemBarsAndDisplayCutout(WindowInsetsCompat.toWindowInsetsCompat(insets, this))
+        return super.dispatchApplyWindowInsets(insets)
+    }
 
     // The app bar and the position of the stack in the ancestor provider can change without
     // a change of this view's frame, so the insets are calculated before each draw.
