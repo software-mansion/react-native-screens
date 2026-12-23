@@ -31,8 +31,6 @@ and in an `rtl` stack the swipe starts at the right screen edge.
 - Wait for every transition to finish before the next action.
 - Follows the finger: the screen moves or fades with the finger and stops when
   it stops; a sliding screen keeps the edge the swipe starts from under it.
-- **Known issue:** a swipe that starts while a released swipe settles back
-  keeps the screen in place (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 - **Known issue:** iOS 26 and later: a swipe away from the screen edge that
   starts just as a `default` transition ends does nothing (https://github.com/software-mansion/react-native-screens-labs/issues/2079).
 - Below iOS 26 a back swipe during a `default` transition does nothing.
