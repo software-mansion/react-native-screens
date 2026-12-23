@@ -3,6 +3,7 @@ package com.swmansion.rnscreens.core.modals.sheet.dialog
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.res.Configuration
 import android.view.ContextThemeWrapper
 import android.view.View
 import com.swmansion.rnscreens.core.modals.sheet.interfaces.SheetContentSizeChangeDelegate
@@ -11,6 +12,7 @@ import com.swmansion.rnscreens.core.modals.sheet.model.SheetConfig
 import com.swmansion.rnscreens.core.modals.sheet.presentation.SheetDimmingManager
 import com.swmansion.rnscreens.core.modals.sheet.presentation.SheetPresentation
 import com.swmansion.rnscreens.core.modals.sheet.presentation.SheetPresentationManager
+import com.swmansion.rnscreens.core.utils.materialExpressiveTheme
 import kotlin.properties.Delegates
 
 /**
@@ -25,10 +27,7 @@ class SheetDialogManager(
     private var sheetConfig = SheetConfig()
 
     private val themedContext =
-        ContextThemeWrapper(
-            context,
-            com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar,
-        )
+        ContextThemeWrapper(context, materialExpressiveTheme(Configuration.UI_MODE_NIGHT_UNDEFINED))
 
     // Eagerly create the container so it's always ready for the provided content view
     private val container = SheetContainer(themedContext, contentView)
