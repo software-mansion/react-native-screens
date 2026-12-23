@@ -250,6 +250,9 @@
         "RNSSheetContentWrapper": {
           "className": "RNSSheetContentWrapperComponentView"
         },
+        "RNSSheetSourceView": {
+          "className": "RNSSheetSourceViewComponentView"
+        },
         "RNSContainedModalHost": {
           "className": "RNSContainedModalHostComponentView"
         },

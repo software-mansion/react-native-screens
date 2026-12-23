@@ -164,6 +164,7 @@ export interface SheetPropsIOS {
   preferredContentSize?: { width: number; height: number } | undefined;
   widthFollowsPreferredContentSizeWhenEdgeAttached?: boolean | undefined;
   preferredPlacement?: SheetPreferredPlacement | undefined;
+  sourceViewId?: string | undefined;
 }
 
 // Props of `SheetBase`. Internal: each sheet component declares and documents
