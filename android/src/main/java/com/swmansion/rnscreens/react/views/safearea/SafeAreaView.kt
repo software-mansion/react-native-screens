@@ -40,6 +40,9 @@ class SafeAreaView(
 
     // Whether provider is the one that the ancestor with providerId gives that id to.
     private var isProviderFoundById = false
+
+    // This view provides the insets of the nearest provider, also when it names another one.
+    private var nearestProvider = WeakReference<SafeAreaProvider>(null)
     private var windowInsetsBoundary = WeakReference<View>(null)
     private val interfaceInsetsChangeListeners = mutableListOf<OnInterfaceInsetsChangeListener>()
 
@@ -52,8 +55,8 @@ class SafeAreaView(
     // What this view dispatches to its children: windowSystemInsets with 0 on the selected edges.
     private var dispatchedSystemInsets: EdgeInsets = EdgeInsets.ZERO
 
-    // The part of providerInterfaceInsets that overlaps this view.
-    private var overlappingInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
+    // The part of the nearest provider's interface insets that overlaps this view.
+    private var inheritedInterfaceInsets: EdgeInsets = EdgeInsets.ZERO
 
     // The larger of the interface and the system insets that overlap this view.
     private var shadowStateInsets: EdgeInsets = EdgeInsets.ZERO
@@ -103,11 +106,13 @@ class SafeAreaView(
                     "It gets its insets from the nearest provider.",
             )
         }
-        val newProvider = providerWithId ?: findAncestorSafeAreaProvider()
+        val newNearestProvider = findAncestorSafeAreaProvider()
+        val newProvider = providerWithId ?: newNearestProvider
 
         newProvider?.addOnInterfaceInsetsChangeListener(this)
         provider = WeakReference(newProvider)
         isProviderFoundById = providerWithId != null
+        nearestProvider = WeakReference(newNearestProvider)
         providerInterfaceInsets = newProvider?.getInterfaceInsets() ?: EdgeInsets.ZERO
 
         // The system insets of a provider found by id are measured from the boundary it is in.
@@ -119,6 +124,7 @@ class SafeAreaView(
         provider.get()?.removeOnInterfaceInsetsChangeListener(this)
         provider.clear()
         providerInterfaceInsets = EdgeInsets.ZERO
+        nearestProvider.clear()
         windowInsetsBoundary.clear()
 
         viewTreeObserver.removeOnPreDrawListener(this)
@@ -153,14 +159,20 @@ class SafeAreaView(
     }
 
     override fun getInterfaceInsets(): EdgeInsets {
+        // With the insets of a named provider this view can apply less than the nearest one gives.
+        // A descendant lies below the padding of this view, so its position takes that part off.
+        if (isProviderFoundById) {
+            return inheritedInterfaceInsets
+        }
+
         val isLeftSelected = (if (isRtl) edges?.end else edges?.start) ?: false
         val isRightSelected = (if (isRtl) edges?.start else edges?.end) ?: false
 
         return EdgeInsets(
-            if (isLeftSelected) 0.0f else overlappingInterfaceInsets.left,
-            if (edges?.top ?: false) 0.0f else overlappingInterfaceInsets.top,
-            if (isRightSelected) 0.0f else overlappingInterfaceInsets.right,
-            if (edges?.bottom ?: false) 0.0f else overlappingInterfaceInsets.bottom,
+            if (isLeftSelected) 0.0f else inheritedInterfaceInsets.left,
+            if (edges?.top ?: false) 0.0f else inheritedInterfaceInsets.top,
+            if (isRightSelected) 0.0f else inheritedInterfaceInsets.right,
+            if (edges?.bottom ?: false) 0.0f else inheritedInterfaceInsets.bottom,
         )
     }
 
@@ -215,12 +227,13 @@ class SafeAreaView(
         }
         lastSafeAreaGeometry = geometry
 
-        val interfaceInsets = geometry.overlappingInterfaceInsets()
-        if (interfaceInsets != overlappingInterfaceInsets) {
-            overlappingInterfaceInsets = interfaceInsets
+        val inheritedInsets = geometry.inheritedInterfaceInsets()
+        if (inheritedInsets != inheritedInterfaceInsets) {
+            inheritedInterfaceInsets = inheritedInsets
             notifyInterfaceInsetsChangeListeners()
         }
 
+        val interfaceInsets = geometry.overlappingInterfaceInsets()
         val systemInsets = geometry.overlappingSystemInsets()
         val insets = EdgeInsets.max(interfaceInsets, systemInsets)
 
@@ -258,12 +271,18 @@ class SafeAreaView(
         // the dispatch brings to this view.
         val providerSystemInsets = provider.getDispatchedSystemInsets()
 
+        val nearestProvider = nearestProvider.get()
+        val nearestInsets = nearestProvider?.getInterfaceInsets() ?: EdgeInsets.ZERO
+
         return SafeAreaGeometry.Named(
             interfaceInsets,
             if (isInInsetScrollView) providerSystemInsets.copy(top = 0f, bottom = 0f) else providerSystemInsets,
             positionInProvider = positionInProvider,
             providerPositionInBoundary = boundary?.let { providerView?.positionIn(it) },
             providerPositionInRoot = providerView?.positionIn(rootView),
+            nearestProviderInterfaceInsets =
+                if (isInInsetScrollView) nearestInsets.copy(top = 0f, bottom = 0f) else nearestInsets,
+            positionInNearestProvider = (nearestProvider as? View)?.let { positionIn(it) },
         )
     }
 

@@ -10,6 +10,12 @@ internal sealed interface SafeAreaGeometry {
     fun overlappingSystemInsets(): EdgeInsets
 
     /**
+     * The part of the nearest provider's interface insets that overlaps the view. The view provides
+     * them to its descendants.
+     */
+    fun inheritedInterfaceInsets(): EdgeInsets
+
+    /**
      * The interface insets come from the nearest provider, the system insets from the dispatch
      * to the view.
      */
@@ -24,10 +30,13 @@ internal sealed interface SafeAreaGeometry {
             positionInProvider?.let { providerInterfaceInsets.overlapping(it) } ?: providerInterfaceInsets
 
         override fun overlappingSystemInsets(): EdgeInsets = windowSystemInsets.overlappingFromWindow(positionInRoot, positionInBoundary)
+
+        override fun inheritedInterfaceInsets(): EdgeInsets = overlappingInterfaceInsets()
     }
 
     /**
-     * Both kinds of insets come from the provider that the view names.
+     * Both kinds of insets come from the provider that the view names. The insets that the view
+     * provides still come from the nearest provider.
      */
     data class Named(
         val providerInterfaceInsets: EdgeInsets,
@@ -36,6 +45,8 @@ internal sealed interface SafeAreaGeometry {
         val positionInProvider: PositionInAncestor?,
         val providerPositionInBoundary: PositionInAncestor?,
         val providerPositionInRoot: PositionInAncestor?,
+        val nearestProviderInterfaceInsets: EdgeInsets,
+        val positionInNearestProvider: PositionInAncestor?,
     ) : SafeAreaGeometry {
         override fun overlappingInterfaceInsets(): EdgeInsets =
             positionInProvider?.let { providerInterfaceInsets.overlapping(it) } ?: providerInterfaceInsets
@@ -47,6 +58,10 @@ internal sealed interface SafeAreaGeometry {
                 providerSystemInsets.overlappingFromWindow(providerPositionInRoot, providerPositionInBoundary)
             return positionInProvider?.let { insetsOverlappingProvider.overlapping(it) } ?: insetsOverlappingProvider
         }
+
+        override fun inheritedInterfaceInsets(): EdgeInsets =
+            positionInNearestProvider?.let { nearestProviderInterfaceInsets.overlapping(it) }
+                ?: nearestProviderInterfaceInsets
     }
 }
 
