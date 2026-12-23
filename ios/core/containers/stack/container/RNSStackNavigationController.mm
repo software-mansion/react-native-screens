@@ -271,27 +271,54 @@
     return;
   }
   [self finishRunningCustomTransition];
-  RNSStackScreenController *outgoing = _stackModel.lastObject;
-  RNSStackScreenController *incoming = target.lastObject;
+  NSArray<RNSStackScreenController *> *previous = [_stackModel copy];
+  [_stackModel setArray:target];
+  [self dumpStackModel];
+  // UIKit mishandles `setViewControllers:` during an interactive transition, such as a back swipe or a sheet drag: it
+  // commits a swiped pop the finger cancels, or replays the call after the gesture (undocumented).
+  if (self.transitionCoordinator.initiallyInteractive) {
+    [self updateViewControllersWhenTransitionEnds];
+    return;
+  }
+  [self updateViewControllersTransitioningFrom:previous];
+}
+
+// Each change registers its own completion. They run in order once the transition has ended, only the first with no
+// transition running (undocumented): it hands the model to UIKit, and the later ones see its transition or equal lists.
+- (void)updateViewControllersWhenTransitionEnds
+{
+  __weak auto weakSelf = self;
+  [self.transitionCoordinator
+      animateAlongsideTransition:nil
+                      completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                        auto strongSelf = weakSelf;
+                        if (strongSelf == nil || strongSelf.transitionCoordinator != nil) {
+                          return;
+                        }
+                        NSArray<RNSStackScreenController *> *shown =
+                            static_cast<NSArray<RNSStackScreenController *> *>(strongSelf.viewControllers);
+                        if (![shown isEqualToArray:strongSelf->_stackModel]) {
+                          [strongSelf updateViewControllersTransitioningFrom:shown];
+                        }
+                      }];
+}
+
+- (void)updateViewControllersTransitioningFrom:(nonnull NSArray<RNSStackScreenController *> *)previous
+{
+  RNSStackScreenController *outgoing = previous.lastObject;
+  RNSStackScreenController *incoming = _stackModel.lastObject;
   BOOL animated = outgoing != nil;
   // A change below an unchanged top is neither a push nor a pop, so no screen's animation applies to it.
   if (animated && incoming != outgoing) {
-    RNSStackAnimationTransitionTimeline *timeline =
-        [RNSStackAnimationResolver transitionTimelineForKind:[self transitionKindTo:target]
-                                                    outgoing:outgoing
-                                                    incoming:incoming];
+    // UIKit plays `setViewControllers:` as a pop when the new top was already in the stack.
+    RNSStackAnimationTransitionKind kind =
+        [previous containsObject:incoming] ? RNSStackAnimationTransitionKindPop : RNSStackAnimationTransitionKindPush;
+    RNSStackAnimationTransitionTimeline *timeline = [RNSStackAnimationResolver transitionTimelineForKind:kind
+                                                                                                outgoing:outgoing
+                                                                                                incoming:incoming];
     animated = !timeline.isStatic;
   }
-  [_stackModel setArray:target];
-  [self setViewControllers:target animated:animated];
-  [self dumpStackModel];
-}
-
-- (RNSStackAnimationTransitionKind)transitionKindTo:(nonnull NSArray<RNSStackScreenController *> *)target
-{
-  // UIKit plays `setViewControllers:` as a pop when the new top was already in the stack.
-  return [_stackModel containsObject:target.lastObject] ? RNSStackAnimationTransitionKindPop
-                                                        : RNSStackAnimationTransitionKindPush;
+  [self setViewControllers:[_stackModel copy] animated:animated];
 }
 
 #pragma mark - Native pops
@@ -299,12 +326,14 @@
 - (nullable UIViewController *)popViewControllerAnimated:(BOOL)animated
 {
   [self finishRunningCustomTransition];
-  // The system pop recognizers call this when they begin, which UIKit does not document. The swipe
-  // can still cancel, so the screen leaves the model only when it commits.
+  // The system pop recognizers call this when they begin, which UIKit does not document. The swipe can still cancel, so
+  // the screen leaves the model only when it commits. UIKit pops its own top, which is below the model's while a change
+  // waits for a transition to end.
   if ([self isSystemPopGestureBeginning]) {
-    RNSStackScreenController *top = _stackModel.lastObject;
     UIViewController *popped = [super popViewControllerAnimated:animated];
-    [self removeFromStackModelWhenSwipeCommits:top];
+    if (popped != nil) {
+      [self removeFromStackModelWhenSwipeCommits:static_cast<RNSStackScreenController *>(popped)];
+    }
     return popped;
   }
   [self removeTopFromStackModel];
@@ -347,7 +376,7 @@
   }
 }
 
-- (void)removeFromStackModelWhenSwipeCommits:(nullable RNSStackScreenController *)screenController
+- (void)removeFromStackModelWhenSwipeCommits:(nonnull RNSStackScreenController *)screenController
 {
   __weak auto weakSelf = self;
   [self.transitionCoordinator
