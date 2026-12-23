@@ -35,8 +35,9 @@ compact state. This is confirmed native behavior.
 
 On iOS <= 18 after `displayMode: "minimal"` is set and next screen is pushed,
 then popped, the config may break on iOS 18.6 and no longer change.
-It breaks iff next screen has navigation bar visible; then it also fixes itself
-iff `displayMode` is changed and next screen that has navigation bar visible is pushed/popped.
+It breaks only if the next screen shows the navigation bar. It fixes itself only
+if `displayMode` is changed and a next screen that shows the navigation bar is
+pushed and popped.
 It neither will break nor fix the broken one if the next screen doesn't have navigation bar.
 IOS 26 is not affected.
 
@@ -47,7 +48,7 @@ Back button menu behaves similarly on both versions.
 ### `title` + `displayMode` (iOS 18)
 
 1. Launch the test screen.
-2. On the Home screen, click First.
+2. On the Home screen, click `Push First`.
    - A new screen is pushed with back button configuration options
    - "First" title is displayed in the header
    - Back button displays as "< Home"
@@ -66,7 +67,7 @@ Back button menu behaves similarly on both versions.
 9. Tap `title` and `trailingItemsCount` once to reset. Tap `Push Second`.
    - A new screen is pushed
    - Screen title is "Second" and back button displays as "< First"
-10. Under Next screen, tap `Pop` to pop the screen. Tap `title` to set "Custom title". Tap `backButtonTitle` twice to set "Longer custom title". Tap `Push Second`.
+10. Tap `Pop` to pop the screen. Under Next screen, tap `title` to set "Custom title". Tap `backButtonTitle` twice to set "Longer custom title". Tap `Push Second`.
     - A new screen is pushed
     - Screen title is "Custom title" and back button displays as "< Back"
 11. Tap the back button to pop. Under Next screen, tap `backButtonTitle` until it
@@ -119,8 +120,8 @@ Back button menu behaves similarly on both versions.
 
 ### `menuEnabled` (both versions)
 
-1. Launch the test screen. Push First.
-2. Tap `backTitle` to set to "Custom title". Push Second. Long-press the back button.
+1. Launch the test screen. Click `Push First`.
+2. Tap `backButtonTitle` to set to "Custom title". Push Second. Long-press the back button.
    - The navigation history menu appears with two items: "Home", "Custom title".
 3. Dismiss the menu. Pop back to First. Under Current screen, tap `menuEnabled` to set "false". Long-press the back button.
    - The navigation history menu doesn't appear.

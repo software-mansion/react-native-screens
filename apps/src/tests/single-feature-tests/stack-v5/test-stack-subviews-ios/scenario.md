@@ -40,7 +40,7 @@ removed and resized.
 - custom view buttons don't move to overflow menu (native behavior); one needs to specify `menuRepresentation` for them (not implemented yet)
 - items are collapsed in the order: title, trailing buttons (one by one), leading buttons (all at once); this is in line with native behavior
 - on iOS 26+, the title (both regular and custom) moves from center to the leading edge if trailing buttons would otherwise touch it
-- the regular title seems to take up space even if large title is enabled on iOS 18 (if set to custom view, it is still rendered)
+- a custom title view (`title: view`) stays in the navigation bar when the large title shows (iOS 18, 26 and 27)
 - on iOS 27+, the custom views may poke out of the liquid glass bubble. This is especially visible with rectangular views and `paddingRemoved`
 - the test adds an option for changing the hit slop, but this remains to be handled in the future on the native side (TODO)
 - for now, large subtitle view on iOS 26 doesn't respond to clicks (TODO)
@@ -93,7 +93,9 @@ Run Baseline steps 1-3 from `## Steps` first.
 
 8. Click "large header enabled" to show large header. You may need to scroll down.
 
-   - [ ] Regular title is removed whenever large title shows and item positions match element tree. You may need to remove some items to give space for the regular title.
+   - [ ] The large title shows. The custom title view (set in step 2) stays in
+         the navigation bar (see Known Issues). Item positions match element
+         tree. You may need to remove some items to give space for the title.
 
 9. Set title to `long` and `largeTitle` to `short`. Scroll to reveal large title.
 
