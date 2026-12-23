@@ -7,7 +7,8 @@ import SplitColumnMarkerContext from '../../split/SplitColumnMarkerContext';
 import isDirectAndOnlyChildOfSplitColumn from '../../split/isDirectAndOnlyChildOfSplitColumn';
 
 function StackHost(props: StackHostProps) {
-  const { children, ref, direction, ...restProps } = props;
+  const { children, ref, direction, nativeContainerStyle, ...restProps } =
+    props;
 
   // RN's `direction` style sets the native View's layoutDirection, which the
   // stack's native subtree inherits. iOS needs a trait override instead.
@@ -46,6 +47,9 @@ function StackHost(props: StackHostProps) {
         headlessModeEnabled && styles.headless,
       ]}
       {...restProps}
+      nativeContainerBackgroundColor={
+        StyleSheet.flatten(nativeContainerStyle)?.backgroundColor
+      }
       headlessModeEnabled={headlessModeEnabled}>
       <SplitColumnMarkerContext.Provider value={headlessModeEnabled}>
         {children}

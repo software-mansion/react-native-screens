@@ -2,6 +2,7 @@ package com.swmansion.rnscreens.react.containers.stack.host
 
 import android.annotation.SuppressLint
 import android.view.ViewGroup
+import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.FragmentManager
 import com.facebook.react.bridge.UIManager
 import com.facebook.react.bridge.UIManagerListener
@@ -20,6 +21,7 @@ import com.swmansion.rnscreens.react.utils.ViewIdGenerator
 import com.swmansion.rnscreens.react.utils.getFabricUIManagerNotNull
 import com.swmansion.rnscreens.react.utils.verifyReactTagSchemeInDebug
 import java.lang.ref.WeakReference
+import kotlin.properties.Delegates
 
 @OptIn(UnstableReactNativeAPI::class)
 @SuppressLint("ViewConstructor") // should never be restored
@@ -35,6 +37,12 @@ internal class StackHost(
     private var isLayoutEnqueued = false
 
     internal var colorScheme: ColorScheme by container::colorScheme
+
+    internal var nativeContainerBackgroundColor: Int? by Delegates.observable(null) { _, oldValue, newValue ->
+        if (newValue != oldValue) {
+            container.background = newValue?.toDrawable()
+        }
+    }
 
     init {
         addView(container)

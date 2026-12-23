@@ -2,7 +2,12 @@ import { StackHost } from './host';
 import { StackScreen } from './screen';
 import { StackHeaderConfig } from './header';
 
-export type { StackHostProps, StackColorScheme, StackDirection } from './host';
+export type {
+  StackHostProps,
+  StackHostNativeContainerStyleProps,
+  StackColorScheme,
+  StackDirection,
+} from './host';
 
 export type {
   StackScreenActivityMode,
