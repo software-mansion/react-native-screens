@@ -41,7 +41,7 @@ The destination screen's `animation` decides the transition. Initially, every ta
 
 3. Tap `Third` in the tab bar.
 
-   - [ ] iOS 26: The system cross-fade is played, since `Third` uses `animation: 'default'`.
+   - [ ] iOS 26 and older: The system cross-fade is played, since `Third` uses `animation: 'default'`.
    - [ ] iOS 27+: `Third` is shown instantly.
 
 4. Tap `First` in the tab bar.
@@ -66,7 +66,7 @@ The destination screen's `animation` decides the transition. Initially, every ta
 
 4. Tap `Second` in the tab bar, then tap `First`.
 
-   - [ ] iOS 26: The system cross-fade is played when going to `First`.
+   - [ ] iOS 26 and older: The system cross-fade is played when going to `First`.
    - [ ] iOS 27+: `First` is shown instantly.
 
 ---
@@ -85,7 +85,7 @@ Use the buttons on the card, not the tab bar. The tabs keep the `animation` valu
 
 3. On `Third`, tap the `First` button.
 
-   - [ ] iOS 26: The system cross-fade is played, since `First`'s `animation` was set to `'default'` in Dynamic change step 3.
+   - [ ] iOS 26 and older: The system cross-fade is played, since `First`'s `animation` was set to `'default'` in Dynamic change step 3.
    - [ ] iOS 27+: `First` is shown instantly.
 
 ---
@@ -94,7 +94,7 @@ Use the buttons on the card, not the tab bar. The tabs keep the `animation` valu
 
 1. Tap the `More` tab.
 
-   - [ ] iOS 26: The More list is shown with the system cross-fade.
+   - [ ] iOS 26 and older: The More list is shown with the system cross-fade.
    - [ ] iOS 27+: The More list is shown instantly.
 
 2. Select `Fifth` from the More list.
@@ -103,5 +103,5 @@ Use the buttons on the card, not the tab bar. The tabs keep the `animation` valu
 
 3. Tap `First` in the tab bar, then tap `More` again.
 
-   - [ ] iOS 26: `Fifth` is shown within the More tab with the system cross-fade, even though `Fifth` uses `animation: 'none'`.
+   - [ ] iOS 26 and older: `Fifth` is shown within the More tab with the system cross-fade, even though `Fifth` uses `animation: 'none'`.
    - [ ] iOS 27+: `Fifth` is shown within the More tab instantly.
