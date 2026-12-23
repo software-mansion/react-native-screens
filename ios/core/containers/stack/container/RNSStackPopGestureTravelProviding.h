@@ -18,6 +18,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) CGFloat translationTowardsPop;
 
 /**
+ * Points the release rule counts. Equal to the translation unless the recognizer adds the travel before it began.
+ */
+@property (nonatomic, readonly) CGFloat travelTowardsPop;
+
+/**
  * Points per second.
  */
 @property (nonatomic, readonly) CGFloat velocityTowardsPop;

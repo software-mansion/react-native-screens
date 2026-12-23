@@ -9,6 +9,11 @@
   return [self popDirection] * [self translationInView:self.view].x;
 }
 
+- (CGFloat)travelTowardsPop
+{
+  return self.translationTowardsPop;
+}
+
 - (CGFloat)velocityTowardsPop
 {
   return [self popDirection] * [self velocityInView:self.view].x;

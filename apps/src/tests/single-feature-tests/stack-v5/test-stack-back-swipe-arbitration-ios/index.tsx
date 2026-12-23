@@ -7,18 +7,30 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import type { StackScreenAnimation } from 'react-native-screens';
 import { SafeAreaView } from 'react-native-screens/experimental';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
-import { StackContainer } from '@apps/shared/containers/stack';
+import {
+  StackContainer,
+  StackContainerWithDynamicRouteConfigs,
+  useStackRouteConfigContext,
+} from '@apps/shared/containers/stack';
+import { SettingsPicker } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import { StackNavigationButtons } from '@apps/tests/shared/components/stack-v5/StackNavigationButtons';
 
 const ROWS = Array.from({ length: 40 }, (_, index) => `Row ${index}`);
 
+const ANIMATION_OPTIONS = [
+  'default',
+  'fade',
+] as const satisfies readonly StackScreenAnimation[];
+type AnimationOption = (typeof ANIMATION_OPTIONS)[number];
+
 function TestStackBackSwipeArbitrationIOS() {
   return (
-    <StackContainer
+    <StackContainerWithDynamicRouteConfigs
       routeConfigs={[
         {
           name: 'Home',
@@ -47,11 +59,25 @@ function TestStackBackSwipeArbitrationIOS() {
 
 // Every control is flush with the left screen edge, so a touch there lands on it.
 function HomeScreen() {
+  const { routeConfigs, updateRouteConfigWithOptions } =
+    useStackRouteConfigContext();
+  const animation = useAnimation();
+
   return (
     <View style={[styles.screen, styles.centered, styles.home]}>
       <Text selectable style={styles.selectable}>
         Hold me
       </Text>
+      <SettingsPicker<AnimationOption>
+        label="animation"
+        value={animation}
+        onValueChange={value =>
+          routeConfigs.forEach(config =>
+            updateRouteConfigWithOptions(config.name, { animation: value }),
+          )
+        }
+        items={[...ANIMATION_OPTIONS]}
+      />
       <StackNavigationButtons
         routeNames={['Controls', 'List', 'Nested']}
         isPopEnabled={false}
@@ -102,7 +128,16 @@ function ListScreen() {
   );
 }
 
+// The "Home" picker sets the same animation on every route, so the first route
+// tells which one is set.
+function useAnimation() {
+  const { routeConfigs } = useStackRouteConfigContext();
+  return (routeConfigs[0]?.options?.animation ?? 'default') as AnimationOption;
+}
+
 function NestedScreen() {
+  const animation = useAnimation();
+
   return (
     <StackContainer
       routeConfigs={[
@@ -121,7 +156,7 @@ function NestedScreen() {
         {
           name: 'Inner Details',
           element: <View style={[styles.screen, styles.controls]} />,
-          options: { headerConfig: { title: 'Inner Details' } },
+          options: { animation, headerConfig: { title: 'Inner Details' } },
         },
       ]}
     />

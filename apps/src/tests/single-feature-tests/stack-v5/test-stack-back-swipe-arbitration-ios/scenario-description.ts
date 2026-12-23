@@ -6,7 +6,8 @@ export const scenarioDescription: ScenarioDescription = {
   details:
     'Test what wins when a back swipe or a long press starts at the very left ' +
     'edge of the screen: a switch, scroll views, the back button, the header ' +
-    'of a nested stack and text on the root screen',
+    'of a nested stack and text on the root screen, and when a swipe starts ' +
+    'away from the edge of a screen with a custom animation',
   platforms: ['ios'],
   devices: ['iphone'],
   osVersions: {
