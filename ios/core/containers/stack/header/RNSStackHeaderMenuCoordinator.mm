@@ -152,14 +152,14 @@
                                         insideSingleSelection:insideSingleSelection];
 
     RNSAssert(!(insideSingleSelection && effectiveItemType == RNSMenuItemTypeAction),
-              @"[RNScreens] 'action' itemType is disallowed in singleSelection menus (id: %@)",
+              @"[RNScreens] 'action' itemType is disallowed in isSingleSelection menus (id: %@)",
               itemData.menuElementId);
 
     if (effectiveItemType == RNSMenuItemTypeToggle) {
       if (insideSingleSelection && itemData.initialToggleState) {
         RNSAssert(
             !*initialSingleSelectionStateClaimed,
-            @"[RNScreens] Multiple items with initialToggleState=YES in singleSelection menu hierarchy starting from \"%@\".",
+            @"[RNScreens] Multiple items with defaultToggled=true in isSingleSelection menu hierarchy starting from \"%@\".",
             singleSelectionRoot.menuElementId);
         *initialSingleSelectionStateClaimed = YES;
       }

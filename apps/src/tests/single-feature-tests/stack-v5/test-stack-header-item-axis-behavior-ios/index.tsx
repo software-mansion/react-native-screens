@@ -7,21 +7,21 @@ import {
 } from '@apps/shared/containers/stack';
 import type {
   StackHeaderConfigProps,
-  StackHeaderItemAxisBehaviorIOS,
+  StackHeaderConfigItemAxisBehaviorIOS,
 } from 'react-native-screens/components/stack/header';
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import { Button } from '@apps/shared';
 import { scenarioDescription } from './scenario-description';
 
-const AXIS_BEHAVIORS: StackHeaderItemAxisBehaviorIOS[] = [
+const AXIS_BEHAVIORS: StackHeaderConfigItemAxisBehaviorIOS[] = [
   'automatic',
   'verticalPreferred',
   'horizontalOnly',
 ];
 
 function buildHeaderConfig(
-  squareAxisBehavior: StackHeaderItemAxisBehaviorIOS,
-  searchAxisBehavior: StackHeaderItemAxisBehaviorIOS,
+  squareAxisBehavior: StackHeaderConfigItemAxisBehaviorIOS,
+  searchAxisBehavior: StackHeaderConfigItemAxisBehaviorIOS,
 ): StackHeaderConfigProps {
   return {
     title: 'Axis behavior',

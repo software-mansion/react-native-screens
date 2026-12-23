@@ -20,9 +20,9 @@ function ConfigScreen() {
       <ScrollView style={styles.scrollView}>
         <SettingsSwitch
           style={styles.settingsSwitch}
-          label="tabBarHidden"
-          value={hostConfig.tabBarHidden ?? false}
-          onValueChange={value => updateHostConfig({ tabBarHidden: value })}
+          label="tabBarVisible"
+          value={hostConfig.tabBarVisible ?? true}
+          onValueChange={value => updateHostConfig({ tabBarVisible: value })}
           testID="tab-bar-hidden-switch"
         />
         <Text style={styles.hint} testID="tab-bar-hidden-press-count">
@@ -73,11 +73,11 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
       tabBarItemTestID: 'tab-bar-item-1-id',
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
       // Opt out of the SafeAreaView wrapper Android tab screens get by default,
       // so that the content runs edge to edge and the bottom Pressable really
       // sits in the strip the tab bar occupies, whatever the inset resolves to.
-      safeAreaConfiguration: { edges: { bottom: 'off' } },
+      safeAreaConfiguration: { edges: { bottom: 'none' } },
     },
   },
 ];

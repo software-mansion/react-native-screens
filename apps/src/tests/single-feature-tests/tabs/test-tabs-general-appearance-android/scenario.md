@@ -13,7 +13,7 @@
 | ------------- | ------------ |
 | Android phone | API Level 36 |
 
-**E2E coverage details:** Covers only the tabBarItemLabelVisibilityMode verification (Label tab — tabBarItemLabelVisibilityMode steps 1-6). Label tab step 7, which involves cycling between modes, was omitted from having a dedicated test because the preceding test cases already cover tab switching and sufficiently validate this behavior. Other properties cannot be verified using Detox since it lacks access to color or visibility attributes on Android views, so it is not possible to programmatically assert whether a label is hidden or if a specific color value has been applied.
+**E2E coverage details:** Covers only the tabBarItemTitleVisibilityMode verification (Label tab — tabBarItemTitleVisibilityMode steps 1-6). Label tab step 7, which involves cycling between modes, was omitted from having a dedicated test because the preceding test cases already cover tab switching and sufficiently validate this behavior. Other properties cannot be verified using Detox since it lacks access to color or visibility attributes on Android views, so it is not possible to programmatically assert whether a label is hidden or if a specific color value has been applied.
 
 <!-- scenario-metadata:end -->
 
@@ -30,7 +30,7 @@ animation and the persistent active indicator shape.
   only for the Android platform.
 - The four tabs (Default, Label, Ripple, Indicator) are independent;
   changes on one tab do not affect the others.
-- The Label tab picker resets to `auto` on every fresh launch.
+- The Label tab picker resets to `automatic` on every fresh launch.
 - The Ripple and Indicator tabs are static — they have no interactive
   controls. Verification is purely visual.
 - The ripple (`tabBarItemRippleColor`) is a **transient** touch-feedback
@@ -55,12 +55,12 @@ animation and the persistent active indicator shape.
 
 ---
 
-### Label tab — tabBarItemLabelVisibilityMode
+### Label tab — tabBarItemTitleVisibilityMode
 
 1. Tap the second tab from the left side.
 
    - [ ] The Label tab content ("Label Visibility Mode") is visible.
-   - [ ] The `tabBarItemLabelVisibilityMode` picker shows `auto`.
+   - [ ] The `tabBarItemTitleVisibilityMode` picker shows `automatic`.
    - [ ] Tab bar renders labels using the system default behavior - only selected
          tab title is visible.
 
@@ -87,7 +87,7 @@ animation and the persistent active indicator shape.
    - [ ] Labels for all four tabs are hidden; only icons
          are shown in the tab bar.
 
-7. Cycle through all four values (`auto` → `selected` → `labeled`
+7. Cycle through all four values (`automatic` → `selected` → `labeled`
    → `unlabeled`) in quick succession.
 
    - [ ] The tab bar updates immediately after each change with no crash or layout freeze.

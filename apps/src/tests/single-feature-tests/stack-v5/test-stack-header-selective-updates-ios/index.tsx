@@ -13,9 +13,9 @@ import {
 } from '@apps/shared/containers/stack';
 import type {
   StackHeaderConfigProps,
-  StackHeaderItemIOS,
-  StackHeaderMenuIOS,
-  StackHeaderMenuElementIOS,
+  StackHeaderConfigItemIOS,
+  StackHeaderConfigMenuIOS,
+  StackHeaderConfigMenuElementIOS,
 } from 'react-native-screens';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { scenarioDescription } from './scenario-description';
@@ -84,15 +84,15 @@ function buildMenu(
   itemIndex: number,
   menuMode: 'single' | 'multi',
   showToast: (text: string) => void,
-): StackHeaderMenuIOS {
-  const singleSelection = menuMode === 'single';
+): StackHeaderConfigMenuIOS {
+  const usesSingleSelection = menuMode === 'single';
 
-  const children: StackHeaderMenuElementIOS[] = [
+  const children: StackHeaderConfigMenuElementIOS[] = [
     {
       id: `Option-${itemIndex}-A`,
       type: 'menuItem',
       itemType: 'toggle',
-      initialToggleState: true,
+      defaultToggled: true,
       title: `Option-${itemIndex}-A`,
     },
     {
@@ -112,7 +112,7 @@ function buildMenu(
   return {
     type: 'menu',
     id: `menu-${itemIndex}`,
-    singleSelection,
+    usesSingleSelection: usesSingleSelection,
     onSelectionChange: selection =>
       showToast(
         `Item ${itemIndex + 1} [${menuMode}]: "${selection.join('", "')}"`,
@@ -126,13 +126,13 @@ function buildHeaderConfig(
   layout: HeaderLayout,
   showToast: (text: string) => void,
 ): StackHeaderConfigProps {
-  const itemGroups: StackHeaderItemIOS[][] = items.map((item, i) => {
+  const itemGroups: StackHeaderConfigItemIOS[][] = items.map((item, i) => {
     const menu =
       item.menuMode !== 'none'
         ? buildMenu(i, item.menuMode, showToast)
         : undefined;
 
-    let outItems: StackHeaderItemIOS[] = [];
+    let outItems: StackHeaderConfigItemIOS[] = [];
 
     if (item.customView) {
       outItems.push({

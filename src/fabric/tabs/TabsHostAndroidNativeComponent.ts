@@ -15,7 +15,7 @@ type TabSelectedEvent = {
   provenance: CT.Int32;
   isRepeated: boolean;
   hasTriggeredSpecialEffect: boolean;
-  actionOrigin: 'user' | 'programmaticJs' | 'programmaticNative' | 'implicit';
+  actionOrigin: 'user' | 'programmaticJS' | 'programmaticNative' | 'implicit';
 };
 
 type NavigationStateRequest = {

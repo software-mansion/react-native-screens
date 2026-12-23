@@ -67,13 +67,13 @@ describeIfIOS('Stack Header Menu Options (iOS)', () => {
     await expectHeaderItemShown(PALETTE_MENU_TITLE);
   });
 
-  describe('Options menu: displayInline on nested submenus', () => {
+  describe('Options menu: displaysInline on nested submenus', () => {
     it('starts with both toggles set to false', async () => {
       await expect(element(by.id('toggle-display-inline-sort-by'))).toHaveLabel(
-        'displayInline (Sort By): false',
+        'displaysInline (Sort By): false',
       );
       await expect(element(by.id('toggle-display-inline-rating'))).toHaveLabel(
-        'displayInline (Rating): false',
+        'displaysInline (Rating): false',
       );
     });
 
@@ -112,10 +112,10 @@ describeIfIOS('Stack Header Menu Options (iOS)', () => {
       ).toBeVisible();
     });
 
-    it('toggles displayInline (Rating) to true', async () => {
+    it('toggles displaysInline (Rating) to true', async () => {
       await toggleAndExpectLabel(
         'toggle-display-inline-rating',
-        'displayInline (Rating): true',
+        'displaysInline (Rating): true',
       );
     });
 
@@ -148,14 +148,14 @@ describeIfIOS('Stack Header Menu Options (iOS)', () => {
       ).toBeVisible();
     });
 
-    it('toggles displayInline (Rating) back to false and displayInline (Sort By) to true', async () => {
+    it('toggles displaysInline (Rating) back to false and displaysInline (Sort By) to true', async () => {
       await toggleAndExpectLabel(
         'toggle-display-inline-rating',
-        'displayInline (Rating): false',
+        'displaysInline (Rating): false',
       );
       await toggleAndExpectLabel(
         'toggle-display-inline-sort-by',
-        'displayInline (Sort By): true',
+        'displaysInline (Sort By): true',
       );
     });
 
@@ -188,14 +188,14 @@ describeIfIOS('Stack Header Menu Options (iOS)', () => {
       ).toBeVisible();
     });
 
-    it('toggles displayInline (Rating) to true again', async () => {
+    it('toggles displaysInline (Rating) to true again', async () => {
       await toggleAndExpectLabel(
         'toggle-display-inline-rating',
-        'displayInline (Rating): true',
+        'displaysInline (Rating): true',
       );
     });
 
-    it('fully flattens every item into a single top-level list when both displayInline flags are true', async () => {
+    it('fully flattens every item into a single top-level list when both displaysInline flags are true', async () => {
       await openHeaderItemMenu(OPTIONS_MENU_TITLE);
       await expect(element(by.text('Copy'))).toBeVisible();
       await expect(element(by.text('Paste'))).toBeVisible();
@@ -216,14 +216,14 @@ describeIfIOS('Stack Header Menu Options (iOS)', () => {
     });
   });
 
-  describe('Palette menu: displayAsPalette on the submenu', () => {
+  describe('Palette menu: displaysAsPalette on the submenu', () => {
     it('starts with both palette toggles set to false', async () => {
       await expect(element(by.id('toggle-display-as-palette'))).toHaveLabel(
-        'displayAsPalette (Text Style): false',
+        'displaysAsPalette (Text Style): false',
       );
       await expect(
         element(by.id('toggle-display-inline-text-style')),
-      ).toHaveLabel('displayInline (Text Style): false');
+      ).toHaveLabel('displaysInline (Text Style): false');
     });
 
     it('shows Text Style and Reset Formatting at the top level', async () => {
@@ -251,10 +251,10 @@ describeIfIOS('Stack Header Menu Options (iOS)', () => {
       await expect(element(by.id('toggle-display-as-palette'))).toBeVisible();
     });
 
-    it('toggles displayAsPalette (Text Style) to true', async () => {
+    it('toggles displaysAsPalette (Text Style) to true', async () => {
       await toggleAndExpectLabel(
         'toggle-display-as-palette',
-        'displayAsPalette (Text Style): true',
+        'displaysAsPalette (Text Style): true',
       );
     });
 
@@ -293,10 +293,10 @@ describeIfIOS('Stack Header Menu Options (iOS)', () => {
       await expect(element(by.id('toggle-display-as-palette'))).toBeVisible();
     });
 
-    it('toggles displayInline (Text Style) to true', async () => {
+    it('toggles displaysInline (Text Style) to true', async () => {
       await toggleAndExpectLabel(
         'toggle-display-inline-text-style',
-        'displayInline (Text Style): true',
+        'displaysInline (Text Style): true',
       );
     });
 

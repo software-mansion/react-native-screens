@@ -36,7 +36,7 @@ function ConfigScreen() {
         bottomAccessory: rendered
           ? () => <BottomAccessoryContent />
           : undefined,
-        bottomAccessoryHidden: hidden,
+        bottomAccessoryVisible: !hidden,
       },
     });
   }, [rendered, hidden, updateHostConfig]);
@@ -82,7 +82,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ConfigScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Config',
+      tabBarItemTitle: 'Config',
     },
   },
   {
@@ -90,7 +90,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ScrollScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Scroll',
+      tabBarItemTitle: 'Scroll',
     },
   },
 ];
@@ -102,7 +102,7 @@ function TestTabsBottomAccessorySize() {
       routeConfigs={ROUTE_CONFIGS}
       ios={{
         tabBarControllerMode: 'tabSidebar',
-        tabBarMinimizeBehavior: 'onScrollDown',
+        tabBarMinimizationBehavior: 'onScrollDown',
       }}
     />
   );

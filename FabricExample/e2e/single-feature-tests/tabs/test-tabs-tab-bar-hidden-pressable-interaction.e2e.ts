@@ -18,7 +18,7 @@ describeIfAndroid('Tab Bar Hidden Pressable Interaction', () => {
 
   it('tab bar should be visible by default after loading screen', async () => {
     await expect(element(by.id('tab-bar-hidden-switch'))).toHaveLabel(
-      'tabBarHidden: false',
+      'tabBarVisible: true',
     );
     await expect(element(by.id('tab-bar-item-1-id'))).toBeVisible();
     await expect(element(by.id('tab-bar-hidden-press-count'))).toHaveText(
@@ -26,10 +26,10 @@ describeIfAndroid('Tab Bar Hidden Pressable Interaction', () => {
     );
   });
 
-  it('tab bar should be hidden after changing tabBarHidden value to true', async () => {
+  it('tab bar should be hidden after changing tabBarVisible value to false', async () => {
     await element(by.id('tab-bar-hidden-switch')).tap();
     await expect(element(by.id('tab-bar-hidden-switch'))).toHaveLabel(
-      'tabBarHidden: true',
+      'tabBarVisible: false',
     );
     await expect(element(by.id('tab-bar-item-1-id'))).not.toBeVisible();
   });

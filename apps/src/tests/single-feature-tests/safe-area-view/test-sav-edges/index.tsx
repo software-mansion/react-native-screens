@@ -118,7 +118,7 @@ const ROUTE_CONFIGS: StackRouteConfig[] = [
   {
     name: 'Edges',
     element: <EdgesScreen />,
-    options: { headerConfig: { hidden: true } },
+    options: { headerConfig: { isVisible: false } },
   },
 ];
 

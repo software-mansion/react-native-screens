@@ -12,11 +12,11 @@ import {
 } from '@apps/shared/containers/stack';
 import { StackHeaderConfigProps } from 'react-native-screens';
 import type {
-  StackHeaderConfigRef,
-  StackHeaderItemIOS,
-  StackHeaderMenuIOS,
-  StackHeaderMenuItemOptionsIOS,
-  StackHeaderMenuOptionsIOS,
+  StackHeaderConfigCommands,
+  StackHeaderConfigItemIOS,
+  StackHeaderConfigMenuIOS,
+  StackHeaderConfigMenuItemOptionsIOS,
+  StackHeaderConfigMenuOptionsIOS,
 } from 'react-native-screens';
 import { Button, ScrollView, StyleSheet, Text } from 'react-native';
 import LongText from '@apps/shared/LongText';
@@ -77,14 +77,14 @@ const NO_CHANGE = 'NO_CHANGE';
 
 function resolveTitle(
   option: TitleOption,
-): StackHeaderMenuItemOptionsIOS['title'] | typeof NO_CHANGE {
+): StackHeaderConfigMenuItemOptionsIOS['title'] | typeof NO_CHANGE {
   if (option === 'no change') return NO_CHANGE;
   return option === 'undefined' ? undefined : option;
 }
 
 function resolveIcon(
   option: IconOption,
-): StackHeaderMenuItemOptionsIOS['icon'] | typeof NO_CHANGE {
+): StackHeaderConfigMenuItemOptionsIOS['icon'] | typeof NO_CHANGE {
   if (option === 'no change') return NO_CHANGE;
   if (option === 'undefined') return undefined;
   return { type: 'sfSymbol', name: option };
@@ -124,12 +124,12 @@ function TestStackHeaderMenuIOS() {
 function buildMenuRepresentation(
   index: number,
   showToast: (text: string) => void,
-): StackHeaderMenuIOS {
+): StackHeaderConfigMenuIOS {
   return {
     type: 'menu',
     id: `repr-menu-${index}`,
     title: `Repr ${index}`,
-    singleSelection: true,
+    usesSingleSelection: true,
     onSelectionChange: selection =>
       showToast(`Repr ${index} selected "${selection}"`),
     children: [
@@ -137,7 +137,7 @@ function buildMenuRepresentation(
         id: `repr-radio-${index}-1`,
         type: 'menuItem',
         title: `Repr ${index} Radio 1`,
-        initialToggleState: true,
+        defaultToggled: true,
       },
       {
         id: `repr-radio-${index}-2`,
@@ -164,7 +164,7 @@ function buildHeaderConfig(
   const headerItems: NonNullable<
     StackHeaderConfigProps['ios']
   >['trailingItems'] = Array.from({ length: trailingItemsCount }).map(
-    (_, i): StackHeaderItemIOS => ({
+    (_, i): StackHeaderConfigItemIOS => ({
       id: `trailing-${i}`,
       // every second item is custom
       ...(i % 2 === 0
@@ -220,7 +220,7 @@ function buildHeaderConfig(
             id: `submenu-${i}`,
             type: 'menu',
             title: `Submenu with Radio`,
-            singleSelection: true,
+            usesSingleSelection: true,
             onSelectionChange: selection =>
               showToast(`Selected unique "${selection}"`),
             children: [
@@ -228,7 +228,7 @@ function buildHeaderConfig(
                 id: `radio-${i}-1`,
                 type: 'menuItem',
                 title: `Radio ${i}-1`,
-                initialToggleState: true,
+                defaultToggled: true,
               },
               {
                 id: `subsubmenu-${i}`,
@@ -317,7 +317,7 @@ function ConfigScreen() {
     [toast],
   );
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
 
   const { setRouteOptions, routeKey } = navigation;
   const headerConfig = useMemo(
@@ -358,26 +358,26 @@ function ConfigScreen() {
   const [menuIcon, setMenuIcon] = useState<IconOption>('no change');
 
   const sendActionCommand = useCallback(() => {
-    const options: StackHeaderMenuItemOptionsIOS = {};
+    const options: StackHeaderConfigMenuItemOptionsIOS = {};
     const resolvedTitle = resolveTitle(actionTitle);
     if (resolvedTitle !== NO_CHANGE) options.title = resolvedTitle;
     const resolvedIcon = resolveIcon(actionIcon);
     if (resolvedIcon !== NO_CHANGE) options.icon = resolvedIcon;
     const resolvedToggleState = resolveToggleState(actionToggle);
     if (resolvedToggleState !== NO_CHANGE)
-      options.toggleState = resolvedToggleState;
+      options.isToggled = resolvedToggleState;
 
-    headerConfigRef.current?.ios?.setMenuItemOptions(actionId, options);
+    headerConfigRef.current?.ios?.updateMenuItemOptions(actionId, options);
   }, [actionId, actionTitle, actionIcon, actionToggle]);
 
   const sendMenuCommand = useCallback(() => {
-    const options: StackHeaderMenuOptionsIOS = {};
+    const options: StackHeaderConfigMenuOptionsIOS = {};
     const resolvedTitle = resolveTitle(menuTitle);
     if (resolvedTitle !== NO_CHANGE) options.title = resolvedTitle;
     const resolvedIcon = resolveIcon(menuIcon);
     if (resolvedIcon !== NO_CHANGE) options.icon = resolvedIcon;
 
-    headerConfigRef.current?.ios?.setMenuOptions(menuId, options);
+    headerConfigRef.current?.ios?.updateMenuOptions(menuId, options);
   }, [menuId, menuTitle, menuIcon]);
 
   return (
@@ -406,7 +406,7 @@ function ConfigScreen() {
         onPress={() => setRepresentationEnabled(prev => !prev)}
       />
 
-      <Text style={styles.heading}>setMenuItemOptions (Menu 1)</Text>
+      <Text style={styles.heading}>updateMenuItemOptions (Menu 1)</Text>
       <SettingsPicker<ActionId>
         testID="menu-item-options-target-id-picker"
         label="target id"
@@ -430,18 +430,18 @@ function ConfigScreen() {
       />
       <SettingsPicker<ToggleStateOption>
         testID="menu-item-options-toggle-state-picker"
-        label="toggleState"
+        label="isToggled"
         value={actionToggle}
         items={[...TOGGLE_STATE_OPTIONS]}
         onValueChange={setActionToggle}
       />
       <Button
         testID="send-menu-item-options-button"
-        title="Send setMenuItemOptions"
+        title="Send updateMenuItemOptions"
         onPress={sendActionCommand}
       />
 
-      <Text style={styles.heading}>setMenuOptions (Menu 1)</Text>
+      <Text style={styles.heading}>updateMenuOptions (Menu 1)</Text>
       <SettingsPicker<MenuId>
         testID="menu-options-target-id-picker"
         label="target id"
@@ -465,7 +465,7 @@ function ConfigScreen() {
       />
       <Button
         testID="send-menu-options-button"
-        title="Send setMenuOptions"
+        title="Send updateMenuOptions"
         onPress={sendMenuCommand}
       />
 

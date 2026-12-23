@@ -54,7 +54,7 @@ async function openMenuOne() {
  */
 async function dismissMenu() {
   await dismissContextMenu({
-    over: by.text('setMenuItemOptions (Menu 1)'),
+    over: by.text('updateMenuItemOptions (Menu 1)'),
     xFraction: 0.02,
   });
 }
@@ -133,7 +133,7 @@ describeIfIOS('@smoke Stack Header Menu (iOS)', () => {
     });
   });
 
-  describe('"Submenu with Radio" nested singleSelection menu', () => {
+  describe('"Submenu with Radio" nested usesSingleSelection menu', () => {
     it('should select Radio 1-1 by default when opening the submenu', async () => {
       await element(by.text('Submenu with Radio')).tap();
 
@@ -198,7 +198,7 @@ describeIfIOS('@smoke Stack Header Menu (iOS)', () => {
 });
 
 describeIfIOS(
-  '@smoke Stack Header Menu (iOS): setMenuItemOptions view command',
+  '@smoke Stack Header Menu (iOS): updateMenuItemOptions view command',
   () => {
     beforeAll(async () => {
       await device.reloadReactNative();
@@ -232,7 +232,7 @@ describeIfIOS(
       await expect(menuRowIcon('star.fill', 'New Title')).toBeVisible();
     });
 
-    it('should check Toggle 1-1 and emit a selection toast when toggleState is set to true', async () => {
+    it('should check Toggle 1-1 and emit a selection toast when isToggled is set to true', async () => {
       await dismissMenu();
 
       await setPicker(
@@ -242,7 +242,7 @@ describeIfIOS(
       );
       await setPicker(
         'menu-item-options-toggle-state-picker',
-        'toggleState',
+        'isToggled',
         'true',
       );
       await tapSendButton('send-menu-item-options-button');
@@ -254,7 +254,7 @@ describeIfIOS(
       await expect(checkmarkFor('Toggle 1-1')).toBeVisible();
     });
 
-    it('should keep Radio 1-1 selected when deselecting it in a singleSelection submenu', async () => {
+    it('should keep Radio 1-1 selected when deselecting it in a usesSingleSelection submenu', async () => {
       await dismissMenu();
 
       await setPicker(
@@ -264,7 +264,7 @@ describeIfIOS(
       );
       await setPicker(
         'menu-item-options-toggle-state-picker',
-        'toggleState',
+        'isToggled',
         'false',
       );
       await tapSendButton('send-menu-item-options-button');
@@ -275,7 +275,7 @@ describeIfIOS(
       await expect(checkmarkFor('Radio 1-1')).toBeVisible();
     });
 
-    it('should move the singleSelection checkmark from Radio 1-1 to Radio 1-2', async () => {
+    it('should move the usesSingleSelection checkmark from Radio 1-1 to Radio 1-2', async () => {
       await dismissMenu();
 
       await setPicker(
@@ -285,7 +285,7 @@ describeIfIOS(
       );
       await setPicker(
         'menu-item-options-toggle-state-picker',
-        'toggleState',
+        'isToggled',
         'true',
       );
       await tapSendButton('send-menu-item-options-button');
@@ -305,7 +305,7 @@ describeIfIOS(
 );
 
 describeIfIOS(
-  '@smoke Stack Header Menu (iOS): setMenuOptions view command',
+  '@smoke Stack Header Menu (iOS): updateMenuOptions view command',
   () => {
     beforeAll(async () => {
       await device.reloadReactNative();

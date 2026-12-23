@@ -9,20 +9,20 @@ import { StackHeaderConfigPropsIOS } from './StackHeaderConfig.ios.types';
  *
  * @returns The element to render.
  */
-export type StackHeaderElementFactory = () => ReactElement;
+export type StackHeaderConfigElementFactory = () => ReactElement;
 
 /**
  * Function called when a header item or a menu item is pressed.
  */
-export type StackHeaderPressHandler = () => void;
+export type StackHeaderConfigPressHandler = () => void;
 
 /**
  * Function called when the selected items of a header menu change.
  *
- * @param selectedMenuElementIds - The IDs of the currently selected menu items.
+ * @param selectedMenuElementIDs - The IDs of the currently selected menu items.
  */
-export type StackHeaderMenuSelectionHandler = (
-  selectedMenuElementIds: string[],
+export type StackHeaderConfigMenuSelectionHandler = (
+  selectedMenuElementIDs: string[],
 ) => void;
 
 /**
@@ -42,23 +42,23 @@ export interface StackHeaderConfigPropsBase {
    */
   subtitle?: string | undefined;
   /**
-   * Specifies if the header should be hidden.
+   * Specifies if the header should be visible.
    *
-   * @defaultValue `false`
+   * @defaultValue `true`
    * @platform android, ios
    */
-  hidden?: boolean | undefined;
+  isVisible?: boolean | undefined;
   /**
-   * Specifies if the back button should be hidden.
+   * Specifies if the back button should be visible.
    *
    * @remarks
    * This prop does not apply to the root screen of the stack for which the back
    * button is always hidden.
    *
-   * @defaultValue `false`
+   * @defaultValue `true`
    * @platform android
    */
-  backButtonHidden?: boolean | undefined;
+  backButtonVisible?: boolean | undefined;
 }
 
 /**
@@ -78,17 +78,17 @@ export interface StackHeaderConfigProps extends StackHeaderConfigPropsBase {
    */
   ios?: StackHeaderConfigPropsIOS | undefined;
   /**
-   * Ref to the {@link StackHeaderConfigRef | commands} of the header.
+   * Ref to the {@link StackHeaderConfigCommands | commands} of the header.
    *
    * @platform android, ios
    */
-  ref?: Ref<StackHeaderConfigRef> | undefined;
+  ref?: Ref<StackHeaderConfigCommands> | undefined;
 }
 
 /**
  * Commands of {@link Stack.HeaderConfig}, available through its `ref`.
  */
-export interface StackHeaderConfigRef {
+export interface StackHeaderConfigCommands {
   /**
    * Android-specific commands.
    *

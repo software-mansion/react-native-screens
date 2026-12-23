@@ -4,7 +4,7 @@ export const scenarioDescription: ScenarioDescription = {
   name: 'Tab Bar Item Badge',
   key: 'test-tabs-item-badge',
   details:
-    'Exercises tab bar item badge props: badgeValue, tabBarItemBadgeBackgroundColor, and tabBarItemBadgeTextColor (Android only).',
+    'Exercises tab bar item badge props: tabBarItemBadgeValue, tabBarItemBadgeBackgroundColor, and tabBarItemBadgeFontColor (Android only).',
   platforms: ['ios', 'android'],
   devices: ['iphone', 'android-phone'],
   osVersions: {

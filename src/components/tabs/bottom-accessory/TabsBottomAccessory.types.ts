@@ -11,10 +11,10 @@ import { NativeSyntheticEvent, ViewProps } from 'react-native';
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uitabaccessory/environment | UITabAccessory.Environment}
  */
-export type TabsBottomAccessoryEnvironment = 'regular' | 'inline';
+export type TabsHostBottomAccessoryEnvironmentIOS = 'regular' | 'inline';
 
 export type TabsBottomAccessoryEnvironmentChangeEvent = {
-  environment: TabsBottomAccessoryEnvironment;
+  environment: TabsHostBottomAccessoryEnvironmentIOS;
 };
 
 export type TabsBottomAccessoryProps = ViewProps & {

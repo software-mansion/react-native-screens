@@ -13,7 +13,7 @@
 | ------ | ------------------ | --------------------------------------------------------- |
 | iPhone | iOS 18.6, iOS 26.5 | Portrait orientation is the primary verification surface. |
 
-**E2E coverage details:** Automation covers all steps except Orientation smoke test, but not in full scope. A single suite runs on all iOS versions, with version-specific conditions where behavior diverges: the tab bar button class name resolves dynamically (UITabBarButton on iOS 18 and lower vs. \_UITabButton on iOS 26 and newer), and the search item is asserted differently because it renders differently (visible label on iOS 18 and iOS 27 vs. detached/no-label on iOS 26). The search item's position is asserted as detached on iOS 26 only; on iOS 18 and iOS 27 it keeps its position. Not automated: validating the differences between icon and selectedIcon; checking visual icon and label changes; the "hidden title" option is validated, but indirectly, so it should be verified manually; all steps of Orientation smoke test (orientation changes).
+**E2E coverage details:** Automation covers all steps except Orientation smoke test, but not in full scope. A single suite runs on all iOS versions, with version-specific conditions where behavior diverges: the tab bar button class name resolves dynamically (UITabBarButton on iOS 18 and lower vs. \_UITabButton on iOS 26 and newer), and the search item is asserted differently because it renders differently (visible label on iOS 18 and iOS 27 vs. detached/no-label on iOS 26). The search item's position is asserted as detached on iOS 26 only; on iOS 18 and iOS 27 it keeps its position. Not automated: validating the differences between icon and tabBarItemSelectedIcon; checking visual icon and label changes; the "hidden title" option is validated, but indirectly, so it should be verified manually; all steps of Orientation smoke test (orientation changes).
 
 <!-- scenario-metadata:end -->
 
@@ -40,7 +40,7 @@ smoke test.
   differ visually from iOS 18, but `systemItem` semantics are the
   same across versions.
 - "System icon" means the icon UIKit provides for a given system item
-  type. A custom `icon` / `selectedIcon` prop overrides that icon;
+  type. A custom `icon` / `tabBarItemSelectedIcon` prop overrides that icon;
   removing those props (passing `undefined`) must restore the system
   icon immediately with no stale image remaining.
 - `title: undefined` falls back to the UIKit-localized system title

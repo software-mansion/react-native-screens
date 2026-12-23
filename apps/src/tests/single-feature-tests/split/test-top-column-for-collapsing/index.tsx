@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 function TestSplitTopColumnForCollapsing() {
   return (
-    <Split.Host topColumnForCollapsing="supplementary">
+    <Split.Host ios={{ topColumnForCollapsing: 'supplementary' }}>
       <Split.Column>
         <ColumnContent columnTitle="Primary column" />
       </Split.Column>

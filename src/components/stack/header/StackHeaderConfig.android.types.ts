@@ -1,9 +1,9 @@
 import type { ColorValue, TextStyle } from 'react-native';
 import type { PlatformIconAndroid } from '../../shared/types';
 import type {
-  StackHeaderElementFactory,
-  StackHeaderMenuSelectionHandler,
-  StackHeaderPressHandler,
+  StackHeaderConfigElementFactory,
+  StackHeaderConfigMenuSelectionHandler,
+  StackHeaderConfigPressHandler,
 } from './StackHeaderConfig.types';
 
 /**
@@ -24,7 +24,7 @@ export type StackPlatformIconAndroid = PlatformIconAndroid;
  * - `'medium'` — medium app bar with collapsing title,
  * - `'large'` — large app bar with collapsing title.
  */
-export type StackHeaderTypeAndroid = 'small' | 'medium' | 'large';
+export type StackHeaderConfigTypeAndroid = 'small' | 'medium' | 'large';
 
 /**
  * How the header is laid out relative to the content of the screen.
@@ -34,7 +34,7 @@ export type StackHeaderTypeAndroid = 'small' | 'medium' | 'large';
  * - `'inline'` — the content starts below the header,
  * - `'overlay'` — the content is rendered behind the header.
  */
-export type StackHeaderLayoutModeAndroid = 'inline' | 'overlay';
+export type StackHeaderConfigLayoutModeAndroid = 'inline' | 'overlay';
 
 /**
  * Horizontal alignment of the title and the subtitle of a `'medium'` or
@@ -48,7 +48,7 @@ export type StackHeaderLayoutModeAndroid = 'inline' | 'overlay';
  * - `'end'` — the end edge: right in left-to-right layouts, left in
  *   right-to-left layouts.
  */
-export type StackHeaderTitleHorizontalGravityAndroid =
+export type StackHeaderConfigTitleHorizontalGravityAndroid =
   | 'start'
   | 'center'
   | 'end';
@@ -57,7 +57,7 @@ export type StackHeaderTitleHorizontalGravityAndroid =
  * Vertical alignment of the title and the subtitle of a `'medium'` or
  * `'large'` header.
  */
-export type StackHeaderTitleVerticalGravityAndroid =
+export type StackHeaderConfigTitleVerticalGravityAndroid =
   | 'top'
   | 'center'
   | 'bottom';
@@ -73,7 +73,7 @@ export type StackHeaderTitleVerticalGravityAndroid =
  *   centered title is centered relative to the app bar and pushed aside only
  *   if it would overlap another view.
  */
-export type StackHeaderCollapsedTitleGravityModeAndroid =
+export type StackHeaderConfigCollapsedTitleGravityModeAndroid =
   | 'entireSpace'
   | 'availableSpace';
 
@@ -82,18 +82,18 @@ export type StackHeaderCollapsedTitleGravityModeAndroid =
  *
  * @remarks
  * The following values are available:
- * - `'off'` — the subview scrolls away with the app bar,
+ * - `'none'` — the subview scrolls away with the app bar,
  * - `'parallax'` — the subview scrolls at a slower rate, creating a parallax
  *   effect.
  */
-export type StackHeaderBackgroundSubviewCollapseModeAndroid =
-  | 'off'
+export type StackHeaderConfigBackgroundSubviewCollapseModeAndroid =
+  | 'none'
   | 'parallax';
 
 /**
  * Custom view placed in a slot of the toolbar.
  */
-export interface StackHeaderToolbarSubviewAndroid {
+export interface StackHeaderConfigToolbarSubviewAndroid {
   /**
    * Render callback for the React element placed in this toolbar slot.
    *
@@ -111,13 +111,13 @@ export interface StackHeaderToolbarSubviewAndroid {
    *
    * @platform android
    */
-  render: StackHeaderElementFactory;
+  render: StackHeaderConfigElementFactory;
 }
 
 /**
  * Custom view rendered as the header background.
  */
-export interface StackHeaderBackgroundSubviewAndroid {
+export interface StackHeaderConfigBackgroundSubviewAndroid {
   /**
    * Controls how the background subview behaves when the app bar collapses.
    *
@@ -128,10 +128,12 @@ export interface StackHeaderBackgroundSubviewAndroid {
    * staying fixed. Support for `pin` collapse mode might be added in the
    * future.
    *
-   * @defaultValue `'off'`
+   * @defaultValue `'none'`
    * @platform android
    */
-  collapseMode?: StackHeaderBackgroundSubviewCollapseModeAndroid | undefined;
+  collapseMode?:
+    | StackHeaderConfigBackgroundSubviewCollapseModeAndroid
+    | undefined;
   /**
    * Render callback for the React element used as the header background.
    *
@@ -141,7 +143,7 @@ export interface StackHeaderBackgroundSubviewAndroid {
    *
    * @platform android
    */
-  render: StackHeaderElementFactory;
+  render: StackHeaderConfigElementFactory;
 }
 
 /**
@@ -163,7 +165,7 @@ export interface StackHeaderBackgroundSubviewAndroid {
  *
  * @see {@link https://developer.android.com/reference/android/view/MenuItem#setShowAsAction(int) | MenuItem.setShowAsAction}
  */
-export type StackHeaderToolbarMenuItemShowAsActionAndroid =
+export type StackHeaderConfigToolbarMenuItemShowAsActionAndroid =
   | 'always'
   | 'alwaysWithText'
   | 'ifRoom'
@@ -173,7 +175,7 @@ export type StackHeaderToolbarMenuItemShowAsActionAndroid =
 /**
  * Fields shared by the items and the submenus of the toolbar menu.
  */
-export interface StackHeaderToolbarMenuItemBaseAndroid {
+export interface StackHeaderConfigToolbarMenuElementBaseAndroid {
   /**
    * Unique identifier of the menu element.
    *
@@ -224,19 +226,19 @@ export interface StackHeaderToolbarMenuItemBaseAndroid {
    */
   accessibilityLabel?: string | undefined;
   /**
-   * Specifies if the menu element should be hidden.
+   * Specifies if the menu element should be visible.
    *
-   * @defaultValue `false`
+   * @defaultValue `true`
    * @platform android
    */
-  hidden?: boolean | undefined;
+  isVisible?: boolean | undefined;
   /**
-   * Specifies if the menu element should be disabled.
+   * Specifies if the menu element should be enabled.
    *
-   * @defaultValue `false`
+   * @defaultValue `true`
    * @platform android
    */
-  disabled?: boolean | undefined;
+  isEnabled?: boolean | undefined;
   /**
    * Specifies whether the element should be displayed as a button in the
    * Toolbar.
@@ -253,7 +255,9 @@ export interface StackHeaderToolbarMenuItemBaseAndroid {
    * @defaultValue `'never'`
    * @platform android
    */
-  showAsAction?: StackHeaderToolbarMenuItemShowAsActionAndroid | undefined;
+  showAsAction?:
+    | StackHeaderConfigToolbarMenuItemShowAsActionAndroid
+    | undefined;
   /**
    * Specifies the icon for the menu element.
    *
@@ -316,14 +320,14 @@ export interface StackHeaderToolbarMenuItemBaseAndroid {
  * @remarks
  * The following values are available:
  * - `'action'` — the item fires
- *   {@link StackHeaderToolbarMenuItemAndroid.onPress | onPress} without any
- *   toggle state,
+ *   {@link StackHeaderConfigToolbarMenuItemAndroid.onPress | onPress} without
+ *   any toggle state,
  * - `'toggle'` — the item is checkable; requires
- *   {@link StackHeaderToolbarMenuItemAndroid.groupId | groupId},
- * - `'automatic'` — the item becomes checkable if it has a `groupId`, otherwise
+ *   {@link StackHeaderConfigToolbarMenuItemAndroid.groupID | groupID},
+ * - `'automatic'` — the item becomes checkable if it has a `groupID`, otherwise
  *   it behaves as an action.
  */
-export type StackHeaderToolbarMenuItemTypeAndroid =
+export type StackHeaderConfigToolbarMenuItemTypeAndroid =
   | 'action'
   | 'toggle'
   | 'automatic';
@@ -333,13 +337,13 @@ export type StackHeaderToolbarMenuItemTypeAndroid =
  *
  * @remarks
  * Depending on its
- * {@link StackHeaderToolbarMenuItemAndroid.itemType | itemType} and
- * {@link StackHeaderToolbarMenuItemAndroid.groupId | groupId}, the item calls
- * {@link StackHeaderToolbarMenuItemAndroid.onPress | onPress} or toggles its
- * checked state.
+ * {@link StackHeaderConfigToolbarMenuItemAndroid.itemType | itemType} and
+ * {@link StackHeaderConfigToolbarMenuItemAndroid.groupID | groupID}, the item
+ * calls {@link StackHeaderConfigToolbarMenuItemAndroid.onPress | onPress} or
+ * toggles its checked state.
  */
-export interface StackHeaderToolbarMenuItemAndroid
-  extends StackHeaderToolbarMenuItemBaseAndroid {
+export interface StackHeaderConfigToolbarMenuItemAndroid
+  extends StackHeaderConfigToolbarMenuElementBaseAndroid {
   /**
    * Marks this object as a menu item.
    *
@@ -359,20 +363,20 @@ export interface StackHeaderToolbarMenuItemAndroid
    *
    * @platform android
    */
-  groupId?: string | undefined;
+  groupID?: string | undefined;
   /**
    * Controls how the item behaves when clicked.
    *
    * @note
    * If `'toggle'` menu item is shown in the toolbar by setting
-   * {@link StackHeaderToolbarMenuItemBaseAndroid.showAsAction | showAsAction}
+   * {@link StackHeaderConfigToolbarMenuElementBaseAndroid.showAsAction | showAsAction}
    * prop to value other than `'never'`, there is no visual indication of the
    * item toggle state.
    *
    * @defaultValue `'automatic'`
    * @platform android
    */
-  itemType?: StackHeaderToolbarMenuItemTypeAndroid | undefined;
+  itemType?: StackHeaderConfigToolbarMenuItemTypeAndroid | undefined;
   /**
    * Initial checked state for toggle items.
    *
@@ -380,7 +384,7 @@ export interface StackHeaderToolbarMenuItemAndroid
    * Only meaningful when effective `itemType` is `'toggle'`.
    *
    * The initial state does not trigger
-   * {@link StackHeaderToolbarMenuGroupAndroid.onSelectionChange | onSelectionChange}
+   * {@link StackHeaderConfigToolbarMenuGroupAndroid.onSelectionChange | onSelectionChange}
    * on the group at mount time.
    *
    * A {@link StackHeaderConfigPropsAndroid.toolbarMenu | toolbarMenu} prop
@@ -390,19 +394,19 @@ export interface StackHeaderToolbarMenuItemAndroid
    * @defaultValue `false`
    * @platform android
    */
-  initialToggleState?: boolean | undefined;
+  defaultToggled?: boolean | undefined;
   /**
    * Callback invoked when the menu item is pressed.
    *
    * @remarks
-   * Not called for items that behave as toggles (items with a `groupId` or
+   * Not called for items that behave as toggles (items with a `groupID` or
    * `itemType: 'toggle'`). For those items, use
-   * {@link StackHeaderToolbarMenuGroupAndroid.onSelectionChange | onSelectionChange}
+   * {@link StackHeaderConfigToolbarMenuGroupAndroid.onSelectionChange | onSelectionChange}
    * on the group instead.
    *
    * @platform android
    */
-  onPress?: StackHeaderPressHandler | undefined;
+  onPress?: StackHeaderConfigPressHandler | undefined;
 }
 
 /**
@@ -410,9 +414,9 @@ export interface StackHeaderToolbarMenuItemAndroid
  *
  * @remarks
  * An item joins a group through its
- * {@link StackHeaderToolbarMenuItemAndroid.groupId | groupId}.
+ * {@link StackHeaderConfigToolbarMenuItemAndroid.groupID | groupID}.
  */
-export interface StackHeaderToolbarMenuGroupAndroid {
+export interface StackHeaderConfigToolbarMenuGroupAndroid {
   /**
    * Unique identifier of the group.
    *
@@ -425,7 +429,7 @@ export interface StackHeaderToolbarMenuGroupAndroid {
    *
    * @platform android
    */
-  groupId: string;
+  groupID: string;
   /**
    * Determines the type of selection in the group.
    *
@@ -436,7 +440,7 @@ export interface StackHeaderToolbarMenuGroupAndroid {
    * @defaultValue `false`
    * @platform android
    */
-  singleSelection?: boolean | undefined;
+  usesSingleSelection?: boolean | undefined;
   /**
    * Callback invoked when the selection within the group changes.
    *
@@ -445,7 +449,7 @@ export interface StackHeaderToolbarMenuGroupAndroid {
    *
    * @platform android
    */
-  onSelectionChange?: StackHeaderMenuSelectionHandler | undefined;
+  onSelectionChange?: StackHeaderConfigMenuSelectionHandler | undefined;
 }
 
 /**
@@ -454,27 +458,27 @@ export interface StackHeaderToolbarMenuGroupAndroid {
  * @remarks
  * The top level is set with
  * {@link StackHeaderConfigPropsAndroid.toolbarMenu | toolbarMenu}; each
- * {@link StackHeaderToolbarMenuAndroid | submenu} holds the next level.
+ * {@link StackHeaderConfigToolbarMenuAndroid | submenu} holds the next level.
  */
-export interface StackHeaderToolbarMenuBaseAndroid {
+export interface StackHeaderConfigToolbarMenuBaseAndroid {
   /**
    * Group definitions for items in this menu level.
    *
    * @remarks
    * Groups enable selection behavior (single or multi-toggle) for items that
-   * share the same {@link StackHeaderToolbarMenuItemAndroid.groupId | groupId}.
-   * A group is scoped to the menu level it is defined in — groups cannot span
-   * submenus.
+   * share the same
+   * {@link StackHeaderConfigToolbarMenuItemAndroid.groupID | groupID}. A group
+   * is scoped to the menu level it is defined in — groups cannot span submenus.
    *
    * @platform android
    */
-  groups?: StackHeaderToolbarMenuGroupAndroid[] | undefined;
+  groups?: StackHeaderConfigToolbarMenuGroupAndroid[] | undefined;
   /**
    * Menu elements displayed in the toolbar menu.
    *
    * @platform android
    */
-  children?: StackHeaderToolbarMenuElementAndroid[] | undefined;
+  children?: StackHeaderConfigToolbarMenuElementAndroid[] | undefined;
 }
 
 /**
@@ -483,9 +487,9 @@ export interface StackHeaderToolbarMenuBaseAndroid {
  * @remarks
  * Pressing a submenu opens a popup with its own elements.
  */
-export interface StackHeaderToolbarMenuAndroid
-  extends StackHeaderToolbarMenuItemBaseAndroid,
-    StackHeaderToolbarMenuBaseAndroid {
+export interface StackHeaderConfigToolbarMenuAndroid
+  extends StackHeaderConfigToolbarMenuElementBaseAndroid,
+    StackHeaderConfigToolbarMenuBaseAndroid {
   /**
    * Marks this object as a submenu.
    *
@@ -501,8 +505,8 @@ export interface StackHeaderToolbarMenuAndroid
    *
    * @remarks
    * This is distinct from
-   * {@link StackHeaderToolbarMenuItemBaseAndroid.title | title}, which controls
-   * the label shown in the parent menu's item row.
+   * {@link StackHeaderConfigToolbarMenuElementBaseAndroid.title | title}, which
+   * controls the label shown in the parent menu's item row.
    *
    * @defaultValue The header falls back to `title`; when both are unset, the
    * popup shows no header.
@@ -516,42 +520,43 @@ export interface StackHeaderToolbarMenuAndroid
  * Element of the toolbar menu.
  *
  * @remarks
- * An element is either a {@link StackHeaderToolbarMenuItemAndroid | menu item}
- * or a {@link StackHeaderToolbarMenuAndroid | submenu}, told apart by its
+ * An element is either a
+ * {@link StackHeaderConfigToolbarMenuItemAndroid | menu item} or a
+ * {@link StackHeaderConfigToolbarMenuAndroid | submenu}, told apart by its
  * `type`.
  */
-export type StackHeaderToolbarMenuElementAndroid =
-  | StackHeaderToolbarMenuItemAndroid
-  | StackHeaderToolbarMenuAndroid;
+export type StackHeaderConfigToolbarMenuElementAndroid =
+  | StackHeaderConfigToolbarMenuItemAndroid
+  | StackHeaderConfigToolbarMenuAndroid;
 
 /**
  * Options for updating a toolbar menu element at runtime.
  *
  * @remarks
- * Accepts the fields of {@link StackHeaderToolbarMenuItemBaseAndroid} except
- * {@link StackHeaderToolbarMenuItemBaseAndroid.id | id}.
+ * Accepts the fields of {@link StackHeaderConfigToolbarMenuElementBaseAndroid}
+ * except {@link StackHeaderConfigToolbarMenuElementBaseAndroid.id | id}.
  */
-export interface StackHeaderToolbarMenuElementOptionsAndroid
-  extends Partial<Omit<StackHeaderToolbarMenuItemBaseAndroid, 'id'>> {
+export interface StackHeaderConfigToolbarMenuElementOptionsAndroid
+  extends Partial<Omit<StackHeaderConfigToolbarMenuElementBaseAndroid, 'id'>> {
   /**
    * Sets the checked state of the menu item.
    *
    * @remarks
-   * In single-selection groups, setting `checked: true` automatically unchecks
-   * other group members.
+   * In single-selection groups, setting `isToggled: true` automatically
+   * unchecks other group members.
    *
    * @platform android
    */
-  checked?: boolean | undefined;
+  isToggled?: boolean | undefined;
   /**
    * Sets the header title of a submenu popup.
    *
    * @remarks
    * Only applies to `type: 'menu'` elements. Ignored if the target is a regular
    * menu item. Setting it to `undefined` drops the
-   * {@link StackHeaderToolbarMenuAndroid.menuTitle | menuTitle} prop as well,
-   * leaving the header to fall back to
-   * {@link StackHeaderToolbarMenuItemBaseAndroid.title | title}.
+   * {@link StackHeaderConfigToolbarMenuAndroid.menuTitle | menuTitle} prop as
+   * well, leaving the header to fall back to
+   * {@link StackHeaderConfigToolbarMenuElementBaseAndroid.title | title}.
    *
    * @platform android
    */
@@ -562,7 +567,7 @@ export interface StackHeaderToolbarMenuElementOptionsAndroid
  * Update of one toolbar menu element, passed to
  * {@link StackHeaderConfigCommandsAndroid.updateToolbarMenuElements | updateToolbarMenuElements}.
  */
-export interface StackHeaderToolbarMenuElementUpdateAndroid {
+export interface StackHeaderConfigToolbarMenuElementUpdateAndroid {
   /**
    * The ID of the menu element to update.
    *
@@ -574,12 +579,12 @@ export interface StackHeaderToolbarMenuElementUpdateAndroid {
    *
    * @platform android
    */
-  options: StackHeaderToolbarMenuElementOptionsAndroid;
+  options: StackHeaderConfigToolbarMenuElementOptionsAndroid;
 }
 
 /**
  * Android-specific commands of {@link Stack.HeaderConfig}, available through
- * {@link StackHeaderConfigRef.android}.
+ * {@link StackHeaderConfigCommands.android}.
  */
 export interface StackHeaderConfigCommandsAndroid {
   /**
@@ -587,17 +592,18 @@ export interface StackHeaderConfigCommandsAndroid {
    *
    * @remarks
    * Accepts a single update or an array of them; each targets a menu element
-   * by {@link StackHeaderToolbarMenuElementUpdateAndroid.id | id} and applies
-   * its {@link StackHeaderToolbarMenuElementUpdateAndroid.options | options}.
+   * by {@link StackHeaderConfigToolbarMenuElementUpdateAndroid.id | id} and
+   * applies its
+   * {@link StackHeaderConfigToolbarMenuElementUpdateAndroid.options | options}.
    * The call is queued and applied as one atomic batch:
    * - if any update carries an
-   *   {@link StackHeaderToolbarMenuItemBaseAndroid.icon | icon} that loads
-   *   asynchronously, the whole batch waits for every icon before applying
-   *   (updates are never applied partially);
+   *   {@link StackHeaderConfigToolbarMenuElementBaseAndroid.icon | icon} that
+   *   loads asynchronously, the whole batch waits for every icon before
+   *   applying (updates are never applied partially);
    * - updates apply in array order, so an `id` may repeat and later values
    *   win field by field;
    * - once applied, each affected group emits at most one, coalesced
-   *   {@link StackHeaderToolbarMenuGroupAndroid.onSelectionChange | onSelectionChange}
+   *   {@link StackHeaderConfigToolbarMenuGroupAndroid.onSelectionChange | onSelectionChange}
    *   call.
    *
    * Batches run in call order on a serial FIFO queue, so a later call is never
@@ -608,7 +614,8 @@ export interface StackHeaderConfigCommandsAndroid {
    * configuration: they survive every native header rebuild — an effective
    * color scheme change, a header
    * {@link StackHeaderConfigPropsAndroid.type | type},
-   * {@link StackHeaderConfigPropsAndroid.maxLines | maxLines} or
+   * {@link StackHeaderConfigPropsAndroid.expandedTitleMaxLines | expandedTitleMaxLines}
+   * or
    * {@link StackHeaderConfigPropsAndroid.collapsedTitleGravityMode | collapsedTitleGravityMode}
    * change, hiding and re-showing the header, reattaching the screen (e.g.
    * switching tabs) — and unrelated re-renders. Updates sent while the header
@@ -624,8 +631,8 @@ export interface StackHeaderConfigCommandsAndroid {
    */
   updateToolbarMenuElements: (
     updates:
-      | StackHeaderToolbarMenuElementUpdateAndroid
-      | StackHeaderToolbarMenuElementUpdateAndroid[],
+      | StackHeaderConfigToolbarMenuElementUpdateAndroid
+      | StackHeaderConfigToolbarMenuElementUpdateAndroid[],
   ) => void;
 }
 
@@ -649,7 +656,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @see {@link https://m3.material.io/components/app-bars/overview | Material Design 3: App bars}
    * @platform android
    */
-  type?: StackHeaderTypeAndroid | undefined;
+  type?: StackHeaderConfigTypeAndroid | undefined;
   /**
    * Specifies how the header is laid out relative to the content of the
    * screen.
@@ -661,31 +668,31 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue `'inline'`
    * @platform android
    */
-  layoutMode?: StackHeaderLayoutModeAndroid | undefined;
+  layoutMode?: StackHeaderConfigLayoutModeAndroid | undefined;
   /**
    * Custom view rendered behind the header content.
    *
    * @platform android
    */
-  backgroundSubview?: StackHeaderBackgroundSubviewAndroid | undefined;
+  backgroundSubview?: StackHeaderConfigBackgroundSubviewAndroid | undefined;
   /**
    * Custom view placed in the leading (start) slot of the toolbar.
    *
    * @platform android
    */
-  leadingSubview?: StackHeaderToolbarSubviewAndroid | undefined;
+  leadingSubview?: StackHeaderConfigToolbarSubviewAndroid | undefined;
   /**
    * Custom view placed in the center slot of the toolbar.
    *
    * @platform android
    */
-  centerSubview?: StackHeaderToolbarSubviewAndroid | undefined;
+  centerSubview?: StackHeaderConfigToolbarSubviewAndroid | undefined;
   /**
    * Custom view placed in the trailing (end) slot of the toolbar.
    *
    * @platform android
    */
-  trailingSubview?: StackHeaderToolbarSubviewAndroid | undefined;
+  trailingSubview?: StackHeaderConfigToolbarSubviewAndroid | undefined;
   /**
    * Specifies whether the toolbar clips the leading, center and trailing
    * subviews to their own bounds.
@@ -713,19 +720,19 @@ export interface StackHeaderConfigPropsAndroid {
    * drawn as is.
    * @platform android
    */
-  backButtonTintColorNormal?: ColorValue | undefined;
+  backButtonIconTintColorNormal?: ColorValue | undefined;
   /**
    * Tint color applied to the back button icon when it is pressed.
    *
    * @info
    * Due to native platform limitations, if you set this prop, you must also
    * provide
-   * {@link StackHeaderConfigPropsAndroid.backButtonTintColorNormal | backButtonTintColorNormal}.
+   * {@link StackHeaderConfigPropsAndroid.backButtonIconTintColorNormal | backButtonIconTintColorNormal}.
    * Otherwise, the icon will become transparent.
    *
    * @platform android
    */
-  backButtonTintColorPressed?: ColorValue | undefined;
+  backButtonIconTintColorPressed?: ColorValue | undefined;
   /**
    * Tint color applied to the back button icon when it is focused (e.g. by
    * keyboard navigation).
@@ -733,12 +740,12 @@ export interface StackHeaderConfigPropsAndroid {
    * @info
    * Due to native platform limitations, if you set this prop, you must also
    * provide
-   * {@link StackHeaderConfigPropsAndroid.backButtonTintColorNormal | backButtonTintColorNormal}.
+   * {@link StackHeaderConfigPropsAndroid.backButtonIconTintColorNormal | backButtonIconTintColorNormal}.
    * Otherwise, the icon will become transparent.
    *
    * @platform android
    */
-  backButtonTintColorFocused?: ColorValue | undefined;
+  backButtonIconTintColorFocused?: ColorValue | undefined;
   /**
    * Custom icon for the back button.
    *
@@ -803,7 +810,7 @@ export interface StackHeaderConfigPropsAndroid {
    * `'large'` headers use `true`.
    * @platform android
    */
-  scrollFlagScroll?: boolean | undefined;
+  scrollFlagScrollEnabled?: boolean | undefined;
   /**
    * When enabled, the header re-expands as soon as the user scrolls back toward
    * the top of the content, regardless of the ScrollView's current scroll
@@ -812,38 +819,38 @@ export interface StackHeaderConfigPropsAndroid {
    * @remarks
    * Without this flag, the header only begins expanding once the list has
    * reached the top of its content. Requires
-   * {@link StackHeaderConfigPropsAndroid.scrollFlagScroll | scrollFlagScroll}.
+   * {@link StackHeaderConfigPropsAndroid.scrollFlagScrollEnabled | scrollFlagScrollEnabled}.
    *
    * @defaultValue `false`
    * @platform android
    */
-  scrollFlagEnterAlways?: boolean | undefined;
+  scrollFlagEnterAlwaysEnabled?: boolean | undefined;
   /**
    * Modifies
-   * {@link StackHeaderConfigPropsAndroid.scrollFlagEnterAlways | scrollFlagEnterAlways}
+   * {@link StackHeaderConfigPropsAndroid.scrollFlagEnterAlwaysEnabled | scrollFlagEnterAlwaysEnabled}
    * so that the initial re-entry stops at the header's collapsed height (the
    * toolbar); the remainder expands only after the ScrollView reaches the top
    * of its content.
    *
    * @remarks
-   * Requires `scrollFlagEnterAlways`.
+   * Requires `scrollFlagEnterAlwaysEnabled`.
    *
    * This flag does not have any effect for `'small'` header.
    *
    * @defaultValue `false`
    * @platform android
    */
-  scrollFlagEnterAlwaysCollapsed?: boolean | undefined;
+  scrollFlagEnterAlwaysCollapsedEnabled?: boolean | undefined;
   /**
    * When enabled, the header collapses only until its minimum height (the
    * toolbar) remains pinned at the top.
    *
    * @remarks
    * Without this flag, the entire header scrolls off the screen. Requires
-   * {@link StackHeaderConfigPropsAndroid.scrollFlagScroll | scrollFlagScroll}.
+   * {@link StackHeaderConfigPropsAndroid.scrollFlagScrollEnabled | scrollFlagScrollEnabled}.
    *
    * Setting this flag for `'small'` header is equivalent to disabling
-   * `scrollFlagScroll`.
+   * `scrollFlagScrollEnabled`.
    *
    * @note
    * Even when this flag is disabled, a strip with the height of the system top
@@ -853,22 +860,22 @@ export interface StackHeaderConfigPropsAndroid {
    * `'large'` headers use `true`.
    * @platform android
    */
-  scrollFlagExitUntilCollapsed?: boolean | undefined;
+  scrollFlagExitUntilCollapsedEnabled?: boolean | undefined;
   /**
    * When enabled, the header snaps to its nearest edge (fully expanded, or
    * fully collapsed as defined by
-   * {@link StackHeaderConfigPropsAndroid.scrollFlagExitUntilCollapsed | scrollFlagExitUntilCollapsed})
+   * {@link StackHeaderConfigPropsAndroid.scrollFlagExitUntilCollapsedEnabled | scrollFlagExitUntilCollapsedEnabled})
    * after a scroll gesture ends, instead of resting partway.
    *
    * @remarks
    * Requires
-   * {@link StackHeaderConfigPropsAndroid.scrollFlagScroll | scrollFlagScroll}.
+   * {@link StackHeaderConfigPropsAndroid.scrollFlagScrollEnabled | scrollFlagScrollEnabled}.
    *
    * @defaultValue The `'small'` header uses `false`, and the `'medium'` and
    * `'large'` headers use `true`.
    * @platform android
    */
-  scrollFlagSnap?: boolean | undefined;
+  scrollFlagSnapEnabled?: boolean | undefined;
   /**
    * Whether the app bar lifts (applies a tonal/elevation shift) when content is
    * scrolled beneath it.
@@ -881,8 +888,9 @@ export interface StackHeaderConfigPropsAndroid {
    * Applies to the `'small'` header only.
    *
    * Has no effect while
-   * {@link StackHeaderConfigPropsAndroid.layoutMode | layoutMode} is `'overlay'`
-   * (there is no scrolling content behavior installed in that mode).
+   * {@link StackHeaderConfigPropsAndroid.layoutMode | layoutMode} is
+   * `'overlay'` (there is no scrolling content behavior installed in that
+   * mode).
    *
    * @info
    * For `'medium'` and `'large'` headers the Material `CollapsingToolbarLayout`
@@ -895,7 +903,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue `true`
    * @platform android
    */
-  liftOnScroll?: boolean | undefined;
+  liftsOnScroll?: boolean | undefined;
   /**
    * Background color of the header.
    *
@@ -916,7 +924,7 @@ export interface StackHeaderConfigPropsAndroid {
    * content is scrolled beneath the app bar, the background animates from
    * {@link StackHeaderConfigPropsAndroid.backgroundColor | backgroundColor} to
    * this color. Requires
-   * {@link StackHeaderConfigPropsAndroid.liftOnScroll | liftOnScroll}.
+   * {@link StackHeaderConfigPropsAndroid.liftsOnScroll | liftsOnScroll}.
    *
    * For `'medium'` / `'large'` headers, this is the color of the content scrim
    * that fades in as the header collapses. The scrim is drawn above the header
@@ -973,34 +981,35 @@ export interface StackHeaderConfigPropsAndroid {
    *
    * Changing this prop at runtime rebuilds the toolbar menu and resets all of
    * its runtime state: checkbox/radio selections return to their
-   * {@link StackHeaderToolbarMenuItemAndroid.initialToggleState | initialToggleState}
+   * {@link StackHeaderConfigToolbarMenuItemAndroid.defaultToggled | defaultToggled}
    * and every change applied via `updateToolbarMenuElements` is discarded,
    * including batches still waiting in the queue (e.g. for an icon download).
    * Any real change counts, even one only swapping an item's icon; re-sending
    * an identical menu is a no-op and preserves the state.
    *
    * An invalid menu is rejected — for example duplicate item or group ids, a
-   * {@link StackHeaderToolbarMenuItemAndroid.groupId | groupId} that is not
-   * declared at the same menu level, or more than one `initialToggleState` in a
+   * {@link StackHeaderConfigToolbarMenuItemAndroid.groupID | groupID} that is
+   * not declared at the same menu level, or more than one `defaultToggled` in a
    * single-selection group. A rejected menu throws an error during render.
    *
    * @platform android
    */
-  toolbarMenu?: StackHeaderToolbarMenuBaseAndroid | undefined;
+  toolbarMenu?: StackHeaderConfigToolbarMenuBaseAndroid | undefined;
   /**
    * Enables visual dividers between menu groups.
    *
    * @defaultValue `false`
    * @platform android >= 28
    */
-  toolbarMenuGroupDividerEnabled?: boolean | undefined;
+  toolbarMenuGroupDividerVisible?: boolean | undefined;
   /**
    * Horizontally centers the title within the app bar.
    *
    * @remarks
    * Applies to the `'small'` header only; ignored for `'medium'` / `'large'`
    * (use
-   * {@link StackHeaderConfigPropsAndroid.expandedTitleHorizontalGravity | expandedTitleHorizontalGravity} /
+   * {@link StackHeaderConfigPropsAndroid.expandedTitleHorizontalGravity | expandedTitleHorizontalGravity}
+   * /
    * {@link StackHeaderConfigPropsAndroid.collapsedTitleHorizontalGravity | collapsedTitleHorizontalGravity}
    * instead). The title is centered independently of the subtitle. Combining a
    * centered title with leading and/or center subviews is not recommended —
@@ -1034,7 +1043,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @platform android
    */
   expandedTitleHorizontalGravity?:
-    | StackHeaderTitleHorizontalGravityAndroid
+    | StackHeaderConfigTitleHorizontalGravityAndroid
     | undefined;
   /**
    * Vertical alignment of the title (and subtitle) in the expanded state.
@@ -1046,7 +1055,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @platform android
    */
   expandedTitleVerticalGravity?:
-    | StackHeaderTitleVerticalGravityAndroid
+    | StackHeaderConfigTitleVerticalGravityAndroid
     | undefined;
   /**
    * Horizontal alignment of the title (and subtitle) in the collapsed state.
@@ -1061,7 +1070,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @platform android
    */
   collapsedTitleHorizontalGravity?:
-    | StackHeaderTitleHorizontalGravityAndroid
+    | StackHeaderConfigTitleHorizontalGravityAndroid
     | undefined;
   /**
    * Vertical alignment of the title (and subtitle) in the collapsed state.
@@ -1073,7 +1082,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @platform android
    */
   collapsedTitleVerticalGravity?:
-    | StackHeaderTitleVerticalGravityAndroid
+    | StackHeaderConfigTitleVerticalGravityAndroid
     | undefined;
   /**
    * Anchor used when resolving the collapsed title's horizontal gravity.
@@ -1098,7 +1107,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @platform android
    */
   collapsedTitleGravityMode?:
-    | StackHeaderCollapsedTitleGravityModeAndroid
+    | StackHeaderConfigCollapsedTitleGravityModeAndroid
     | undefined;
   /**
    * Maximum number of lines for the expanded title and subtitle.
@@ -1120,7 +1129,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue `1`
    * @platform android
    */
-  maxLines?: number | undefined;
+  expandedTitleMaxLines?: number | undefined;
   /**
    * Start inset of the toolbar.
    *
@@ -1143,13 +1152,13 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue Material's default is used.
    * @platform android
    */
-  contentInsetStart?: number | undefined;
+  toolbarContentInsetStart?: number | undefined;
   /**
    * End inset of the toolbar content area.
    *
    * @remarks
    * The end-side counterpart of
-   * {@link StackHeaderConfigPropsAndroid.contentInsetStart | contentInsetStart}.
+   * {@link StackHeaderConfigPropsAndroid.toolbarContentInsetStart | toolbarContentInsetStart}.
    * Applies to all header types. Like its start-side counterpart it is a
    * minimum, so it is inert while the toolbar menu shows items that already
    * reach further in.
@@ -1157,7 +1166,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue Material's default is used.
    * @platform android
    */
-  contentInsetEnd?: number | undefined;
+  toolbarContentInsetEnd?: number | undefined;
   /**
    * Color of the title text.
    *
@@ -1167,7 +1176,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue Material's default is used.
    * @platform android
    */
-  titleColor?: ColorValue | undefined;
+  titleFontColor?: ColorValue | undefined;
   /**
    * Font family of the title text.
    *
@@ -1217,7 +1226,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue Material's default is used.
    * @platform android
    */
-  subtitleColor?: ColorValue | undefined;
+  subtitleFontColor?: ColorValue | undefined;
   /**
    * Font family of the subtitle text.
    *
@@ -1267,7 +1276,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue Material's default is used.
    * @platform android
    */
-  expandedTitleColor?: ColorValue | undefined;
+  expandedTitleFontColor?: ColorValue | undefined;
   /**
    * Font family of the expanded title text.
    *
@@ -1317,7 +1326,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue Material's default is used.
    * @platform android
    */
-  collapsedTitleColor?: ColorValue | undefined;
+  collapsedTitleFontColor?: ColorValue | undefined;
   /**
    * Font family of the collapsed title text.
    *
@@ -1367,7 +1376,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue Material's default is used.
    * @platform android
    */
-  expandedSubtitleColor?: ColorValue | undefined;
+  expandedSubtitleFontColor?: ColorValue | undefined;
   /**
    * Font family of the expanded subtitle text.
    *
@@ -1417,7 +1426,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue Material's default is used.
    * @platform android
    */
-  collapsedSubtitleColor?: ColorValue | undefined;
+  collapsedSubtitleFontColor?: ColorValue | undefined;
   /**
    * Font family of the collapsed subtitle text.
    *

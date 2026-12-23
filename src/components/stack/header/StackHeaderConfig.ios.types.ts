@@ -1,10 +1,10 @@
 import type { ColorValue, TextStyle } from 'react-native';
 import type { PlatformIconIOS } from '../../shared/types';
 import type {
-  StackHeaderElementFactory,
-  StackHeaderPressHandler,
+  StackHeaderConfigElementFactory,
+  StackHeaderConfigPressHandler,
 } from './StackHeaderConfig.types';
-import type { StackHeaderMenuIOS } from './ios/StackHeaderMenu.ios.types';
+import type { StackHeaderConfigMenuIOS } from './ios/StackHeaderMenu.ios.types';
 
 /**
  * Icon of a header item or a menu element of a Stack header on iOS.
@@ -20,7 +20,7 @@ export type StackPlatformIconIOS = PlatformIconIOS;
  * @remarks
  * Omitted keys preserve current values. Explicit `undefined` resets to default.
  */
-export interface StackHeaderMenuItemOptionsIOS {
+export interface StackHeaderConfigMenuItemOptionsIOS {
   /**
    * New title for the menu action.
    *
@@ -43,7 +43,7 @@ export interface StackHeaderMenuItemOptionsIOS {
    *
    * @platform ios
    */
-  toggleState?: boolean | undefined;
+  isToggled?: boolean | undefined;
 }
 
 /**
@@ -52,7 +52,7 @@ export interface StackHeaderMenuItemOptionsIOS {
  * @remarks
  * Omitted keys preserve current values. Explicit `undefined` resets to default.
  */
-export interface StackHeaderMenuOptionsIOS {
+export interface StackHeaderConfigMenuOptionsIOS {
   /**
    * New title for the submenu.
    *
@@ -72,7 +72,7 @@ export interface StackHeaderMenuOptionsIOS {
  * {@link StackHeaderConfigPropsIOS.leadingItems | leadingItems} and
  * {@link StackHeaderConfigPropsIOS.trailingItems | trailingItems}.
  */
-export interface StackHeaderItemBaseIOS {
+export interface StackHeaderConfigItemBaseIOS {
   /**
    * A unique identifier within the screen header.
    *
@@ -84,45 +84,46 @@ export interface StackHeaderItemBaseIOS {
 /**
  * Menu fields of a header item.
  */
-export interface StackHeaderSupportsMenuIOS {
+export interface StackHeaderConfigSupportsMenuIOS {
   /**
    * Menu definition for the context menu that appears when item is tapped.
    *
    * @platform ios
    */
-  menu?: StackHeaderMenuIOS | undefined;
+  menu?: StackHeaderConfigMenuIOS | undefined;
   /**
    * Menu definition substituting the item when it is displayed in a menu.
    *
    * @remarks
    * When the system moves the item into a menu (e.g. the navigation bar
    * overflow menu), this menu is displayed in its place. Useful for custom
-   * items ({@link StackHeaderCustomItemIOS.render | render}), which iOS
+   * items ({@link StackHeaderConfigCustomItemIOS.render | render}), which iOS
    * doesn't display in the overflow menu otherwise. The `id`s used in the menu
    * are expected to be unique across every
-   * {@link StackHeaderSupportsMenuIOS.menu | menu} and `menuRepresentation`.
+   * {@link StackHeaderConfigSupportsMenuIOS.menu | menu} and
+   * `menuRepresentation`.
    *
    * @platform ios >= 16
    */
-  menuRepresentation?: StackHeaderMenuIOS | undefined;
+  menuRepresentation?: StackHeaderConfigMenuIOS | undefined;
 }
 
 /**
  * Fields of a header item that control its visual appearance inside the bar.
  */
-export interface StackHeaderSupportsInlineVisualModificationsIOS {
+export interface StackHeaderConfigSupportsInlineVisualModificationsIOS {
   /**
-   * Whether the liquid glass background for this item should be hidden.
+   * Whether the item is shown on the shared liquid glass background.
    *
    * @remarks
    * On iOS 26, adjacent bar button items are grouped inside a shared liquid
-   * glass background. Setting this to `true` removes the shared background
-   * from this item.
+   * glass background. Setting this to `false` removes the shared
+   * background from this item.
    *
-   * @defaultValue `false`
+   * @defaultValue `true`
    * @platform ios >= 26
    */
-  hidesSharedBackground?: boolean | undefined;
+  sharedBackgroundVisible?: boolean | undefined;
   /**
    * Whether the internal padding around the item's content should be removed.
    *
@@ -134,7 +135,7 @@ export interface StackHeaderSupportsInlineVisualModificationsIOS {
    * @defaultValue `false`
    * @platform ios >= 27
    */
-  paddingRemoved?: boolean | undefined;
+  removesPadding?: boolean | undefined;
 }
 
 /**
@@ -142,12 +143,15 @@ export interface StackHeaderSupportsInlineVisualModificationsIOS {
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uibarbuttonitemvisibilitypriority | UIBarButtonItemVisibilityPriority}
  */
-export type StackHeaderItemVisibilityPriorityIOS = 'low' | 'standard' | 'high';
+export type StackHeaderConfigItemVisibilityPriorityIOS =
+  | 'low'
+  | 'standard'
+  | 'high';
 
 /**
  * Field of a header item that sets its visibility priority.
  */
-export interface StackHeaderSupportsVisibilityPriorityIOS {
+export interface StackHeaderConfigSupportsVisibilityPriorityIOS {
   /**
    * Decides which items give way first when the header runs out of room.
    *
@@ -158,13 +162,13 @@ export interface StackHeaderSupportsVisibilityPriorityIOS {
    * When the item is placed in an implicit group of items, the group
    * inherits this priority.
    *
-   * A custom item ({@link StackHeaderCustomItemIOS.render | render}) moved
-   * into the overflow menu has no content to show there.
+   * A custom item ({@link StackHeaderConfigCustomItemIOS.render | render})
+   * moved into the overflow menu has no content to show there.
    *
    * @defaultValue `'standard'`
    * @platform ios >= 27
    */
-  visibilityPriority?: StackHeaderItemVisibilityPriorityIOS | undefined;
+  visibilityPriority?: StackHeaderConfigItemVisibilityPriorityIOS | undefined;
 }
 
 /**
@@ -183,7 +187,7 @@ export interface StackHeaderSupportsVisibilityPriorityIOS {
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uibarbuttonitem/axisbehavior-swift.property | UIBarButtonItem.axisBehavior}
  */
-export type StackHeaderItemAxisBehaviorIOS =
+export type StackHeaderConfigItemAxisBehaviorIOS =
   | 'automatic'
   | 'horizontalOnly'
   | 'verticalPreferred';
@@ -191,7 +195,7 @@ export type StackHeaderItemAxisBehaviorIOS =
 /**
  * Field of a header item that sets the bar axes it supports.
  */
-export interface StackHeaderSupportsAxisBehaviorIOS {
+export interface StackHeaderConfigSupportsAxisBehaviorIOS {
   /**
    * Decides whether the item can move into the vertical bar.
    *
@@ -199,20 +203,20 @@ export interface StackHeaderSupportsAxisBehaviorIOS {
    * When both a horizontal and a vertical bar are present, the system places
    * each item in one of them. With `'automatic'`, a button item with an icon
    * goes to the vertical bar, while a custom item
-   * ({@link StackHeaderCustomItemIOS.render | render}) stays in the horizontal
-   * bar.
+   * ({@link StackHeaderConfigCustomItemIOS.render | render}) stays in the
+   * horizontal bar.
    *
    * @defaultValue `'automatic'`
    * @platform ios >= 27.1
    */
-  axisBehavior?: StackHeaderItemAxisBehaviorIOS | undefined;
+  axisBehavior?: StackHeaderConfigItemAxisBehaviorIOS | undefined;
 }
 
 /**
  * Field of a header item that identifies it across screens for transition
  * animations.
  */
-export interface StackHeaderSupportsIdentifierIOS {
+export interface StackHeaderConfigSupportsIdentifierIOS {
   /**
    * Stable identifier used to match the item across different screens
    * for more intelligent animation on transition.
@@ -239,18 +243,18 @@ export interface StackHeaderSupportsIdentifierIOS {
  * - `'prominent'` — the item is emphasized with a tinted background.
  *   On iOS below 26 it falls back to bold text (the `done` style).
  */
-export type StackHeaderItemVariantIOS = 'plain' | 'prominent';
+export type StackHeaderConfigItemVariantIOS = 'plain' | 'prominent';
 
 /**
  * Native header item with a title or an icon.
  */
-export interface StackHeaderButtonItemIOS
-  extends StackHeaderItemBaseIOS,
-    StackHeaderSupportsMenuIOS,
-    StackHeaderSupportsIdentifierIOS,
-    StackHeaderSupportsInlineVisualModificationsIOS,
-    StackHeaderSupportsVisibilityPriorityIOS,
-    StackHeaderSupportsAxisBehaviorIOS {
+export interface StackHeaderConfigButtonItemIOS
+  extends StackHeaderConfigItemBaseIOS,
+    StackHeaderConfigSupportsMenuIOS,
+    StackHeaderConfigSupportsIdentifierIOS,
+    StackHeaderConfigSupportsInlineVisualModificationsIOS,
+    StackHeaderConfigSupportsVisibilityPriorityIOS,
+    StackHeaderConfigSupportsAxisBehaviorIOS {
   /**
    * Marks this object as a button item definition.
    *
@@ -279,7 +283,7 @@ export interface StackHeaderButtonItemIOS
    * @defaultValue `'plain'`
    * @platform ios
    */
-  variant?: StackHeaderItemVariantIOS | undefined;
+  variant?: StackHeaderConfigItemVariantIOS | undefined;
   /**
    * Tint color of the item.
    *
@@ -292,40 +296,40 @@ export interface StackHeaderButtonItemIOS
    */
   tintColor?: ColorValue | undefined;
   /**
-   * Whether the item is disabled.
+   * Whether the item is enabled.
    *
    * @remarks
    * A disabled item is grayed out and does not respond to user interaction:
-   * neither {@link StackHeaderButtonItemIOS.onPress | onPress} nor
-   * {@link StackHeaderSupportsMenuIOS.menu | menu} is triggered.
+   * neither {@link StackHeaderConfigButtonItemIOS.onPress | onPress} nor
+   * {@link StackHeaderConfigSupportsMenuIOS.menu | menu} is triggered.
    *
-   * @defaultValue `false`
+   * @defaultValue `true`
    * @platform ios
    */
-  disabled?: boolean | undefined;
+  isEnabled?: boolean | undefined;
   /**
    * Callback invoked when the header item is pressed.
    *
    * @remarks
    * Fires when the user taps the header item. When combined with
-   * {@link StackHeaderSupportsMenuIOS.menu | menu}, tapping fires `onPress` and
-   * long-pressing shows the menu.
+   * {@link StackHeaderConfigSupportsMenuIOS.menu | menu}, tapping fires
+   * `onPress` and long-pressing shows the menu.
    *
    * @platform ios
    */
-  onPress?: StackHeaderPressHandler | undefined;
+  onPress?: StackHeaderConfigPressHandler | undefined;
 }
 
 /**
  * Header item with custom view.
  */
-export interface StackHeaderCustomItemIOS
-  extends StackHeaderItemBaseIOS,
-    StackHeaderSupportsMenuIOS,
-    StackHeaderSupportsIdentifierIOS,
-    StackHeaderSupportsInlineVisualModificationsIOS,
-    StackHeaderSupportsVisibilityPriorityIOS,
-    StackHeaderSupportsAxisBehaviorIOS {
+export interface StackHeaderConfigCustomItemIOS
+  extends StackHeaderConfigItemBaseIOS,
+    StackHeaderConfigSupportsMenuIOS,
+    StackHeaderConfigSupportsIdentifierIOS,
+    StackHeaderConfigSupportsInlineVisualModificationsIOS,
+    StackHeaderConfigSupportsVisibilityPriorityIOS,
+    StackHeaderConfigSupportsAxisBehaviorIOS {
   /**
    * Marks this object as a custom item definition.
    *
@@ -342,7 +346,7 @@ export interface StackHeaderCustomItemIOS
    *
    * @platform ios
    */
-  render: StackHeaderElementFactory;
+  render: StackHeaderConfigElementFactory;
 }
 
 /**
@@ -355,7 +359,8 @@ export interface StackHeaderCustomItemIOS
  * size spacing works for iOS 18 and below, for iOS 26 it only splits liquid
  * glass bubble for two adjacent items.
  */
-export interface StackHeaderFixedSpacerItemIOS extends StackHeaderItemBaseIOS {
+export interface StackHeaderConfigFixedSpacerItemIOS
+  extends StackHeaderConfigItemBaseIOS {
   /**
    * Marks this object as a spacer definition.
    *
@@ -385,8 +390,8 @@ export interface StackHeaderFixedSpacerItemIOS extends StackHeaderItemBaseIOS {
  * {@link StackHeaderConfigPropsIOS.trailingItems | trailingItems}. For iOS 26
  * it splits liquid glass bubble for two adjacent items.
  */
-export interface StackHeaderFlexibleSpacerItemIOS
-  extends StackHeaderItemBaseIOS {
+export interface StackHeaderConfigFlexibleSpacerItemIOS
+  extends StackHeaderConfigItemBaseIOS {
   /**
    * Marks this object as a spacer definition.
    *
@@ -404,9 +409,9 @@ export interface StackHeaderFlexibleSpacerItemIOS
 /**
  * A header spacer item type.
  */
-export type StackHeaderSpacerItemIOS =
-  | StackHeaderFixedSpacerItemIOS
-  | StackHeaderFlexibleSpacerItemIOS;
+export type StackHeaderConfigSpacerItemIOS =
+  | StackHeaderConfigFixedSpacerItemIOS
+  | StackHeaderConfigFlexibleSpacerItemIOS;
 
 /**
  * Item that can be placed in
@@ -416,20 +421,20 @@ export type StackHeaderSpacerItemIOS =
  * @remarks
  * The kind of the item, and with it the set of supported props, is selected
  * with `type`:
- * - `'button'` — {@link StackHeaderButtonItemIOS},
- * - `'custom'` — {@link StackHeaderCustomItemIOS},
- * - `'spacer'` — {@link StackHeaderSpacerItemIOS}, further distinguished by
- *   `sizing`.
+ * - `'button'` — {@link StackHeaderConfigButtonItemIOS},
+ * - `'custom'` — {@link StackHeaderConfigCustomItemIOS},
+ * - `'spacer'` — {@link StackHeaderConfigSpacerItemIOS}, further distinguished
+ *   by `sizing`.
  */
-export type StackHeaderItemIOS =
-  | StackHeaderButtonItemIOS
-  | StackHeaderCustomItemIOS
-  | StackHeaderSpacerItemIOS;
+export type StackHeaderConfigItemIOS =
+  | StackHeaderConfigButtonItemIOS
+  | StackHeaderConfigCustomItemIOS
+  | StackHeaderConfigSpacerItemIOS;
 
 /**
  * Custom item rendered in place of the title, subtitle or large subtitle text.
  */
-export interface StackHeaderTitleCustomItemIOS {
+export interface StackHeaderConfigTitleCustomItemIOS {
   /**
    * A unique identifier within the screen header.
    *
@@ -452,7 +457,7 @@ export interface StackHeaderTitleCustomItemIOS {
    *
    * @platform ios
    */
-  render: StackHeaderElementFactory;
+  render: StackHeaderConfigElementFactory;
 }
 
 /**
@@ -460,16 +465,16 @@ export interface StackHeaderTitleCustomItemIOS {
  *
  * @remarks
  * The following values are supported:
- * - `'default'` — the system chooses the title depending on available space. On
- *   `iOS < 26` options include: custom title (defaults to previous screen
+ * - `'automatic'` — the system chooses the title depending on available space.
+ *   On `iOS < 26` options include: custom title (defaults to previous screen
  *   title), generic "Back", no title; on `iOS >= 26` it's either custom title
  *   (if set) or no title.
  * - `'generic'` — on `iOS < 26`, the system uses a generic "Back" title or no
  *   title; on `iOS >= 26` it's the same as `'minimal'`.
  * - `'minimal'` — no title is displayed next to the back button chevron.
  */
-export type StackHeaderBackButtonDisplayModeIOS =
-  | 'default'
+export type StackHeaderConfigBackButtonDisplayModeIOS =
+  | 'automatic'
   | 'generic'
   | 'minimal';
 
@@ -483,7 +488,7 @@ export type StackHeaderBackButtonDisplayModeIOS =
  * - `'onScrollDown'` — the navigation bar minimizes when the user scrolls down.
  * - `'onScrollUp'` — the navigation bar minimizes when the user scrolls up.
  */
-export type StackHeaderMinimizationBehaviorIOS =
+export type StackHeaderConfigMinimizationBehaviorIOS =
   | 'automatic'
   | 'never'
   | 'onScrollDown'
@@ -500,7 +505,9 @@ export type StackHeaderMinimizationBehaviorIOS =
  *   content reaches the scroll edge. Honored only together with
  *   `minimizationBehavior: 'onScrollDown'`.
  */
-export type StackHeaderRestorationBehaviorIOS = 'automatic' | 'atScrollEdge';
+export type StackHeaderConfigRestorationBehaviorIOS =
+  | 'automatic'
+  | 'atScrollEdge';
 
 /**
  * Controls whether the safe area adjusts while the navigation bar
@@ -514,7 +521,7 @@ export type StackHeaderRestorationBehaviorIOS = 'automatic' | 'atScrollEdge';
  * - `'disabled'` — the safe area remains unchanged as the navigation bar
  *   minimizes.
  */
-export type StackHeaderSafeAreaAdjustmentIOS =
+export type StackHeaderConfigSafeAreaAdjustmentIOS =
   | 'automatic'
   | 'enabled'
   | 'disabled';
@@ -522,7 +529,7 @@ export type StackHeaderSafeAreaAdjustmentIOS =
 /**
  * Text attributes of header items in a single control state.
  */
-export interface StackHeaderButtonStateAppearanceIOS {
+export interface StackHeaderConfigButtonStateAppearanceIOS {
   /**
    * Specifies the font family used for the item's text.
    *
@@ -567,38 +574,38 @@ export interface StackHeaderButtonStateAppearanceIOS {
  * state's defaults, so e.g. a font-only state keeps the system text color
  * for that state.
  */
-export interface StackHeaderButtonAppearanceIOS {
+export interface StackHeaderConfigButtonAppearanceIOS {
   /**
    * Text attributes of the item in the normal state.
    *
    * @platform ios
    */
-  normal?: StackHeaderButtonStateAppearanceIOS | undefined;
+  normal?: StackHeaderConfigButtonStateAppearanceIOS | undefined;
   /**
    * Text attributes of the item in the highlighted (pressed) state.
    *
    * @platform ios
    */
-  highlighted?: StackHeaderButtonStateAppearanceIOS | undefined;
+  highlighted?: StackHeaderConfigButtonStateAppearanceIOS | undefined;
   /**
    * Text attributes of the item in the disabled state.
    *
    * @platform ios
    */
-  disabled?: StackHeaderButtonStateAppearanceIOS | undefined;
+  disabled?: StackHeaderConfigButtonStateAppearanceIOS | undefined;
   /**
    * Text attributes of the item in the focused state.
    *
    * @platform ios
    */
-  focused?: StackHeaderButtonStateAppearanceIOS | undefined;
+  focused?: StackHeaderConfigButtonStateAppearanceIOS | undefined;
 }
 
 /**
  * Background of the header, fonts and colors of the header text and the
  * header items.
  */
-export interface StackHeaderAppearanceIOS {
+export interface StackHeaderConfigAppearanceIOS {
   /**
    * Specifies the background color of the header.
    *
@@ -720,13 +727,13 @@ export interface StackHeaderAppearanceIOS {
    * @remarks
    * Applies to the text of header items with the `'plain'` variant.
    * Also applies to the back button title; the
-   * {@link StackHeaderAppearanceIOS.backButton | backButton} attributes
+   * {@link StackHeaderConfigAppearanceIOS.backButton | backButton} attributes
    * override it per attribute. Attributes can be customized per control
    * state: `normal`, `highlighted`, `disabled` and `focused`.
    *
    * @platform ios
    */
-  button?: StackHeaderButtonAppearanceIOS | undefined;
+  button?: StackHeaderConfigButtonAppearanceIOS | undefined;
   /**
    * Appearance of prominent header items.
    *
@@ -738,19 +745,20 @@ export interface StackHeaderAppearanceIOS {
    *
    * @platform ios
    */
-  prominentButton?: StackHeaderButtonAppearanceIOS | undefined;
+  prominentButton?: StackHeaderConfigButtonAppearanceIOS | undefined;
   /**
    * Appearance of the back button title.
    *
    * @remarks
-   * Overrides the {@link StackHeaderAppearanceIOS.button | button} attributes
-   * for the back button title, attribute by attribute — the unset attributes
-   * keep following the `button` appearance. Attributes can be customized per
-   * control state: `normal`, `highlighted`, `disabled` and `focused`.
+   * Overrides the {@link StackHeaderConfigAppearanceIOS.button | button}
+   * attributes for the back button title, attribute by attribute — the unset
+   * attributes keep following the `button` appearance. Attributes can be
+   * customized per control state: `normal`, `highlighted`, `disabled` and
+   * `focused`.
    *
    * @platform ios
    */
-  backButton?: StackHeaderButtonAppearanceIOS | undefined;
+  backButton?: StackHeaderConfigButtonAppearanceIOS | undefined;
 }
 
 /**
@@ -772,10 +780,10 @@ export interface StackHeaderConfigPropsIOS {
   /**
    * Controls how the back button title is displayed.
    *
-   * @defaultValue `'default'`
+   * @defaultValue `'automatic'`
    * @platform ios
    */
-  backButtonDisplayMode?: StackHeaderBackButtonDisplayModeIOS | undefined;
+  backButtonDisplayMode?: StackHeaderConfigBackButtonDisplayModeIOS | undefined;
   /**
    * Whether the back button shows the navigation history menu.
    *
@@ -798,7 +806,7 @@ export interface StackHeaderConfigPropsIOS {
    *
    * @platform ios >= 26
    */
-  subtitleItem?: StackHeaderTitleCustomItemIOS | undefined;
+  subtitleItem?: StackHeaderConfigTitleCustomItemIOS | undefined;
   /**
    * A list of items placed starting from the leading edge.
    *
@@ -813,7 +821,7 @@ export interface StackHeaderConfigPropsIOS {
    *
    * @platform ios
    */
-  leadingItems?: StackHeaderItemIOS[] | undefined;
+  leadingItems?: StackHeaderConfigItemIOS[] | undefined;
   /**
    * Custom item to display as a title.
    *
@@ -822,7 +830,7 @@ export interface StackHeaderConfigPropsIOS {
    *
    * @platform ios
    */
-  titleItem?: StackHeaderTitleCustomItemIOS | undefined;
+  titleItem?: StackHeaderConfigTitleCustomItemIOS | undefined;
   /**
    * Menu definition for the title context menu.
    *
@@ -834,7 +842,7 @@ export interface StackHeaderConfigPropsIOS {
    *
    * @platform ios >= 16
    */
-  titleMenu?: StackHeaderMenuIOS | undefined;
+  titleMenu?: StackHeaderConfigMenuIOS | undefined;
   /**
    * A list of items placed starting from the trailing edge.
    *
@@ -847,7 +855,7 @@ export interface StackHeaderConfigPropsIOS {
    *
    * @platform ios
    */
-  trailingItems?: StackHeaderItemIOS[] | undefined;
+  trailingItems?: StackHeaderConfigItemIOS[] | undefined;
   /**
    * Large title text, displayed when `largeTitleEnabled = true`.
    *
@@ -887,7 +895,7 @@ export interface StackHeaderConfigPropsIOS {
    *
    * @platform ios >= 26
    */
-  largeSubtitleItem?: StackHeaderTitleCustomItemIOS | undefined;
+  largeSubtitleItem?: StackHeaderConfigTitleCustomItemIOS | undefined;
   /**
    * A single line of text displayed at the top of the navigation bar,
    * above the title.
@@ -908,7 +916,7 @@ export interface StackHeaderConfigPropsIOS {
    * @defaultValue `'automatic'`
    * @platform ios >= 27
    */
-  minimizationBehavior?: StackHeaderMinimizationBehaviorIOS | undefined;
+  minimizationBehavior?: StackHeaderConfigMinimizationBehaviorIOS | undefined;
   /**
    * Controls when a minimized navigation bar restores.
    *
@@ -920,7 +928,7 @@ export interface StackHeaderConfigPropsIOS {
    * @defaultValue `'automatic'`
    * @platform ios >= 27
    */
-  restorationBehavior?: StackHeaderRestorationBehaviorIOS | undefined;
+  restorationBehavior?: StackHeaderConfigRestorationBehaviorIOS | undefined;
   /**
    * Controls whether the safe area adjusts while the navigation bar
    * minimizes.
@@ -928,7 +936,7 @@ export interface StackHeaderConfigPropsIOS {
    * @defaultValue `'automatic'`
    * @platform ios >= 27
    */
-  safeAreaAdjustment?: StackHeaderSafeAreaAdjustmentIOS | undefined;
+  safeAreaAdjustment?: StackHeaderConfigSafeAreaAdjustmentIOS | undefined;
   /**
    * Appearance of the header when the edge of scrollable content
    * is not aligned with the edge of the header.
@@ -941,7 +949,7 @@ export interface StackHeaderConfigPropsIOS {
    *
    * @platform ios
    */
-  standardAppearance?: StackHeaderAppearanceIOS | undefined;
+  standardAppearance?: StackHeaderConfigAppearanceIOS | undefined;
   /**
    * Appearance of the header when the edge of scrollable content
    * is aligned with the edge of the header.
@@ -960,36 +968,37 @@ export interface StackHeaderConfigPropsIOS {
    * {@link StackHeaderConfigPropsIOS.standardAppearance | standardAppearance}.
    * @platform ios
    */
-  scrollEdgeAppearance?: StackHeaderAppearanceIOS | undefined;
+  scrollEdgeAppearance?: StackHeaderConfigAppearanceIOS | undefined;
 }
 
 /**
  * iOS-specific commands of {@link Stack.HeaderConfig}, available through the
- * {@link StackHeaderConfigRef.ios | ios} key of {@link StackHeaderConfigRef}.
+ * {@link StackHeaderConfigCommands.ios | ios} key of
+ * {@link StackHeaderConfigCommands}.
  */
 export interface StackHeaderConfigCommandsIOS {
   /**
    * Updates properties of a menu action (leaf item) at runtime.
    *
-   * @param menuElementId - The ID of the menu action to update.
+   * @param menuElementID - The ID of the menu action to update.
    * @param options - Object with properties to change. Omitted keys preserve
    *   current values. Explicit `undefined` resets to default.
    * @platform ios
    */
-  setMenuItemOptions: (
-    menuElementId: string,
-    options: StackHeaderMenuItemOptionsIOS,
+  updateMenuItemOptions: (
+    menuElementID: string,
+    options: StackHeaderConfigMenuItemOptionsIOS,
   ) => void;
   /**
    * Updates properties of a submenu at runtime.
    *
-   * @param menuElementId - The ID of the submenu to update.
+   * @param menuElementID - The ID of the submenu to update.
    * @param options - Object with properties to change. Omitted keys preserve
    *   current values. Explicit `undefined` resets to default.
    * @platform ios
    */
-  setMenuOptions: (
-    menuElementId: string,
-    options: StackHeaderMenuOptionsIOS,
+  updateMenuOptions: (
+    menuElementID: string,
+    options: StackHeaderConfigMenuOptionsIOS,
   ) => void;
 }

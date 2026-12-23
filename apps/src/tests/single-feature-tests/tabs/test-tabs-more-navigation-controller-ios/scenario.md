@@ -20,13 +20,13 @@
 
 ## Description
 
-Validates the native iOS More navigation controller - the overflow mechanism UIKit creates when a tab bar has more than five tabs. Tests cover user-driven and JS-driven navigation to overflow tabs (Fifth, Sixth), correct onMoreTabSelected event lifecycle (fires only when opening the More list, not on subsequent selections within it), and iPad resize transitions between compact and regular size classes.
+Validates the native iOS More navigation controller - the overflow mechanism UIKit creates when a tab bar has more than five tabs. Tests cover user-driven and JS-driven navigation to overflow tabs (Fifth, Sixth), correct onMoreTabSelect event lifecycle (fires only when opening the More list, not on subsequent selections within it), and iPad resize transitions between compact and regular size classes.
 
 ## Note
 
 - On iPad: The **More** tab only appears when the window is resized to a compact width size class. For iOS 18 and older, a Split View must be triggered to achieve this.
 
-- Toasts: A blue toast with the message `onTabSelected:"<selected tab name>"` should appear after each tab selection - except when the **More** tab list is displayed (which triggers a green `onMoreTabSelected` toast instead). In this scenario, this action is only mentioned in steps involving non-intuitive situations.
+- Toasts: A blue toast with the message `onTabSelect:"<selected tab name>"` should appear after each tab selection - except when the **More** tab list is displayed (which triggers a green `onMoreTabSelect` toast instead). In this scenario, this action is only mentioned in steps involving non-intuitive situations.
 
 ## Steps - iPhone
 
@@ -42,7 +42,7 @@ Validates the native iOS More navigation controller - the overflow mechanism UIK
 
 1. Tap the **More** tab in the tab bar.
 
-   - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. A green toast appears at the bottom with the message `onMoreTabSelected`.
+   - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. A green toast appears at the bottom with the message `onMoreTabSelect`.
 
 2. Tap **Fifth** in the More screen list.
 
@@ -58,11 +58,11 @@ Validates the native iOS More navigation controller - the overflow mechanism UIK
 
 5. Tap the **More** tab again.
 
-   - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. New green toast appear with `onMoreTabSelected` message.
+   - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. New green toast appear with `onMoreTabSelect` message.
 
 6. Tap the **More** tab few more times.
 
-   - [ ] The native More screen remains open, listing "Fifth" and "Sixth" as available tabs. No new green toast appears with an `onMoreTabSelected` message.
+   - [ ] The native More screen remains open, listing "Fifth" and "Sixth" as available tabs. No new green toast appears with an `onMoreTabSelect` message.
 
 7. Tap **Sixth** in the More screen list.
 
@@ -114,7 +114,7 @@ Validates the native iOS More navigation controller - the overflow mechanism UIK
 
 2. Tap the **More** tab in the tab bar.
 
-   - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. A green toast appears at the bottom with the message `onMoreTabSelected`.
+   - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. A green toast appears at the bottom with the message `onMoreTabSelect`.
 
 3. Tap **Fifth** in the More screen list.
 
@@ -130,15 +130,15 @@ Validates the native iOS More navigation controller - the overflow mechanism UIK
 
 6. Tap the **More** tab again.
 
-   - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. New green toast appear with `onMoreTabSelected` message.
+   - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. New green toast appear with `onMoreTabSelect` message.
 
 7. Tap the **More** tab few more times.
 
-   - [ ] The native More screen remains open, listing "Fifth" and "Sixth" as available tabs. No new green toast appears with an `onMoreTabSelected` message.
+   - [ ] The native More screen remains open, listing "Fifth" and "Sixth" as available tabs. No new green toast appears with an `onMoreTabSelect` message.
 
 8. Tap **Second** tab in the tab bar.
 
-   - [ ] **Second** tab becomes active. Tab bar selection updates, and the route key label reads `Second`. A blue toast appears at the bottom with the message `onTabSelected:"Second"`.
+   - [ ] **Second** tab becomes active. Tab bar selection updates, and the route key label reads `Second`. A blue toast appears at the bottom with the message `onTabSelect:"Second"`.
 
 9. Tap **"More"** tab bar item and select **"Sixth"** from the More list.
 
@@ -146,7 +146,7 @@ Validates the native iOS More navigation controller - the overflow mechanism UIK
 
 10. Tap the **More** tab again.
 
-    - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. New green toast appear with `onMoreTabSelected` message.
+    - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. New green toast appear with `onMoreTabSelect` message.
 
 11. Resize app to full size.
 
@@ -162,7 +162,7 @@ Validates the native iOS More navigation controller - the overflow mechanism UIK
 
 14. Tap the **More** tab again.
 
-    - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. New green toast appear with `onMoreTabSelected` message.
+    - [ ] The native More screen opens, listing **Fifth** and **Sixth** as available tabs. New green toast appear with `onMoreTabSelect` message.
 
 15. Resize app to full size.
 

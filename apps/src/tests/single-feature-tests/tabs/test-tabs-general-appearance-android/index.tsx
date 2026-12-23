@@ -13,11 +13,11 @@ import { SettingsPicker } from '@apps/shared';
 import type { TabsScreenAppearanceAndroid } from 'react-native-screens';
 
 type LabelVisibilityMode = NonNullable<
-  TabsScreenAppearanceAndroid['tabBarItemLabelVisibilityMode']
+  TabsScreenAppearanceAndroid['tabBarItemTitleVisibilityMode']
 >;
 
 const LABEL_VISIBILITY_OPTIONS: LabelVisibilityMode[] = [
-  'auto',
+  'automatic',
   'selected',
   'labeled',
   'unlabeled',
@@ -37,7 +37,7 @@ function DefaultTab() {
 function LabelTab() {
   const { routeKey, setRouteOptions } = useTabsNavigationContext();
   const [labelVisibility, setLabelVisibility] =
-    useState<LabelVisibilityMode>('auto');
+    useState<LabelVisibilityMode>('automatic');
 
   const onLabelVisibilityChange = useCallback(
     (value: LabelVisibilityMode) => {
@@ -46,7 +46,7 @@ function LabelTab() {
         android: {
           ...DEFAULT_TAB_ROUTE_OPTIONS.android,
           standardAppearance: {
-            tabBarItemLabelVisibilityMode: value,
+            tabBarItemTitleVisibilityMode: value,
           },
         },
       });
@@ -58,12 +58,12 @@ function LabelTab() {
     <View style={styles.screen}>
       <Text style={styles.label}>Label Visibility Mode</Text>
       <Text style={styles.hint}>
-        Only `tabBarItemLabelVisibilityMode` is defined.{'\n'} Labels follow the
+        Only `tabBarItemTitleVisibilityMode` is defined.{'\n'} Labels follow the
         toggled value.
       </Text>
       <SettingsPicker<LabelVisibilityMode>
         testID="general-appearance-android-label-visibility-picker"
-        label="tabBarItemLabelVisibilityMode"
+        label="tabBarItemTitleVisibilityMode"
         value={labelVisibility}
         onValueChange={onLabelVisibilityChange}
         items={LABEL_VISIBILITY_OPTIONS}
@@ -77,12 +77,12 @@ function RippleTab() {
     <View style={styles.screen}>
       <Text style={styles.label}>Ripple Effect</Text>
       <Text style={styles.hint}>
-        `tabBarItemLabelVisibilityMode`: 'labeled'
+        `tabBarItemTitleVisibilityMode`: 'labeled'
         {'\n'}`tabBarBackgroundColor`:{' '}
         <Text style={{ color: Colors.NavyDark100 }}>NavyDark100</Text>
         {'\n'}`tabBarItemRippleColor`:{' '}
         <Text style={{ color: Colors.YellowDark100 }}>YellowDark100</Text>
-        {'\n'}`tabBarItemActiveIndicatorEnabled`: `false`
+        {'\n'}`tabBarItemActiveIndicatorVisible`: `false`
         {'\n'}`tabBarItemActiveIndicatorColor`:{' '}
         <Text style={{ color: Colors.GreenLight100 }}>GreenLight100</Text>
         {'\n'}
@@ -96,12 +96,12 @@ function IndicatorTab() {
     <View style={styles.screen}>
       <Text style={styles.label}>Active Indicator Enabled</Text>
       <Text style={styles.hint}>
-        `tabBarItemLabelVisibilityMode`: 'labeled'
+        `tabBarItemTitleVisibilityMode`: 'labeled'
         {'\n'}`tabBarBackgroundColor`:{' '}
         <Text style={{ color: Colors.PurpleDark100 }}>PurpleDark100</Text>
         {'\n'}`tabBarItemRippleColor`:{' '}
         <Text style={{ color: Colors.YellowDark100 }}>YellowDark100</Text>
-        {'\n'}`tabBarItemActiveIndicatorEnabled`: `true`
+        {'\n'}`tabBarItemActiveIndicatorVisible`: `true`
         {'\n'}`tabBarItemActiveIndicatorColor`:{' '}
         <Text style={{ color: Colors.GreenLight100 }}>GreenLight100</Text>
         {'\n'}
@@ -115,7 +115,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Default',
     element: <DefaultTab />,
     options: {
-      title: 'Default',
+      tabBarItemTitle: 'Default',
       tabBarItemTestID: 'general-appearance-android-tab-default',
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
@@ -126,12 +126,12 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Label',
     element: <LabelTab />,
     options: {
-      title: 'Label',
+      tabBarItemTitle: 'Label',
       tabBarItemTestID: 'general-appearance-android-tab-label',
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemLabelVisibilityMode: 'auto',
+          tabBarItemTitleVisibilityMode: 'automatic',
         },
       },
     },
@@ -140,16 +140,16 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Ripple',
     element: <RippleTab />,
     options: {
-      title: 'Ripple',
+      tabBarItemTitle: 'Ripple',
       tabBarItemTestID: 'general-appearance-android-tab-ripple',
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
           tabBarBackgroundColor: Colors.NavyDark100,
           tabBarItemRippleColor: Colors.YellowDark100,
-          tabBarItemActiveIndicatorEnabled: false,
+          tabBarItemActiveIndicatorVisible: false,
           tabBarItemActiveIndicatorColor: Colors.GreenLight100,
-          tabBarItemLabelVisibilityMode: 'labeled',
+          tabBarItemTitleVisibilityMode: 'labeled',
         },
       },
     },
@@ -158,16 +158,16 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Indicator',
     element: <IndicatorTab />,
     options: {
-      title: 'Indicator',
+      tabBarItemTitle: 'Indicator',
       tabBarItemTestID: 'general-appearance-android-tab-indicator',
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
           tabBarBackgroundColor: Colors.PurpleDark100,
           tabBarItemRippleColor: Colors.YellowDark100,
-          tabBarItemActiveIndicatorEnabled: true,
+          tabBarItemActiveIndicatorVisible: true,
           tabBarItemActiveIndicatorColor: Colors.GreenLight100,
-          tabBarItemLabelVisibilityMode: 'labeled',
+          tabBarItemTitleVisibilityMode: 'labeled',
         },
       },
     },

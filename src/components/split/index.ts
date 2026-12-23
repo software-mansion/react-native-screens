@@ -2,23 +2,33 @@ import SplitHost from './SplitHost';
 import SplitScreen from './SplitScreen';
 
 export type {
-  DisplayModeWillChangeEvent, // TODO: This event should be renamed to match the convention
-  SplitDisplayModeButtonVisibility,
-  SplitBehavior,
-  SplitPrimaryEdge,
-  SplitPrimaryBackgroundStyle,
-  SplitDisplayMode,
-  SplitOrientation,
-  SplitColorScheme,
-  SplitColumnMetrics,
-  SplitNavigableColumn,
-  SplitSidebarColumn,
+  SplitHostCommandsIOS,
+  SplitHostDisplayModeWillChangeEventIOS,
+  SplitHostDisplayModeButtonVisibilityIOS,
+  SplitHostSplitBehaviorIOS,
+  SplitHostPrimaryColumnEdgeIOS,
+  SplitHostPrimaryColumnBackgroundStyleIOS,
+  SplitHostDisplayModeIOS,
+  SplitInterfaceOrientationIOS,
+  SplitColorSchemeIOS,
+  SplitHostColumnMetricsIOS,
+  SplitHostNavigableColumnIOS,
+  SplitHostSidebarColumnIOS,
+  SplitHostPropsIOS,
+} from './SplitHost.ios.types';
+export type {
   SplitHostCommands,
+  SplitHostPropsBase,
   SplitHostProps,
 } from './SplitHost.types';
-
 export type {
+  SplitColumnPropsIOS,
+  SplitInspectorPropsIOS,
+} from './SplitScreen.ios.types';
+export type {
+  SplitColumnPropsBase,
   SplitColumnProps,
+  SplitInspectorPropsBase,
   SplitInspectorProps,
 } from './SplitScreen.types';
 
@@ -57,7 +67,7 @@ export const Split = {
    *
    * The integration does not work when there is a view between the column and
    * the host. Such a column has to opt out with
-   * {@link SplitColumnProps.disableStackIntegration | disableStackIntegration}.
+   * {@link SplitColumnPropsIOS.disablesStackIntegration | ios.disablesStackIntegration}.
    * A stack rendered inside `Tabs`, a sheet or a contained modal is never
    * integrated, so the column does not have to opt out for it.
    *
@@ -74,7 +84,7 @@ export const Split = {
    *
    * @remarks
    * It is shown and hidden with
-   * {@link SplitHostProps.showInspector | showInspector}.
+   * {@link SplitHostPropsIOS.inspectorVisible | ios.inspectorVisible}.
    *
    * @platform ios >= 26
    * @experimental

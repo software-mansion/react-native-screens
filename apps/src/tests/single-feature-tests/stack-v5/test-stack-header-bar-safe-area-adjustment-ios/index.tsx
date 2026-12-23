@@ -11,21 +11,21 @@ import { SettingsPicker, ThemedText } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import type {
   StackHeaderConfigProps,
-  StackHeaderSafeAreaAdjustmentIOS,
+  StackHeaderConfigSafeAreaAdjustmentIOS,
 } from 'react-native-screens';
 import { SafeAreaView } from 'react-native-screens/experimental';
 
-const SAFE_AREA_ADJUSTMENTS: StackHeaderSafeAreaAdjustmentIOS[] = [
+const SAFE_AREA_ADJUSTMENTS: StackHeaderConfigSafeAreaAdjustmentIOS[] = [
   'automatic',
   'enabled',
   'disabled',
 ];
 
-const INITIAL_SAFE_AREA_ADJUSTMENT: StackHeaderSafeAreaAdjustmentIOS =
+const INITIAL_SAFE_AREA_ADJUSTMENT: StackHeaderConfigSafeAreaAdjustmentIOS =
   'automatic';
 
 function buildHeaderConfig(
-  safeAreaAdjustment: StackHeaderSafeAreaAdjustmentIOS,
+  safeAreaAdjustment: StackHeaderConfigSafeAreaAdjustmentIOS,
 ): StackHeaderConfigProps {
   return {
     title: 'Safe area',
@@ -69,7 +69,7 @@ function ScrollScreen() {
       <ScrollView
         contentInsetAdjustmentBehavior="never"
         style={styles.scrollView}>
-        <SettingsPicker<StackHeaderSafeAreaAdjustmentIOS>
+        <SettingsPicker<StackHeaderConfigSafeAreaAdjustmentIOS>
           label="safeAreaAdjustment"
           value={safeAreaAdjustment}
           onValueChange={setSafeAreaAdjustment}

@@ -13,21 +13,21 @@
 | ------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | Android phone | API Level 36 | Gesture navigation enabled (Settings → Navigation mode → Gesture navigation), needed for the system gesture-back steps. |
 
-**E2E coverage details:** Covered: pop actions triggered by the Pop button; header back chevron/button behavior when preventNativeDismiss is Enabled; runtime toggling of the flag on B: the label flips in both directions, and a chevron press made immediately after a toggle honors the latest value. Manual only: pop actions triggered by the system back gesture (edge swipe); pop actions triggered by the header back chevron when preventNativeDismiss is Disabled, including the pop expected after toggling B to Disabled.
+**E2E coverage details:** Covered: pop actions triggered by the Pop button; header back chevron/button behavior when preventsNativeDismiss is Enabled; runtime toggling of the flag on B: the label flips in both directions, and a chevron press made immediately after a toggle honors the latest value. Manual only: pop actions triggered by the system back gesture (edge swipe); pop actions triggered by the header back chevron when preventsNativeDismiss is Disabled, including the pop expected after toggling B to Disabled.
 
 <!-- scenario-metadata:end -->
 
 ## Description
 
-Verify the `preventNativeDismiss` route option on the
+Verify the `preventsNativeDismiss` route option on the
 v5 `StackContainer`. When **Enabled**, native dismissal (the Android
 system/hardware back button, the native header back-button chevron, and the
 system gesture-back / edge swipe) is blocked and `onNativeDismissPrevented`
 fires (a green toast is shown); the screen stays put. When **Disabled**,
 those same native gestures pop the stack normally. The on-screen **Pop**
 button is JS-driven and always pops regardless of the flag. The stack starts
-on **Home** and pushes **A** (`preventNativeDismiss` disabled) and **B**
-(`preventNativeDismiss` enabled, with a **Toggle Prevent Native Dismiss**
+on **Home** and pushes **A** (`preventsNativeDismiss` disabled) and **B**
+(`preventsNativeDismiss` enabled, with a **Toggle Prevent Native Dismiss**
 button). See the Notes for `Key` behavior and how Android is launched
 directly to work around issue #1459.
 
@@ -49,12 +49,12 @@ directly to work around issue #1459.
   [#1459](https://github.com/software-mansion/react-native-screens-labs/issues/1459)),
   which is why Android is tested via the direct launch.
 
-- iOS does not yet support `preventNativeDismiss` for stack v5 - it is unimplemented.
+- iOS does not yet support `preventsNativeDismiss` for stack v5 - it is unimplemented.
 - Each screen shows an `Key` number - counter that
   increments once per mounted screen instance. Do **not** expect specific numbers;
   only the **relationships** matter - every push produces a strictly new (higher) `Key`,
   and a preserved (not recreated) screen keeps the same `Key`.
-- Route **A** starts with `preventNativeDismiss` **Disabled**; route **B**
+- Route **A** starts with `preventsNativeDismiss` **Disabled**; route **B**
   starts with it **Enabled**. On **B**, the **Toggle Prevent Native
   Dismiss** button flips the flag at runtime via `setRouteOptions`.
 - The on-screen **Pop** button always pops regardless of the flag.
@@ -157,7 +157,7 @@ directly to work around issue #1459.
    button.
 
    - [ ] App pops back to **Home** normally. **No toast** is shown - the on-screen
-         **Pop** bypasses `preventNativeDismiss` entirely.
+         **Pop** bypasses `preventsNativeDismiss` entirely.
 
 ---
 

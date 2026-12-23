@@ -46,7 +46,7 @@ appearance.
 - The **Appearance** section only shows the slots relevant to the current
   `type` (small: `title` / `subtitle`; medium/large: the four expanded/collapsed
   slots). Prop values set for one family are retained but ignored by the other.
-- `medium` / `large` use `scrollFlagEnterAlways`, so scrolling up even a little
+- `medium` / `large` use `scrollFlagEnterAlwaysEnabled`, so scrolling up even a little
   always re-expands the header — you can reach either state from any offset.
 - Presets: **Reset appearance** clears every axis; **Differentiation** sets
   identical title/subtitle text with title red / subtitle blue; **PlatformColor**

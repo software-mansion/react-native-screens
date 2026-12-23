@@ -9,9 +9,9 @@ import {
 import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
-  type StackHeaderConfigRef,
-  type StackHeaderToolbarMenuItemAndroid,
-  type StackHeaderToolbarMenuElementOptionsAndroid,
+  type StackHeaderConfigCommands,
+  type StackHeaderConfigToolbarMenuItemAndroid,
+  type StackHeaderConfigToolbarMenuElementOptionsAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import type { PlatformIconAndroid } from 'react-native-screens';
@@ -119,7 +119,7 @@ function resolveTintColor(option: TintColorOption): ColorValue | undefined {
   }
 }
 
-function buildItems(slots: Slots): StackHeaderToolbarMenuItemAndroid[] {
+function buildItems(slots: Slots): StackHeaderConfigToolbarMenuItemAndroid[] {
   return slots
     .filter(s => s.include)
     .map(s => ({
@@ -132,7 +132,7 @@ function buildItems(slots: Slots): StackHeaderToolbarMenuItemAndroid[] {
       iconTintColorPressed: resolveTintColor(s.tintColorPressed),
       iconTintColorFocused: resolveTintColor(s.tintColorFocused),
       iconTintColorDisabled: resolveTintColor(s.tintColorDisabled),
-      disabled: s.disabled,
+      isEnabled: !s.disabled,
     }));
 }
 
@@ -192,7 +192,7 @@ function MainScreen() {
   const [cmdDisabled, setCmdDisabled] =
     useState<CmdDisabledOption>('no change');
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
 
   useLayoutEffect(() => {
@@ -227,7 +227,7 @@ function MainScreen() {
   );
 
   const sendCommand = useCallback(() => {
-    const options: StackHeaderToolbarMenuElementOptionsAndroid = {
+    const options: StackHeaderConfigToolbarMenuElementOptionsAndroid = {
       ...(cmdIcon !== 'no change' && {
         icon: cmdIcon === 'none' ? undefined : resolveIcon(cmdIcon),
       }),
@@ -244,7 +244,7 @@ function MainScreen() {
         iconTintColorDisabled: resolveTintColor(cmdTintColorDisabled),
       }),
       ...(cmdDisabled !== 'no change' && {
-        disabled: cmdDisabled === 'true',
+        isEnabled: cmdDisabled !== 'true',
       }),
     };
     headerConfigRef.current?.android?.updateToolbarMenuElements({

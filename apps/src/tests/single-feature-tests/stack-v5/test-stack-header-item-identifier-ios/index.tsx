@@ -16,9 +16,9 @@ import { SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import type {
   StackHeaderConfigProps,
-  StackHeaderButtonItemIOS,
-  StackHeaderCustomItemIOS,
-  StackHeaderSpacerItemIOS,
+  StackHeaderConfigButtonItemIOS,
+  StackHeaderConfigCustomItemIOS,
+  StackHeaderConfigSpacerItemIOS,
 } from 'react-native-screens/components/stack/header';
 import type { PlatformIconIOS } from 'react-native-screens';
 
@@ -72,7 +72,9 @@ const ToggleContext = createContext<Toggles>({
   setCustomViewsEnabled: () => {},
 });
 
-type HeaderItem = StackHeaderButtonItemIOS | StackHeaderCustomItemIOS;
+type HeaderItem =
+  | StackHeaderConfigButtonItemIOS
+  | StackHeaderConfigCustomItemIOS;
 
 function makeItem(
   id: ItemId,
@@ -106,8 +108,8 @@ function buildItems(
   withIdentifier: boolean,
   withSeparators: boolean,
   withCustomView: boolean,
-): (HeaderItem | StackHeaderSpacerItemIOS)[] {
-  const result: (HeaderItem | StackHeaderSpacerItemIOS)[] = [];
+): (HeaderItem | StackHeaderConfigSpacerItemIOS)[] {
+  const result: (HeaderItem | StackHeaderConfigSpacerItemIOS)[] = [];
   ids.forEach((id, index) => {
     if (withSeparators && index > 0) {
       result.push({

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { TabsBottomAccessoryEnvironment } from 'react-native-screens';
+import type { TabsHostBottomAccessoryEnvironmentIOS } from 'react-native-screens';
 import {
   StackContainer,
   type StackRouteConfig,
@@ -12,7 +12,9 @@ import {
   DEFAULT_TAB_ROUTE_OPTIONS,
 } from '@apps/shared/containers/tabs';
 
-export function AccessoryContent(environment: TabsBottomAccessoryEnvironment) {
+export function AccessoryContent(
+  environment: TabsHostBottomAccessoryEnvironmentIOS,
+) {
   return (
     <View style={styles.accessory}>
       <Text>Bottom Accessory</Text>
@@ -51,7 +53,7 @@ const TAB_ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <HomeTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Home',
+      tabBarItemTitle: 'Home',
     },
   },
   {
@@ -59,7 +61,7 @@ const TAB_ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ExploreTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Explore',
+      tabBarItemTitle: 'Explore',
     },
   },
 ];
@@ -70,7 +72,7 @@ export function TabsScreen() {
       routeConfigs={TAB_ROUTE_CONFIGS}
       ios={{
         bottomAccessory: AccessoryContent,
-        tabBarMinimizeBehavior: 'onScrollDown',
+        tabBarMinimizationBehavior: 'onScrollDown',
       }}
     />
   );

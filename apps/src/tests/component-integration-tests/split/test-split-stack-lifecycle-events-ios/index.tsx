@@ -26,8 +26,10 @@ function TestSplitStackLifecycleEvents() {
   }, []);
 
   return (
-    <Split.Host ref={hostRef} preferredDisplayMode="oneBesideSecondary">
-      <Split.Column {...lifecycleEvents('Primary SplitColumn', log)}>
+    <Split.Host
+      ref={hostRef}
+      ios={{ preferredDisplayMode: 'oneBesideSecondary' }}>
+      <Split.Column ios={lifecycleEvents('Primary SplitColumn', log)}>
         <StackContainer
           routeConfigs={[
             {
@@ -54,7 +56,7 @@ function TestSplitStackLifecycleEvents() {
           ]}
         />
       </Split.Column>
-      <Split.Column {...lifecycleEvents('Secondary SplitColumn', log)}>
+      <Split.Column ios={lifecycleEvents('Secondary SplitColumn', log)}>
         <View style={styles.secondary}>
           {/* The top edge keeps the buttons below the navigation bar of the column, which takes the touches. */}
           <SafeAreaView
@@ -62,11 +64,11 @@ function TestSplitStackLifecycleEvents() {
             style={styles.secondaryContent}>
             <Button
               title="Hide primary"
-              onPress={() => hostRef.current?.hide('primary')}
+              onPress={() => hostRef.current?.ios?.hide('primary')}
             />
             <Button
               title="Show primary"
-              onPress={() => hostRef.current?.show('primary')}
+              onPress={() => hostRef.current?.ios?.show('primary')}
             />
             <Button title="Clear log" onPress={() => setEvents([])} />
             <ScrollView

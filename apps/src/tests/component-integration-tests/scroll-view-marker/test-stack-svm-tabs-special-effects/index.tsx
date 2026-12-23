@@ -11,7 +11,7 @@ import {
 import { Colors } from '@apps/shared/styling';
 import { Rectangle } from '@apps/shared/Rectangle';
 import { ScrollViewMarker } from 'react-native-screens';
-import { type ScrollEdgeEffect } from 'react-native-screens';
+import { type ScrollEdgeEffectIOS } from 'react-native-screens';
 import {
   StackContainer,
   type StackRouteConfig,
@@ -27,7 +27,7 @@ const TABS_ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <TabContents />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Home',
+      tabBarItemTitle: 'Home',
       tabBarItemTestID: 'home-tab-item',
       tabBarItemAccessibilityLabel: 'home-tab-item-label',
     },
@@ -37,7 +37,7 @@ const TABS_ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <StackTabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Stack',
+      tabBarItemTitle: 'Stack',
       tabBarItemTestID: 'stack-tab-item',
       tabBarItemAccessibilityLabel: 'stack-tab-item-label',
     },
@@ -56,7 +56,7 @@ const STACK_ROUTE_CONFIGS: StackRouteConfig[] = [
 ];
 
 function TabContents() {
-  const edgeEffectStyle: ScrollEdgeEffect =
+  const edgeEffectStyle: ScrollEdgeEffectIOS =
     useTabsNavigationContext().routeKey === 'Home' ? 'hard' : 'soft';
 
   return (
@@ -64,7 +64,7 @@ function TabContents() {
       <HeuristicBreakingView />
       <ScrollViewMarker
         style={styles.fillParent}
-        ios={{ scrollEdgeEffects: { top: 'hidden', bottom: edgeEffectStyle } }}>
+        ios={{ scrollEdgeEffects: { top: 'none', bottom: edgeEffectStyle } }}>
         <ScrollView
           testID="home-scrollview"
           contentInsetAdjustmentBehavior="automatic"
@@ -82,7 +82,7 @@ function StackContents() {
       <HeuristicBreakingView />
       <ScrollViewMarker
         style={styles.fillParent}
-        ios={{ scrollEdgeEffects: { top: 'hidden', bottom: 'hard' } }}>
+        ios={{ scrollEdgeEffects: { top: 'none', bottom: 'hard' } }}>
         <ScrollView
           testID="stack-scrollview"
           contentInsetAdjustmentBehavior="automatic"

@@ -5,13 +5,13 @@ export const DEFAULT_TAB_ROUTE_OPTIONS: Pick<
   'android' | 'ios'
 > = {
   android: {
-    icon: {
+    tabBarItemIcon: {
       type: 'imageSource',
       imageSource: require('@assets/variableIcons/icon.png'),
     },
   },
   ios: {
-    icon: {
+    tabBarItemIcon: {
       type: 'imageSource',
       imageSource: require('@assets/variableIcons/icon.png'),
     },

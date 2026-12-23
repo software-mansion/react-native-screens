@@ -24,7 +24,7 @@ Tests the bottomAccessory prop on TabsHost, which renders a
 component above the tab bar (regular) or inside it (inline). Using five content
 variants and scrollable tabs, the test confirms correct rendering, immediate
 updates on change, layout stability during tab switches, and proper interaction
-with tabBarMinimizeBehavior.
+with tabBarMinimizationBehavior.
 
 ## Note
 
@@ -35,7 +35,7 @@ with tabBarMinimizeBehavior.
 - The **Config** tab is used to select the active accessory variant.
 - "Scrolling down" means dragging the list upward (revealing rows below);
   "scrolling up" means dragging the list downward (revealing rows above).
-- `tabBarMinimizeBehavior` prop is not manipulated externally in this scenario.
+- `tabBarMinimizationBehavior` prop is not manipulated externally in this scenario.
   The test screen sets it internally per tab: `onScrollDown` when the
   **ScrollDown** tab is active, `onScrollUp` when **ScrollUp** tab is active,
   and leaves it unset (system default: `automatic`) on the **Config** tab.

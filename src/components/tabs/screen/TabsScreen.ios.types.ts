@@ -1,23 +1,25 @@
 import type { ColorValue, TextStyle } from 'react-native';
-import type { UserInterfaceStyle, BlurEffect } from '../../shared/types';
-import type { TabsScreenIconIOS } from './TabsScreenIcon.types';
+import type { UserInterfaceStyleIOS, BlurEffectIOS } from '../../shared/types';
+import type { TabsPlatformIconIOS } from './TabsScreenIcon.types';
 
 /**
  * Blur effect applied to the tab bar.
  *
  * @remarks
- * Accepts any {@link BlurEffect} value, plus:
- * - `'systemDefault'` — uses UIKit's default tab bar blur effect.
+ * Accepts any {@link BlurEffectIOS} value, plus:
+ * - `'default'` — uses UIKit's default tab bar blur effect.
  */
-export type TabsBlurEffect = BlurEffect | 'systemDefault';
+export type TabsBlurEffectIOS = BlurEffectIOS | 'default';
 
 /**
  * Interface style of the tab bar.
  *
  * @remarks
- * Accepts any {@link UserInterfaceStyle} value.
+ * Accepts any {@link UserInterfaceStyleIOS} value.
+ *
+ * @experimental
  */
-export type TabsUserInterfaceStyle = UserInterfaceStyle;
+export type TabsUserInterfaceStyleIOS = UserInterfaceStyleIOS;
 
 /**
  * System role of a tab.
@@ -25,14 +27,14 @@ export type TabsUserInterfaceStyle = UserInterfaceStyle;
  * @remarks
  * The only supported value is `'search'`, the system search tab.
  */
-export type TabsScreenRole = 'search';
+export type TabsScreenRoleIOS = 'search';
 
 /**
  * System-provided tab bar item with a predefined icon and title.
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uitabbaritem/systemitem | UITabBarItem.SystemItem}
  */
-export type TabsScreenSystemItem =
+export type TabsScreenSystemItemIOS =
   | 'bookmarks'
   | 'contacts'
   | 'downloads'
@@ -111,10 +113,10 @@ export interface TabsScreenAppearanceIOS {
    * {@link TabsScreenAppearanceIOS.tabBarBackgroundColor | tabBarBackgroundColor}'s
    * alpha `< 1`.
    *
-   * @defaultValue `'systemDefault'`
+   * @defaultValue `'default'`
    * @platform ios <= 18
    */
-  tabBarBlurEffect?: TabsBlurEffect | undefined;
+  tabBarBlurEffect?: TabsBlurEffectIOS | undefined;
   /**
    * Specifies the shadow color for the tab bar when tab screen is selected.
    *
@@ -247,8 +249,8 @@ export interface TabsScreenItemStateAppearanceIOS {
    *
    * Is overridden by
    * {@link TabsScreenItemStateAppearanceIOS.tabBarItemTitleFontColor | tabBarItemTitleFontColor}
-   * (for title text color).
-   * Overrides {@link TabsHostPropsIOS.tabBarTintColor | ios.tabBarTintColor}.
+   * (for title text color). Overrides
+   * {@link TabsHostPropsIOS.tabBarTintColor | ios.tabBarTintColor}.
    *
    * @info
    * Starting from iOS 26, it only applies to selected tab bar item. Other items
@@ -296,35 +298,37 @@ export interface TabsScreenPropsIOS {
    * no system symbol matches the name, a custom symbol with that name from the
    * app's asset catalog is used.
    *
-   * If no {@link TabsScreenPropsIOS.selectedIcon | selectedIcon} is provided,
-   * this icon will also be used as the selected state icon.
+   * If no
+   * {@link TabsScreenPropsIOS.tabBarItemSelectedIcon | tabBarItemSelectedIcon}
+   * is provided, this icon will also be used as the selected state icon.
    *
    * @platform ios
    */
-  icon?: TabsScreenIconIOS | undefined;
+  tabBarItemIcon?: TabsPlatformIconIOS | undefined;
   /**
    * Specifies the icon for tab bar item when it is selected.
    *
    * @remarks
-   * Supports the same values as {@link TabsScreenPropsIOS.icon | icon}
-   * property.
+   * Supports the same values as
+   * {@link TabsScreenPropsIOS.tabBarItemIcon | tabBarItemIcon} property.
    *
    * @info
-   * It must use the same icon `type` as `icon`; `renderingMode` may differ.
+   * It must use the same icon `type` as `tabBarItemIcon`; `renderingMode` may
+   * differ.
    *
-   * To use `selectedIcon`, `icon` must also be provided.
+   * To use `tabBarItemSelectedIcon`, `tabBarItemIcon` must also be provided.
    *
-   * @defaultValue The {@link TabsScreenPropsIOS.icon | icon} is used.
+   * @defaultValue The {@link TabsScreenPropsIOS.tabBarItemIcon | tabBarItemIcon} is used.
    * @example
    * The symbol is shown tinted while unselected and in its own colors while
    * selected:
    * ```tsx
    * <Tabs.Screen
    *   screenKey="favorites"
-   *   title="Favorites"
+   *   tabBarItemTitle="Favorites"
    *   ios={{
-   *     icon: { type: 'sfSymbol', name: 'leaf' },
-   *     selectedIcon: {
+   *     tabBarItemIcon: { type: 'sfSymbol', name: 'leaf' },
+   *     tabBarItemSelectedIcon: {
    *       type: 'sfSymbol',
    *       name: 'leaf',
    *       renderingMode: 'original',
@@ -335,17 +339,18 @@ export interface TabsScreenPropsIOS {
    * ```
    * @platform ios
    */
-  selectedIcon?: TabsScreenIconIOS | undefined;
+  tabBarItemSelectedIcon?: TabsPlatformIconIOS | undefined;
   /**
    * System-provided tab bar item with predefined icon and title.
    *
    * @remarks
    * Uses Apple's built-in tab bar items (e.g., bookmarks, contacts, downloads)
    * with standard iOS styling and localized titles. Custom
-   * {@link TabsScreenPropsIOS.icon | icon} or
-   * {@link TabsScreenPropsIOS.selectedIcon | selectedIcon} properties will
-   * override the system icon, and the system-defined title can be overridden
-   * by providing a custom {@link TabsScreenPropsBase.title | title}.
+   * {@link TabsScreenPropsIOS.tabBarItemIcon | tabBarItemIcon} or
+   * {@link TabsScreenPropsIOS.tabBarItemSelectedIcon | tabBarItemSelectedIcon}
+   * properties will override the system icon, and the system-defined title can
+   * be overridden by providing a custom
+   * {@link TabsScreenPropsBase.tabBarItemTitle | tabBarItemTitle}.
    *
    * @info
    * On iOS 26, `systemItem: 'search'` acts as a detached tab bar item, which
@@ -356,7 +361,7 @@ export interface TabsScreenPropsIOS {
    *
    * @platform ios
    */
-  systemItem?: TabsScreenSystemItem | undefined;
+  systemItem?: TabsScreenSystemItemIOS | undefined;
   /**
    * Gives this tab a system role. Currently the only role is `'search'`,
    * which marks the tab as the system search tab.
@@ -386,7 +391,7 @@ export interface TabsScreenPropsIOS {
    * @see {@link https://developer.apple.com/documentation/uikit/uisearchtab | UISearchTab}
    * @platform ios >= 26.1
    */
-  role?: TabsScreenRole | undefined;
+  role?: TabsScreenRoleIOS | undefined;
   /**
    * Specifies whether selecting this tab automatically activates its search
    * field.
@@ -420,7 +425,7 @@ export interface TabsScreenPropsIOS {
    * @defaultValue `true`
    * @platform ios
    */
-  overrideScrollViewContentInsetAdjustmentBehavior?: boolean | undefined;
+  overridesScrollViewContentInsetAdjustmentBehavior?: boolean | undefined;
   /**
    * Allows to override system appearance for the tab bar.
    *
@@ -432,9 +437,9 @@ export interface TabsScreenPropsIOS {
    * Consider using {@link TabsHostPropsBase.colorScheme | colorScheme} on
    * {@link Tabs.Host} instead.
    *
-   * @defaultValue `'unspecified'`
+   * @defaultValue `'inherit'`
    * @platform ios
    * @experimental
    */
-  experimental_userInterfaceStyle?: TabsUserInterfaceStyle | undefined;
+  experimental_userInterfaceStyle?: TabsUserInterfaceStyleIOS | undefined;
 }

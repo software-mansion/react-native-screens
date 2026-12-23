@@ -43,7 +43,7 @@ function StackSetup() {
           name: 'B',
           element: <BScreen />,
           options: {
-            preventNativeDismiss: true,
+            preventsNativeDismiss: true,
             onNativeDismissPrevented: () => {
               console.info('Native dismiss prevented - B');
               toast.push({
@@ -61,7 +61,7 @@ function StackSetup() {
           element: <NestedStackScreen />,
           options: {
             // This one is interesting. It will prevent nested stack from being popped.
-            preventNativeDismiss: false,
+            preventsNativeDismiss: false,
           },
         },
       ]}
@@ -119,7 +119,7 @@ function NestedStackScreen() {
           element: <NestedHomeScreen />,
           options: {
             // This one will also prevent!
-            preventNativeDismiss: true,
+            preventsNativeDismiss: true,
             onNativeDismissPrevented: () => {
               console.info('Native dismiss prevented - NestedHome');
               toast.push({
@@ -142,7 +142,7 @@ function NestedStackScreen() {
           name: 'NestedB',
           element: <NestedBScreen />,
           options: {
-            preventNativeDismiss: true,
+            preventsNativeDismiss: true,
             onNativeDismissPrevented: () => {
               console.info('Native dismiss prevented - NestedB');
               toast.push({
@@ -209,7 +209,7 @@ function TogglePreventNativeDismiss() {
       title="Toggle Prevent Native Dismiss"
       onPress={() =>
         navigation.setRouteOptions(navigation.routeKey, {
-          preventNativeDismiss: !navigation.routeOptions.preventNativeDismiss,
+          preventsNativeDismiss: !navigation.routeOptions.preventsNativeDismiss,
         })
       }
     />
@@ -225,7 +225,7 @@ function PreventNativeDismissInfo() {
         style={styles.routeInformation}
         testID="prevent-native-dismiss-info">
         Prevent native dismiss:{' '}
-        {navContext.routeOptions.preventNativeDismiss ? 'Enabled' : 'Disabled'}
+        {navContext.routeOptions.preventsNativeDismiss ? 'Enabled' : 'Disabled'}
       </Text>
     </View>
   );

@@ -20,18 +20,18 @@ function ConfigScreen() {
       </Text>
       <SettingsSwitch
         style={{ marginTop: 20, marginBottom: 15 }}
-        label="tabBarHidden"
-        value={hostConfig.tabBarHidden ?? false}
-        onValueChange={value => updateHostConfig({ tabBarHidden: value })}
+        label="tabBarVisible"
+        value={hostConfig.tabBarVisible ?? true}
+        onValueChange={value => updateHostConfig({ tabBarVisible: value })}
         testID="tab-bar-hidden-switch"
       />
       {Platform.OS === 'ios' && (
         <SettingsSwitch
           style={{ marginBottom: 15 }}
-          label="ios.tabBarHiddenAnimationEnabled"
-          value={hostConfig.ios?.tabBarHiddenAnimationEnabled ?? true}
+          label="ios.tabBarVisibilityAnimated"
+          value={hostConfig.ios?.tabBarVisibilityAnimated ?? true}
           onValueChange={value =>
-            updateHostConfig({ ios: { tabBarHiddenAnimationEnabled: value } })
+            updateHostConfig({ ios: { tabBarVisibilityAnimated: value } })
           }
           testID="tab-bar-hidden-animation-enabled-switch"
         />
@@ -48,7 +48,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       ...DEFAULT_TAB_ROUTE_OPTIONS,
       tabBarItemTestID: 'tab-bar-item-1-id',
       tabBarItemAccessibilityLabel: 'First Tab Item',
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
     },
   },
 ];
@@ -57,10 +57,13 @@ function TestTabsTabBarInitiallyHidden() {
   return (
     <TabsContainerWithHostConfigContext
       routeConfigs={ROUTE_CONFIGS}
-      tabBarHidden
-      ios={{ tabBarHiddenAnimationEnabled: true }}
+      tabBarVisible={false}
+      ios={{ tabBarVisibilityAnimated: true }}
     />
   );
 }
 
-export default createScenario(TestTabsTabBarInitiallyHidden, scenarioDescription);
+export default createScenario(
+  TestTabsTabBarInitiallyHidden,
+  scenarioDescription,
+);

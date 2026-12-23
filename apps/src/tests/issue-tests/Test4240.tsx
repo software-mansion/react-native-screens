@@ -76,7 +76,7 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     name: 'HomeTab',
     element: <TabContentWrapper />,
     options: {
-      title: 'Tab',
+      tabBarItemTitle: 'Tab',
     },
   },
 ];

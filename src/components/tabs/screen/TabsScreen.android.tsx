@@ -17,7 +17,8 @@ import type {
   TabsScreenItemStateAppearanceAndroid,
 } from './TabsScreen.android.types';
 import type { TabsScreenProps } from '../screen/TabsScreen.types';
-import type { TabsScreenIconAndroid } from './TabsScreenIcon.types';
+import type { TabsPlatformIconAndroid } from './TabsScreenIcon.types';
+import { mapTabsScreenPropsToNative } from './mapTabsScreenProps';
 import { useTabsScreen } from './useTabsScreen';
 import { parseAndroidIconToNativeProps } from '../../shared';
 
@@ -36,6 +37,10 @@ function TabsScreen(props: TabsScreenProps) {
     onWillDisappear,
     children,
     style,
+    tabBarItemTitle,
+    tabBarItemBadgeValue,
+    preventsNativeSelection,
+    specialEffects,
     ...filteredBaseProps
   } = baseProps;
 
@@ -50,8 +55,8 @@ function TabsScreen(props: TabsScreenProps) {
     });
 
   const iconProps = parseIconsToNativeProps(
-    android?.icon,
-    android?.selectedIcon,
+    android?.tabBarItemIcon,
+    android?.tabBarItemSelectedIcon,
   );
 
   return (
@@ -63,6 +68,12 @@ function TabsScreen(props: TabsScreenProps) {
       {...lifecycleCallbacks}
       {...iconProps}
       {...filteredBaseProps}
+      {...mapTabsScreenPropsToNative({
+        tabBarItemTitle,
+        tabBarItemBadgeValue,
+        preventsNativeSelection,
+        specialEffects,
+      })}
       // Android-specific
       standardAppearance={mapAppearanceToNativeProps(
         android?.standardAppearance,
@@ -83,10 +94,12 @@ function mapAppearanceToNativeProps(
     normal,
     selected,
     focused,
+    tabBarItemTitleVisibilityMode,
     tabBarItemActiveIndicatorColor,
+    tabBarItemActiveIndicatorVisible,
     tabBarItemTitleFontWeight,
     tabBarItemBadgeBackgroundColor,
-    tabBarItemBadgeTextColor,
+    tabBarItemBadgeFontColor,
     ...rest
   } = appearance;
 
@@ -94,6 +107,11 @@ function mapAppearanceToNativeProps(
     ...rest,
     tabBarBackgroundColor: processColor(tabBarBackgroundColor),
     tabBarItemRippleColor: processColor(tabBarItemRippleColor),
+    tabBarItemLabelVisibilityMode:
+      tabBarItemTitleVisibilityMode === 'automatic'
+        ? 'auto'
+        : tabBarItemTitleVisibilityMode,
+    tabBarItemActiveIndicatorEnabled: tabBarItemActiveIndicatorVisible,
     normal: mapItemStateAppearanceToNativeProp(normal),
     selected: mapItemStateAppearanceToNativeProp(selected),
     focused: mapItemStateAppearanceToNativeProp(focused),
@@ -107,7 +125,7 @@ function mapAppearanceToNativeProps(
     tabBarItemBadgeBackgroundColor: processColor(
       tabBarItemBadgeBackgroundColor,
     ),
-    tabBarItemBadgeTextColor: processColor(tabBarItemBadgeTextColor),
+    tabBarItemBadgeTextColor: processColor(tabBarItemBadgeFontColor),
   };
 }
 
@@ -127,8 +145,8 @@ function mapItemStateAppearanceToNativeProp(
 }
 
 function parseIconsToNativeProps(
-  icon: TabsScreenIconAndroid | undefined,
-  selectedIcon: TabsScreenIconAndroid | undefined,
+  icon: TabsPlatformIconAndroid | undefined,
+  selectedIcon: TabsPlatformIconAndroid | undefined,
 ): {
   imageIconResource?: ImageResolvedAssetSource | undefined;
   drawableIconResourceName?: string | undefined;

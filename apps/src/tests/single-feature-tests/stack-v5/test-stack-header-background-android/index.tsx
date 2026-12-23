@@ -19,7 +19,7 @@ import { Colors } from '@apps/shared/styling';
 import LongText from '@apps/shared/LongText';
 import {
   type StackHeaderConfigProps,
-  type StackHeaderTypeAndroid,
+  type StackHeaderConfigTypeAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 
@@ -28,7 +28,11 @@ const PLATFORM_COLOR_DARK = PlatformColor('@android:color/holo_green_dark');
 
 const options = <const T extends string>(...values: T[]): T[] => values;
 
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
+  'small',
+  'medium',
+  'large',
+];
 const COLOR_OPTIONS = options(
   'default',
   'red',
@@ -42,7 +46,7 @@ const COLOR_OPTIONS = options(
 type ColorOption = (typeof COLOR_OPTIONS)[number];
 
 interface Config {
-  type: StackHeaderTypeAndroid;
+  type: StackHeaderConfigTypeAndroid;
   backgroundColor: ColorOption;
   scrolledBackgroundColor: ColorOption;
   backgroundSubview: boolean;
@@ -117,7 +121,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps {
 
       // Collapsing headers re-expand as soon as the user scrolls up, so the
       // tester can compare expanded/collapsed appearance from any scroll offset.
-      scrollFlagEnterAlways: config.type === 'small' ? undefined : true,
+      scrollFlagEnterAlwaysEnabled: config.type === 'small' ? undefined : true,
 
       backgroundColor: resolveBackgroundColor(config.backgroundColor),
       scrolledBackgroundColor: resolveScrolledBackgroundColor(
@@ -168,7 +172,7 @@ function ConfigScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.content}>
         <Text style={styles.heading}>Header config</Text>
-        <SettingsPicker<StackHeaderTypeAndroid>
+        <SettingsPicker<StackHeaderConfigTypeAndroid>
           testID="header-type-picker"
           label="type"
           value={config.type}

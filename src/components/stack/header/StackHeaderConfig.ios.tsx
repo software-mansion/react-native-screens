@@ -26,16 +26,18 @@ import {
   type TextStyle,
 } from 'react-native';
 import type {
-  StackHeaderAppearanceIOS,
-  StackHeaderButtonAppearanceIOS,
-  StackHeaderButtonStateAppearanceIOS,
-  StackHeaderItemIOS,
-  StackHeaderMenuItemOptionsIOS,
-  StackHeaderMenuOptionsIOS,
-  StackHeaderTitleCustomItemIOS,
+  StackHeaderConfigAppearanceIOS,
+  StackHeaderConfigButtonAppearanceIOS,
+  StackHeaderConfigButtonStateAppearanceIOS,
+  StackHeaderConfigItemIOS,
+  StackHeaderConfigMenuItemOptionsIOS,
+  StackHeaderConfigMenuOptionsIOS,
+  StackHeaderConfigTitleCustomItemIOS,
 } from './StackHeaderConfig.ios.types';
 import { findMenuElementByIdInMenus, validateMenuCallbacks } from './utils';
-import { resolveIconAssetSources, resolveMenuIcons } from './ios/iconUtils.ios';
+import { resolveIconAssetSources } from './ios/iconUtils.ios';
+import { mapMenuToNative } from './ios/menuUtils.ios';
+import { negate } from '../../helpers/negate';
 
 // Placements of the items from `leadingItems` and `trailingItems`.
 type BarItemPlacement = Extract<
@@ -48,8 +50,15 @@ type TitleItemPlacement = Exclude<StackHeaderItemPlacement, BarItemPlacement>;
 
 function StackHeaderConfig(props: StackHeaderConfigProps) {
   // android props are safely dropped
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { ref: forwardedRef, ios, android, ...restProps } = props;
+  const {
+    ref: forwardedRef,
+    ios,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    android,
+    isVisible,
+    backButtonVisible,
+    ...restProps
+  } = props;
 
   const {
     leadingItems,
@@ -77,9 +86,9 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
 
   useImperativeHandle(forwardedRef, () => ({
     ios: {
-      setMenuItemOptions: (
-        menuElementId: string,
-        options: StackHeaderMenuItemOptionsIOS,
+      updateMenuItemOptions: (
+        menuElementID: string,
+        options: StackHeaderConfigMenuItemOptionsIOS,
       ) => {
         if (!nativeRef.current) {
           console.warn(
@@ -89,13 +98,13 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
         }
         StackHeaderConfigIOSNativeCommands.setMenuItemOptions(
           nativeRef.current,
-          menuElementId,
+          menuElementID,
           parseMenuElementOptionsToNative(options),
         );
       },
-      setMenuOptions: (
-        menuElementId: string,
-        options: StackHeaderMenuOptionsIOS,
+      updateMenuOptions: (
+        menuElementID: string,
+        options: StackHeaderConfigMenuOptionsIOS,
       ) => {
         if (!nativeRef.current) {
           console.warn(
@@ -105,7 +114,7 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
         }
         StackHeaderConfigIOSNativeCommands.setMenuOptions(
           nativeRef.current,
-          menuElementId,
+          menuElementID,
           parseMenuElementOptionsToNative(options),
         );
       },
@@ -154,7 +163,7 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
   }, [allMenus]);
 
   const resolvedTitleMenu = useMemo(
-    () => (titleMenu != null ? resolveMenuIcons(titleMenu) : undefined),
+    () => (titleMenu != null ? mapMenuToNative(titleMenu) : undefined),
     [titleMenu],
   );
 
@@ -163,8 +172,14 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
       ref={nativeRef}
       {...restProps}
       collapsable={false}
+      hidden={negate(isVisible)}
+      backButtonHidden={negate(backButtonVisible)}
       backButtonTitle={backButtonTitle}
-      backButtonDisplayMode={backButtonDisplayMode}
+      backButtonDisplayMode={
+        backButtonDisplayMode === 'automatic'
+          ? 'default'
+          : backButtonDisplayMode
+      }
       backButtonMenuEnabled={backButtonMenuEnabled}
       largeTitle={largeTitle}
       largeSubtitle={largeSubtitle}
@@ -235,7 +250,7 @@ function assertsPlainObject(path: string, value: unknown): boolean {
 
 function mapButtonStateAppearanceToNativeProp(
   path: string,
-  stateAppearance?: StackHeaderButtonStateAppearanceIOS,
+  stateAppearance?: StackHeaderConfigButtonStateAppearanceIOS,
 ): ButtonStateAppearance | undefined {
   if (stateAppearance === undefined) return undefined;
   if (!assertsPlainObject(path, stateAppearance)) return undefined;
@@ -253,7 +268,7 @@ function mapButtonStateAppearanceToNativeProp(
 
 function mapButtonAppearanceToNativeProp(
   path: string,
-  buttonAppearance?: StackHeaderButtonAppearanceIOS,
+  buttonAppearance?: StackHeaderConfigButtonAppearanceIOS,
 ): ButtonAppearance | undefined {
   if (buttonAppearance === undefined) return undefined;
   if (!assertsPlainObject(path, buttonAppearance)) return undefined;
@@ -281,7 +296,7 @@ function mapButtonAppearanceToNativeProp(
 }
 
 function mapAppearanceToNativeProp(
-  appearance?: StackHeaderAppearanceIOS,
+  appearance?: StackHeaderConfigAppearanceIOS,
 ): HeaderAppearance | undefined {
   if (!appearance) return undefined;
 
@@ -317,7 +332,7 @@ function mapAppearanceToNativeProp(
 }
 
 function makeItemViewFromItem(
-  item: StackHeaderItemIOS,
+  item: StackHeaderConfigItemIOS,
   placement: BarItemPlacement,
 ) {
   if (item.type === 'spacer') {
@@ -338,7 +353,7 @@ function makeItemViewFromItem(
 }
 
 function makeItemViewFromTitleItem(
-  item: StackHeaderTitleCustomItemIOS,
+  item: StackHeaderConfigTitleCustomItemIOS,
   placement: TitleItemPlacement,
 ) {
   const { id, ...rest } = item;
@@ -349,14 +364,15 @@ function makeItemViewFromTitleItem(
 }
 
 function parseMenuElementOptionsToNative(
-  options: StackHeaderMenuItemOptionsIOS | StackHeaderMenuOptionsIOS,
+  options:
+    | StackHeaderConfigMenuItemOptionsIOS
+    | StackHeaderConfigMenuOptionsIOS,
 ): NativeMenuElementOptionsIOS[] {
   const nativeOptions: NativeMenuElementOptionsIOS = Object.fromEntries(
     Object.entries(options).flatMap(([key, value]): [string, unknown][] => {
-      const typedKey = key as keyof (
-        | StackHeaderMenuItemOptionsIOS
-        | StackHeaderMenuOptionsIOS
-      );
+      const typedKey = key as
+        | keyof StackHeaderConfigMenuItemOptionsIOS
+        | keyof StackHeaderConfigMenuOptionsIOS;
       switch (typedKey) {
         case 'icon':
           return [
@@ -367,6 +383,8 @@ function parseMenuElementOptionsToNative(
                 : resolveIconAssetSources(options.icon),
             ],
           ];
+        case 'isToggled':
+          return [['toggleState', value === undefined ? null : value]];
         default:
           if (
             typeof value === 'object' &&

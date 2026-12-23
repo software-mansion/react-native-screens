@@ -1,12 +1,12 @@
 import type { ColorValue, TextStyle } from 'react-native';
-import type { TabsScreenIconAndroid } from './TabsScreenIcon.types';
+import type { TabsPlatformIconAndroid } from './TabsScreenIcon.types';
 
 /**
  * Label visibility mode of the tab bar items.
  *
  * @remarks
  * The following values are available:
- * - `'auto'` — the label behaves as in `'labeled'` mode when there are 3
+ * - `'automatic'` — the label behaves as in `'labeled'` mode when there are 3
  *   items or less, or as in `'selected'` mode when there are 4 items or more.
  * - `'selected'` — the label is only shown on the selected navigation item.
  * - `'labeled'` — the label is shown on all navigation items.
@@ -17,8 +17,8 @@ import type { TabsScreenIconAndroid } from './TabsScreenIcon.types';
  *
  * @see {@link https://github.com/material-components/material-components-android/blob/master/docs/components/BottomNavigation.md#making-navigation-bar-accessible | Material Components documentation}
  */
-export type TabBarItemLabelVisibilityMode =
-  | 'auto'
+export type TabsScreenTabBarItemTitleVisibilityModeAndroid =
+  | 'automatic'
   | 'selected'
   | 'labeled'
   | 'unlabeled';
@@ -67,10 +67,12 @@ export interface TabsScreenAppearanceAndroid {
    * The label visibility mode defines when the labels of each tab bar item
    * should be displayed.
    *
-   * @defaultValue `'auto'`
+   * @defaultValue `'automatic'`
    * @platform android
    */
-  tabBarItemLabelVisibilityMode?: TabBarItemLabelVisibilityMode | undefined;
+  tabBarItemTitleVisibilityMode?:
+    | TabsScreenTabBarItemTitleVisibilityModeAndroid
+    | undefined;
   /**
    * Defines the colors for all tab bar items which are in their unselected and
    * unfocused state.
@@ -130,7 +132,7 @@ export interface TabsScreenAppearanceAndroid {
    * @defaultValue `true`
    * @platform android
    */
-  tabBarItemActiveIndicatorEnabled?: boolean | undefined;
+  tabBarItemActiveIndicatorVisible?: boolean | undefined;
   /**
    * Specifies the width of this tab's active indicator in dp.
    *
@@ -205,7 +207,7 @@ export interface TabsScreenAppearanceAndroid {
    * @defaultValue A color from the default Material 3 theme is used.
    * @platform android
    */
-  tabBarItemBadgeTextColor?: ColorValue | undefined;
+  tabBarItemBadgeFontColor?: ColorValue | undefined;
 }
 
 /**
@@ -232,33 +234,34 @@ export interface TabsScreenPropsAndroid {
    * @remarks
    * The `type` field selects the kind of the icon.
    *
-   * If no {@link TabsScreenPropsAndroid.selectedIcon | selectedIcon} is
-   * provided, this icon will also be used as the selected state icon.
+   * If no
+   * {@link TabsScreenPropsAndroid.tabBarItemSelectedIcon | tabBarItemSelectedIcon}
+   * is provided, this icon will also be used as the selected state icon.
    *
    * @platform android
    */
-  icon?: TabsScreenIconAndroid | undefined;
+  tabBarItemIcon?: TabsPlatformIconAndroid | undefined;
   /**
    * Specifies the icon for tab bar item when it is selected.
    *
    * @remarks
-   * Supports the same values as {@link TabsScreenPropsAndroid.icon | icon}
-   * property.
+   * Supports the same values as
+   * {@link TabsScreenPropsAndroid.tabBarItemIcon | tabBarItemIcon} property.
    *
    * @info
-   * To use `selectedIcon`, `icon` must also be provided.
+   * To use `tabBarItemSelectedIcon`, `tabBarItemIcon` must also be provided.
    *
-   * @defaultValue The {@link TabsScreenPropsAndroid.icon | icon} is used.
+   * @defaultValue The {@link TabsScreenPropsAndroid.tabBarItemIcon | tabBarItemIcon} is used.
    * @example
    * The drawable is shown tinted while unselected and in its own colors while
    * selected:
    * ```tsx
    * <Tabs.Screen
    *   screenKey="favorites"
-   *   title="Favorites"
+   *   tabBarItemTitle="Favorites"
    *   android={{
-   *     icon: { type: 'drawableResource', name: 'ic_star' },
-   *     selectedIcon: {
+   *     tabBarItemIcon: { type: 'drawableResource', name: 'ic_star' },
+   *     tabBarItemSelectedIcon: {
    *       type: 'drawableResource',
    *       name: 'ic_star',
    *       tinting: 'original',
@@ -269,5 +272,5 @@ export interface TabsScreenPropsAndroid {
    * ```
    * @platform android
    */
-  selectedIcon?: TabsScreenIconAndroid | undefined;
+  tabBarItemSelectedIcon?: TabsPlatformIconAndroid | undefined;
 }

@@ -14,10 +14,10 @@ export function ScrollViewTemplate() {
           title="Set effects to hidden"
           onPress={() => {
             setConfig({
-              bottom: 'hidden',
-              top: 'hidden',
-              left: 'hidden',
-              right: 'hidden',
+              bottom: 'none',
+              top: 'none',
+              left: 'none',
+              right: 'none',
             });
           }}
         />

@@ -37,13 +37,13 @@ export function StackInTabsScenario() {
             {
               name: 'config',
               element: <ConfigComponent />,
-              options: { title: 'Config' },
+              options: { tabBarItemTitle: 'Config' },
             },
             {
               name: 'stack',
               element: <StackScenario />,
               options: {
-                title: 'Stack',
+                tabBarItemTitle: 'Stack',
               },
             },
           ]}

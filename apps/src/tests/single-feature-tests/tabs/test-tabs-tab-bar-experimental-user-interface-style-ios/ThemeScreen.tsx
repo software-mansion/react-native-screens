@@ -89,9 +89,9 @@ export function InterfaceStyleScreen({ style }: { style: InterfaceStyle }) {
     name: `Tab${i + 1}`,
     element: <ThemedTabContent style={style} />,
     options: {
-      title: `Tab${i + 1}`,
+      tabBarItemTitle: `Tab${i + 1}`,
       ios: {
-        icon: { type: 'sfSymbol', name: icon },
+        tabBarItemIcon: { type: 'sfSymbol', name: icon },
         experimental_userInterfaceStyle: style,
       },
       style: { backgroundColor },

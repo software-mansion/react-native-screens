@@ -20,13 +20,13 @@ import { Colors } from '@apps/shared/styling';
 import LongText from '@apps/shared/LongText';
 import {
   type StackHeaderConfigProps,
-  type StackHeaderTypeAndroid,
-  type StackHeaderLayoutModeAndroid,
-  type StackHeaderTitleHorizontalGravityAndroid,
-  type StackHeaderTitleVerticalGravityAndroid,
-  type StackHeaderCollapsedTitleGravityModeAndroid,
-  type StackHeaderBackgroundSubviewCollapseModeAndroid,
-  type StackHeaderToolbarMenuElementAndroid,
+  type StackHeaderConfigTypeAndroid,
+  type StackHeaderConfigLayoutModeAndroid,
+  type StackHeaderConfigTitleHorizontalGravityAndroid,
+  type StackHeaderConfigTitleVerticalGravityAndroid,
+  type StackHeaderConfigCollapsedTitleGravityModeAndroid,
+  type StackHeaderConfigBackgroundSubviewCollapseModeAndroid,
+  type StackHeaderConfigToolbarMenuElementAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 
@@ -51,34 +51,34 @@ type DpValue = 'default' | '0' | '8' | '16' | '32';
 
 interface Config {
   enabled: boolean;
-  type: StackHeaderTypeAndroid;
-  layoutMode: StackHeaderLayoutModeAndroid;
+  type: StackHeaderConfigTypeAndroid;
+  layoutMode: StackHeaderConfigLayoutModeAndroid;
   hidden: boolean;
   title: TextOption;
   subtitle: TextOption;
-  maxLines: MaxLinesValue;
+  expandedTitleMaxLines: MaxLinesValue;
   titleCentered: boolean;
   subtitleCentered: boolean;
-  expandedTitleHorizontalGravity: StackHeaderTitleHorizontalGravityAndroid;
-  expandedTitleVerticalGravity: StackHeaderTitleVerticalGravityAndroid;
-  collapsedTitleHorizontalGravity: StackHeaderTitleHorizontalGravityAndroid;
-  collapsedTitleVerticalGravity: StackHeaderTitleVerticalGravityAndroid;
-  collapsedTitleGravityMode: StackHeaderCollapsedTitleGravityModeAndroid;
-  contentInsetStart: DpValue;
-  contentInsetEnd: DpValue;
+  expandedTitleHorizontalGravity: StackHeaderConfigTitleHorizontalGravityAndroid;
+  expandedTitleVerticalGravity: StackHeaderConfigTitleVerticalGravityAndroid;
+  collapsedTitleHorizontalGravity: StackHeaderConfigTitleHorizontalGravityAndroid;
+  collapsedTitleVerticalGravity: StackHeaderConfigTitleVerticalGravityAndroid;
+  collapsedTitleGravityMode: StackHeaderConfigCollapsedTitleGravityModeAndroid;
+  toolbarContentInsetStart: DpValue;
+  toolbarContentInsetEnd: DpValue;
   menuItems: MenuItemsValue;
   leadingSize: SubviewSize;
   centerSize: SubviewSize;
   trailingSize: SubviewSize;
   backgroundEnabled: boolean;
-  backgroundCollapseMode: StackHeaderBackgroundSubviewCollapseModeAndroid;
+  backgroundCollapseMode: StackHeaderConfigBackgroundSubviewCollapseModeAndroid;
   hitSlop: HitSlopValue;
   pressRetentionOffset: PressRetentionValue;
-  scrollFlagScroll: ScrollFlagValue;
-  scrollFlagEnterAlways: ScrollFlagValue;
-  scrollFlagEnterAlwaysCollapsed: ScrollFlagValue;
-  scrollFlagExitUntilCollapsed: ScrollFlagValue;
-  scrollFlagSnap: ScrollFlagValue;
+  scrollFlagScrollEnabled: ScrollFlagValue;
+  scrollFlagEnterAlwaysEnabled: ScrollFlagValue;
+  scrollFlagEnterAlwaysCollapsedEnabled: ScrollFlagValue;
+  scrollFlagExitUntilCollapsedEnabled: ScrollFlagValue;
+  scrollFlagSnapEnabled: ScrollFlagValue;
 }
 
 const DEFAULT_CONFIG: Config = {
@@ -88,7 +88,7 @@ const DEFAULT_CONFIG: Config = {
   hidden: false,
   title: 'short',
   subtitle: 'short',
-  maxLines: '1',
+  expandedTitleMaxLines: '1',
   titleCentered: false,
   subtitleCentered: false,
   expandedTitleHorizontalGravity: 'start',
@@ -96,8 +96,8 @@ const DEFAULT_CONFIG: Config = {
   collapsedTitleHorizontalGravity: 'start',
   collapsedTitleVerticalGravity: 'center',
   collapsedTitleGravityMode: 'availableSpace',
-  contentInsetStart: 'default',
-  contentInsetEnd: 'default',
+  toolbarContentInsetStart: 'default',
+  toolbarContentInsetEnd: 'default',
   menuItems: '0',
   leadingSize: 'none',
   centerSize: 'none',
@@ -106,42 +106,36 @@ const DEFAULT_CONFIG: Config = {
   backgroundCollapseMode: 'parallax',
   hitSlop: '0',
   pressRetentionOffset: '0',
-  scrollFlagScroll: 'undefined',
-  scrollFlagEnterAlways: 'undefined',
-  scrollFlagEnterAlwaysCollapsed: 'undefined',
-  scrollFlagExitUntilCollapsed: 'undefined',
-  scrollFlagSnap: 'undefined',
+  scrollFlagScrollEnabled: 'undefined',
+  scrollFlagEnterAlwaysEnabled: 'undefined',
+  scrollFlagEnterAlwaysCollapsedEnabled: 'undefined',
+  scrollFlagExitUntilCollapsedEnabled: 'undefined',
+  scrollFlagSnapEnabled: 'undefined',
 };
 
 const SUBVIEW_SIZES: SubviewSize[] = ['none', 'sm', 'md', 'lg', 'xl'];
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
-const HEADER_LAYOUT_MODES: StackHeaderLayoutModeAndroid[] = [
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
+  'small',
+  'medium',
+  'large',
+];
+const HEADER_LAYOUT_MODES: StackHeaderConfigLayoutModeAndroid[] = [
   'inline',
   'overlay',
 ];
-const COLLAPSE_MODES: StackHeaderBackgroundSubviewCollapseModeAndroid[] = [
-  'off',
-  'parallax',
-];
+const COLLAPSE_MODES: StackHeaderConfigBackgroundSubviewCollapseModeAndroid[] =
+  ['none', 'parallax'];
 const HIT_SLOP_VALUES: HitSlopValue[] = ['0', '10', '30'];
 const PRESS_RETENTION_VALUES: PressRetentionValue[] = ['0', '20', '50'];
 const TEXT_OPTIONS: TextOption[] = ['undefined', 'short', 'long'];
 const SCROLL_FLAG_VALUES: ScrollFlagValue[] = ['undefined', 'true', 'false'];
 const MAX_LINES_OPTIONS: MaxLinesValue[] = ['1', '2', '3'];
-const HORIZONTAL_GRAVITY_OPTIONS: StackHeaderTitleHorizontalGravityAndroid[] = [
-  'start',
-  'center',
-  'end',
-];
-const VERTICAL_GRAVITY_OPTIONS: StackHeaderTitleVerticalGravityAndroid[] = [
-  'top',
-  'center',
-  'bottom',
-];
-const GRAVITY_MODE_OPTIONS: StackHeaderCollapsedTitleGravityModeAndroid[] = [
-  'availableSpace',
-  'entireSpace',
-];
+const HORIZONTAL_GRAVITY_OPTIONS: StackHeaderConfigTitleHorizontalGravityAndroid[] =
+  ['start', 'center', 'end'];
+const VERTICAL_GRAVITY_OPTIONS: StackHeaderConfigTitleVerticalGravityAndroid[] =
+  ['top', 'center', 'bottom'];
+const GRAVITY_MODE_OPTIONS: StackHeaderConfigCollapsedTitleGravityModeAndroid[] =
+  ['availableSpace', 'entireSpace'];
 const MENU_ITEMS_OPTIONS: MenuItemsValue[] = ['0', '1', '2'];
 const DP_OPTIONS: DpValue[] = ['default', '0', '8', '16', '32'];
 
@@ -162,7 +156,7 @@ function resolveDp(value: DpValue): number | undefined {
 
 function buildMenuItems(
   count: MenuItemsValue,
-): StackHeaderToolbarMenuElementAndroid[] {
+): StackHeaderConfigToolbarMenuElementAndroid[] {
   return Array.from({ length: Number(count) }, (_, i) => ({
     type: 'menuItem',
     id: `menu-item-${i}`,
@@ -254,7 +248,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
   return {
     title: resolveText(config.title, SHORT_TITLE, LONG_TITLE),
     subtitle: resolveText(config.subtitle, SHORT_SUBTITLE, LONG_SUBTITLE),
-    hidden: config.hidden,
+    isVisible: !config.hidden,
     android: {
       type: config.type,
       layoutMode: config.layoutMode,
@@ -269,22 +263,26 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
       collapsedTitleHorizontalGravity: config.collapsedTitleHorizontalGravity,
       collapsedTitleVerticalGravity: config.collapsedTitleVerticalGravity,
       collapsedTitleGravityMode: config.collapsedTitleGravityMode,
-      maxLines: Number(config.maxLines),
+      expandedTitleMaxLines: Number(config.expandedTitleMaxLines),
       toolbarMenu:
         config.menuItems === '0'
           ? undefined
           : { children: buildMenuItems(config.menuItems) },
-      contentInsetStart: resolveDp(config.contentInsetStart),
-      contentInsetEnd: resolveDp(config.contentInsetEnd),
-      scrollFlagScroll: resolveScrollFlag(config.scrollFlagScroll),
-      scrollFlagEnterAlways: resolveScrollFlag(config.scrollFlagEnterAlways),
-      scrollFlagEnterAlwaysCollapsed: resolveScrollFlag(
-        config.scrollFlagEnterAlwaysCollapsed,
+      toolbarContentInsetStart: resolveDp(config.toolbarContentInsetStart),
+      toolbarContentInsetEnd: resolveDp(config.toolbarContentInsetEnd),
+      scrollFlagScrollEnabled: resolveScrollFlag(
+        config.scrollFlagScrollEnabled,
       ),
-      scrollFlagExitUntilCollapsed: resolveScrollFlag(
-        config.scrollFlagExitUntilCollapsed,
+      scrollFlagEnterAlwaysEnabled: resolveScrollFlag(
+        config.scrollFlagEnterAlwaysEnabled,
       ),
-      scrollFlagSnap: resolveScrollFlag(config.scrollFlagSnap),
+      scrollFlagEnterAlwaysCollapsedEnabled: resolveScrollFlag(
+        config.scrollFlagEnterAlwaysCollapsedEnabled,
+      ),
+      scrollFlagExitUntilCollapsedEnabled: resolveScrollFlag(
+        config.scrollFlagExitUntilCollapsedEnabled,
+      ),
+      scrollFlagSnapEnabled: resolveScrollFlag(config.scrollFlagSnapEnabled),
     },
   };
 }
@@ -338,13 +336,13 @@ function ConfigScreen() {
           value={config.enabled}
           onValueChange={v => updateConfig('enabled', v)}
         />
-        <SettingsPicker<StackHeaderTypeAndroid>
+        <SettingsPicker<StackHeaderConfigTypeAndroid>
           label="type"
           value={config.type}
           onValueChange={v => updateConfig('type', v)}
           items={HEADER_TYPES}
         />
-        <SettingsPicker<StackHeaderLayoutModeAndroid>
+        <SettingsPicker<StackHeaderConfigLayoutModeAndroid>
           label="layoutMode"
           value={config.layoutMode}
           onValueChange={v => updateConfig('layoutMode', v)}
@@ -385,7 +383,7 @@ function ConfigScreen() {
           <>
             <View style={styles.row}>
               <View style={styles.rowItem}>
-                <SettingsPicker<StackHeaderTitleHorizontalGravityAndroid>
+                <SettingsPicker<StackHeaderConfigTitleHorizontalGravityAndroid>
                   label="expanded H"
                   value={config.expandedTitleHorizontalGravity}
                   onValueChange={v =>
@@ -395,7 +393,7 @@ function ConfigScreen() {
                 />
               </View>
               <View style={styles.rowItem}>
-                <SettingsPicker<StackHeaderTitleVerticalGravityAndroid>
+                <SettingsPicker<StackHeaderConfigTitleVerticalGravityAndroid>
                   label="expanded V"
                   value={config.expandedTitleVerticalGravity}
                   onValueChange={v =>
@@ -407,7 +405,7 @@ function ConfigScreen() {
             </View>
             <View style={styles.row}>
               <View style={styles.rowItem}>
-                <SettingsPicker<StackHeaderTitleHorizontalGravityAndroid>
+                <SettingsPicker<StackHeaderConfigTitleHorizontalGravityAndroid>
                   label="collapsed H"
                   value={config.collapsedTitleHorizontalGravity}
                   onValueChange={v =>
@@ -417,7 +415,7 @@ function ConfigScreen() {
                 />
               </View>
               <View style={styles.rowItem}>
-                <SettingsPicker<StackHeaderTitleVerticalGravityAndroid>
+                <SettingsPicker<StackHeaderConfigTitleVerticalGravityAndroid>
                   label="collapsed V"
                   value={config.collapsedTitleVerticalGravity}
                   onValueChange={v =>
@@ -427,16 +425,16 @@ function ConfigScreen() {
                 />
               </View>
             </View>
-            <SettingsPicker<StackHeaderCollapsedTitleGravityModeAndroid>
+            <SettingsPicker<StackHeaderConfigCollapsedTitleGravityModeAndroid>
               label="collapsedTitleGravityMode"
               value={config.collapsedTitleGravityMode}
               onValueChange={v => updateConfig('collapsedTitleGravityMode', v)}
               items={GRAVITY_MODE_OPTIONS}
             />
             <SettingsPicker<MaxLinesValue>
-              label="maxLines"
-              value={config.maxLines}
-              onValueChange={v => updateConfig('maxLines', v)}
+              label="expandedTitleMaxLines"
+              value={config.expandedTitleMaxLines}
+              onValueChange={v => updateConfig('expandedTitleMaxLines', v)}
               items={MAX_LINES_OPTIONS}
             />
           </>
@@ -446,16 +444,16 @@ function ConfigScreen() {
           <View style={styles.rowItem}>
             <SettingsPicker<DpValue>
               label="inset start"
-              value={config.contentInsetStart}
-              onValueChange={v => updateConfig('contentInsetStart', v)}
+              value={config.toolbarContentInsetStart}
+              onValueChange={v => updateConfig('toolbarContentInsetStart', v)}
               items={DP_OPTIONS}
             />
           </View>
           <View style={styles.rowItem}>
             <SettingsPicker<DpValue>
               label="inset end"
-              value={config.contentInsetEnd}
-              onValueChange={v => updateConfig('contentInsetEnd', v)}
+              value={config.toolbarContentInsetEnd}
+              onValueChange={v => updateConfig('toolbarContentInsetEnd', v)}
               items={DP_OPTIONS}
             />
           </View>
@@ -491,7 +489,7 @@ function ConfigScreen() {
           value={config.backgroundEnabled}
           onValueChange={v => updateConfig('backgroundEnabled', v)}
         />
-        <SettingsPicker<StackHeaderBackgroundSubviewCollapseModeAndroid>
+        <SettingsPicker<StackHeaderConfigBackgroundSubviewCollapseModeAndroid>
           label="collapseMode"
           value={config.backgroundCollapseMode}
           onValueChange={v => updateConfig('backgroundCollapseMode', v)}
@@ -499,33 +497,37 @@ function ConfigScreen() {
         />
         <Text style={styles.heading}>Scroll Flags</Text>
         <SettingsPicker<ScrollFlagValue>
-          label="scrollFlagScroll"
-          value={config.scrollFlagScroll}
-          onValueChange={v => updateConfig('scrollFlagScroll', v)}
+          label="scrollFlagScrollEnabled"
+          value={config.scrollFlagScrollEnabled}
+          onValueChange={v => updateConfig('scrollFlagScrollEnabled', v)}
           items={SCROLL_FLAG_VALUES}
         />
         <SettingsPicker<ScrollFlagValue>
-          label="scrollFlagEnterAlways"
-          value={config.scrollFlagEnterAlways}
-          onValueChange={v => updateConfig('scrollFlagEnterAlways', v)}
+          label="scrollFlagEnterAlwaysEnabled"
+          value={config.scrollFlagEnterAlwaysEnabled}
+          onValueChange={v => updateConfig('scrollFlagEnterAlwaysEnabled', v)}
           items={SCROLL_FLAG_VALUES}
         />
         <SettingsPicker<ScrollFlagValue>
-          label="scrollFlagEnterAlwaysCollapsed"
-          value={config.scrollFlagEnterAlwaysCollapsed}
-          onValueChange={v => updateConfig('scrollFlagEnterAlwaysCollapsed', v)}
+          label="scrollFlagEnterAlwaysCollapsedEnabled"
+          value={config.scrollFlagEnterAlwaysCollapsedEnabled}
+          onValueChange={v =>
+            updateConfig('scrollFlagEnterAlwaysCollapsedEnabled', v)
+          }
           items={SCROLL_FLAG_VALUES}
         />
         <SettingsPicker<ScrollFlagValue>
-          label="scrollFlagExitUntilCollapsed"
-          value={config.scrollFlagExitUntilCollapsed}
-          onValueChange={v => updateConfig('scrollFlagExitUntilCollapsed', v)}
+          label="scrollFlagExitUntilCollapsedEnabled"
+          value={config.scrollFlagExitUntilCollapsedEnabled}
+          onValueChange={v =>
+            updateConfig('scrollFlagExitUntilCollapsedEnabled', v)
+          }
           items={SCROLL_FLAG_VALUES}
         />
         <SettingsPicker<ScrollFlagValue>
-          label="scrollFlagSnap"
-          value={config.scrollFlagSnap}
-          onValueChange={v => updateConfig('scrollFlagSnap', v)}
+          label="scrollFlagSnapEnabled"
+          value={config.scrollFlagSnapEnabled}
+          onValueChange={v => updateConfig('scrollFlagSnapEnabled', v)}
           items={SCROLL_FLAG_VALUES}
         />
         <Text style={styles.heading}>Pressable Settings</Text>

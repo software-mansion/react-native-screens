@@ -10,7 +10,7 @@ import { Colors } from '@apps/shared/styling';
 
 function TestSplitStackPressables() {
   return (
-    <Split.Host preferredDisplayMode="oneBesideSecondary">
+    <Split.Host ios={{ preferredDisplayMode: 'oneBesideSecondary' }}>
       <Split.Column>
         <ColumnStack name="Primary" />
       </Split.Column>

@@ -8,9 +8,9 @@ import {
 import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
-  type StackHeaderConfigRef,
-  type StackHeaderToolbarMenuBaseAndroid,
-  type StackHeaderToolbarMenuElementOptionsAndroid,
+  type StackHeaderConfigCommands,
+  type StackHeaderConfigToolbarMenuBaseAndroid,
+  type StackHeaderConfigToolbarMenuElementOptionsAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import type { PlatformIconAndroid } from 'react-native-screens';
@@ -89,13 +89,13 @@ const SEARCH_ICON: PlatformIconAndroid = {
 function buildMenu(
   disabled: DisabledById,
   onItemPress: (id: string) => void,
-  onGroupChange: (groupId: string, selectedIds: string[]) => void,
-): StackHeaderToolbarMenuBaseAndroid {
+  onGroupChange: (groupID: string, selectedIds: string[]) => void,
+): StackHeaderConfigToolbarMenuBaseAndroid {
   return {
     groups: [
       {
-        groupId: 'options',
-        singleSelection: false,
+        groupID: 'options',
+        usesSingleSelection: false,
         onSelectionChange: ids => onGroupChange('options', ids),
       },
     ],
@@ -108,7 +108,7 @@ function buildMenu(
         icon: SEARCH_ICON,
         iconTintColorNormal: Colors.PurpleLight100,
         iconTintColorDisabled: Colors.PurpleLight60,
-        disabled: disabled['action-bar'],
+        isEnabled: !disabled['action-bar'],
         onPress: () => onItemPress('action-bar'),
       },
       {
@@ -116,35 +116,35 @@ function buildMenu(
         id: 'action-overflow',
         title: ELEMENT_TITLES['action-overflow'],
         showAsAction: 'never',
-        disabled: disabled['action-overflow'],
+        isEnabled: !disabled['action-overflow'],
         onPress: () => onItemPress('action-overflow'),
       },
       {
         type: 'menuItem',
         id: 'opt-a',
         title: ELEMENT_TITLES['opt-a'],
-        groupId: 'options',
-        initialToggleState: true,
-        disabled: disabled['opt-a'],
+        groupID: 'options',
+        defaultToggled: true,
+        isEnabled: !disabled['opt-a'],
       },
       {
         type: 'menuItem',
         id: 'opt-b',
         title: ELEMENT_TITLES['opt-b'],
-        groupId: 'options',
-        disabled: disabled['opt-b'],
+        groupID: 'options',
+        isEnabled: !disabled['opt-b'],
       },
       {
         type: 'menu',
         id: 'submenu',
         title: ELEMENT_TITLES.submenu,
-        disabled: disabled.submenu,
+        isEnabled: !disabled.submenu,
         children: [
           {
             type: 'menuItem',
             id: 'sub-item',
             title: ELEMENT_TITLES['sub-item'],
-            disabled: disabled['sub-item'],
+            isEnabled: !disabled['sub-item'],
             onPress: () => onItemPress('sub-item'),
           },
         ],
@@ -191,7 +191,7 @@ function MainScreen() {
   const [cmdDisabled, setCmdDisabled] =
     useState<CmdDisabledOption>('no change');
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
 
   const handleItemPress = useCallback((id: string) => {
@@ -199,8 +199,8 @@ function MainScreen() {
   }, []);
 
   const handleGroupChange = useCallback(
-    (groupId: string, selectedIds: string[]) => {
-      setLastEvent(`${groupId}: ${JSON.stringify(selectedIds)}`);
+    (groupID: string, selectedIds: string[]) => {
+      setLastEvent(`${groupID}: ${JSON.stringify(selectedIds)}`);
     },
     [],
   );
@@ -237,10 +237,10 @@ function MainScreen() {
   );
 
   const sendCommand = useCallback(() => {
-    const options: StackHeaderToolbarMenuElementOptionsAndroid = {
+    const options: StackHeaderConfigToolbarMenuElementOptionsAndroid = {
       ...(cmdDisabled !== 'no change' && {
-        disabled:
-          cmdDisabled === 'undefined' ? undefined : cmdDisabled === 'true',
+        isEnabled:
+          cmdDisabled === 'undefined' ? undefined : cmdDisabled === 'false',
       }),
     };
     headerConfigRef.current?.android?.updateToolbarMenuElements({

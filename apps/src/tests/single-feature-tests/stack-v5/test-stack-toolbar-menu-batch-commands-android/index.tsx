@@ -8,8 +8,8 @@ import {
 import { Colors } from '@apps/shared/styling';
 import { SettingsSwitch } from '@apps/shared';
 import {
-  type StackHeaderConfigRef,
-  type StackHeaderToolbarMenuBaseAndroid,
+  type StackHeaderConfigCommands,
+  type StackHeaderConfigToolbarMenuBaseAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import type { PlatformIconAndroid } from 'react-native-screens';
@@ -30,40 +30,40 @@ const VIEW_ITEMS: { id: string; title: string }[] = [
 ];
 
 function buildMenu(
-  onGroupChange: (groupId: string, selectedIds: string[]) => void,
-): StackHeaderToolbarMenuBaseAndroid {
+  onGroupChange: (groupID: string, selectedIds: string[]) => void,
+): StackHeaderConfigToolbarMenuBaseAndroid {
   const groups = [
     {
-      groupId: 'fruits',
-      singleSelection: false,
+      groupID: 'fruits',
+      usesSingleSelection: false,
       onSelectionChange: (ids: string[]) => onGroupChange('fruits', ids),
     },
     {
-      groupId: 'view',
-      singleSelection: true,
+      groupID: 'view',
+      usesSingleSelection: true,
       onSelectionChange: (ids: string[]) => onGroupChange('view', ids),
     },
   ];
 
-  const fruitItems: StackHeaderToolbarMenuBaseAndroid['children'] =
+  const fruitItems: StackHeaderConfigToolbarMenuBaseAndroid['children'] =
     FRUIT_ITEMS.map(({ id, title }) => ({
       type: 'menuItem',
       id,
       title,
-      groupId: 'fruits',
-      initialToggleState: id === 'apple',
+      groupID: 'fruits',
+      defaultToggled: id === 'apple',
     }));
 
-  const viewItems: StackHeaderToolbarMenuBaseAndroid['children'] =
+  const viewItems: StackHeaderConfigToolbarMenuBaseAndroid['children'] =
     VIEW_ITEMS.map(({ id, title }) => ({
       type: 'menuItem',
       id,
       title,
-      groupId: 'view',
-      initialToggleState: id === 'list',
+      groupID: 'view',
+      defaultToggled: id === 'list',
     }));
 
-  const children: StackHeaderToolbarMenuBaseAndroid['children'] = [
+  const children: StackHeaderConfigToolbarMenuBaseAndroid['children'] = [
     ...fruitItems,
     ...viewItems,
   ];
@@ -101,12 +101,12 @@ function MainScreen() {
   const [appleInToolbar, setAppleInToolbar] = useState(false);
   const [useBundledImage, setUseBundledImage] = useState(true);
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
 
   const handleGroupChange = useCallback(
-    (groupId: string, selectedIds: string[]) => {
-      const msg = `${groupId}: ${JSON.stringify(selectedIds)}`;
+    (groupID: string, selectedIds: string[]) => {
+      const msg = `${groupID}: ${JSON.stringify(selectedIds)}`;
       setEventCount(prev => prev + 1);
       setEventLog(prev => [msg, ...prev].slice(0, 6));
     },
@@ -172,13 +172,13 @@ function MainScreen() {
   // group (not one per checked item).
   const selectAll = useCallback(() => {
     headerConfigRef.current?.android?.updateToolbarMenuElements(
-      FRUIT_IDS.map(id => ({ id, options: { checked: true } })),
+      FRUIT_IDS.map(id => ({ id, options: { isToggled: true } })),
     );
   }, []);
 
   const deselectAll = useCallback(() => {
     headerConfigRef.current?.android?.updateToolbarMenuElements(
-      FRUIT_IDS.map(id => ({ id, options: { checked: false } })),
+      FRUIT_IDS.map(id => ({ id, options: { isToggled: false } })),
     );
   }, []);
 
@@ -186,8 +186,8 @@ function MainScreen() {
   // affected group, in update order (fruits, then view).
   const batchAcrossGroups = useCallback(() => {
     headerConfigRef.current?.android?.updateToolbarMenuElements([
-      { id: 'cherry', options: { checked: true } },
-      { id: 'grid', options: { checked: true } },
+      { id: 'cherry', options: { isToggled: true } },
+      { id: 'grid', options: { isToggled: true } },
     ]);
   }, []);
 
@@ -196,7 +196,7 @@ function MainScreen() {
   const singleObjectUpdate = useCallback(() => {
     headerConfigRef.current?.android?.updateToolbarMenuElements({
       id: 'banana',
-      options: { checked: true },
+      options: { isToggled: true },
     });
   }, []);
 
@@ -216,23 +216,23 @@ function MainScreen() {
   // and Apple later.
   const batchWithImageLoad = useCallback(() => {
     headerConfigRef.current?.android?.updateToolbarMenuElements([
-      { id: 'apple', options: { checked: true, icon: nextPhotoIcon() } },
-      { id: 'cherry', options: { checked: true } },
+      { id: 'apple', options: { isToggled: true, icon: nextPhotoIcon() } },
+      { id: 'cherry', options: { isToggled: true } },
     ]);
   }, [nextPhotoIcon]);
 
   // Case #5: two back-to-back commands on Apple. The first loads an image
-  // asynchronously alongside checked:true; the second unchecks Apple
+  // asynchronously alongside isToggled: true; the second unchecks Apple
   // synchronously. With the queue they are serialized, so the LAST event
   // reflects the SECOND command (Apple absent). Without it, the first command
   // would resolve after the second and wrongly re-check Apple.
   const runOrderingRace = useCallback(() => {
     const android = headerConfigRef.current?.android;
     android?.updateToolbarMenuElements([
-      { id: 'apple', options: { checked: true, icon: nextPhotoIcon() } },
+      { id: 'apple', options: { isToggled: true, icon: nextPhotoIcon() } },
     ]);
     android?.updateToolbarMenuElements([
-      { id: 'apple', options: { checked: false } },
+      { id: 'apple', options: { isToggled: false } },
     ]);
   }, [nextPhotoIcon]);
 
@@ -242,10 +242,10 @@ function MainScreen() {
   const runFailingImageRepro = useCallback(() => {
     const android = headerConfigRef.current?.android;
     android?.updateToolbarMenuElements([
-      { id: 'apple', options: { checked: true, icon: failingIcon() } },
+      { id: 'apple', options: { isToggled: true, icon: failingIcon() } },
     ]);
     android?.updateToolbarMenuElements([
-      { id: 'banana', options: { checked: true } },
+      { id: 'banana', options: { isToggled: true } },
     ]);
   }, [failingIcon]);
 
@@ -257,11 +257,11 @@ function MainScreen() {
   const runDuplicateIdRepro = useCallback(() => {
     const android = headerConfigRef.current?.android;
     android?.updateToolbarMenuElements([
-      { id: 'apple', options: { checked: true, icon: failingIcon() } },
+      { id: 'apple', options: { isToggled: true, icon: failingIcon() } },
       { id: 'apple', options: { icon: nextPhotoIcon() } },
     ]);
     android?.updateToolbarMenuElements([
-      { id: 'cherry', options: { checked: true } },
+      { id: 'cherry', options: { isToggled: true } },
     ]);
   }, [failingIcon, nextPhotoIcon]);
 

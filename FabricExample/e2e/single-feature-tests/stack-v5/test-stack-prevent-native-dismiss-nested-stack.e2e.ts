@@ -16,13 +16,13 @@ import {
 } from '@e2e/framework/stack-header-android';
 
 /**
- * Stack v5 `preventNativeDismiss` — a nested stack inside another stack. See
+ * Stack v5 `preventsNativeDismiss` — a nested stack inside another stack. See
  * the scenario for what is automated vs. manual, and for the direct-`App.tsx`
  * launch Android needs.
  *
  * Interception survives software-mansion/react-native-screens-labs#1459: the
  * chevron never reaches the activity `OnBackPressedDispatcher` — the press is
- * routed to the owning `StackContainer`, which resolves `preventNativeDismiss`
+ * routed to the owning `StackContainer`, which resolves `preventsNativeDismiss`
  * itself (`wantsToPreventStackNativeDismiss`) before popping its own stack. Only
  * the system back / gesture-back still relies on dispatcher callback ordering
  * (`PreventNativeDismissCallback` registered after the outer navigator's).
@@ -33,7 +33,7 @@ async function tapStackV5BackButton(): Promise<void> {
   await tapTopmost(stackV5BackButton());
 }
 
-/** Rendered by the `preventNativeDismiss` test screens' own info label. */
+/** Rendered by the `preventsNativeDismiss` test screens' own info label. */
 const PREVENT_NATIVE_DISMISS_TEST_ID = 'prevent-native-dismiss-info';
 
 const PREVENT_NATIVE_DISMISS_ENABLED = 'Prevent native dismiss: Enabled';
@@ -50,7 +50,7 @@ const pushButtonLabel = (routeName: string) => buttonLabel(`Push ${routeName}`);
 
 const POP_BUTTON_LABEL = buttonLabel('Pop');
 
-/** Rendered by the `preventNativeDismiss` test screens. */
+/** Rendered by the `preventsNativeDismiss` test screens. */
 const TOGGLE_PREVENT_NATIVE_DISMISS_LABEL = buttonLabel(
   'Toggle Prevent Native Dismiss',
 );

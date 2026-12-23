@@ -1,7 +1,10 @@
 import React from 'react';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Split } from 'react-native-screens';
-import type { SplitDisplayMode, SplitHostCommands } from 'react-native-screens';
+import type {
+  SplitHostDisplayModeIOS,
+  SplitHostCommands,
+} from 'react-native-screens';
 import { SafeAreaView } from 'react-native-screens/experimental';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { scenarioDescription } from './scenario-description';
@@ -9,7 +12,7 @@ import { scenarioDescription } from './scenario-description';
 export function TestSplitColumnVisibility() {
   const hostRef = React.useRef<SplitHostCommands>(null);
   const [preferredDisplayMode, setPreferredDisplayMode] = React.useState<
-    SplitDisplayMode | undefined
+    SplitHostDisplayModeIOS | undefined
   >('oneBesideSecondary');
   const [lastDisplayMode, setLastDisplayMode] = React.useState('not reported');
   const [eventCount, setEventCount] = React.useState(0);
@@ -29,9 +32,9 @@ export function TestSplitColumnVisibility() {
     if (pendingShow.current !== null) {
       clearTimeout(pendingShow.current);
     }
-    hostRef.current?.hide('primary');
+    hostRef.current?.ios?.hide('primary');
     pendingShow.current = setTimeout(() => {
-      hostRef.current?.show('primary');
+      hostRef.current?.ios?.show('primary');
       pendingShow.current = null;
     }, 100);
   };
@@ -40,12 +43,14 @@ export function TestSplitColumnVisibility() {
     <Split.Host
       key={generation}
       ref={hostRef}
-      preferredDisplayMode={preferredDisplayMode}
-      colorScheme={dark ? 'dark' : 'light'}
-      displayModeButtonVisibility="always"
-      onDisplayModeWillChange={event => {
-        setLastDisplayMode(event.nativeEvent.nextDisplayMode);
-        setEventCount(count => count + 1);
+      ios={{
+        preferredDisplayMode: preferredDisplayMode,
+        colorScheme: dark ? 'dark' : 'light',
+        displayModeButtonVisibility: 'always',
+        onDisplayModeWillChange: event => {
+          setLastDisplayMode(event.nativeEvent.nextDisplayMode);
+          setEventCount(count => count + 1);
+        },
       }}>
       <Split.Column>
         <View style={[styles.column, styles.primary]}>
@@ -55,12 +60,12 @@ export function TestSplitColumnVisibility() {
           <Button
             title="Hide primary"
             testID="hide-primary-from-primary"
-            onPress={() => hostRef.current?.hide('primary')}
+            onPress={() => hostRef.current?.ios?.hide('primary')}
           />
           <Button
             title="Show secondary"
             testID="show-secondary"
-            onPress={() => hostRef.current?.show('secondary')}
+            onPress={() => hostRef.current?.ios?.show('secondary')}
           />
         </View>
       </Split.Column>
@@ -80,12 +85,12 @@ export function TestSplitColumnVisibility() {
             <Button
               title="Hide primary"
               testID="hide-primary"
-              onPress={() => hostRef.current?.hide('primary')}
+              onPress={() => hostRef.current?.ios?.hide('primary')}
             />
             <Button
               title="Show primary"
               testID="show-primary"
-              onPress={() => hostRef.current?.show('primary')}
+              onPress={() => hostRef.current?.ios?.show('primary')}
             />
             <Button
               title="Rapid hide/show"

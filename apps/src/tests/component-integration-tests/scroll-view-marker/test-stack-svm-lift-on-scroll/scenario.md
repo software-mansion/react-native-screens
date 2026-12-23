@@ -21,7 +21,7 @@
 
 This test verifies the interaction between `ScrollViewMarker` and a Stack v5
 Material 3 header in the scope of lift-on-scroll. A `small` header is configured
-with `scrollFlagScroll`, `scrollFlagEnterAlways` and `liftOnScroll` enabled, and
+with `scrollFlagScrollEnabled`, `scrollFlagEnterAlwaysEnabled` and `liftsOnScroll` enabled, and
 its content `ScrollView` is wrapped in a `ScrollViewMarker`. The goal is to
 confirm that the header's lifted (tonal/elevation) state stays stable while
 scrolling — it must not flash.

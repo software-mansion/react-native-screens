@@ -30,7 +30,7 @@ just the slot whose prop changed.
 
 ## Note
 
-- `StackHeaderToolbarMenuElementOptionsAndroid` semantics:
+- `StackHeaderConfigToolbarMenuElementOptionsAndroid` semantics:
   - A field missing from the options object means "preserve current
     value".
   - A field set to `undefined` (sent over the bridge as `null`) means

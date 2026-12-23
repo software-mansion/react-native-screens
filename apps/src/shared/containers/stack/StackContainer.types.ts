@@ -2,7 +2,7 @@ import React from 'react';
 import {
   StackScreenProps,
   StackHeaderConfigProps,
-  StackHeaderConfigRef,
+  StackHeaderConfigCommands,
   StackHostProps,
 } from 'react-native-screens';
 import type { RouteNameFromConfigs } from '../shared/route-name';
@@ -14,7 +14,7 @@ export type StackRouteOptions = Omit<
   'children' | 'activityMode' | 'screenKey'
 > & {
   headerConfig?: StackHeaderConfigProps | undefined;
-  headerConfigRef?: React.Ref<StackHeaderConfigRef> | undefined;
+  headerConfigRef?: React.Ref<StackHeaderConfigCommands> | undefined;
 };
 
 /**

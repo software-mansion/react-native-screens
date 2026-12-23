@@ -22,7 +22,7 @@ function Tab1Screen() {
       <Text style={styles.label}>Default badge appearance</Text>
       {Platform.OS === 'ios' ? (
         <Text style={styles.hint}>
-          `badgeValue`: "1"{'\n'}
+          `tabBarItemBadgeValue`: "1"{'\n'}
           {'\n'}
           `standardAppearance` and `scrollEdgeAppearance` are not defined.{'\n'}
           {'\n'}
@@ -36,7 +36,7 @@ function Tab1Screen() {
         </Text>
       ) : (
         <Text style={styles.hint}>
-          `badgeValue`: ""{'\n'}
+          `tabBarItemBadgeValue`: ""{'\n'}
           An empty string badge value renders as a "small dot" using the color
           defined in `tabBarItemBadgeBackgroundColor`, or the system default if
           not set.{'\n'}
@@ -62,7 +62,7 @@ function Tab2Screen() {
         {Platform.OS === 'ios' ? (
           <>
             <Text style={styles.hint}>
-              `badgeValue`: "1234567890"{'\n'}
+              `tabBarItemBadgeValue`: "1234567890"{'\n'}
               {'\n'}
               `standardAppearance`{'\n'}
               `tabBarItemBadgeBackgroundColor`:{' '}
@@ -89,14 +89,14 @@ function Tab2Screen() {
           </>
         ) : (
           <Text style={styles.hint}>
-            `badgeValue`: "1234567890" displayed as "999+"{'\n'}
+            `tabBarItemBadgeValue`: "1234567890" displayed as "999+"{'\n'}
             {'\n'}
             `tabBarItemBadgeBackgroundColor`:{' '}
             <Text style={{ color: Colors.BlueDark100, fontWeight: 'bold' }}>
               BLUE
             </Text>
             {'\n'}
-            `tabBarItemBadgeTextColor`:{' '}
+            `tabBarItemBadgeFontColor`:{' '}
             <Text style={{ color: Colors.YellowDark100, fontWeight: 'bold' }}>
               YELLOW
             </Text>
@@ -113,7 +113,7 @@ function Tab3Screen() {
       <Text style={styles.label}>String Badge Value</Text>
       {Platform.OS === 'ios' ? (
         <Text style={styles.hint}>
-          `badgeValue`: "NEW!"{'\n'}
+          `tabBarItemBadgeValue`: "NEW!"{'\n'}
           {'\n'}
           selected: `tabBarItemBadgeBackgroundColor`:{' '}
           <Text style={{ color: Colors.BlueDark100, fontWeight: 'bold' }}>
@@ -130,14 +130,14 @@ function Tab3Screen() {
         </Text>
       ) : (
         <Text style={styles.hint}>
-          `badgeValue`: "NEW!"{'\n'}
+          `tabBarItemBadgeValue`: "NEW!"{'\n'}
           {'\n'}
           `tabBarItemBadgeBackgroundColor`:{' '}
           <Text style={{ color: Colors.PurpleDark100, fontWeight: 'bold' }}>
             PURPLE
           </Text>
           {'\n'}
-          `tabBarItemBadgeTextColor`:{' '}
+          `tabBarItemBadgeFontColor`:{' '}
           <Text style={{ color: Colors.NavyLight100, fontWeight: 'bold' }}>
             NAVY
           </Text>
@@ -153,7 +153,7 @@ function Tab4Screen() {
       <Text style={styles.label}>Transparent badge background</Text>
       {Platform.OS === 'ios' ? (
         <Text style={styles.hint}>
-          `badgeValue`: "⚠️"{'\n'}
+          `tabBarItemBadgeValue`: "⚠️"{'\n'}
           {'\n'}
           Badge appearance is defined only for selected tab: setting background
           to `transparent` value.{'\n'}
@@ -168,11 +168,11 @@ function Tab4Screen() {
         </Text>
       ) : (
         <Text style={styles.hint}>
-          `badgeValue`: "⚠️"{'\n'}
+          `tabBarItemBadgeValue`: "⚠️"{'\n'}
           {'\n'}
           `tabBarItemBadgeBackgroundColor`: `transparent`
           {'\n'}
-          `tabBarItemBadgeTextColor`:{' '}
+          `tabBarItemBadgeFontColor`:{' '}
           <Text style={{ color: Colors.RedLight100, fontWeight: 'bold' }}>
             RED
           </Text>
@@ -187,8 +187,8 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab1',
     element: <Tab1Screen />,
     options: {
-      title: 'Tab1',
-      badgeValue: Platform.OS === 'ios' ? '1' : '',
+      tabBarItemTitle: 'Tab1',
+      tabBarItemBadgeValue: Platform.OS === 'ios' ? '1' : '',
       tabBarItemTestID: 'tab-badge-item-1',
       ios: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
@@ -196,7 +196,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemLabelVisibilityMode: 'labeled',
+          tabBarItemTitleVisibilityMode: 'labeled',
         },
       },
     },
@@ -205,8 +205,8 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab2',
     element: <Tab2Screen />,
     options: {
-      title: 'Tab2',
-      badgeValue: '1234567890',
+      tabBarItemTitle: 'Tab2',
+      tabBarItemBadgeValue: '1234567890',
       tabBarItemTestID: 'tab-badge-item-2',
       ios: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
@@ -224,9 +224,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemLabelVisibilityMode: 'labeled',
+          tabBarItemTitleVisibilityMode: 'labeled',
           tabBarItemBadgeBackgroundColor: Colors.BlueDark100,
-          tabBarItemBadgeTextColor: Colors.YellowDark100,
+          tabBarItemBadgeFontColor: Colors.YellowDark100,
         },
       },
     },
@@ -235,8 +235,8 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab3',
     element: <Tab3Screen />,
     options: {
-      title: 'Tab3',
-      badgeValue: 'NEW!',
+      tabBarItemTitle: 'Tab3',
+      tabBarItemBadgeValue: 'NEW!',
       tabBarItemTestID: 'tab-badge-item-3',
       ios: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
@@ -250,9 +250,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemLabelVisibilityMode: 'labeled',
+          tabBarItemTitleVisibilityMode: 'labeled',
           tabBarItemBadgeBackgroundColor: Colors.PurpleDark100,
-          tabBarItemBadgeTextColor: Colors.NavyLight100,
+          tabBarItemBadgeFontColor: Colors.NavyLight100,
         },
       },
     },
@@ -261,8 +261,8 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab4',
     element: <Tab4Screen />,
     options: {
-      title: 'Tab4',
-      badgeValue: '⚠️',
+      tabBarItemTitle: 'Tab4',
+      tabBarItemBadgeValue: '⚠️',
       tabBarItemTestID: 'tab-badge-item-4',
       ios: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
@@ -275,9 +275,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemLabelVisibilityMode: 'labeled',
+          tabBarItemTitleVisibilityMode: 'labeled',
           tabBarItemBadgeBackgroundColor: 'transparent',
-          tabBarItemBadgeTextColor: Colors.RedLight100,
+          tabBarItemBadgeFontColor: Colors.RedLight100,
         },
       },
     },

@@ -4,7 +4,7 @@ export const scenarioDescription: ScenarioDescription = {
   name: 'Split stack integration disabled',
   key: 'test-split-stack-integration-disabled-ios',
   details:
-    'A Split column with disableStackIntegration keeps a Stack.Host nested as plain content.',
+    'A Split column with disablesStackIntegration keeps a Stack.Host nested as plain content.',
   platforms: ['ios'],
   devices: ['ipad'],
   osVersions: {

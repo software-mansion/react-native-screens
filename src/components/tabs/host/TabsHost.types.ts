@@ -46,13 +46,13 @@ export type TabsHostNavStateRequest = {
    * holder.
    *
    * Pass here THE PROVENANCE OF THE LAST ACKNOWLEDGED state you received from
-   * native side via {@link TabsHostPropsBase.onTabSelected | onTabSelected}. In
+   * native side via {@link TabsHostPropsBase.onTabSelect | onTabSelect}. In
    * other words this should be the provenance number of last confirmed state
    * you base your update request on.
    *
    * It is named `baseProvenance` (rather than `provenance`) to disambiguate it
-   * from the `provenance` field on the {@link TabSelectedEvent} payload, which
-   * carries the provenance of the state *resulting* from a transition.
+   * from the `provenance` field on the {@link TabsHostTabSelectEvent} payload,
+   * which carries the provenance of the state *resulting* from a transition.
    *
    * @platform android, ios
    */
@@ -70,7 +70,7 @@ export type TabsHostNavStateRequest = {
  * The following values are supported:
  * - `'user'` — direct native UI interaction (e.g. tab bar tap, iOS tab
  *   drag-and-drop).
- * - `'programmaticJs'` — JS-initiated request delivered via the
+ * - `'programmaticJS'` — JS-initiated request delivered via the
  *   {@link TabsHostPropsBase.navStateRequest | navStateRequest} prop.
  * - `'programmaticNative'` — request initiated from the native side by an
  *   actor integrating directly against the native container.
@@ -78,9 +78,9 @@ export type TabsHostNavStateRequest = {
  *   (e.g. UIKit reshuffling the selection during a horizontal size-class
  *   transition on iPad). Currently only emitted on iOS.
  */
-export type TabSelectionActionOrigin =
+export type TabsHostTabSelectionActionOrigin =
   | 'user'
-  | 'programmaticJs'
+  | 'programmaticJS'
   | 'programmaticNative'
   | 'implicit';
 
@@ -92,7 +92,7 @@ export type TabSelectionActionOrigin =
  * It carries the resulting navigation state along with metadata about the
  * selection context.
  */
-export type TabSelectedEvent = {
+export type TabsHostTabSelectEvent = {
   /**
    * Screen key of the newly selected tab.
    *
@@ -123,7 +123,7 @@ export type TabSelectedEvent = {
    *
    * @platform android, ios
    */
-  actionOrigin: TabSelectionActionOrigin;
+  actionOrigin: TabsHostTabSelectionActionOrigin;
 };
 
 /**
@@ -133,11 +133,11 @@ export type TabSelectedEvent = {
  * The following values are supported:
  * - `'stale'` — the update was based on a stale navigation state, meaning a
  *   newer state has already been applied. Only reported when
- *   {@link TabsHostPropsBase.rejectStaleNavStateUpdates | rejectStaleNavStateUpdates}
+ *   {@link TabsHostPropsBase.rejectsStaleNavStateUpdates | rejectsStaleNavStateUpdates}
  *   is enabled.
  * - `'repeated'` — the requested tab is already selected.
  */
-export type TabSelectionRejectionReason = 'stale' | 'repeated';
+export type TabsHostTabSelectionRejectionReason = 'stale' | 'repeated';
 
 /**
  * Payload of the event emitted when the native side rejects a tab selection
@@ -148,10 +148,10 @@ export type TabSelectionRejectionReason = 'stale' | 'repeated';
  * `provenance`) alongside the rejected request details, so that the JS side
  * can reconcile its state.
  *
- * @see {@link TabSelectionRejectionReason} for possible rejection reasons.
- * @see {@link TabsHostPropsBase.rejectStaleNavStateUpdates | rejectStaleNavStateUpdates}
+ * @see {@link TabsHostTabSelectionRejectionReason} for possible rejection reasons.
+ * @see {@link TabsHostPropsBase.rejectsStaleNavStateUpdates | rejectsStaleNavStateUpdates}
  */
-export type TabSelectionRejectedEvent = {
+export type TabsHostTabSelectionRejectedEvent = {
   /**
    * Screen key of the currently selected (active) tab.
    *
@@ -181,16 +181,16 @@ export type TabSelectionRejectedEvent = {
    *
    * @platform android, ios
    */
-  rejectionReason: TabSelectionRejectionReason;
+  rejectionReason: TabsHostTabSelectionRejectionReason;
 };
 
 /**
  * Payload of the event emitted when the native side prevents a tab selection
  * because the target screen has
- * {@link TabsScreenPropsBase.preventNativeSelection | preventNativeSelection}
+ * {@link TabsScreenPropsBase.preventsNativeSelection | preventsNativeSelection}
  * enabled.
  */
-export type TabSelectionPreventedEvent = {
+export type TabsHostTabSelectionPreventedEvent = {
   /**
    * Screen key of the currently selected (active) tab.
    *
@@ -261,7 +261,7 @@ export interface TabsHostPropsBase {
    * native side". Depending on configuration and the provenance of the update
    * the update might get accepted or rejected.
    *
-   * @see {@link TabsHostPropsBase.rejectStaleNavStateUpdates | rejectStaleNavStateUpdates}
+   * @see {@link TabsHostPropsBase.rejectsStaleNavStateUpdates | rejectsStaleNavStateUpdates}
    * @platform android, ios
    */
   navStateRequest: TabsHostNavStateRequest;
@@ -292,7 +292,7 @@ export interface TabsHostPropsBase {
    * @defaultValue `false`
    * @platform android, ios
    */
-  rejectStaleNavStateUpdates?: boolean | undefined;
+  rejectsStaleNavStateUpdates?: boolean | undefined;
   // General
   /**
    * Tabs of the host, declared with {@link Tabs.Screen}.
@@ -301,16 +301,16 @@ export interface TabsHostPropsBase {
    */
   children: NonNullable<ViewProps['children']>;
   /**
-   * Hides the tab bar.
+   * Whether the tab bar is visible.
    *
    * @remarks
    * On iOS 18+, whether the change is animated is controlled by
-   * {@link TabsHostPropsIOS.tabBarHiddenAnimationEnabled | ios.tabBarHiddenAnimationEnabled}.
+   * {@link TabsHostPropsIOS.tabBarVisibilityAnimated | ios.tabBarVisibilityAnimated}.
    *
-   * @defaultValue `false`
+   * @defaultValue `true`
    * @platform android, ios
    */
-  tabBarHidden?: boolean | undefined;
+  tabBarVisible?: boolean | undefined;
   /**
    * Allows for native container view customization.
    *
@@ -361,32 +361,33 @@ export interface TabsHostPropsBase {
   colorScheme?: TabsColorScheme | undefined;
   // Events
   /**
-   * A callback that gets invoked when the selected tab changes.
+   * A callback that gets invoked when a tab is selected, also when the selected
+   * tab is selected again.
    *
    * @platform android, ios
    */
-  onTabSelected?: NativeEventHandler<TabSelectedEvent> | undefined;
+  onTabSelect?: NativeEventHandler<TabsHostTabSelectEvent> | undefined;
   /**
    * A callback that gets invoked when the native side rejects a tab selection
    * request.
    *
-   * @see {@link TabSelectionRejectedEvent}
+   * @see {@link TabsHostTabSelectionRejectedEvent}
    * @platform android, ios
    */
   onTabSelectionRejected?:
-    | NativeEventHandler<TabSelectionRejectedEvent>
+    | NativeEventHandler<TabsHostTabSelectionRejectedEvent>
     | undefined;
   /**
    * A callback that gets invoked when the native side prevents a tab selection
    * because the target screen has
-   * {@link TabsScreenPropsBase.preventNativeSelection | preventNativeSelection}
+   * {@link TabsScreenPropsBase.preventsNativeSelection | preventsNativeSelection}
    * enabled.
    *
-   * @see {@link TabSelectionPreventedEvent}
+   * @see {@link TabsHostTabSelectionPreventedEvent}
    * @platform android, ios
    */
   onTabSelectionPrevented?:
-    | NativeEventHandler<TabSelectionPreventedEvent>
+    | NativeEventHandler<TabsHostTabSelectionPreventedEvent>
     | undefined;
 }
 

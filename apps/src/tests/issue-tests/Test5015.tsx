@@ -30,7 +30,7 @@ export default function Test5015() {
   return (
     <Tabs.Host
       navStateRequest={nav}
-      onTabSelected={e =>
+      onTabSelect={e =>
         setNav({
           selectedScreenKey: e.nativeEvent.selectedScreenKey,
           baseProvenance: e.nativeEvent.provenance,
@@ -38,28 +38,28 @@ export default function Test5015() {
       }>
       <Tabs.Screen
         screenKey="home"
-        title="Home"
+        tabBarItemTitle="Home"
         tabBarItemTestID="test5015-tab-home"
-        ios={{ icon: { type: 'sfSymbol', name: 'house' } }}>
+        ios={{ tabBarItemIcon: { type: 'sfSymbol', name: 'house' } }}>
         <Content label="Home" />
       </Tabs.Screen>
       <Tabs.Screen
         screenKey="library"
-        title="Library"
+        tabBarItemTitle="Library"
         tabBarItemTestID="test5015-tab-library"
-        ios={{ icon: { type: 'sfSymbol', name: 'books.vertical' } }}>
+        ios={{ tabBarItemIcon: { type: 'sfSymbol', name: 'books.vertical' } }}>
         <Content label="Library" />
       </Tabs.Screen>
       <Tabs.Screen
         screenKey="favorites"
-        title="Favorites"
+        tabBarItemTitle="Favorites"
         tabBarItemTestID="test5015-tab-favorites"
-        ios={{ icon: { type: 'sfSymbol', name: 'star.fill' } }}>
+        ios={{ tabBarItemIcon: { type: 'sfSymbol', name: 'star.fill' } }}>
         <Content label="Favorites" />
       </Tabs.Screen>
       <Tabs.Screen
         screenKey="search"
-        title="search"
+        tabBarItemTitle="search"
         tabBarItemTestID="test5015-tab-search"
         ios={{
           systemItem: 'search',

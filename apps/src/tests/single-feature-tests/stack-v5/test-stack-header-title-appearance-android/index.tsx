@@ -20,7 +20,7 @@ import { Colors } from '@apps/shared/styling';
 import LongText from '@apps/shared/LongText';
 import {
   type StackHeaderConfigProps,
-  type StackHeaderTypeAndroid,
+  type StackHeaderConfigTypeAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 
@@ -43,7 +43,11 @@ const SIZE_OPTIONS = options('default', '12', '30');
 const FAMILY_OPTIONS = options('default', 'serif', 'monospace');
 const WEIGHT_OPTIONS = options('default', '400', '700', 'bold', '900');
 const STYLE_OPTIONS = options('default', 'normal', 'italic');
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
+  'small',
+  'medium',
+  'large',
+];
 
 type TextOption = (typeof TEXT_OPTIONS)[number];
 type ColorOption = (typeof COLOR_OPTIONS)[number];
@@ -69,7 +73,7 @@ type SlotKey =
   | 'collapsedSubtitle';
 
 interface Config {
-  type: StackHeaderTypeAndroid;
+  type: StackHeaderConfigTypeAndroid;
   title: TextOption;
   subtitle: TextOption;
   appearance: Record<SlotKey, SlotAppearance>;
@@ -186,39 +190,39 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps {
 
       // Collapsing headers re-expand as soon as the user scrolls up, so the
       // tester can compare expanded/collapsed appearance from any scroll offset.
-      scrollFlagEnterAlways: config.type === 'small' ? undefined : true,
+      scrollFlagEnterAlwaysEnabled: config.type === 'small' ? undefined : true,
 
-      titleColor: title.color,
+      titleFontColor: title.color,
       titleFontSize: title.fontSize,
       titleFontFamily: title.fontFamily,
       titleFontWeight: title.fontWeight,
       titleFontStyle: title.fontStyle,
 
-      subtitleColor: subtitle.color,
+      subtitleFontColor: subtitle.color,
       subtitleFontSize: subtitle.fontSize,
       subtitleFontFamily: subtitle.fontFamily,
       subtitleFontWeight: subtitle.fontWeight,
       subtitleFontStyle: subtitle.fontStyle,
 
-      expandedTitleColor: expandedTitle.color,
+      expandedTitleFontColor: expandedTitle.color,
       expandedTitleFontSize: expandedTitle.fontSize,
       expandedTitleFontFamily: expandedTitle.fontFamily,
       expandedTitleFontWeight: expandedTitle.fontWeight,
       expandedTitleFontStyle: expandedTitle.fontStyle,
 
-      collapsedTitleColor: collapsedTitle.color,
+      collapsedTitleFontColor: collapsedTitle.color,
       collapsedTitleFontSize: collapsedTitle.fontSize,
       collapsedTitleFontFamily: collapsedTitle.fontFamily,
       collapsedTitleFontWeight: collapsedTitle.fontWeight,
       collapsedTitleFontStyle: collapsedTitle.fontStyle,
 
-      expandedSubtitleColor: expandedSubtitle.color,
+      expandedSubtitleFontColor: expandedSubtitle.color,
       expandedSubtitleFontSize: expandedSubtitle.fontSize,
       expandedSubtitleFontFamily: expandedSubtitle.fontFamily,
       expandedSubtitleFontWeight: expandedSubtitle.fontWeight,
       expandedSubtitleFontStyle: expandedSubtitle.fontStyle,
 
-      collapsedSubtitleColor: collapsedSubtitle.color,
+      collapsedSubtitleFontColor: collapsedSubtitle.color,
       collapsedSubtitleFontSize: collapsedSubtitle.fontSize,
       collapsedSubtitleFontFamily: collapsedSubtitle.fontFamily,
       collapsedSubtitleFontWeight: collapsedSubtitle.fontWeight,
@@ -240,13 +244,13 @@ function setSlotsColor(
 }
 
 function withColors(
-  titleColor: ColorOption,
-  subtitleColor: ColorOption,
+  titleFontColor: ColorOption,
+  subtitleFontColor: ColorOption,
 ): Record<SlotKey, SlotAppearance> {
   return setSlotsColor(
-    setSlotsColor(makeDefaultAppearance(), TITLE_SLOTS, titleColor),
+    setSlotsColor(makeDefaultAppearance(), TITLE_SLOTS, titleFontColor),
     SUBTITLE_SLOTS,
-    subtitleColor,
+    subtitleFontColor,
   );
 }
 
@@ -372,7 +376,7 @@ function ConfigScreen() {
         </View>
 
         <Text style={styles.heading}>General</Text>
-        <SettingsPicker<StackHeaderTypeAndroid>
+        <SettingsPicker<StackHeaderConfigTypeAndroid>
           label="type"
           value={config.type}
           onValueChange={v => setConfig(prev => ({ ...prev, type: v }))}

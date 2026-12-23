@@ -17,7 +17,7 @@
 
 ## Description
 
-A `Stack.Host` is integrated with a `Split.Column` only when it is the direct and only child of the column. In this scenario the secondary column renders a `FormSheet`, and the sheet renders the stack. The column does not set `disableStackIntegration`. The stack has to be an ordinary nested stack: it is shown inside the sheet, with its own navigation bar, and it navigates there.
+A `Stack.Host` is integrated with a `Split.Column` only when it is the direct and only child of the column. In this scenario the secondary column renders a `FormSheet`, and the sheet renders the stack. The column does not set `disablesStackIntegration`. The stack has to be an ordinary nested stack: it is shown inside the sheet, with its own navigation bar, and it navigates there.
 
 It guards against the stack asking the column to take it over. The column does not take over a stack that is not its direct child, so such a stack would not be shown at all.
 

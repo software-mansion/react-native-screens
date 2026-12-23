@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
-import type { TabsScreenAnimation } from 'react-native-screens';
+import type { TabsScreenAnimationIOS } from 'react-native-screens';
 import {
   TabsContainerWithHostConfigContext,
   type TabRouteConfig,
@@ -26,7 +26,7 @@ const CARD_POSITIONS = ['flex-start', 'center', 'flex-end'] as const;
 function ContentView({ index }: { index: number }) {
   const { routeKey, routeOptions, setRouteOptions, selectTab } =
     useTabsNavigationContext();
-  const animation: TabsScreenAnimation = routeOptions.animation ?? 'default';
+  const animation: TabsScreenAnimationIOS = routeOptions.animation ?? 'default';
 
   return (
     <View
@@ -62,7 +62,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = TAB_NAMES.map((name, index) => ({
   element: <ContentView index={index} />,
   options: {
     ...DEFAULT_TAB_ROUTE_OPTIONS,
-    title: name,
+    tabBarItemTitle: name,
     animation: name === 'Third' ? 'default' : 'none',
     style: { backgroundColor: 'transparent' },
   },

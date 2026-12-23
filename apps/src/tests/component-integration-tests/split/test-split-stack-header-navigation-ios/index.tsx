@@ -12,7 +12,7 @@ import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 function TestSplitStackHeaderNavigation() {
   return (
     <ToastProvider>
-      <Split.Host preferredDisplayMode="oneBesideSecondary">
+      <Split.Host ios={{ preferredDisplayMode: 'oneBesideSecondary' }}>
         <Split.Column>
           <ColumnStack name="Primary" color={Colors.YellowLight100} />
         </Split.Column>

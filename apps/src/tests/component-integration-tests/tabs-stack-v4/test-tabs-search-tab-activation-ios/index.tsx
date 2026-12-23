@@ -215,10 +215,10 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Config',
     element: <ConfigTab />,
     options: {
-      title: 'Config',
+      tabBarItemTitle: 'Config',
       tabBarItemTestID: 'config-tab-item',
       ios: {
-        icon: { type: 'sfSymbol', name: 'gear' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'gear' },
       },
     },
   },

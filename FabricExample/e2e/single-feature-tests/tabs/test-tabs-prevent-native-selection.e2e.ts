@@ -7,7 +7,7 @@ import {
 } from '@e2e/framework/native-classes-ios';
 import { describeIfIPad } from '@e2e/framework/platform';
 
-describe('@smoke Tabs: preventNativeSelection', () => {
+describe('@smoke Tabs: preventsNativeSelection', () => {
   beforeAll(async () => {
     await device.reloadReactNative();
     await selectSingleFeatureTestsScreen(
@@ -25,23 +25,23 @@ describe('@smoke Tabs: preventNativeSelection', () => {
     }
     await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: false',
+      'preventsNativeSelection: false',
     );
   });
 
   it('native selection of first tab should be blocked', async () => {
     await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: false',
+      'preventsNativeSelection: false',
     );
     await element(by.id('prevent-native-selection-button')).tap();
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: true',
+      'preventsNativeSelection: true',
     );
     await element(by.id('Second')).tap();
     await expect(element(by.id('screen-name-label'))).toHaveLabel('Second');
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: false',
+      'preventsNativeSelection: false',
     );
     await element(by.id('First')).tap();
     await expect(
@@ -56,25 +56,25 @@ describe('@smoke Tabs: preventNativeSelection', () => {
     await element(by.id('first-button')).tap();
     await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: true',
+      'preventsNativeSelection: true',
     );
   });
 
-  it('native selection should be possible after disabling preventNativeSelection', async () => {
+  it('native selection should be possible after disabling preventsNativeSelection', async () => {
     await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: true',
+      'preventsNativeSelection: true',
     );
     await element(by.id('prevent-native-selection-button')).tap();
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: false',
+      'preventsNativeSelection: false',
     );
     await element(by.id('Fourth')).tap();
     await expect(element(by.id('screen-name-label'))).toHaveLabel('Fourth');
     await element(by.id('First')).tap();
     await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: false',
+      'preventsNativeSelection: false',
     );
   });
 
@@ -83,20 +83,20 @@ describe('@smoke Tabs: preventNativeSelection', () => {
     await element(by.id('Third')).tap();
     await expect(element(by.id('screen-name-label'))).toHaveLabel('Third');
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: false',
+      'preventsNativeSelection: false',
     );
     await element(by.id('prevent-native-selection-button')).tap();
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: true',
+      'preventsNativeSelection: true',
     );
     await element(by.id('Fourth')).tap();
     await expect(element(by.id('screen-name-label'))).toHaveLabel('Fourth');
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: false',
+      'preventsNativeSelection: false',
     );
     await element(by.id('prevent-native-selection-button')).tap();
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: true',
+      'preventsNativeSelection: true',
     );
     await element(by.id('Third')).tap();
     await expect(
@@ -107,7 +107,7 @@ describe('@smoke Tabs: preventNativeSelection', () => {
     await element(by.id('First')).tap();
     await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: false',
+      'preventsNativeSelection: false',
     );
   });
 
@@ -118,18 +118,18 @@ describe('@smoke Tabs: preventNativeSelection', () => {
     await element(by.id('fifth-button')).tap();
     await expect(element(by.id('screen-name-label'))).toHaveLabel('Fifth');
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: false',
+      'preventsNativeSelection: false',
     );
     await element(by.id('prevent-native-selection-button')).tap();
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: true',
+      'preventsNativeSelection: true',
     );
 
     await element(by.id('sixth-button')).tap();
     await expect(element(by.id('screen-name-label'))).toHaveLabel('Sixth');
     await element(by.id('prevent-native-selection-button')).tap();
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: true',
+      'preventsNativeSelection: true',
     );
 
     await element(by.id('first-button')).tap();
@@ -154,7 +154,7 @@ describe('@smoke Tabs: preventNativeSelection', () => {
     await expect(element(by.id('screen-name-label'))).toHaveLabel('Fifth');
     await element(by.id('prevent-native-selection-button')).tap();
     await expect(element(by.id('prevent-native-selection-state'))).toHaveLabel(
-      'preventNativeSelection: false',
+      'preventsNativeSelection: false',
     );
 
     await element(by.id('First')).tap();
@@ -167,7 +167,7 @@ describe('@smoke Tabs: preventNativeSelection', () => {
 });
 
 describeIfIPad(
-  '@ipad Tabs: preventNativeSelection — iPad sidebar (tabSidebar mode)',
+  '@ipad Tabs: preventsNativeSelection — iPad sidebar (tabSidebar mode)',
   () => {
     beforeAll(async () => {
       await device.reloadReactNative();
@@ -185,7 +185,7 @@ describeIfIPad(
       await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: false');
+      ).toHaveLabel('preventsNativeSelection: false');
     });
 
     // TODO: Re-enable the skipped tests in this suite once
@@ -197,7 +197,7 @@ describeIfIPad(
       await element(by.id('prevent-native-selection-button')).tap();
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: true');
+      ).toHaveLabel('preventsNativeSelection: true');
       await element(
         by
           .id('Second')
@@ -206,7 +206,7 @@ describeIfIPad(
       await expect(element(by.id('screen-name-label'))).toHaveLabel('Second');
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: false');
+      ).toHaveLabel('preventsNativeSelection: false');
       await element(
         by
           .id('First')
@@ -226,19 +226,19 @@ describeIfIPad(
       await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: true');
+      ).toHaveLabel('preventsNativeSelection: true');
     });
 
     // TODO: Re-enable with the rest (labs#1886: iPad tabBarItemTestID).
-    it.skip('native selection should be possible after disabling preventNativeSelection', async () => {
+    it.skip('native selection should be possible after disabling preventsNativeSelection', async () => {
       await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: true');
+      ).toHaveLabel('preventsNativeSelection: true');
       await element(by.id('prevent-native-selection-button')).tap();
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: false');
+      ).toHaveLabel('preventsNativeSelection: false');
       await element(
         by
           .id('Fourth')
@@ -253,7 +253,7 @@ describeIfIPad(
       await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: false');
+      ).toHaveLabel('preventsNativeSelection: false');
     });
 
     // TODO: Re-enable with the rest (labs#1886: iPad tabBarItemTestID).
@@ -267,11 +267,11 @@ describeIfIPad(
       await expect(element(by.id('screen-name-label'))).toHaveLabel('Third');
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: false');
+      ).toHaveLabel('preventsNativeSelection: false');
       await element(by.id('prevent-native-selection-button')).tap();
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: true');
+      ).toHaveLabel('preventsNativeSelection: true');
       await element(
         by
           .id('Fourth')
@@ -280,11 +280,11 @@ describeIfIPad(
       await expect(element(by.id('screen-name-label'))).toHaveLabel('Fourth');
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: false');
+      ).toHaveLabel('preventsNativeSelection: false');
       await element(by.id('prevent-native-selection-button')).tap();
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: true');
+      ).toHaveLabel('preventsNativeSelection: true');
       await element(
         by
           .id('Third')
@@ -303,7 +303,7 @@ describeIfIPad(
       await expect(element(by.id('screen-name-label'))).toHaveLabel('First');
       await expect(
         element(by.id('prevent-native-selection-state')),
-      ).toHaveLabel('preventNativeSelection: false');
+      ).toHaveLabel('preventsNativeSelection: false');
     });
 
     it('all six tabs are visible in the sidebar', async () => {

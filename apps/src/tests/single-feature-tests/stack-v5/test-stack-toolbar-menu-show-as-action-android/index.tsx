@@ -8,10 +8,10 @@ import {
 import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
-  type StackHeaderToolbarMenuElementAndroid,
-  type StackHeaderConfigRef,
-  type StackHeaderToolbarMenuElementOptionsAndroid,
-  type StackHeaderToolbarMenuItemShowAsActionAndroid,
+  type StackHeaderConfigToolbarMenuElementAndroid,
+  type StackHeaderConfigCommands,
+  type StackHeaderConfigToolbarMenuElementOptionsAndroid,
+  type StackHeaderConfigToolbarMenuItemShowAsActionAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import type { PlatformIconAndroid } from 'react-native-screens';
@@ -72,7 +72,7 @@ function resolveIcon(option: IconOption): PlatformIconAndroid | undefined {
 
 function resolveShowAsAction(
   v: ShowAsActionOption,
-): StackHeaderToolbarMenuItemShowAsActionAndroid | undefined {
+): StackHeaderConfigToolbarMenuItemShowAsActionAndroid | undefined {
   return v === 'undefined' ? undefined : v;
 }
 
@@ -83,7 +83,9 @@ const ITEM_TITLES = {
 } as const satisfies Record<IdOption, string>;
 export type ItemTitle = (typeof ITEM_TITLES)[IdOption];
 
-function buildItems(slots: Slots): StackHeaderToolbarMenuElementAndroid[] {
+function buildItems(
+  slots: Slots,
+): StackHeaderConfigToolbarMenuElementAndroid[] {
   return slots
     .filter(s => s.include)
     .map(({ id, icon, showAsAction }) => ({
@@ -144,7 +146,7 @@ function MainScreen() {
   const [cmdShowAsAction, setCmdShowAsAction] =
     useState<CmdShowAsActionOption>('no change');
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
 
   useLayoutEffect(() => {
@@ -179,7 +181,7 @@ function MainScreen() {
   );
 
   const sendCommand = useCallback(() => {
-    const options: StackHeaderToolbarMenuElementOptionsAndroid = {
+    const options: StackHeaderConfigToolbarMenuElementOptionsAndroid = {
       ...(cmdIcon !== 'no change' && {
         icon: resolveIcon(cmdIcon),
       }),
@@ -198,7 +200,7 @@ function MainScreen() {
     // viewport runs under the navigation bar and its lowest row cannot be
     // tapped — neither by hand nor by Detox.
     <SafeAreaView
-      edges={{ bottom: Platform.OS === 'android' ? 'additive' : 'off' }}>
+      edges={{ bottom: Platform.OS === 'android' ? 'additive' : 'none' }}>
       <ScrollViewMarker style={styles.scrollViewMarker}>
         <ScrollView
           style={styles.scroll}

@@ -41,7 +41,7 @@ function Screen1({ navigation }: StackNavigationProp) {
           element: <TabsScreen navigation={navigation} />,
           options: {
             ...DEFAULT_TAB_ROUTE_OPTIONS,
-            title: 'Tab1',
+            tabBarItemTitle: 'Tab1',
           },
         },
         {
@@ -49,7 +49,7 @@ function Screen1({ navigation }: StackNavigationProp) {
           element: <TabsScreen navigation={navigation} />,
           options: {
             ...DEFAULT_TAB_ROUTE_OPTIONS,
-            title: 'Tab2',
+            tabBarItemTitle: 'Tab2',
           },
         },
         {
@@ -57,7 +57,7 @@ function Screen1({ navigation }: StackNavigationProp) {
           element: <TabsScreen navigation={navigation} />,
           options: {
             ...DEFAULT_TAB_ROUTE_OPTIONS,
-            title: 'Tab3',
+            tabBarItemTitle: 'Tab3',
           },
         },
       ]}

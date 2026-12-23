@@ -31,7 +31,7 @@ const ICON_OPTIONS: IconOption[] = [
 ];
 
 interface Config {
-  backButtonHidden: boolean;
+  backButtonVisible: boolean;
   tintColorNormal: TintColorOption;
   tintColorPressed: TintColorOption;
   tintColorFocused: TintColorOption;
@@ -39,7 +39,7 @@ interface Config {
 }
 
 const DEFAULT_CONFIG: Config = {
-  backButtonHidden: false,
+  backButtonVisible: true,
   tintColorNormal: 'default',
   tintColorPressed: 'default',
   tintColorFocused: 'default',
@@ -56,7 +56,7 @@ const ConfigContext = React.createContext<{
 
 function resolveTintColor(
   option: TintColorOption,
-): StackHeaderConfigPropsAndroid['backButtonTintColorNormal'] {
+): StackHeaderConfigPropsAndroid['backButtonIconTintColorNormal'] {
   switch (option) {
     case 'purple':
       return Colors.PurpleLight100;
@@ -91,11 +91,11 @@ function resolveIcon(
 function buildHeaderConfig(config: Config): StackHeaderConfigProps {
   return {
     title: 'Back Button Test',
-    backButtonHidden: config.backButtonHidden,
+    backButtonVisible: config.backButtonVisible,
     android: {
-      backButtonTintColorNormal: resolveTintColor(config.tintColorNormal),
-      backButtonTintColorPressed: resolveTintColor(config.tintColorPressed),
-      backButtonTintColorFocused: resolveTintColor(config.tintColorFocused),
+      backButtonIconTintColorNormal: resolveTintColor(config.tintColorNormal),
+      backButtonIconTintColorPressed: resolveTintColor(config.tintColorPressed),
+      backButtonIconTintColorFocused: resolveTintColor(config.tintColorFocused),
       backButtonIcon: resolveIcon(config.icon),
     },
   };
@@ -137,9 +137,9 @@ function ConfigControls() {
       <Text style={styles.heading}>Back Button</Text>
       <SettingsSwitch
         testID="back-button-hidden-switch"
-        label="backButtonHidden"
-        value={config.backButtonHidden}
-        onValueChange={v => updateConfig('backButtonHidden', v)}
+        label="backButtonVisible"
+        value={config.backButtonVisible}
+        onValueChange={v => updateConfig('backButtonVisible', v)}
       />
       <SettingsPicker<TintColorOption>
         testID="tint-color-normal-picker"

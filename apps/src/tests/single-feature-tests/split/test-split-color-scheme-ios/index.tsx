@@ -12,7 +12,7 @@ import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import React, { useEffect, useState } from 'react';
 import { SettingsPicker } from '@apps/shared';
-import { Split, SplitColorScheme } from 'react-native-screens';
+import { Split, SplitColorSchemeIOS } from 'react-native-screens';
 import { SafeAreaView } from 'react-native-screens/experimental';
 
 function ConfigColumn({
@@ -23,8 +23,8 @@ function ConfigColumn({
 }: {
   reactColorScheme: ColorSchemeName;
   setReactColorScheme: (value: ColorSchemeName) => void;
-  hostColorScheme: SplitColorScheme;
-  setHostColorScheme: (value: SplitColorScheme) => void;
+  hostColorScheme: SplitColorSchemeIOS;
+  setHostColorScheme: (value: SplitColorSchemeIOS) => void;
 }) {
   return (
     <View style={styles.wrappingView}>
@@ -61,7 +61,7 @@ function ConfigColumn({
 
           <View style={styles.section}>
             <Text style={styles.heading}>SplitHost color scheme</Text>
-            <SettingsPicker<NonNullable<SplitColorScheme>>
+            <SettingsPicker<NonNullable<SplitColorSchemeIOS>>
               label={'colorScheme'}
               value={hostColorScheme}
               onValueChange={setHostColorScheme}
@@ -84,7 +84,7 @@ function TestColumn() {
 
 function TestSplitColorScheme() {
   const [hostColorScheme, setHostColorScheme] =
-    useState<SplitColorScheme>('inherit');
+    useState<SplitColorSchemeIOS>('inherit');
   const [reactColorScheme, setReactColorScheme] =
     useState<ColorSchemeName>('unspecified');
 
@@ -93,7 +93,7 @@ function TestSplitColorScheme() {
   }, [reactColorScheme]);
 
   return (
-    <Split.Host colorScheme={hostColorScheme}>
+    <Split.Host ios={{ colorScheme: hostColorScheme }}>
       <Split.Column>
         <ConfigColumn
           reactColorScheme={reactColorScheme}

@@ -16,8 +16,8 @@ import { Colors } from '@apps/shared/styling';
 function ContentView() {
   const nav = useTabsNavigationContext();
 
-  const preventNativeSelection =
-    nav.routeOptions.preventNativeSelection ?? false;
+  const preventsNativeSelection =
+    nav.routeOptions.preventsNativeSelection ?? false;
 
   return (
     <CenteredLayoutView testID="tab-bar-prevent-native-selection-view">
@@ -29,13 +29,13 @@ function ContentView() {
       <Text
         style={{ textAlign: 'center' }}
         testID="prevent-native-selection-state">
-        preventNativeSelection: {JSON.stringify(preventNativeSelection)}
+        preventsNativeSelection: {JSON.stringify(preventsNativeSelection)}
       </Text>
       <Button
-        title="Toggle preventNativeSelection"
+        title="Toggle preventsNativeSelection"
         onPress={() =>
           nav.setRouteOptions(nav.routeKey, {
-            preventNativeSelection: !preventNativeSelection,
+            preventsNativeSelection: !preventsNativeSelection,
           })
         }
         testID="prevent-native-selection-button"
@@ -90,7 +90,7 @@ const ROUTE_OPTIONS: TabRouteOptions = {
     standardAppearance: {
       // Without 'labeled', Android hides labels on all unselected tabs (auto mode with 6 tabs),
       // making it hard to identify tabs when executing the scenario.
-      tabBarItemLabelVisibilityMode: 'labeled',
+      tabBarItemTitleVisibilityMode: 'labeled',
     },
   },
 };
@@ -99,32 +99,56 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
   {
     name: 'First',
     element: <ContentView />,
-    options: { ...ROUTE_OPTIONS, title: 'First', tabBarItemTestID: 'First' },
+    options: {
+      ...ROUTE_OPTIONS,
+      tabBarItemTitle: 'First',
+      tabBarItemTestID: 'First',
+    },
   },
   {
     name: 'Second',
     element: <ContentView />,
-    options: { ...ROUTE_OPTIONS, title: 'Second', tabBarItemTestID: 'Second' },
+    options: {
+      ...ROUTE_OPTIONS,
+      tabBarItemTitle: 'Second',
+      tabBarItemTestID: 'Second',
+    },
   },
   {
     name: 'Third',
     element: <ContentView />,
-    options: { ...ROUTE_OPTIONS, title: 'Third', tabBarItemTestID: 'Third' },
+    options: {
+      ...ROUTE_OPTIONS,
+      tabBarItemTitle: 'Third',
+      tabBarItemTestID: 'Third',
+    },
   },
   {
     name: 'Fourth',
     element: <ContentView />,
-    options: { ...ROUTE_OPTIONS, title: 'Fourth', tabBarItemTestID: 'Fourth' },
+    options: {
+      ...ROUTE_OPTIONS,
+      tabBarItemTitle: 'Fourth',
+      tabBarItemTestID: 'Fourth',
+    },
   },
   {
     name: 'Fifth',
     element: <ContentView />,
-    options: { ...ROUTE_OPTIONS, title: 'Fifth', tabBarItemTestID: 'Fifth' },
+    options: {
+      ...ROUTE_OPTIONS,
+      tabBarItemTitle: 'Fifth',
+      tabBarItemTestID: 'Fifth',
+    },
   },
   {
     name: 'Sixth',
     element: <ContentView />,
-    options: { ...ROUTE_OPTIONS, title: 'Sixth', tabBarItemTestID: 'Sixth' },
+    options: {
+      ...ROUTE_OPTIONS,
+      tabBarItemTitle: 'Sixth',
+      tabBarItemTestID: 'Sixth',
+    },
   },
 ];
 
