@@ -13,6 +13,7 @@ import com.facebook.react.uimanager.UIManagerHelper
 import com.swmansion.rnscreens.core.common.colorscheme.ColorScheme
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemGravity
 import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemIconGravity
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsItemSpacingOverrides
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsActionOrigin
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsContainer
 import com.swmansion.rnscreens.core.containers.tabs.container.TabsContainerDelegate
@@ -77,6 +78,7 @@ class TabsHost(
     var tabBarRespectsIMEInsets: Boolean by container::tabBarRespectsIMEInsets
     internal var tabBarItemIconGravity: TabsItemIconGravity? by container::tabBarItemIconGravity
     internal var tabBarItemGravity: TabsItemGravity? by container::tabBarItemGravity
+    internal var tabBarItemSpacing: TabsItemSpacingOverrides by container::tabBarItemSpacing
 
     init {
         addView(container)
