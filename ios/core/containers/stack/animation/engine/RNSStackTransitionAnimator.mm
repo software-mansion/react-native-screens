@@ -17,6 +17,34 @@
   return [UIViewPropertyAnimator new];
 }
 
+- (UIViewPropertyAnimator *)linearAnimatorForTransition:(id<UIViewControllerContextTransitioning>)transitionContext
+                                             animations:(nullable void (^)(void))animations
+                                             completion:(nullable void (^)(void))completion
+{
+  // A property animator whose animations change nothing completes at once, ending the transition early; animating a
+  // hidden view keeps it open for its whole duration.
+  UIView *hiddenView = [UIView new];
+  hiddenView.hidden = YES;
+  [transitionContext.containerView addSubview:hiddenView];
+  UIViewPropertyAnimator *animator =
+      [[UIViewPropertyAnimator alloc] initWithDuration:[self transitionDuration:transitionContext]
+                                                 curve:UIViewAnimationCurveLinear
+                                            animations:^{
+                                              hiddenView.alpha = 0;
+                                              if (animations != nil) {
+                                                animations();
+                                              }
+                                            }];
+  [animator addCompletion:^(UIViewAnimatingPosition finalPosition) {
+    [hiddenView removeFromSuperview];
+    if (completion != nil) {
+      completion();
+    }
+    [transitionContext completeTransition:!transitionContext.transitionWasCancelled];
+  }];
+  return animator;
+}
+
 - (void)animateTransition:(id<UIViewControllerContextTransitioning>)transitionContext
 {
   [[self interruptibleAnimatorForTransition:transitionContext] startAnimation];
