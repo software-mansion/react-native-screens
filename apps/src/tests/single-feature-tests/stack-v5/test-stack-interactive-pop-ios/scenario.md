@@ -35,8 +35,6 @@ and in an `rtl` stack the swipe starts at the right screen edge.
   keeps the screen in place (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 - **Known issue:** iOS 26 and later: a swipe away from the screen edge that
   starts just as a `default` transition ends does nothing (https://github.com/software-mansion/react-native-screens-labs/issues/2079).
-- **Known issue:** the back swipe of a `none` screen slides like a `default`
-  one (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 - Below iOS 26 a back swipe during a `default` transition does nothing.
 
 ## Steps
@@ -161,7 +159,7 @@ and in an `rtl` stack the swipe starts at the right screen edge.
 
 ---
 
-### Default and none screens
+### Default screens
 
 1. Set "next push" to `default`, tap "Push Blue", then swipe in from the left
    screen edge to the middle and hold.
@@ -172,12 +170,6 @@ and in an `rtl` stack the swipe starts at the right screen edge.
 2. Move the finger to the right screen edge and release.
 
    - [ ] Only "Home" is shown.
-
-3. Set "next push" to `none`, tap "Push Blue", then swipe in from the left
-   screen edge past the middle and release.
-
-   - [ ] "Blue" follows the finger like a `default` screen, then slides out
-         (see Note).
 
 ---
 

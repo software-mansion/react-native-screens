@@ -81,6 +81,11 @@
 - (BOOL)isSwipePopCustom;
 
 /**
+ * Whether that pop has no animation.
+ */
+- (BOOL)isSwipePopStatic;
+
+/**
  * Writes every screen's back-button config onto the navigation item of the screen below it, from the stack model.
  */
 - (void)applyBackButtonConfigs;

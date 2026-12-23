@@ -12,6 +12,8 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
 @implementation RNSStackInteractivePopDriver {
   __weak RNSStackNavigationController *_navigationController;
   UIPercentDrivenInteractiveTransition *_Nullable _transition;
+  // A stack change during a swipe without animation applies at once, so the release pops only if this is still on top.
+  __weak UIViewController *_Nullable _screenPoppedOnRelease;
 }
 
 - (instancetype)initWithNavigationController:(RNSStackNavigationController *)navigationController
@@ -26,6 +28,11 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
 {
   switch (recognizer.state) {
     case UIGestureRecognizerStateBegan: {
+      _screenPoppedOnRelease = nil;
+      if ([_navigationController isSwipePopStatic]) {
+        _screenPoppedOnRelease = _navigationController.topViewController;
+        break;
+      }
       _transition = [UIPercentDrivenInteractiveTransition new];
       [_navigationController popWithInteractiveTransition:_transition];
       // A pop UIKit refused or played on its own leaves nothing to drive.
@@ -41,14 +48,29 @@ static const CGFloat RNSStackInteractivePopFlickWidthsPerSecond = 1.14;
       // The release rule counts the recognizer's travel, not the translation the screen follows.
       CGFloat fraction = [self fractionOfWidth:recognizer.travelTowardsPop];
       CGFloat velocity = recognizer.velocityTowardsPop;
-      [self settleFinishing:[self shouldFinishAtFraction:fraction velocity:velocity] velocity:velocity];
+      BOOL finish = [self shouldFinishAtFraction:fraction velocity:velocity];
+      [self popScreenHeldUntilReleaseIfFinishing:finish];
+      [self settleFinishing:finish velocity:velocity];
       break;
     }
     case UIGestureRecognizerStateCancelled:
+      _screenPoppedOnRelease = nil;
       [self settleFinishing:NO velocity:0];
       break;
     default:
       break;
+  }
+}
+
+- (void)popScreenHeldUntilReleaseIfFinishing:(BOOL)finish
+{
+  UIViewController *screen = _screenPoppedOnRelease;
+  _screenPoppedOnRelease = nil;
+  if (!finish || screen == nil) {
+    return;
+  }
+  if (_navigationController.topViewController == screen) {
+    [_navigationController popViewControllerAnimated:NO];
   }
 }
 

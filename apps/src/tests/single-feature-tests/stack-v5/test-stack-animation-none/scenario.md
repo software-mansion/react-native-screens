@@ -23,8 +23,9 @@
 Verify the `none` preset of the `animation` prop of
 `Stack.Screen`. Pass: every push and pop, by button, header back button or back
 button menu, swaps the screens and the header in one frame, the back gesture
-still pops on release and leaves the stack untouched when cancelled, and a
-screen pushed with `none` can still be popped with `default`.
+moves nothing while the finger is down, pops on release and leaves the stack
+untouched when cancelled, and a screen pushed with `none` can still be popped
+with `default`.
 
 ## Note
 
@@ -32,8 +33,6 @@ screen pushed with `none` can still be popped with `default`.
 - "In one frame": the new screen replaces the old one with no slide, scale or
   fade, and no window background shows between them. A header that appears,
   disappears or changes its title does so in the same frame.
-- **Known issue:** on iOS the back swipe of a `none` screen slides like a
-  `default` one (https://github.com/software-mansion/react-native-screens-labs/issues/2066).
 
 ## Steps
 
@@ -103,15 +102,16 @@ screen pushed with `none` can still be popped with `default`.
 
 ### Back gesture
 
-1. Tap "Push Blue", then swipe in from the left screen edge and release past the
-   middle.
+1. Tap "Push Blue", then swipe in from the left screen edge past the middle and
+   hold.
 
-   - [ ] Android: nothing moves while the finger is down; on release "Home"
-         replaces "Blue" in one frame.
-   - [ ] iOS: "Blue" follows the finger and slides out, and "Home" is shown (see
-         Note).
+   - [ ] "Blue" does not move and "Home" is not visible.
 
-2. Tap "Push Blue", swipe in from the left screen edge to the middle, then swipe
+2. Release the finger.
+
+   - [ ] "Home" replaces "Blue" in one frame.
+
+3. Tap "Push Blue", swipe in from the left screen edge to the middle, then swipe
    back to the edge and release.
 
    - [ ] "Blue" is still shown and nothing is popped.

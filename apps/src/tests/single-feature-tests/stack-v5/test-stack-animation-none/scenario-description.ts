@@ -5,7 +5,8 @@ export const scenarioDescription: ScenarioDescription = {
   key: 'test-stack-animation-none',
   details:
     'Test the none preset: screens and the header appear and disappear ' +
-    'without motion or fading, and the back gesture still pops',
+    'without motion or fading, and the back gesture moves nothing and pops on ' +
+    'release',
   platforms: ['android', 'ios'],
   devices: ['iphone', 'android-phone'],
   osVersions: {
