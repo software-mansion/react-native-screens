@@ -10,8 +10,8 @@ export interface StackV4SAVExampleConfig {
 
   safeAreaTopEdge: boolean;
   safeAreaBottomEdge: boolean;
-  safeAreaStartEdge: boolean;
-  safeAreaEndEdge: boolean;
+  safeAreaLeftEdge: boolean;
+  safeAreaRightEdge: boolean;
 
   content: ContentType;
 }
