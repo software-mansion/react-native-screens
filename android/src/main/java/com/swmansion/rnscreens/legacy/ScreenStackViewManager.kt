@@ -29,6 +29,8 @@ class ScreenStackViewManager :
         index: Int,
     ) {
         require(child is Screen) { "Attempt attach child that is not of type Screen" }
+        // A screen added back was moved, not removed: its views must not stay held.
+        child.endRemovalTransition()
         NativeProxy.addScreenToMap(child.id, child)
         parent.addScreen(child, index)
     }

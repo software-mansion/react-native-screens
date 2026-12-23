@@ -1,5 +1,6 @@
 #include "RNSScreenRemovalListener.h"
 #include <react/renderer/mounting/ShadowViewMutation.h>
+#include <unordered_set>
 #include <utility>
 using namespace facebook::react;
 
@@ -37,9 +38,20 @@ std::optional<MountingTransaction> RNSScreenRemovalListener::pullTransaction(
         surfaceId, transactionNumber, std::move(mutations), telemetry};
   }
 
+  // A moved screen is a Remove plus an Insert of the same tag in one
+  // transaction, with no Delete. It stays on screen, so it must not start a
+  // removal transition.
+  std::unordered_set<Tag> insertedTags;
+  for (const ShadowViewMutation &mutation : mutations) {
+    if (mutation.type == ShadowViewMutation::Type::Insert) {
+      insertedTags.insert(mutation.newChildShadowView.tag);
+    }
+  }
+
   for (const ShadowViewMutation &mutation : mutations) {
     // When using RNSModalScreen on Android it should be added here.
     if (mutation.type == ShadowViewMutation::Type::Remove &&
+        insertedTags.count(mutation.oldChildShadowView.tag) == 0 &&
         mutation.oldChildShadowView.componentName != nullptr &&
         std::strcmp(mutation.oldChildShadowView.componentName, "RNSScreen") ==
             0) {
