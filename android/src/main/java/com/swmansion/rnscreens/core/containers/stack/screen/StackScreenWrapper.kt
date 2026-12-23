@@ -84,7 +84,7 @@ internal class StackScreenWrapper(
 
     override fun getInterfaceInsets(): EdgeInsets = interfaceInsets
 
-    override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
+    override fun getDispatchedSystemBarsAndDisplayCutoutInsets(): EdgeInsets = dispatchedSystemInsets
 
     override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
         dispatchedSystemInsets =

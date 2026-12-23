@@ -176,7 +176,7 @@ class SafeAreaView(
         )
     }
 
-    override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
+    override fun getDispatchedSystemBarsAndDisplayCutoutInsets(): EdgeInsets = dispatchedSystemInsets
 
     private fun notifyInterfaceInsetsChangeListeners() {
         val interfaceInsets = getInterfaceInsets()
@@ -269,7 +269,7 @@ class SafeAreaView(
 
         // The views between this one and the provider can consume a part of the insets that
         // the dispatch brings to this view.
-        val providerSystemInsets = provider.getDispatchedSystemInsets()
+        val providerSystemInsets = provider.getDispatchedSystemBarsAndDisplayCutoutInsets()
 
         val nearestProvider = nearestProvider.get()
         val nearestInsets = nearestProvider?.getInterfaceInsets() ?: EdgeInsets.ZERO

@@ -45,5 +45,5 @@ interface SafeAreaProvider {
      *
      * @returns `EdgeInsets` describing the **system** insets this provider last dispatched.
      */
-    fun getDispatchedSystemInsets(): EdgeInsets
+    fun getDispatchedSystemBarsAndDisplayCutoutInsets(): EdgeInsets
 }

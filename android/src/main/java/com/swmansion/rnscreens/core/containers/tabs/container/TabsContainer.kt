@@ -420,7 +420,7 @@ class TabsContainer internal constructor(
 
     override fun getInterfaceInsets(): EdgeInsets = resolveInterfaceInsets()
 
-    override fun getDispatchedSystemInsets(): EdgeInsets = dispatchedSystemInsets
+    override fun getDispatchedSystemBarsAndDisplayCutoutInsets(): EdgeInsets = dispatchedSystemInsets
 
     override fun onInterfaceInsetsChange(newInterfaceInsets: EdgeInsets) {
         ancestorInterfaceInsets = newInterfaceInsets
