@@ -11,6 +11,20 @@
   return self;
 }
 
++ (nullable UIView *)hitTestContentView:(UIView *)contentView
+                                atPoint:(CGPoint)point
+                                 inView:(UIView *)view
+                              withEvent:(nullable UIEvent *)event
+{
+  for (UIView *hitableView in [contentView.subviews reverseObjectEnumerator]) {
+    UIView *hitView = [hitableView hitTest:[view convertPoint:point toView:hitableView] withEvent:event];
+    if (hitView != nil) {
+      return hitView;
+    }
+  }
+  return nil;
+}
+
 /**
  Notify the delegate when the view changes bounds.
  This is required specifically for iOS 26 navigation bar layout.
