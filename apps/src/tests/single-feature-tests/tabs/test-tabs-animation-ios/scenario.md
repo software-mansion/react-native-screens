@@ -25,7 +25,7 @@ The destination screen's `animation` decides the transition. Initially, every ta
 
 ## Note
 
-- The system cross-fade is played on iOS 18 and 26. On iOS 27 tabs switch instantly even with `animation: 'default'`, so `'default'` and `'none'` look the same there. The `iOS 26:` results also apply to iOS 18.
+- The system cross-fade is played on iOS 18 and 26. On iOS 27 tabs switch instantly even with `animation: 'default'`, so `'default'` and `'none'` look the same there.
 
 ## Steps
 

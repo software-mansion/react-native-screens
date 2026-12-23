@@ -136,8 +136,7 @@ whole configuration as applied at attach time (no runtime changes involved).
 
     - [ ] The "aa" label prioritizes the appearance styles over tint color
 
-    - [ ] iOS 18: The "cc" label keeps following the appearance styles (there
-          is no bubble)
+    - [ ] iOS 18: The "cc" label keeps following the appearance styles
 
     - [ ] iOS 26+: The "cc" bubble stays tinted red while the label colors
           keep following the appearance styles
