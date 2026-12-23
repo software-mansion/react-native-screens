@@ -9,8 +9,8 @@ import isDirectAndOnlyChildOfSplitColumn from '../../split/isDirectAndOnlyChildO
 function StackHost(props: StackHostProps) {
   const { children, ref, direction, ...restProps } = props;
 
-  // RN's `direction` style sets the native View's layoutDirection, which the
-  // stack's native subtree inherits. iOS needs a trait override instead.
+  // RN's `direction` style sets the Android View's layoutDirection on every
+  // layout; iOS needs the trait override from `layoutDirection`.
   const directionStyle = Platform.OS === 'android' ? { direction } : undefined;
 
   const nativeRef = React.useRef<HostInstance>(null);
@@ -45,6 +45,7 @@ function StackHost(props: StackHostProps) {
         directionStyle,
         headlessModeEnabled && styles.headless,
       ]}
+      layoutDirection={direction}
       {...restProps}
       headlessModeEnabled={headlessModeEnabled}>
       <SplitColumnMarkerContext.Provider value={headlessModeEnabled}>
