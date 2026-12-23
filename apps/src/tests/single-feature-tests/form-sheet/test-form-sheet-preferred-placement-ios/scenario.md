@@ -28,8 +28,8 @@ whether the value is set before opening or while the sheet is open.
 
 - Wait for every animation to finish before the next tap.
 - The selected placement is shown in brackets, for example "[leading]".
-- The FormSheet is 320 points wide; the PageSheet and the Modal keep their
-  system width.
+- When the FormSheet is narrower than the screen, it is 320 points wide. The
+  PageSheet and the Modal keep their system width.
 - Left and right assume a left-to-right system language.
 
 ## Steps - iPad
