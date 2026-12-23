@@ -30,9 +30,10 @@ which the "START"/"END" row reports.
 Changing `animation` at runtime is covered by
 `test-stack-animation-update`; the other presets by
 `test-stack-animation-slide`, `test-stack-animation-fade`,
-`test-stack-animation-ios-from`, `test-stack-animation-none` and
-`test-stack-animation-android-activity`; the strip beside a moving screen by
-`test-stack-animation-edge-extension-android`.
+`test-stack-animation-ios-from`, `test-stack-animation-none`,
+`test-stack-animation-android-activity` and
+`test-stack-animation-android-full-screen-surface`; the strip beside a moving
+screen by `test-stack-animation-edge-extension-android`.
 
 ## Note
 

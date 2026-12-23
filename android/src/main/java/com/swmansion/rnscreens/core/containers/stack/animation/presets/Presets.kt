@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.core.containers.stack.animation.presets
 
+import com.swmansion.rnscreens.core.containers.stack.animation.model.Easing
 import com.swmansion.rnscreens.core.containers.stack.animation.model.Length
 import com.swmansion.rnscreens.core.containers.stack.animation.model.MotionConfig
 import com.swmansion.rnscreens.core.containers.stack.animation.model.PresetConfig
@@ -27,6 +28,12 @@ internal fun transitionTimelineOf(
                 },
                 kind,
             )
+    }
+
+internal fun defaultBackGestureEasingOf(config: StackAnimationConfig): Easing =
+    when ((config as? StackAnimationConfig.Preset)?.preset?.name) {
+        PresetName.ANDROID_FULL_SCREEN_SURFACE -> FULL_SCREEN_SURFACE_BACK_GESTURE_EASING
+        else -> Easing.LINEAR
     }
 
 private fun transitionTimelineOf(
@@ -57,6 +64,7 @@ private fun presetAnimation(preset: PresetConfig): AnimationTimeline {
     var animation =
         when (name) {
             PresetName.DEFAULT, PresetName.ANDROID_ACTIVITY -> androidActivityPreset()
+            PresetName.ANDROID_FULL_SCREEN_SURFACE -> androidFullScreenSurfacePreset()
             else ->
                 AnimationTimeline(
                     push = baseTransition(name, options.distance, StackTransitionKind.PUSH),
@@ -102,6 +110,7 @@ private fun baseTransition(
         PresetName.IOS_FROM_LEADING -> iosFromTransition(Edge.START, kind)
         PresetName.DEFAULT,
         PresetName.ANDROID_ACTIVITY,
+        PresetName.ANDROID_FULL_SCREEN_SURFACE,
         -> error("[RNScreens] `${name.stringName}` is only a whole animation, see PresetName.levels.")
         PresetName.NONE,
         PresetName.FADE,
@@ -143,6 +152,7 @@ private fun baseMotionTracks(
         PresetName.FADE_FROM_TOP -> fadeFromTracks(Edge.TOP, distance, isAppearing)
         PresetName.DEFAULT,
         PresetName.ANDROID_ACTIVITY,
+        PresetName.ANDROID_FULL_SCREEN_SURFACE,
         PresetName.IOS_FROM_RIGHT,
         PresetName.IOS_FROM_LEFT,
         PresetName.IOS_FROM_TRAILING,

@@ -41,7 +41,8 @@ covered by Stack Back Gesture Animation System Button (Android).
    (on Android, launch the screen directly, see Setup).
 
    - [ ] The screen reads "Name: Home" and shows "Push Blue", "Push Red",
-         "Push Purple", "Push Green", "Push Navy" and "Push Pink".
+         "Push Purple", "Push Green", "Push Navy", "Push Pink" and "Push
+         Mint".
 
 ---
 
@@ -178,6 +179,32 @@ covered by Stack Back Gesture Animation System Button (Android).
 5. Tap "Push Pink", then tap the back button in the header of "Pink".
 
    - [ ] "Pink" slides out to the right at an even speed, for 2 seconds.
+
+## Steps - Android
+
+### Easing of the preset
+
+1. Tap "Push Mint".
+
+   - [ ] "Mint" reads "animation: full screen surface" and "backGestureEasing:
+         not set".
+
+2. Swipe in from the left screen edge a quarter of the way and hold.
+
+   - [ ] "Mint" is gone and "Home" is partly visible.
+
+3. Move the finger back to the left screen edge and release.
+
+   - [ ] "Mint" is fully shown.
+
+4. Tap "Gesture easing: linear", then swipe in from the left screen edge a
+   quarter of the way and hold.
+
+   - [ ] "Mint" is still partly visible and "Home" is not visible.
+
+5. Move the finger past the middle and release.
+
+   - [ ] Only "Home" is shown.
 
 ## Steps - iOS
 

@@ -79,6 +79,21 @@ function labelOf(
       return 'none';
     case 'default':
       return 'default';
+    case 'androidFullScreenSurface':
+      return 'full screen surface';
+    default:
+      return 'custom';
+  }
+}
+
+function easingLabelOf(value: StackScreenAnimationEasing | undefined) {
+  switch (value) {
+    case undefined:
+      return 'not set';
+    case FAST_START:
+      return 'fast start';
+    case 'linear':
+      return 'linear';
     default:
       return 'custom';
   }
@@ -94,7 +109,15 @@ function TestStackBackGestureAnimation() {
             <RouteScreen
               name="Home"
               color={Colors.YellowLight100}
-              routeNames={['Blue', 'Red', 'Purple', 'Green', 'Navy', 'Pink']}
+              routeNames={[
+                'Blue',
+                'Red',
+                'Purple',
+                'Green',
+                'Navy',
+                'Pink',
+                'Mint',
+              ]}
             />
           ),
           options: { headerConfig: { title: 'Home' } },
@@ -154,6 +177,20 @@ function TestStackBackGestureAnimation() {
             backGestureEasing: FAST_START,
           },
         },
+        {
+          name: 'Mint',
+          element: (
+            <RouteScreen
+              name="Mint"
+              color={Colors.GreenLight40}
+              hasEasingControl
+            />
+          ),
+          options: {
+            headerConfig: { title: 'Mint' },
+            animation: 'androidFullScreenSurface',
+          },
+        },
       ]}
     />
   );
@@ -164,11 +201,13 @@ function RouteScreen({
   color,
   routeNames = [],
   hasGestureControls = false,
+  hasEasingControl = false,
 }: {
   name: string;
   color: string;
   routeNames?: string[];
   hasGestureControls?: boolean;
+  hasEasingControl?: boolean;
 }) {
   const { routeKey, routeOptions, setRouteOptions } =
     useStackNavigationContext();
@@ -182,9 +221,9 @@ function RouteScreen({
           <Text>
             backGestureAnimation: {labelOf(routeOptions.backGestureAnimation)}
           </Text>
-          {routeOptions.backGestureEasing !== undefined && (
-            <Text>backGestureEasing: fast start</Text>
-          )}
+          <Text>
+            backGestureEasing: {easingLabelOf(routeOptions.backGestureEasing)}
+          </Text>
         </View>
       )}
       {hasGestureControls && (
@@ -202,6 +241,14 @@ function RouteScreen({
             }
           />
         </>
+      )}
+      {hasEasingControl && (
+        <Button
+          title="Gesture easing: linear"
+          onPress={() =>
+            setRouteOptions(routeKey, { backGestureEasing: 'linear' })
+          }
+        />
       )}
       <StackNavigationButtons
         isPopEnabled={name !== 'Home'}

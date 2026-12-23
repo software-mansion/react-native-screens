@@ -78,7 +78,8 @@ private fun translationSetter(axis: Axis): View.(Float) -> Unit =
 
 private fun propertySetter(property: ViewProperty): View.(Float) -> Unit =
     when (property) {
-        ViewProperty.OPACITY -> View::setAlpha
+        // An easing can leave 0..1 and a preset can fade over a part of its track; `setAlpha` takes only 0..1.
+        ViewProperty.OPACITY -> { value -> alpha = value.coerceIn(0f, 1f) }
         ViewProperty.SCALE -> { value ->
             scaleX = value
             scaleY = value
