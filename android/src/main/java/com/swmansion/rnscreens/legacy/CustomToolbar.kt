@@ -125,6 +125,7 @@ open class CustomToolbar(
         val topInset = getDecorViewTopInset(decorView)
 
         if (topInset > 0) {
+            lastInsets = InsetsCompat.of(paddingLeft, topInset, paddingRight, paddingBottom)
             applyExactPadding(paddingLeft, topInset, paddingRight, paddingBottom)
         }
     }
