@@ -179,6 +179,7 @@ export interface SheetProps {
   initialDetentIndex?: SheetInitialDetentIndex | undefined;
   prefersScrollingExpandsWhenScrolledToEdge?: boolean | undefined;
   preventNativeDismiss?: boolean | undefined;
+  defaultResizeAnimationEnabled?: boolean | undefined;
   nativeContainerStyle?: StyleProp<SheetNativeContainerStyleProps> | undefined;
   ios?: SheetPropsIOS | undefined;
 

@@ -50,6 +50,7 @@ namespace react = facebook::react;
   CGSize _preferredContentSize;
   BOOL _widthFollowsPreferredContentSizeWhenEdgeAttached;
   BOOL _preventNativeDismiss;
+  BOOL _defaultResizeAnimationEnabled;
   UIColor *_Nullable _nativeContainerBackgroundColor;
   UIVisualEffect *_Nullable _backgroundEffect;
   NSString *_Nullable _sourceViewId;
@@ -100,6 +101,7 @@ namespace react = facebook::react;
   }
 #endif // Check for iOS >= 27 && !TARGET_OS_VISION && !TARGET_OS_TV
   _preventNativeDismiss = NO;
+  _defaultResizeAnimationEnabled = YES;
   _nativeContainerBackgroundColor = nil;
   _backgroundEffect = nil;
   _sourceViewId = nil;
@@ -174,7 +176,7 @@ namespace react = facebook::react;
 {
   if (_reactContentsHeight != reactContentsHeight) {
     _reactContentsHeight = reactContentsHeight;
-    [_controller setNeedsBehaviorUpdate];
+    [_controller setNeedsContentsHeightUpdate];
   }
 }
 
@@ -354,6 +356,10 @@ namespace react = facebook::react;
   if (oldComponentProps.preventNativeDismiss != newComponentProps.preventNativeDismiss) {
     _preventNativeDismiss = static_cast<BOOL>(newComponentProps.preventNativeDismiss);
     [_controller setNeedsBehaviorUpdate];
+  }
+
+  if (oldComponentProps.defaultResizeAnimationEnabled != newComponentProps.defaultResizeAnimationEnabled) {
+    _defaultResizeAnimationEnabled = static_cast<BOOL>(newComponentProps.defaultResizeAnimationEnabled);
   }
 
   if (oldComponentProps.prefersGrabberVisible != newComponentProps.prefersGrabberVisible) {
