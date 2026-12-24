@@ -1,4 +1,5 @@
 #import "RNSImageLoadingHelper.h"
+#import <React/RCTUtils.h>
 #import "RCTImageSource+AccessHiddenMembers.h"
 
 @implementation RNSImageLoadingHelper
@@ -15,9 +16,8 @@
 
 #if !defined(NDEBUG) // We're in debug mode here
   if (imageSource.packagerAsset) {
-    // We use `+ [RCTConvert UIImage:]` only in debug mode, because it is deprecated, however
-    // we haven't found different way to load image synchronously in debug other than
-    // writing the code manually.
+    // Metro serves assets over http in debug builds, which `RCTImageLoader` loads asynchronously.
+    // `+[RCTConvert UIImage:]` downloads packager assets synchronously.
     UIImage *image = [RCTConvert UIImage:jsonImageSource];
     imageLoadingCompletionBlock([RNSImageLoadingHelper handleRenderingModeForImage:image isTemplate:isTemplate]);
   } else
@@ -38,6 +38,18 @@
   RCTAssert(imageSource != nil, @"[RNScreens] imageSource must not be nil");
   RCTAssert(imageLoader != nil, @"[RNScreens] imageLoader must not be nil");
 
+  // `RCTImageLoader` is synchronous only for png and jpg files inside the app bundle. Bundle files stay on it, as
+  // `+[RCTConvert UIImage:]` would apply the default scale of 1 to asset catalog images.
+  NSURL *url = imageSource.request.URL;
+  if (RCTIsMainQueue() && url.isFileURL && RCTBundlePathForURL(url) == nil) {
+    UIImage *image = [RCTConvert UIImage:[self jsonSourceFromImageSource:imageSource]];
+    // `RCTImageLoader` also tries the decoders the app registers, so a file `RCTConvert` cannot read falls through.
+    if (image != nil) {
+      imageLoadingCompletionBlock([RNSImageLoadingHelper handleRenderingModeForImage:image isTemplate:isTemplate]);
+      return;
+    }
+  }
+
   [imageLoader loadImageWithURLRequest:imageSource.request
       size:imageSource.size
       scale:imageSource.scale
@@ -57,6 +69,16 @@
           });
         }
       }];
+}
+
++ (nonnull NSDictionary *)jsonSourceFromImageSource:(nonnull RCTImageSource *)imageSource
+{
+  return @{
+    @"uri" : imageSource.request.URL.absoluteString,
+    @"width" : @(imageSource.size.width),
+    @"height" : @(imageSource.size.height),
+    @"scale" : @(imageSource.scale),
+  };
 }
 
 + (nullable UIImage *)symbolImageNamed:(nonnull NSString *)name
