@@ -1,6 +1,5 @@
 import {
   Appearance,
-  ColorSchemeName,
   Platform,
   ScrollView,
   StyleSheet,
@@ -12,7 +11,7 @@ import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import React, { useEffect } from 'react';
 import { SettingsPicker } from '@apps/shared';
-import type { TabsHostColorScheme } from 'react-native-screens';
+import type { TabsColorScheme } from 'react-native-screens';
 import {
   TabsContainerWithHostConfigContext,
   type TabRouteConfig,
@@ -23,7 +22,7 @@ import {
 function ConfigScreen() {
   const { hostConfig, updateHostConfig } = useTabsHostConfig();
   const [reactColorScheme, setReactColorScheme] =
-    React.useState<ColorSchemeName>('unspecified');
+    React.useState<Appearance.ColorSchemeOverride>('auto');
 
   useEffect(() => {
     Appearance.setColorScheme(reactColorScheme);
@@ -48,19 +47,21 @@ function ConfigScreen() {
 
       <View style={styles.section}>
         <Text style={styles.heading}>React Native's color scheme</Text>
-        <SettingsPicker<ColorSchemeName>
+        <SettingsPicker<Appearance.ColorSchemeOverride>
           label={'colorScheme'}
           value={reactColorScheme}
-          onValueChange={function (value: ColorSchemeName): void {
+          onValueChange={function (
+            value: Appearance.ColorSchemeOverride,
+          ): void {
             setReactColorScheme(value);
           }}
-          items={['unspecified', 'light', 'dark']}
+          items={['auto', 'light', 'dark']}
         />
       </View>
 
       <View style={styles.section}>
         <Text style={styles.heading}>TabsHost color scheme</Text>
-        <SettingsPicker<NonNullable<TabsHostColorScheme>>
+        <SettingsPicker<NonNullable<TabsColorScheme>>
           label={'colorScheme'}
           value={hostConfig.colorScheme ?? 'inherit'}
           onValueChange={value => updateHostConfig({ colorScheme: value })}
@@ -88,7 +89,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       title: 'Config',
       safeAreaConfiguration: {
         edges: {
-          bottom: true,
+          bottom: 'additive',
         },
       },
     },

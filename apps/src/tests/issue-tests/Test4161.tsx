@@ -32,7 +32,7 @@ function FirstScreen() {
 function SecondScreen() {
   const navigation = useNavigation<any>();
   return (
-    <SafeAreaView edges={{ bottom: true }}>
+    <SafeAreaView edges={{ bottom: 'additive' }}>
       <View style={[styles.centered, styles.firstScreen]}>
         <Text style={styles.title}>First stack screen</Text>
         <Button title="go back" onPress={() => navigation.goBack()} />

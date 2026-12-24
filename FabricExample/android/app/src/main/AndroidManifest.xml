@@ -23,6 +23,12 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
+        <!-- Deep links that open a test screen directly, see apps/src/deep-links. -->
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:scheme="fabricexample" />
+        </intent-filter>
       </activity>
     </application>
 </manifest>

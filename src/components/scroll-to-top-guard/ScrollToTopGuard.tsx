@@ -1,18 +1,27 @@
 import React from 'react';
-import { ViewProps } from 'react-native';
+import { View } from 'react-native';
+import type { ScrollToTopGuardProps } from './ScrollToTopGuard.types';
 
 /**
- * EXPERIMENTAL API, MIGHT CHANGE W/O ANY NOTICE
+ * Prevents taps on the wrapped header content from also scrolling the screen's
+ * scroll view to the top.
  *
- * This is an **experimental, unstable** component which might be subject to
- * breaking changes and will be removed in the future. It is meant to be used
- * only as a temporary workaround until the issue is fixed on `react-native`'s
- * side. The issue report: https://github.com/react/react-native/issues/56061.
+ * @remarks
+ * Temporary workaround for an issue on `react-native`'s side: a tap on a
+ * `Pressable` also reaches the system, so a `Pressable` in the header both
+ * runs its action and scrolls the scroll view to the top. Wrap such header
+ * content with this component. The component will be removed in the future.
  *
- * Falls back to `React.Fragment` on platforms other than iOS.
+ * On iPhone, the component has an effect from iOS 27.
+ *
+ * Falls back to a plain `View` on platforms other than iOS.
+ *
+ * @see {@link https://github.com/react/react-native/issues/56061 | The issue report}
+ * @platform ios >= 26
+ * @experimental
  */
-function ScrollToTopGuard({ children }: ViewProps) {
-  return <>{children}</>;
+function ScrollToTopGuard(props: ScrollToTopGuardProps) {
+  return <View {...props} />;
 }
 
 export { ScrollToTopGuard };

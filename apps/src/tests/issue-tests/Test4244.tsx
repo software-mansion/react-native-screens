@@ -23,7 +23,7 @@ function FormSheetScreen({ navigation }: any) {
   const [text, setText] = useState('');
 
   return (
-    <SafeAreaView edges={{ bottom: true }}>
+    <SafeAreaView edges={{ bottom: 'additive' }}>
       <View style={[styles.container, { backgroundColor: Colors.NavyDark40 }]}>
         <Text>FormSheet Modal</Text>
         <TextInput

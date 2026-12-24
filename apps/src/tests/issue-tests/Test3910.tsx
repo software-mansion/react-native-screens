@@ -17,7 +17,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const HomeScreen = ({
   navigation,
 }: NativeStackScreenProps<RootStackParamList, 'Home'>) => (
-  <SafeAreaView edges={{ top: true, bottom: true }}>
+  <SafeAreaView edges={{ top: 'additive', bottom: 'additive' }}>
     <Button
       title="Open form sheet"
       onPress={() => navigation.navigate('Sheet')}

@@ -31,17 +31,17 @@ export default function ConfigScreen({ navigation }: StackNavigationProp) {
         }
       />
       <SettingsSwitch
-        label="safeAreaLeftEdge"
-        value={config.safeAreaLeftEdge}
+        label="safeAreaStartEdge"
+        value={config.safeAreaStartEdge}
         onValueChange={value =>
-          setConfig({ ...config, safeAreaLeftEdge: value })
+          setConfig({ ...config, safeAreaStartEdge: value })
         }
       />
       <SettingsSwitch
-        label="safeAreaRightEdge"
-        value={config.safeAreaRightEdge}
+        label="safeAreaEndEdge"
+        value={config.safeAreaEndEdge}
         onValueChange={value =>
-          setConfig({ ...config, safeAreaRightEdge: value })
+          setConfig({ ...config, safeAreaEndEdge: value })
         }
       />
       <Text style={styles.title}>Stack configuration</Text>

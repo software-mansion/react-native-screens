@@ -15,7 +15,7 @@ type TabSelectedEvent = Readonly<{
   provenance: CT.Int32;
   isRepeated: boolean;
   hasTriggeredSpecialEffect: boolean;
-  actionOrigin: 'user' | 'programmatic-js' | 'programmatic-native' | 'implicit';
+  actionOrigin: 'user' | 'programmaticJs' | 'programmaticNative' | 'implicit';
 }>;
 
 type NavigationStateRequest = Readonly<{
@@ -58,6 +58,8 @@ type TabBarMinimizeBehavior =
 
 type TabBarControllerMode = 'automatic' | 'tabBar' | 'tabSidebar';
 
+type TabBarSidebarPreferredPlacement = 'automatic' | 'sidebar' | 'tabBar';
+
 // #endregion iOS-specific helpers
 
 export interface NativeProps extends ViewProps {
@@ -85,10 +87,16 @@ export interface NativeProps extends ViewProps {
   layoutDirection?: CT.WithDefault<LayoutDirection, 'inherit'>;
 
   // iOS-specific props
+  tabBarHiddenAnimationEnabled?: CT.WithDefault<boolean, true>;
   tabBarTintColor?: ColorValue | undefined;
   tabBarMinimizeBehavior?: CT.WithDefault<TabBarMinimizeBehavior, 'automatic'>;
   tabBarControllerMode?: CT.WithDefault<TabBarControllerMode, 'automatic'>;
+  tabBarSidebarPreferredPlacement?: CT.WithDefault<
+    TabBarSidebarPreferredPlacement,
+    'automatic'
+  >;
   bottomAccessoryHidden?: CT.WithDefault<boolean, false>;
+  prominentScreenKey?: string | undefined;
 }
 
 export default codegenNativeComponent<NativeProps>('RNSTabsHostIOS', {

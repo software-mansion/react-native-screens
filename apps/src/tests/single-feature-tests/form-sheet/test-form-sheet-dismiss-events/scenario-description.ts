@@ -4,8 +4,22 @@ export const scenarioDescription: ScenarioDescription = {
   name: 'Dismiss Events',
   key: 'test-form-sheet-dismiss-events',
   details:
-    'Allows to test the dismiss events (onDismiss, onNativeDismiss) of the FormSheet component.',
+    'onDismiss vs onNativeDismiss: which event fires for JS and native dismissal.',
   platforms: ['android', 'ios'],
-  e2eCoverage: 'tbd',
+  devices: ['iphone', 'ipad', 'android-phone'],
+  osVersions: {
+    iphone: {
+      createdOn: ['iOS 18.6', 'iOS 26.5'],
+      testOn: ['iOS 18.6', 'iOS 26.5'],
+    },
+    ipad: { createdOn: ['iOS 26.5'], testOn: ['iOS 26.5'] },
+    'android-phone': { createdOn: ['API Level 36'], testOn: ['API Level 36'] },
+  },
+  deviceSetup: {
+    ipad: 'App in full-screen mode (regular width and regular height size classes).',
+  },
+  e2eCoverage: 'full',
+  e2eCoverageDetails:
+    'Covers all manual scenario steps on iPhone, iPad and Android phone. The system back step runs on Android only.',
   smokeTest: false,
 };

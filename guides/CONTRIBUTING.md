@@ -114,7 +114,7 @@ If you are eager to start contributing right away, we have a list of [good first
 > current library development direction. We want to avoid situations where hours of work on a feature PR
 > are wasted due to misalignment.
 
-We have two types of sources: pure examples (apps/Example for source code) and examples, dedicated for tests from issues / pull requests (apps/src/tests for source code). The former work as a showcase of the library, the latter contain isolated props' behavior, selected interactions between props, and specific test cases that corresponds to GitHub issues. For example, `Test1864.tsx` corresponds to issue [#1864](https://github.com/software-mansion/react-native-screens/issues/1864). Our developer flow usually consists of creating new `Test*.tsx` file with code example that we try to fix or add. For new features we try to prepare dedicated showcases. The `apps/App` file is where you set the source code for the application to use by either leaving `<Example>` as is or replacing it with `<Test.Test*>`.
+We have two types of sources: pure examples (apps/Example for source code) and examples, dedicated for tests from issues / pull requests (apps/src/tests for source code). The former work as a showcase of the library, the latter contain isolated props' behavior, selected interactions between props, and specific test cases that corresponds to GitHub issues. For example, `Test1864.tsx` corresponds to issue [#1864](https://github.com/software-mansion/react-native-screens/issues/1864). Our developer flow usually consists of creating new `Test*.tsx` file with code example that we try to fix or add. For new features we try to prepare dedicated showcases. The `apps/App` file is where you set the source code for the application to use by either leaving `<Example>` as is or replacing it with `<Test.Test*>`. In FabricExample you can instead open a single test screen with a `fabricexample://` deep link, without editing `apps/App` (see [DEEP_LINKS.md](DEEP_LINKS.md)).
 
 - `apps/Example` &ndash; source code with showcase app
 - `apps/src/tests` &ndash; source code with test examples app
@@ -161,7 +161,31 @@ To find the native source code of `react-native-screens` navigate to `Pods > Dev
 
 ### Fabric
 
-Codegen introduced by the [new architecture](https://github.com/reactwg/react-native-new-architecture/blob/main/docs/codegen.md) is fired automatically for iOS while runing `pod install` or when runing `FabricExample` in Android Studio. Developer can also run it manually by going into `./FabricExample/android` and running `./gradlew generateCodegenArtifactsFromSchema`.
+Codegen introduced by the [new architecture](https://github.com/reactwg/react-native-new-architecture/blob/main/docs/codegen.md) is fired automatically for iOS while running `pod install` or when running `FabricExample` in Android Studio. Developer can also run it manually by going into `./FabricExample/android` and running `./gradlew generateCodegenArtifactsFromSchema`.
+
+### AI tooling
+
+We share some skills and agents for AI coding agents in the repository: skills in `.agents/skills/`, agents in `.claude/agents/`. Anything else you keep in `.agents/` or `.claude/` is gitignored and stays local.
+
+Claude Code reads skills only from `.claude/skills/`, so after cloning, and whenever shared skills change, run:
+
+```bash
+yarn sync-agent-skills
+```
+
+It links every shared skill into `.claude/skills/`. It never overwrites or removes anything there, so after a shared skill is renamed or removed, delete its old link by hand.
+
+#### Adding a skill or an agent
+
+**With an agent** &ndash; ask it to follow the [`add-shared-agent-tooling`](../.agents/skills/add-shared-agent-tooling/SKILL.md) skill.
+
+**Manually:**
+
+1. Create the file: `.agents/skills/<name>/SKILL.md` for a skill, `.claude/agents/<name>.md` for an agent.
+2. Make sure it does not depend on your machine: no absolute home paths (`/Users/<you>/...`) or credentials. If it needs a tool, say how to install it.
+3. Opt it into git at the end of the AI section in `.gitignore`: `!/.agents/skills/<name>/` or `!/.claude/agents/<name>.md`.
+4. Stage the files (`git add`) and run `yarn check-agent-config`. It checks only staged and committed files.
+5. For a skill, run `yarn sync-agent-skills` so Claude Code can see it.
 
 ### Preparing Pull Request
 

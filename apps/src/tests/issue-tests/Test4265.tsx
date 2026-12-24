@@ -34,7 +34,7 @@ function ImageGrid({ seed }: { seed: number }) {
 function HomeTab() {
   return (
     <View style={styles.screen}>
-      <SafeAreaView edges={{ top: true, bottom: true }}>
+      <SafeAreaView edges={{ top: 'additive', bottom: 'additive' }}>
         <Text style={styles.description}>
           Recycled bitmap crash reproduction.{'\n\n'}
           Tab icons are loaded via imageSource URLs (picsum.photos) which route
@@ -53,7 +53,7 @@ function HomeTab() {
 function SearchTab() {
   return (
     <View style={styles.screen}>
-      <SafeAreaView edges={{ top: true, bottom: true }}>
+      <SafeAreaView edges={{ top: 'additive', bottom: 'additive' }}>
         <ImageGrid seed={2} />
       </SafeAreaView>
     </View>
@@ -63,7 +63,7 @@ function SearchTab() {
 function ProfileTab() {
   return (
     <View style={styles.screen}>
-      <SafeAreaView edges={{ top: true, bottom: true }}>
+      <SafeAreaView edges={{ top: 'additive', bottom: 'additive' }}>
         <ImageGrid seed={3} />
       </SafeAreaView>
     </View>

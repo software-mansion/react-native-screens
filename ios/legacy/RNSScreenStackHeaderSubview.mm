@@ -10,7 +10,7 @@
 #import <React/RCTConversions.h>
 #import <React/RCTFabricComponentsPlugins.h>
 
-#import <rnscreens/RNSScreenStackHeaderSubviewComponentDescriptor.h>
+#import <react/renderer/components/rnscreens/legacy/RNSScreenStackHeaderSubviewComponentDescriptor.h>
 
 namespace react = facebook::react;
 
@@ -21,6 +21,8 @@ namespace react = facebook::react;
   // The cycle is cleared via `invalidateUIBarButtonItem` method, called by `invalidate` callback.
   UIBarButtonItem *_barButtonItem;
   BOOL _hidesSharedBackground;
+  react::RNSScreenStackHeaderSubviewVisibilityPriority _visibilityPriority;
+  react::RNSScreenStackHeaderSubviewAxisBehavior _axisBehavior;
 }
 
 #pragma mark - Common
@@ -112,6 +114,8 @@ namespace react = facebook::react;
     _props = defaultProps;
     _lastScheduledFrame = CGRectZero;
     _synchronousShadowStateUpdatesEnabled = YES;
+    _visibilityPriority = react::RNSScreenStackHeaderSubviewVisibilityPriority::Standard;
+    _axisBehavior = react::RNSScreenStackHeaderSubviewAxisBehavior::Automatic;
   }
 
   return self;
@@ -125,6 +129,8 @@ namespace react = facebook::react;
 
   [self setType:[RNSConvert RNSScreenStackHeaderSubviewTypeFromCppEquivalent:newHeaderSubviewProps.type]];
   [self setHidesSharedBackground:newHeaderSubviewProps.hidesSharedBackground];
+  [self setVisibilityPriority:newHeaderSubviewProps.visibilityPriority];
+  [self setAxisBehavior:newHeaderSubviewProps.axisBehavior];
   [self setSynchronousShadowStateUpdatesEnabled:newHeaderSubviewProps.synchronousShadowStateUpdatesEnabled];
   [super updateProps:props oldProps:oldProps];
 }
@@ -280,12 +286,65 @@ RNS_IGNORE_SUPER_CALL_END
     }
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+
+// tvOS and visionOS are excluded on purpose: `visibilityPriority` exists there, but the only
+// supported value is `standard`, which is already the default.
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
+  if (@available(iOS 27.0, *)) {
+    if (_barButtonItem != nil) {
+      _barButtonItem.visibilityPriority =
+          [RNSConvert UIBarButtonItemVisibilityPriorityFromCppEquivalent:_visibilityPriority];
+    }
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_TV && !TARGET_OS_VISION
+
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
+  if (@available(iOS 27.1, *)) {
+    if (_barButtonItem != nil) {
+      _barButtonItem.axisBehavior = [RNSConvert UIBarButtonItemAxisBehaviorFromCppEquivalent:_axisBehavior];
+    }
+  }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(27_1) && !TARGET_OS_TV && !TARGET_OS_VISION
 }
 
 - (void)setHidesSharedBackground:(BOOL)hidesSharedBackground
 {
   _hidesSharedBackground = hidesSharedBackground;
   [self configureBarButtonItem];
+}
+
+- (void)setVisibilityPriority:(react::RNSScreenStackHeaderSubviewVisibilityPriority)visibilityPriority
+{
+  if (visibilityPriority == _visibilityPriority) {
+    return;
+  }
+
+  _visibilityPriority = visibilityPriority;
+  [self configureBarButtonItem];
+
+  // Changing the priority of an item that is already in the bar is not enough:
+  // the bar only re-evaluates which items fit when it is handed its items again,
+  // which the header does whenever it re-applies its config. We defer that until
+  // the end of the mounting transaction, so that sibling subviews updated in the
+  // same transaction are taken into account & the config is re-applied only once.
+  if (_barButtonItem != nil) {
+    [[self getHeaderConfig] setNeedsViewControllerUpdate];
+  }
+}
+
+- (void)setAxisBehavior:(react::RNSScreenStackHeaderSubviewAxisBehavior)axisBehavior
+{
+  if (axisBehavior == _axisBehavior) {
+    return;
+  }
+
+  _axisBehavior = axisBehavior;
+  [self configureBarButtonItem];
+
+  // The bars re-read `axisBehavior` only when the header hands them their items again.
+  if (_barButtonItem != nil) {
+    [[self getHeaderConfig] setNeedsViewControllerUpdate];
+  }
 }
 
 #pragma mark - Dynamic frameworks support

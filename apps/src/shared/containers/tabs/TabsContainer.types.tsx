@@ -5,6 +5,7 @@ import type {
   TabsScreenProps,
 } from 'react-native-screens';
 import type { SafeAreaViewProps } from 'react-native-screens/experimental';
+import type { RouteNameFromConfigs } from '../shared/route-name';
 
 /// Route definition
 
@@ -80,19 +81,30 @@ export type TabsNavigationAction =
 export type TabsHostConfig = Omit<
   TabsHostProps,
   'children' | 'navStateRequest'
->;
-
-export type TabsContainerProps = Omit<
-  TabsHostProps,
-  'children' | 'navStateRequest'
 > & {
-  routeConfigs: TabRouteConfig[];
+  /** @see {@link TabsContainerProps#prominentRouteName} */
+  prominentRouteName?: string | undefined;
+};
+
+export type TabsContainerProps<
+  TRouteConfigs extends readonly TabRouteConfig[] = TabRouteConfig[],
+> = Omit<TabsHostProps, 'children' | 'navStateRequest'> & {
+  routeConfigs: TRouteConfigs;
   /**
    * @summary
    * Name of the tab that should be selected initially.
    * Defaults to the first tab if not provided.
    */
-  defaultRouteName?: string | undefined;
+  defaultRouteName?: NoInfer<RouteNameFromConfigs<TRouteConfigs>> | undefined;
+  /**
+   * @summary
+   * Name of the tab that should receive the prominent treatment.
+   * Takes precedence over `ios.prominentScreenKey`.
+   *
+   * @platform ios
+   * @supported iOS 27 or higher
+   */
+  prominentRouteName?: string | undefined;
 };
 
 export type SetTabOptionsMethod = (

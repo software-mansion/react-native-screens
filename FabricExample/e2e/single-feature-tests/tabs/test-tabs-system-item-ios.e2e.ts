@@ -1,33 +1,46 @@
 import { expect as jestExpect } from '@jest/globals';
 import { device, expect, element, by } from 'detox';
-import { IosElementAttributes } from 'detox/detox';
-import { selectSingleFeatureTestsScreen, describeIfiOS } from '../../e2e-utils';
-import isVersionEqualOrHigherThan from '../../helpers/isVersionEqualOrHigherThan';
+import type { NativeMatcher } from 'detox/detox';
+import { selectSingleFeatureTestsScreen } from '@e2e/app/test-screen-navigation';
+import { getMatches } from '@e2e/framework/matchers';
 import {
+  CLASS_NAME_UI_LABEL,
   CLASS_NAME_UI_TAB_BAR,
   CLASS_NAME_UI_TAB_BAR_BUTTON_LABEL,
-  CLASS_NAME_UI_TAB_BAR_BUTTON_IOS26,
-  CLASS_NAME_UI_TAB_BAR_BUTTON_LEGACY,
-} from '../../native-class-names';
-const {
-  getIOSVersionNumber,
-} = require('../../../../scripts/e2e/ios-devices.js');
-
+} from '@e2e/framework/native-classes-ios';
+import { describeIfIOS, isIOSVersionAtLeast } from '@e2e/framework/platform';
+import {
+  CLASS_NAME_UI_TAB_BAR_BUTTON,
+  getTabBarAttributes,
+  tabBarButtonIOS,
+} from '@e2e/framework/tab-bar';
 async function tapOptionButton(optionText: string) {
   await element(by.text(optionText)).tap();
 }
 
+/** Screen `x` of the first view carrying `tabLabel` — items are compared by position. */
 async function getTabBarItemFrameX(tabLabel: string): Promise<number> {
-  const attrs = (await element(by.label(tabLabel))
-    .atIndex(0)
-    .getAttributes()) as
-    | IosElementAttributes
-    | { elements: IosElementAttributes[] };
-  const frame = 'frame' in attrs ? attrs.frame : attrs.elements[0]?.frame;
-  if (!frame) {
-    throw new Error(`Could not read frame for tab labelled "${tabLabel}"`);
+  const [item] = await getMatches(by.label(tabLabel));
+  return item.frame.x;
+}
+
+/**
+ * On iOS 26+, tap a point of the `UITabBar`: Detox finds the `_UITabButton`
+ * not hittable at times, and `device.tap(point)` runs `xcodebuild` per call.
+ */
+async function tapTabBarItem(matcher: NativeMatcher) {
+  if (isIOSVersionAtLeast('26.0')) {
+    const [item] = await getMatches(matcher);
+    const tabBar = await getTabBarAttributes();
+    await element(by.type(CLASS_NAME_UI_TAB_BAR))
+      .atIndex(0)
+      .tap({
+        x: item.frame.x - tabBar.frame.x + item.frame.width / 2,
+        y: item.frame.y - tabBar.frame.y + item.frame.height / 2,
+      });
+  } else {
+    await element(matcher).atIndex(0).tap();
   }
-  return frame.x;
 }
 
 async function tapSystemTitleOption() {
@@ -38,18 +51,29 @@ async function tapSystemIconOption() {
   await element(by.text('system')).atIndex(1).tap();
 }
 
-function isIOSVersionAtLeast(version: string): boolean {
-  return (
-    device.getPlatform() === 'ios' &&
-    isVersionEqualOrHigherThan(getIOSVersionNumber(), version)
+// Throughout iOS 26.x UIKit gives a tab whose `UITabBarItem` uses the `search` system item the
+// separate platter view and a runtime switch to/from `search` moves the item. Starting with
+// iOS 27.0 a plain search item stays inline — the separation is tied to `UISearchTab`
+// (the `role: 'search'` prop) with `automaticallyActivatesSearch` on, covered by the separate
+// `test-tabs-search-tab-activation-ios` scenario.
+const shouldMoveTabBarItemOnRuntimeSearchSwitch =
+  isIOSVersionAtLeast('26.0') && !isIOSVersionAtLeast('27.0');
+
+/**
+ * Detox reports a drawn title label as not visible, so the size decides. A
+ * detached item has only a 0 x 0 label; an item in place also has sized ones.
+ */
+async function isSearchItemTitleShown(title: string): Promise<boolean> {
+  const labels = await getMatches(
+    by
+      .type(CLASS_NAME_UI_LABEL)
+      .and(by.label(title))
+      .withAncestor(by.type(CLASS_NAME_UI_TAB_BAR_BUTTON)),
   );
+  return labels.some(({ frame }) => frame.width > 0 && frame.height > 0);
 }
 
-const tabBarButtonType = isIOSVersionAtLeast('26.0')
-  ? CLASS_NAME_UI_TAB_BAR_BUTTON_IOS26
-  : CLASS_NAME_UI_TAB_BAR_BUTTON_LEGACY;
-
-describeIfiOS('Tab Bar System Item', () => {
+describeIfIOS('Tab Bar System Item', () => {
   beforeAll(async () => {
     await device.reloadReactNative();
     await selectSingleFeatureTestsScreen('Tabs', 'test-tabs-system-item-ios');
@@ -71,7 +95,7 @@ describeIfiOS('Tab Bar System Item', () => {
     });
 
     it('tab bar item icon and title should remain the same when switching between tabs', async () => {
-      await element(by.id('custom-tab-item')).tap();
+      await tapTabBarItem(by.id('custom-tab-item'));
       await expect(element(by.text('Runtime Config'))).toBeVisible();
       await expect(
         element(by.id('book.fill').and(by.label('bookmark'))).atIndex(0),
@@ -80,7 +104,7 @@ describeIfiOS('Tab Bar System Item', () => {
         'Bookmarks',
       );
 
-      await element(by.id('bookmark-tab-item')).tap();
+      await tapTabBarItem(by.id('bookmark-tab-item'));
       await expect(element(by.text('Static System Item'))).toBeVisible();
       await expect(
         element(by.id('book.fill').and(by.label('bookmark'))).atIndex(0),
@@ -93,7 +117,7 @@ describeIfiOS('Tab Bar System Item', () => {
 
   describe('Runtime Config tab — initial state', () => {
     beforeAll(async () => {
-      await element(by.id('custom-tab-item')).tap();
+      await tapTabBarItem(by.id('custom-tab-item'));
     });
 
     it('should display the Runtime Config screen content', async () => {
@@ -133,9 +157,7 @@ describeIfiOS('Tab Bar System Item', () => {
         ),
       ).toExist();
 
-      await expect(
-        element(by.label('History').and(by.type(tabBarButtonType))).atIndex(0),
-      ).toExist();
+      await expect(element(tabBarButtonIOS('History')).atIndex(0)).toExist();
       await expect(
         element(by.id('clock.fill').and(by.label('clock'))).atIndex(0),
       ).toExist();
@@ -161,15 +183,17 @@ describeIfiOS('Tab Bar System Item', () => {
         element(by.id('clock.fill').and(by.label('clock'))).atIndex(0),
       ).not.toExist();
 
-      if (!isIOSVersionAtLeast(`26.0`)) {
-        await expect(
-          element(by.label('Search').and(by.type(tabBarButtonType))),
-        ).toBeVisible();
+      if (isIOSVersionAtLeast(`26.0`)) {
+        jestExpect(await isSearchItemTitleShown('Search')).toBe(
+          !shouldMoveTabBarItemOnRuntimeSearchSwitch,
+        );
+      } else {
+        await expect(element(tabBarButtonIOS('Search'))).toBeVisible();
       }
 
       const frameXAfterSearch = await getTabBarItemFrameX('Search');
 
-      if (isIOSVersionAtLeast(`26.0`)) {
+      if (shouldMoveTabBarItemOnRuntimeSearchSwitch) {
         jestExpect(frameXAfterSearch).toBeGreaterThan(frameXBeforeSearch);
       } else {
         jestExpect(frameXAfterSearch).toEqual(frameXBeforeSearch);
@@ -195,7 +219,7 @@ describeIfiOS('Tab Bar System Item', () => {
 
       const frameXAfterFavorites = await getTabBarItemFrameX('Favorites');
 
-      if (isIOSVersionAtLeast(`26.0`)) {
+      if (shouldMoveTabBarItemOnRuntimeSearchSwitch) {
         jestExpect(frameXAfterFavorites).toBeLessThan(frameXBeforeFavorites);
       } else {
         jestExpect(frameXAfterFavorites).toEqual(frameXBeforeFavorites);
@@ -217,15 +241,11 @@ describeIfiOS('Tab Bar System Item', () => {
       ).toBeVisible();
 
       if (isIOSVersionAtLeast(`26.0`)) {
-        await expect(
-          element(by.label('Custom').and(by.type(tabBarButtonType))),
-        ).toExist();
-        await expect(
-          element(by.label('Favorites').and(by.type(tabBarButtonType))),
-        ).not.toExist();
+        await expect(element(tabBarButtonIOS('Custom'))).toExist();
+        await expect(element(tabBarButtonIOS('Favorites'))).not.toExist();
       } else {
         await expect(
-          element(by.label('Custom').and(by.type(tabBarButtonType))).atIndex(0),
+          element(tabBarButtonIOS('Custom')).atIndex(0),
         ).toBeVisible();
       }
 
@@ -240,14 +260,10 @@ describeIfiOS('Tab Bar System Item', () => {
         element(by.id('config-title').and(by.label("title: '' (hidden)"))),
       ).toBeVisible();
 
-      await expect(
-        element(by.label('Custom').and(by.type(tabBarButtonType))),
-      ).not.toExist();
+      await expect(element(tabBarButtonIOS('Custom'))).not.toExist();
 
       if (isIOSVersionAtLeast(`26.0`)) {
-        await expect(
-          element(by.label('favorite').and(by.type(tabBarButtonType))),
-        ).toExist();
+        await expect(element(tabBarButtonIOS('favorite'))).toExist();
       } else {
         await expect(
           element(
@@ -269,14 +285,10 @@ describeIfiOS('Tab Bar System Item', () => {
         ),
       ).toBeVisible();
       if (isIOSVersionAtLeast(`26.0`)) {
-        await expect(
-          element(by.label('Favorites').and(by.type(tabBarButtonType))),
-        ).toExist();
+        await expect(element(tabBarButtonIOS('Favorites'))).toExist();
       } else {
         await expect(
-          element(by.label('Favorites').and(by.type(tabBarButtonType))).atIndex(
-            0,
-          ),
+          element(tabBarButtonIOS('Favorites')).atIndex(0),
         ).toBeVisible();
       }
 
@@ -301,7 +313,7 @@ describeIfiOS('Tab Bar System Item', () => {
     });
 
     it('should navigate to Bookmarks and back while house icon override is active', async () => {
-      await element(by.label('Bookmarks')).atIndex(0).tap();
+      await tapTabBarItem(by.label('Bookmarks'));
       await expect(element(by.text('Static System Item'))).toBeVisible();
       await expect(
         element(by.id('house').and(by.label('home'))).atIndex(0),
@@ -313,7 +325,7 @@ describeIfiOS('Tab Bar System Item', () => {
         'Bookmarks',
       );
 
-      await element(by.label('Favorites')).atIndex(0).tap();
+      await tapTabBarItem(by.label('Favorites'));
       await expect(
         element(by.id('config-icon').and(by.label("icon: custom 'house'"))),
       ).toBeVisible();
@@ -372,9 +384,12 @@ describeIfiOS('Tab Bar System Item', () => {
       ).toBeVisible();
 
       await expect(element(by.label('Search'))).not.toExist();
-      await expect(
-        element(by.label('Custom').and(by.type(tabBarButtonType))),
-      ).toExist();
+      await expect(element(tabBarButtonIOS('Custom'))).toExist();
+      if (isIOSVersionAtLeast('26.0')) {
+        jestExpect(await isSearchItemTitleShown('Custom')).toBe(
+          !shouldMoveTabBarItemOnRuntimeSearchSwitch,
+        );
+      }
       await expect(
         element(by.id('heart').and(by.label('love'))).atIndex(0),
       ).toExist();
@@ -384,7 +399,7 @@ describeIfiOS('Tab Bar System Item', () => {
 
       const frameXAfterSearch = await getTabBarItemFrameX('Custom');
 
-      if (isIOSVersionAtLeast(`26.0`)) {
+      if (shouldMoveTabBarItemOnRuntimeSearchSwitch) {
         jestExpect(frameXAfterSearch).toBeGreaterThan(frameXBeforeSearch);
       } else {
         jestExpect(frameXAfterSearch).toEqual(frameXBeforeSearch);
@@ -394,11 +409,11 @@ describeIfiOS('Tab Bar System Item', () => {
     it('should navigate to the Bookmarks tab and back with combined overrides active', async () => {
       const frameXBeforeSwitch = await getTabBarItemFrameX('Custom');
 
-      await element(by.label('Bookmarks')).atIndex(0).tap();
+      await tapTabBarItem(by.label('Bookmarks'));
       await expect(element(by.text('Static System Item'))).toBeVisible();
       const frameXAfterSwitch = await getTabBarItemFrameX('Custom');
       jestExpect(frameXAfterSwitch).toEqual(frameXBeforeSwitch);
-      await element(by.label('Custom')).atIndex(0).tap();
+      await tapTabBarItem(by.label('Custom'));
 
       await expect(
         element(
@@ -430,13 +445,9 @@ describeIfiOS('Tab Bar System Item', () => {
         element(by.id('config-icon').and(by.label("icon: custom 'heart'"))),
       ).toBeVisible();
 
-      await expect(
-        element(by.label('Custom').and(by.type(tabBarButtonType))),
-      ).toExist();
+      await expect(element(tabBarButtonIOS('Custom'))).toExist();
 
-      await expect(
-        element(by.label('History').and(by.type(tabBarButtonType))),
-      ).not.toExist();
+      await expect(element(tabBarButtonIOS('History'))).not.toExist();
 
       await expect(
         element(by.id('heart').and(by.label('love'))).atIndex(0),
@@ -447,7 +458,7 @@ describeIfiOS('Tab Bar System Item', () => {
 
       const frameXAfterHistory = await getTabBarItemFrameX('Custom');
 
-      if (isIOSVersionAtLeast(`26.0`)) {
+      if (shouldMoveTabBarItemOnRuntimeSearchSwitch) {
         jestExpect(frameXAfterHistory).toBeLessThan(frameXBeforeHistory);
       } else {
         jestExpect(frameXAfterHistory).toEqual(frameXBeforeHistory);
@@ -472,9 +483,7 @@ describeIfiOS('Tab Bar System Item', () => {
       ).toBeVisible();
 
       await expect(element(by.label('History'))).not.toExist();
-      await expect(
-        element(by.label('Custom').and(by.type(tabBarButtonType))),
-      ).toExist();
+      await expect(element(tabBarButtonIOS('Custom'))).toExist();
 
       await expect(
         element(by.id('clock.fill').and(by.label('clock'))).atIndex(0),
@@ -502,9 +511,7 @@ describeIfiOS('Tab Bar System Item', () => {
       ).toBeVisible();
 
       if (isIOSVersionAtLeast(`26.0`)) {
-        await expect(
-          element(by.label('History').and(by.type(tabBarButtonType))),
-        ).not.toExist();
+        await expect(element(tabBarButtonIOS('History'))).not.toExist();
       } else {
         await expect(
           element(
@@ -516,9 +523,7 @@ describeIfiOS('Tab Bar System Item', () => {
       await expect(
         element(by.id('clock.fill').and(by.label('clock'))).atIndex(0),
       ).toExist();
-      await expect(
-        element(by.label('Custom').and(by.type(tabBarButtonType))),
-      ).not.toExist();
+      await expect(element(tabBarButtonIOS('Custom'))).not.toExist();
     });
 
     it('should restore the system localized title when switching title to system', async () => {

@@ -10,6 +10,7 @@ import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
   type StackHeaderConfigProps,
+  type StackHeaderLayoutModeAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import LongText from '@apps/shared/LongText';
@@ -18,17 +19,19 @@ export type TriState = 'undefined' | 'true' | 'false';
 
 const TRI_STATE_VALUES: TriState[] = ['undefined', 'true', 'false'];
 
+const LAYOUT_MODES: StackHeaderLayoutModeAndroid[] = ['inline', 'overlay'];
+
 interface Config {
   enabled: boolean;
   liftOnScroll: TriState;
-  transparent: boolean;
+  layoutMode: StackHeaderLayoutModeAndroid;
   hidden: boolean;
 }
 
 const DEFAULT_CONFIG: Config = {
   enabled: true,
   liftOnScroll: 'undefined', // -> default (true)
-  transparent: false,
+  layoutMode: 'inline',
   hidden: false,
 };
 
@@ -44,9 +47,9 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
   return {
     title: 'Lift on scroll',
     hidden: config.hidden,
-    transparent: config.transparent,
     android: {
       type: 'small',
+      layoutMode: config.layoutMode,
       liftOnScroll: resolveTriState(config.liftOnScroll),
     },
   };
@@ -85,9 +88,9 @@ function ConfigScreen() {
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
-          // A transparent header overlays the content, which would otherwise
-          // bury the controls that toggle it back off.
-          config.transparent && styles.contentUnderTransparentHeader,
+          // An overlay header covers the content, which would otherwise
+          // bury the controls that switch it back.
+          config.layoutMode === 'overlay' && styles.contentUnderOverlayHeader,
         ]}>
         <Text style={styles.heading}>Header config</Text>
         <SettingsSwitch
@@ -103,11 +106,12 @@ function ConfigScreen() {
           onValueChange={v => updateConfig('liftOnScroll', v)}
           items={TRI_STATE_VALUES}
         />
-        <SettingsSwitch
-          testID="transparent-switch"
-          label="transparent"
-          value={config.transparent}
-          onValueChange={v => updateConfig('transparent', v)}
+        <SettingsPicker<StackHeaderLayoutModeAndroid>
+          testID="layout-mode-picker"
+          label="layoutMode"
+          value={config.layoutMode}
+          onValueChange={v => updateConfig('layoutMode', v)}
+          items={LAYOUT_MODES}
         />
         <SettingsSwitch
           testID="hidden-switch"
@@ -138,7 +142,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   // Clears a status bar plus a `small` app bar (56dp).
-  contentUnderTransparentHeader: {
+  contentUnderOverlayHeader: {
     paddingTop: 120,
   },
   heading: {

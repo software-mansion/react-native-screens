@@ -8,19 +8,17 @@ import type {
   ViewProps,
 } from 'react-native';
 
-type InsetType = 'all' | 'system' | 'interface';
+type EdgeMode = 'off' | 'additive' | 'maximum';
 
 export interface NativeProps extends ViewProps {
   edges?:
     | Readonly<{
-        top: boolean;
-        right: boolean;
-        bottom: boolean;
-        left: boolean;
+        top?: CT.WithDefault<EdgeMode, 'off'>;
+        bottom?: CT.WithDefault<EdgeMode, 'off'>;
+        start?: CT.WithDefault<EdgeMode, 'off'>;
+        end?: CT.WithDefault<EdgeMode, 'off'>;
       }>
     | undefined;
-  // Android-only
-  insetType?: CT.WithDefault<InsetType, 'all'>;
 }
 
 export default codegenNativeComponent<NativeProps>('RNSSafeAreaView', {

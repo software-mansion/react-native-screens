@@ -12,7 +12,10 @@ import {
   StackContainer,
   useStackNavigationContext,
 } from '@apps/shared/containers/stack';
-import { StackHeaderConfigProps } from 'react-native-screens/components/stack/header';
+import type {
+  StackHeaderConfigProps,
+  StackHeaderCustomItemIOS,
+} from 'react-native-screens/components/stack/header';
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import { Button, ScrollView, StyleSheet } from 'react-native';
 import { SettingsSwitch } from '@apps/shared/SettingsSwitch';
@@ -94,11 +97,14 @@ function SmallHorizontalItem() {
 interface Config {
   enabled: boolean;
   hidden: boolean;
+  promptEnabled: boolean;
   largeTitleEnabled: boolean;
   largeTitle: LargeTitleOption;
   largeSubtitle: LargeSubtitleOption;
   leadingItemsCount: number;
   trailingItemsCount: number;
+  hidesSharedBackground: boolean;
+  paddingRemoved: boolean;
   title: TitleOption;
   subtitle: TitleOption;
   hitSlop: HitSlopValue;
@@ -123,11 +129,14 @@ function resolveTitle(
 const DEFAULT_CONFIG: Config = {
   enabled: true,
   hidden: false,
+  promptEnabled: false,
   largeTitleEnabled: false,
   largeTitle: 'none',
   largeSubtitle: 'none',
   leadingItemsCount: 2,
   trailingItemsCount: 2,
+  hidesSharedBackground: false,
+  paddingRemoved: false,
   title: 'short',
   subtitle: 'short',
   hitSlop: '0',
@@ -170,11 +179,15 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
   let leadingItems: NonNullable<StackHeaderConfigProps['ios']>['leadingItems'] =
     Array.from({
       length: config.leadingItemsCount,
-    }).map((_, i) => ({
-      type: 'item',
-      id: `leading-${i}`,
-      render: () => <ResizingItem />,
-    }));
+    }).map(
+      (_, i): StackHeaderCustomItemIOS => ({
+        type: 'custom',
+        id: `leading-${i}`,
+        hidesSharedBackground: config.hidesSharedBackground,
+        paddingRemoved: config.paddingRemoved,
+        render: () => <ResizingItem />,
+      }),
+    );
   if (leadingItems.length > 1) {
     leadingItems.splice(1, 0, {
       type: 'spacer',
@@ -187,9 +200,11 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
   let trailingItems: NonNullable<
     StackHeaderConfigProps['ios']
   >['trailingItems'] = Array.from({ length: config.trailingItemsCount }).map(
-    (_, i) => ({
-      type: 'item',
+    (_, i): StackHeaderCustomItemIOS => ({
+      type: 'custom',
       id: `trailing-${i}`,
+      hidesSharedBackground: config.hidesSharedBackground,
+      paddingRemoved: config.paddingRemoved,
       render: () => <ResizingItem />,
     }),
   );
@@ -206,6 +221,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
     subtitle: resolveTitle(config.subtitle),
     hidden: config.hidden,
     ios: {
+      prompt: config.promptEnabled ? 'Header prompt' : undefined,
       largeTitleEnabled: config.largeTitleEnabled,
       largeTitle: resolveTitle(config.largeTitle),
       largeSubtitle: resolveTitle(config.largeSubtitle),
@@ -279,6 +295,21 @@ function ConfigScreen() {
         label="hidden"
         value={config.hidden}
         onValueChange={v => updateConfig('hidden', v)}
+      />
+      <SettingsSwitch
+        label="prompt"
+        value={config.promptEnabled}
+        onValueChange={v => updateConfig('promptEnabled', v)}
+      />
+      <SettingsSwitch
+        label="hidesSharedBackground"
+        value={config.hidesSharedBackground}
+        onValueChange={v => updateConfig('hidesSharedBackground', v)}
+      />
+      <SettingsSwitch
+        label="paddingRemoved"
+        value={config.paddingRemoved}
+        onValueChange={v => updateConfig('paddingRemoved', v)}
       />
       <SettingsSwitch
         label="large header enabled"

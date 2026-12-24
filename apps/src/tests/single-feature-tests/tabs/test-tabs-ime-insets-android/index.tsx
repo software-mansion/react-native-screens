@@ -17,13 +17,13 @@ function ConfigScreen() {
     useTabsNavigationContext();
   const { hostConfig, updateHostConfig } = useTabsHostConfig();
   const [safeAreaViewBottomEdgeEnabled, setSafeAreaViewBottomEdgeEnabled] =
-    useState(routeOptions.safeAreaConfiguration?.edges?.bottom ?? true);
+    useState(routeOptions.safeAreaConfiguration?.edges?.bottom !== 'off');
 
   useEffect(() => {
     setRouteOptions(routeKey, {
       safeAreaConfiguration: {
         edges: {
-          bottom: safeAreaViewBottomEdgeEnabled,
+          bottom: safeAreaViewBottomEdgeEnabled ? 'additive' : 'off',
         },
       },
     });
@@ -75,7 +75,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       tabBarItemTestID: 'ime-insets-config-tab-item',
       safeAreaConfiguration: {
         edges: {
-          bottom: true,
+          bottom: 'additive',
         },
       },
     },

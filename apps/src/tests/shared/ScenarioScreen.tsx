@@ -15,7 +15,8 @@ function ScenarioSelect(props: {
 }) {
   const scenarioGroupName = props.groupName.replace(/\s/g, '');
   return (
-    <SafeAreaView edges={{ bottom: Platform.OS === 'android' }}>
+    <SafeAreaView
+      edges={{ bottom: Platform.OS === 'android' ? 'additive' : 'off' }}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         testID={`${scenarioGroupName}-scenarios-scrollview`}>
