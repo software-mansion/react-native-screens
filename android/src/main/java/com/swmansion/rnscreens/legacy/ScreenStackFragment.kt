@@ -403,7 +403,12 @@ class ScreenStackFragment :
         return sheetDelegate.createSheetExitAnimator(sheetAnimationContext)
     }
 
-    private fun createBottomSheetBehaviour(): BottomSheetBehavior<Screen> = ScrollStopsAtTopBottomSheetBehavior()
+    private fun createBottomSheetBehaviour(): BottomSheetBehavior<Screen> =
+        ScrollStopsAtTopBottomSheetBehavior().apply {
+            // A behavior created in code starts with a threshold of 0, so a release at the platform's
+            // minimum fling velocity (50 dp/s) already counts as a fling and hides the sheet.
+            significantVelocityThreshold = MATERIAL_DEFAULT_SIGNIFICANT_VELOCITY_THRESHOLD
+        }
 
     private fun resolveBackgroundColor(screen: Screen): Int? {
         val screenColor =
@@ -635,5 +640,8 @@ class ScreenStackFragment :
 
     companion object {
         private const val TAG = "ScreenStackFragment"
+
+        // The default `BottomSheetBehavior` applies when it is inflated from a layout, in pixels per second.
+        private const val MATERIAL_DEFAULT_SIGNIFICANT_VELOCITY_THRESHOLD = 500
     }
 }
