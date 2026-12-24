@@ -240,6 +240,7 @@ export { default as Test5127 } from './Test5127';
 export { default as Test5143 } from './Test5143';
 export { default as Test5158 } from './Test5158';
 export { default as Test5377 } from './Test5377'; // [E2E skipped]: needs an iPhone Duo
+export { default as Test5501 } from './Test5501'; // [E2E skipped]: tab bar animation along the stack transition
 export { default as TestScreenAnimation } from './TestScreenAnimation';
 // The following test was meant to demo the "go back" gesture using Reanimated
 // but the associated PR in react-navigation is currently put on hold
