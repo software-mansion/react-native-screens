@@ -21,6 +21,7 @@
 #import "RNSBarButtonItem.h"
 #import "RNSConvert.h"
 #import "RNSDefines.h"
+#import "RNSNavigationBar.h"
 #import "RNSScreen.h"
 #import "RNSSearchBar.h"
 #import "UINavigationBar+RNSUtility.h"
@@ -948,12 +949,34 @@ RNS_IGNORE_SUPER_CALL_END
 #endif
 }
 
+/**
+ * Before iOS 26, views that UIKit creates inside the navigation bar (e.g. the back button) don't pick up the layout
+ * direction from the trait, so we set their semantic direction with appearance rules. The rules are keyed by the trait,
+ * which is overridden for each navigation controller, so stacks with opposite directions don't affect each other.
+ */
++ (void)registerNavigationBarAppearanceForLayoutDirection
+{
+  static dispatch_once_t onceToken;
+  dispatch_once(&onceToken, ^{
+    UITraitCollection *ltr =
+        [UITraitCollection traitCollectionWithLayoutDirection:UITraitEnvironmentLayoutDirectionLeftToRight];
+    UITraitCollection *rtl =
+        [UITraitCollection traitCollectionWithLayoutDirection:UITraitEnvironmentLayoutDirectionRightToLeft];
+    [[UIView appearanceForTraitCollection:ltr whenContainedInInstancesOfClasses:@[ RNSNavigationBar.class ]]
+        setSemanticContentAttribute:UISemanticContentAttributeForceLeftToRight];
+    [[UIView appearanceForTraitCollection:rtl whenContainedInInstancesOfClasses:@[ RNSNavigationBar.class ]]
+        setSemanticContentAttribute:UISemanticContentAttributeForceRightToLeft];
+  });
+}
+
 - (void)applySemanticContentAttributeIfNeededToNavCtrl:(UINavigationController *)navCtrl
 {
   if (self.direction != UISemanticContentAttributeForceLeftToRight &&
       self.direction != UISemanticContentAttributeForceRightToLeft) {
     return;
   }
+
+  [RNSScreenStackHeaderConfig registerNavigationBarAppearanceForLayoutDirection];
 
   UITraitEnvironmentLayoutDirection layoutDirection = self.direction == UISemanticContentAttributeForceRightToLeft
       ? UITraitEnvironmentLayoutDirectionRightToLeft
