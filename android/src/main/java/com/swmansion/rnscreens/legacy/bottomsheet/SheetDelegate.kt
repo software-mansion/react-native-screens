@@ -360,6 +360,75 @@ class SheetDelegate(
         }
     }
 
+    /**
+     * Re-applies the bottom sheet behaviour after `sheetAllowedDetents` changed at runtime.
+     *
+     * Updating `screen.sheetDetents` only changes the index to state lookup. Without this call
+     * the live [BottomSheetBehavior] keeps the snaps of the previous detents, for example the
+     * collapsed snap after `[0.5, 1]` shrank to `[1]`. A drag can then settle the sheet in a
+     * state that the new detents array has no index for.
+     */
+    internal fun onDetentsChanged() {
+        val behavior = sheetBehavior ?: return
+        // The retained index can exceed the new array, e.g. index 2 after [0.25, 0.5, 1] became [0.5, 1].
+        lastStableDetentIndex = lastStableDetentIndex.coerceAtMost(screen.sheetDetents.count - 1)
+        configureBottomSheetBehaviour(behavior, keyboardState, lastStableDetentIndex)
+        if (keyboardState is KeyboardVisible) {
+            refreshKeyboardVisibleMetrics(behavior)
+        }
+    }
+
+    // With the keyboard visible, configureBottomSheetBehaviour does not pass heights to the
+    // behaviour, so the peek height, max height and offsets of the previous detents stay.
+    // The current state is kept, except a state that the new detents do not have.
+    private fun refreshKeyboardVisibleMetrics(behavior: BottomSheetBehavior<Screen>) {
+        val containerHeight = tryResolveMaxFormSheetHeight() ?: return
+        when (screen.sheetDetents.count) {
+            1 -> {
+                val height =
+                    if (screen.isSheetFitToContents()) {
+                        screen.sheetDetents.maxAllowedHeightForFitToContents(screen)
+                    } else {
+                        screen.sheetDetents.maxAllowedHeight(containerHeight)
+                    }
+                behavior.useSingleDetent(
+                    maxAllowedHeight = height,
+                    forceExpandedState =
+                        behavior.state == BottomSheetBehavior.STATE_COLLAPSED ||
+                            behavior.state == BottomSheetBehavior.STATE_HALF_EXPANDED,
+                    enableManualInsetsAdjustmentWorkaround = screen.sheetShouldOverflowTopInset,
+                )
+            }
+
+            2 ->
+                behavior.useTwoDetents(
+                    state =
+                        if (behavior.state == BottomSheetBehavior.STATE_HALF_EXPANDED) {
+                            BottomSheetBehavior.STATE_EXPANDED
+                        } else {
+                            null
+                        },
+                    firstHeight = screen.sheetDetents.firstHeight(containerHeight),
+                    maxAllowedHeight = screen.sheetDetents.maxAllowedHeight(containerHeight),
+                    enableManualInsetsAdjustmentWorkaround = screen.sheetShouldOverflowTopInset,
+                )
+
+            3 ->
+                behavior.useThreeDetents(
+                    firstHeight = screen.sheetDetents.firstHeight(containerHeight),
+                    halfExpandedRatio = screen.sheetDetents.halfExpandedRatio(),
+                    maxAllowedHeight = screen.sheetDetents.maxAllowedHeight(containerHeight),
+                    expandedOffsetFromTop =
+                        screen.sheetDetents.expandedOffsetFromTop(
+                            containerHeight,
+                            lastTopInset,
+                            screen.sheetShouldOverflowTopInset,
+                        ),
+                    enableManualInsetsAdjustmentWorkaround = screen.sheetShouldOverflowTopInset,
+                )
+        }
+    }
+
     // This is listener function, not the view's.
     override fun onApplyWindowInsets(
         v: View,
