@@ -598,7 +598,7 @@ Customize letter spacing in points for the back button title. Maps to the attrib
 
 Whether the back button title should be visible. Defaults to `true`.
 
-When set to `false` it works as a "kill switch": it enforces `backButtonDisplayMode=minimal` and ignores `backButtonDisplayMode`, `backTitleFontSize`, `backTitleFontFamily`, `backTitleLetterSpacing`, `disableBackButtonMenu`, and `backTitle` works only for back button menu.
+When set to `false` it works as a "kill switch": it enforces `backButtonDisplayMode=minimal` and ignores `backButtonDisplayMode`, `backTitleFontSize`, `backTitleFontFamily`, `backTitleLetterSpacing`, and `backTitle` works only for back button menu. `disableBackButtonMenu` still hides that menu.
 
 ### `blurEffect` (iOS only)
 
