@@ -4,8 +4,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import {
   TabsContainerWithHostConfigContext,
   type TabRouteConfig,
@@ -182,11 +187,46 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
   },
 ];
 
+// The Argent test (FabricExample/.argent/e2e/test-tabs-layout-appearances-ios.yaml)
+// waits for this text after each rotation, before it takes a snapshot of the tab bar.
+// The readout is an absolute overlay at the top of the screen, so the layout of the tab
+// content does not change, and the readout is far from the tab bar that the snapshots crop on.
+const ORIENTATION_READOUT_TEST_ID =
+  'test-tabs-layout-appearances-ios-orientation';
+
+function OrientationReadout() {
+  const { width, height } = useWindowDimensions();
+  const { top, right } = useSafeAreaInsets();
+  const orientation = width > height ? 'landscape' : 'portrait';
+  return (
+    <View
+      pointerEvents="none"
+      style={[styles.orientationReadout, { top: top + 8, right: right + 12 }]}>
+      <Text testID={ORIENTATION_READOUT_TEST_ID} style={styles.note}>
+        {`Orientation: ${orientation}`}
+      </Text>
+    </View>
+  );
+}
+
 function TestTabsLayoutAppearances() {
-  return <TabsContainerWithHostConfigContext routeConfigs={ROUTE_CONFIGS} />;
+  return (
+    <SafeAreaProvider>
+      <View style={styles.root}>
+        <TabsContainerWithHostConfigContext routeConfigs={ROUTE_CONFIGS} />
+        <OrientationReadout />
+      </View>
+    </SafeAreaProvider>
+  );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  orientationReadout: {
+    position: 'absolute',
+  },
   scrollContainer: {
     flex: 1,
     padding: 20,
