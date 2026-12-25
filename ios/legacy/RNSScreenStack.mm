@@ -758,6 +758,37 @@ RNS_IGNORE_SUPER_CALL_END
   finish();
 }
 
+- (BOOL)canInterruptZoomPopWithControllers:(NSArray<UIViewController *> *)controllers
+                               coordinator:(id<UIViewControllerTransitionCoordinator>)coordinator
+{
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(18_0) && !TARGET_OS_TV && !TARGET_OS_VISION
+  if (@available(iOS 18.0, *)) {
+    if (!coordinator.isInterruptible || !coordinator.initiallyInteractive || coordinator.isInteractive ||
+        coordinator.isCancelled || coordinator.presentationStyle != UIModalPresentationNone || _customAnimation) {
+      return NO;
+    }
+
+    UIViewController *from = [coordinator viewControllerForKey:UITransitionContextFromViewControllerKey];
+    UIViewController *to = [coordinator viewControllerForKey:UITransitionContextToViewControllerKey];
+    UIViewController *next = controllers.lastObject;
+    if (![from isKindOfClass:RNSScreen.class] || ![next isKindOfClass:RNSScreen.class] ||
+        ((RNSScreen *)from).screenView.preventNativeDismiss || from.preferredTransition == nil ||
+        next.preferredTransition == nil ||
+        [RNSScreenStackAnimator isCustomAnimation:((RNSScreen *)next).screenView.stackAnimation]) {
+      return NO;
+    }
+
+    // UIKit has already popped the outgoing screen, but React still includes it until dismissal completes.
+    // Only interrupt for a single new push on that exact stack. Never push the outgoing screen back.
+    NSArray<UIViewController *> *current = _controller.viewControllers;
+    return to != nil && current.lastObject == to && ![current containsObject:from] && next != from &&
+        next.parentViewController == nil && ![current containsObject:next] &&
+        [controllers isEqualToArray:[[current arrayByAddingObject:from] arrayByAddingObject:next]];
+  }
+#endif
+  return NO;
+}
+
 - (void)setPushViewControllers:(NSArray<UIViewController *> *)controllers
 {
   // when there is no change we return immediately
@@ -776,11 +807,17 @@ RNS_IGNORE_SUPER_CALL_END
   // When the transition is ongoing the property won't be updated immediatly. We therefore avoid
   // making any updated when transition is ongoing and schedule updates for when the transition
   // is complete.
-  if (_controller.transitionCoordinator != nil) {
+  id<UIViewControllerTransitionCoordinator> coordinator = _controller.transitionCoordinator;
+  if (coordinator != nil) {
+    // A zoom pop can be interrupted as soon as the user releases the gesture, while its animation is settling.
+    if ([self canInterruptZoomPopWithControllers:controllers coordinator:coordinator]) {
+      [_controller pushViewController:controllers.lastObject animated:YES];
+      return;
+    }
     if (!_updateScheduled) {
       _updateScheduled = YES;
       __weak RNSScreenStackView *weakSelf = self;
-      [_controller.transitionCoordinator
+      [coordinator
           animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
             // do nothing here, we only want to be notified when transition is complete
           }
