@@ -33,6 +33,9 @@ static const CGFloat epsilon = 1e-6;
   NSMutableArray<RNSSplitScreenComponentView *> *_Nonnull _reactSubviews;
 
   bool _hasModifiedReactSubviewsInCurrentTransaction;
+  // Set when a transaction ends but the columns are not installed yet. Either `_controller` does not exist, because
+  // this view is not in a window (e.g. in a modal or in a stack), or it is not safe to install them.
+  bool _hasPendingColumnsUpdate;
   bool _needsSplitAppearanceUpdate;
   bool _needsSplitSecondaryScreenNavBarUpdate;
   bool _needsSplitDisplayModeUpdate;
@@ -56,6 +59,7 @@ static const CGFloat epsilon = 1e-6;
   _reactEventEmitter = [RNSSplitHostComponentEventEmitter new];
 
   _hasModifiedReactSubviewsInCurrentTransaction = false;
+  _hasPendingColumnsUpdate = false;
   _needsSplitAppearanceUpdate = false;
   _needsSplitSecondaryScreenNavBarUpdate = false;
   _needsSplitDisplayModeUpdate = false;
@@ -137,10 +141,47 @@ static const CGFloat epsilon = 1e-6;
   RCTAssert(_controller != nil, @"[RNScreens] Controller must not be nil while attaching to window");
   [self requestSplitHostControllerForAppearanceUpdate];
   if (self.window != nil && _controller.parentViewController == nil) {
+    // The view of the controller has the size of the screen until now, and it resizes together with this view. The
+    // size of this view can still change, e.g. it is zero in a modal that is being presented.
+    _controller.view.frame = self.bounds;
     [RNSContainerHelpers addChildViewController:_controller
                        toViewControllerManaging:self.reactSuperview
                               withContainerView:self];
   }
+
+  if (_hasPendingColumnsUpdate && self.window != nil) {
+    [self commitPendingColumnsUpdateWhenSafe];
+  }
+}
+
+- (void)commitPendingColumnsUpdateWhenSafe
+{
+  // Workaround for a UIKit bug: https://github.com/software-mansion/react-native-screens/issues/5624
+  // UIKit loops forever when a split view collapses its columns during an animated push of the enclosing navigation
+  // controller. In that case the columns are installed after the push.
+  const BOOL isCollapsing = _controller.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassCompact;
+  id<UIViewControllerTransitionCoordinator> coordinator = _controller.navigationController.transitionCoordinator;
+  // The coordinator can also come from a modal presentation of the navigation controller, which is safe.
+  const BOOL isInPush = coordinator != nil && coordinator.presentationStyle == UIModalPresentationNone;
+
+  if (isCollapsing && isInPush) {
+    __weak auto weakSelf = self;
+    const BOOL isWaiting = [coordinator animateAlongsideTransition:nil
+                                                        completion:^(id<UIViewControllerTransitionCoordinatorContext>) {
+                                                          [weakSelf commitPendingColumnsUpdate];
+                                                        }];
+    if (isWaiting) {
+      return;
+    }
+  }
+  [self commitPendingColumnsUpdate];
+}
+
+- (void)commitPendingColumnsUpdate
+{
+  _hasPendingColumnsUpdate = false;
+  [_controller setNeedsUpdateOfChildViewControllers];
+  [_controller commitTransaction];
 }
 
 RNS_IGNORE_SUPER_CALL_BEGIN
@@ -380,8 +421,15 @@ RNS_IGNORE_SUPER_CALL_END
 - (void)mountingTransactionDidMount:(const facebook::react::MountingTransaction &)transaction
                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
 {
+  if (_controller == nil || _hasPendingColumnsUpdate) {
+    _hasPendingColumnsUpdate = true;
+    return;
+  }
+
   if (_hasModifiedReactSubviewsInCurrentTransaction) {
-    [_controller setNeedsUpdateOfChildViewControllers];
+    _hasPendingColumnsUpdate = true;
+    [self commitPendingColumnsUpdateWhenSafe];
+    return;
   }
   [_controller commitTransaction];
 }
