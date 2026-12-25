@@ -88,4 +88,15 @@ namespace react = facebook::react;
   }
 }
 
+- (BOOL)emitOnTabBarLayout:(OnTabBarLayoutPayload)payload
+{
+  if (_reactEventEmitter != nullptr) {
+    _reactEventEmitter->onTabBarLayout({.height = payload.height});
+    return YES;
+  } else {
+    RCTLogWarn(@"[RNScreens] Skipped OnTabBarLayout event emission due to nullish emitter");
+    return NO;
+  }
+}
+
 @end

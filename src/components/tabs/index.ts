@@ -17,6 +17,7 @@ export type {
   TabsHostPropsAndroid,
   // iOS
   MoreTabSelectedEvent,
+  TabBarLayoutEvent,
   TabsBottomAccessoryComponentFactory,
   TabBarMinimizeBehavior,
   TabBarControllerMode,

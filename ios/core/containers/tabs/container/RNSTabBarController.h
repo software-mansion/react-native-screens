@@ -7,6 +7,7 @@
 #import "RNSOrientationDelegate.h"
 #import "RNSTabBarAppearanceCoordinator.h"
 #import "RNSTabBarControllerAppearanceProvider.h"
+#import "RNSTabBarControllerLayoutDelegate.h"
 #import "RNSTabBarItemCoordinator.h"
 #import "RNSTabsNavigationState.h"
 #import "RNSTabsScreenViewController.h"
@@ -121,6 +122,11 @@ NS_ASSUME_NONNULL_BEGIN
  * no effect.
  */
 @property (nonatomic, weak, nullable) id<RNSOrientationDelegate> orientationDelegate;
+
+/**
+ * Notified when a layout pass changes the tab bar height.
+ */
+@property (nonatomic, weak, nullable) id<RNSTabBarControllerLayoutDelegate> layoutDelegate;
 
 /**
  * Tab bar appearance coordinator. If you need to update tab bar appearance avoid using this one

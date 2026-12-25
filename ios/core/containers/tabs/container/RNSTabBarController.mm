@@ -143,6 +143,9 @@ static void rns_pushViewController(__unsafe_unretained id self,
   NSString *_Nullable _prominentScreenKey;
 
   BOOL _needsUpdateOfProminentIdentifier;
+
+  /// Last tab bar height reported to `layoutDelegate`; negative until the first report.
+  CGFloat _lastReportedTabBarHeight;
 }
 
 - (instancetype)init
@@ -161,6 +164,7 @@ static void rns_pushViewController(__unsafe_unretained id self,
     _needsUpdateOfProminentIdentifier = NO;
     _observerRegistry = [RNSTabsNavigationStateObserverRegistry new];
     _parentContainerRegistry = [RNSParentContainerItemRegistry new];
+    _lastReportedTabBarHeight = -1;
 
     // Delegate field retains weakly, no risk of cycle.
     self.delegate = self;
@@ -237,6 +241,18 @@ static void rns_pushViewController(__unsafe_unretained id self,
   } else {
     [self detachFromParentContainerItem];
   }
+}
+
+- (void)viewDidLayoutSubviews
+{
+  [super viewDidLayoutSubviews];
+
+  CGFloat tabBarHeight = CGRectGetHeight(self.tabBar.frame);
+  if (tabBarHeight == _lastReportedTabBarHeight || self.layoutDelegate == nil) {
+    return;
+  }
+  _lastReportedTabBarHeight = tabBarHeight;
+  [self.layoutDelegate tabBarController:self didChangeTabBarHeight:tabBarHeight];
 }
 
 - (void)tabBar:(UITabBar *)tabBar didSelectItem:(UITabBarItem *)item
