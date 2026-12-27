@@ -12,7 +12,7 @@ import { featureFlags } from '../../../flags';
  *   them for a part of the subtree). The flags therefore only propagate the opt-out down the
  *   subtree: `true` means an ancestor header opted out, so the whole subtree should skip it.
  *   This context does NOT coordinate which header applies these insets — every header applies
- *   them on its own edges unless opted out.
+ *   them on its own edges unless opted out. The bottom edge is opted out by default.
  */
 export interface EdgeInsetApplicationState {
   topAlreadyApplied: boolean;

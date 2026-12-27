@@ -25,6 +25,6 @@ export const scenarioDescription: ScenarioDescription = {
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
-    'Not automated. All observable outcomes are purely visual (color, typography, pixel position of a label). Detox does not expose color or font attributes of native tab bar items, so automated assertion is not feasible.',
+    'The Argent test automates all steps, but only on the OS versions that CI runs. It covers Stability check step 1 only by its end state, not during rapid cycling. Do the steps manually on iOS 18.6 and iOS 26.5, where the expected results of step 1 of "`title` prop and long-string truncation" and of "`tabBarItemTitleFontColor` in different states" are different.',
   smokeTest: false,
 };

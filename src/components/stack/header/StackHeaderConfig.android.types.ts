@@ -687,6 +687,25 @@ export interface StackHeaderConfigPropsAndroid {
    */
   trailingSubview?: StackHeaderToolbarSubviewAndroid | undefined;
   /**
+   * Specifies whether the toolbar clips the leading, center and trailing
+   * subviews to their own bounds.
+   *
+   * @remarks
+   * When `false`, the content of a subview can be drawn outside of it, for
+   * example a badge placed past the corner of a button. The content is still
+   * limited to the toolbar: the row that holds the back button and the toolbar
+   * menu. On `'medium'` and `'large'` headers this row does not include the
+   * expanded title area. On large screens, the toolbar's side padding clips
+   * the content even when this prop is `false`.
+   *
+   * @note
+   * Changing this prop at runtime rebuilds the header.
+   *
+   * @defaultValue `true`
+   * @platform android
+   */
+  toolbarClipsSubviews?: boolean | undefined;
+  /**
    * Tint color applied to the back button icon in its normal state.
    *
    * @defaultValue No tint is applied: the native back arrow and

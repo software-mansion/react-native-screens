@@ -153,6 +153,20 @@ class SheetHostViewManager :
         // iOS only
     }
 
+    override fun setPreferredPlacement(
+        view: SheetHost,
+        value: String?,
+    ) {
+        // iOS only
+    }
+
+    override fun setSourceViewId(
+        view: SheetHost,
+        value: String?,
+    ) {
+        // iOS only
+    }
+
     override fun setPreventNativeDismiss(
         view: SheetHost,
         value: Boolean,

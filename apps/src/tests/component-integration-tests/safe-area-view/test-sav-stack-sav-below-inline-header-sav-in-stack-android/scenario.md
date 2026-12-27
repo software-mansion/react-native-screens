@@ -27,16 +27,28 @@ bar** in a `SafeAreaView` with the bottom edge enabled. The green readouts
 The `content` picker switches between `static`, a screen with the panel and the
 bottom bar only, and `list`, a list behind them.
 
+The **Container** button on the first screen puts the stack into Tabs. Inside
+Tabs the bottom inset is the one of the tab bar, measured from the bottom edge
+of Tabs.
+
+The **Space below the bar** button moves the `SafeAreaView` of the bottom bar
+40 dp up from the bottom of the content. The view then gets only the part of
+the bottom inset that still reaches it.
+
 ## Note
 
 - The bottom inset depends on the navigation mode of the device, so the steps
   name it instead of giving a number: `B` is the **applied bottom** value of
-  Small header step 1 and `L` the one of Large header step 1. With 3-button
-  navigation `B` is 48 and `L` is 118.
+  Small header step 1, `L` the one of Large header step 1 and `BT` the one of
+  Inside Tabs step 1. With 3-button navigation `B` is 48, `L` is 118 and `BT`
+  is 128.
 - The list is not inset, so its rows show behind the panel, the bottom bar and
   the navigation bar.
 - A picker stays open after a selection.
 - Scroll the list back to the top before changing `content`.
+- A tap on **Container** builds the stack again, so the first screen is shown.
+- The steps of the section **Space below the bar** need a `B` of 40 or more,
+  which is the case with 3-button navigation.
 
 ## Steps
 
@@ -103,3 +115,77 @@ bottom bar only, and `list`, a list behind them.
 
    - [ ] The first screen is shown with its small header, **applied top** 0
          and **applied bottom** `B`.
+
+---
+
+### Inside Tabs
+
+1. On the first screen tap **Container: none**.
+
+   - [ ] The button shows **Container: Tabs** and a tab bar is at the bottom
+         of the screen.
+   - [ ] The bottom bar sits right above the tab bar and **applied bottom**
+         shows a value larger than `B` (`BT`). **applied top** shows 0.
+
+2. Tap **Push the large header screen**.
+
+   - [ ] The header shows the large title "Large header" below the back
+         button.
+   - [ ] The bottom bar sits right above the tab bar, as on the first screen,
+         and **applied bottom** shows `BT` + `L` − `B`.
+
+3. Select **content: list** and scroll the list down slowly by several rows.
+
+   - [ ] The large title collapses into the bar.
+   - [ ] With the header collapsed the bottom bar is at the same place, right
+         above the tab bar, and **applied bottom** shows `BT`.
+
+4. Scroll the list back to the top.
+
+   - [ ] The large title is back. The bottom bar is at the same place and
+         **applied bottom** shows `BT` + `L` − `B`.
+
+5. Select **content: static**, then tap the back button of the header.
+
+   - [ ] The first screen is shown with its small header and **applied
+         bottom** shows `BT`.
+
+6. Tap **Container: Tabs**.
+
+   - [ ] The tab bar is gone and the button shows **Container: none**.
+   - [ ] **applied bottom** shows `B`.
+
+---
+
+### Space below the bar
+
+1. On the first screen tap **Space below the bar: 0**.
+
+   - [ ] The button shows **Space below the bar: 40**.
+   - [ ] The bottom bar is at the same place, right above the navigation bar,
+         and **applied bottom** shows `B` − 40.
+
+2. Tap **Space below the bar: 40**.
+
+   - [ ] The button shows **Space below the bar: 0**, the bottom bar is at the
+         same place and **applied bottom** shows `B`.
+
+3. Tap **Push the large header screen**, then **Space below the bar: 0**.
+
+   - [ ] The bottom bar is at the same place, right above the navigation bar,
+         and **applied bottom** shows `L` − 40.
+
+4. Select **content: list** and scroll the list down slowly by several rows.
+
+   - [ ] With the header collapsed the bottom bar is at the same place and
+         **applied bottom** shows `B` − 40.
+
+5. Scroll the list back to the top.
+
+   - [ ] The large title is back, the bottom bar is at the same place and
+         **applied bottom** shows `L` − 40.
+
+6. Tap **Space below the bar: 40**.
+
+   - [ ] The bottom bar is at the same place and **applied bottom** shows
+         `L`.

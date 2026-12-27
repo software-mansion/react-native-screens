@@ -130,6 +130,8 @@ export interface NativeProps extends ViewProps {
   contentInsetStart?: CT.WithDefault<CT.Float, -1.0>;
   contentInsetEnd?: CT.WithDefault<CT.Float, -1.0>;
 
+  toolbarClipsSubviews?: CT.WithDefault<boolean, true>;
+
   titleColor?: ColorValue | undefined;
   titleFontFamily?: string | undefined;
   titleFontSize?: CT.WithDefault<CT.Float, -1.0>;

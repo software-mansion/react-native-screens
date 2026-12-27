@@ -75,6 +75,8 @@ export function SheetBase(props: SheetBaseProps) {
       widthFollowsPreferredContentSizeWhenEdgeAttached={
         ios?.widthFollowsPreferredContentSizeWhenEdgeAttached
       }
+      preferredPlacement={ios?.preferredPlacement}
+      sourceViewId={ios?.sourceViewId}
       nativeContainerBackgroundColor={
         StyleSheet.flatten(nativeContainerStyle)?.backgroundColor
       }

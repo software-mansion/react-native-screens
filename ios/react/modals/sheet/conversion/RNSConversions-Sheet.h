@@ -23,6 +23,15 @@ UIVisualEffect *_Nullable RNSSheetBackgroundEffectFromProps(
 #endif // !TARGET_OS_TV && !TARGET_OS_VISION &&
        // RNS_IPHONE_OS_VERSION_AVAILABLE(26_1)
 
+#if !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+
+API_AVAILABLE(ios(27.0))
+UISheetPresentationControllerPlacement RNSSheetPlacementFromHostProp(
+    react::RNSSheetHostPreferredPlacement placement);
+
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION &&
+       // RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+
 }; // namespace rnscreens::conversion
 
 #endif // defined(__cplusplus)

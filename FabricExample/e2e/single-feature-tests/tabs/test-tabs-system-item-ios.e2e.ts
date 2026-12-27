@@ -2,14 +2,18 @@ import { expect as jestExpect } from '@jest/globals';
 import { device, expect, element, by } from 'detox';
 import type { NativeMatcher } from 'detox/detox';
 import { selectSingleFeatureTestsScreen } from '@e2e/app/test-screen-navigation';
-import { tapWithinFrame } from '@e2e/framework/gestures';
 import { getMatches } from '@e2e/framework/matchers';
 import {
+  CLASS_NAME_UI_LABEL,
   CLASS_NAME_UI_TAB_BAR,
   CLASS_NAME_UI_TAB_BAR_BUTTON_LABEL,
 } from '@e2e/framework/native-classes-ios';
 import { describeIfIOS, isIOSVersionAtLeast } from '@e2e/framework/platform';
-import { tabBarButtonIOS } from '@e2e/framework/tab-bar';
+import {
+  CLASS_NAME_UI_TAB_BAR_BUTTON,
+  getTabBarAttributes,
+  tabBarButtonIOS,
+} from '@e2e/framework/tab-bar';
 async function tapOptionButton(optionText: string) {
   await element(by.text(optionText)).tap();
 }
@@ -21,14 +25,19 @@ async function getTabBarItemFrameX(tabLabel: string): Promise<number> {
 }
 
 /**
- * Taps the first tab bar item matched by `matcher`. On iOS 26+ the tap goes by
- * coordinates: Detox's visibility check intermittently rejects the Liquid
- * Glass `_UITabButton` ("View is not hittable at its visible point").
+ * On iOS 26+, tap a point of the `UITabBar`: Detox finds the `_UITabButton`
+ * not hittable at times, and `device.tap(point)` runs `xcodebuild` per call.
  */
 async function tapTabBarItem(matcher: NativeMatcher) {
   if (isIOSVersionAtLeast('26.0')) {
     const [item] = await getMatches(matcher);
-    await tapWithinFrame(item.frame);
+    const tabBar = await getTabBarAttributes();
+    await element(by.type(CLASS_NAME_UI_TAB_BAR))
+      .atIndex(0)
+      .tap({
+        x: item.frame.x - tabBar.frame.x + item.frame.width / 2,
+        y: item.frame.y - tabBar.frame.y + item.frame.height / 2,
+      });
   } else {
     await element(matcher).atIndex(0).tap();
   }
@@ -49,6 +58,20 @@ async function tapSystemIconOption() {
 // `test-tabs-search-tab-activation-ios` scenario.
 const shouldMoveTabBarItemOnRuntimeSearchSwitch =
   isIOSVersionAtLeast('26.0') && !isIOSVersionAtLeast('27.0');
+
+/**
+ * Detox reports a drawn title label as not visible, so the size decides. A
+ * detached item has only a 0 x 0 label; an item in place also has sized ones.
+ */
+async function isSearchItemTitleShown(title: string): Promise<boolean> {
+  const labels = await getMatches(
+    by
+      .type(CLASS_NAME_UI_LABEL)
+      .and(by.label(title))
+      .withAncestor(by.type(CLASS_NAME_UI_TAB_BAR_BUTTON)),
+  );
+  return labels.some(({ frame }) => frame.width > 0 && frame.height > 0);
+}
 
 describeIfIOS('Tab Bar System Item', () => {
   beforeAll(async () => {
@@ -160,7 +183,11 @@ describeIfIOS('Tab Bar System Item', () => {
         element(by.id('clock.fill').and(by.label('clock'))).atIndex(0),
       ).not.toExist();
 
-      if (!isIOSVersionAtLeast(`26.0`)) {
+      if (isIOSVersionAtLeast(`26.0`)) {
+        jestExpect(await isSearchItemTitleShown('Search')).toBe(
+          !shouldMoveTabBarItemOnRuntimeSearchSwitch,
+        );
+      } else {
         await expect(element(tabBarButtonIOS('Search'))).toBeVisible();
       }
 
@@ -358,6 +385,11 @@ describeIfIOS('Tab Bar System Item', () => {
 
       await expect(element(by.label('Search'))).not.toExist();
       await expect(element(tabBarButtonIOS('Custom'))).toExist();
+      if (isIOSVersionAtLeast('26.0')) {
+        jestExpect(await isSearchItemTitleShown('Custom')).toBe(
+          !shouldMoveTabBarItemOnRuntimeSearchSwitch,
+        );
+      }
       await expect(
         element(by.id('heart').and(by.label('love'))).atIndex(0),
       ).toExist();

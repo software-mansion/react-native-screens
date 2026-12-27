@@ -67,6 +67,7 @@
   UISheetPresentationControllerDetentIdentifier largestUndimmedDetentIdentifier =
       [RNSSheetDetentResolver largestUndimmedDetentIdentifierForDetents:nativeDetents
                                                        atRequestedIndex:appearanceProvider.largestUndimmedDetentIndex];
+  UIView *sourceView = appearanceProvider.sourceView;
 
   // Sheet updates
   [sheet animateChanges:^{
@@ -76,6 +77,11 @@
     sheet.prefersEdgeAttachedInCompactHeight = prefersEdgeAttachedInCompactHeight;
     sheet.widthFollowsPreferredContentSizeWhenEdgeAttached = widthFollowsPreferredContentSize;
     controller.preferredContentSize = preferredContentSize;
+#if !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+    if (@available(iOS 27.0, *)) {
+      sheet.preferredPlacement = behaviorProvider.preferredPlacement;
+    }
+#endif // !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
     if (initialDetentIdentifier != nil) {
       sheet.selectedDetentIdentifier = initialDetentIdentifier;
     }
@@ -84,6 +90,7 @@
     sheet.preferredCornerRadius =
         preferredCornerRadius < 0 ? UISheetPresentationControllerAutomaticDimension : preferredCornerRadius;
     sheet.largestUndimmedDetentIdentifier = largestUndimmedDetentIdentifier;
+    sheet.sourceView = sourceView;
 #if !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(26_1)
     if (@available(iOS 26.1, *)) {
       sheet.backgroundEffect = appearanceProvider.backgroundEffect;

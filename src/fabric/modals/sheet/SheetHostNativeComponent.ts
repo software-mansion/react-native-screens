@@ -17,6 +17,8 @@ type DetentChangedEvent = Readonly<{
 
 type BackgroundEffect = 'automatic' | 'none' | 'color' | 'blur';
 
+type PreferredPlacement = 'automatic' | 'leading' | 'center' | 'trailing';
+
 // Internal. Selects the UIKit `modalPresentationStyle` the host presents with.
 // `FormSheet`, `PageSheet` and `Modal` pin it; it is not part of their
 // public props.
@@ -61,6 +63,7 @@ interface NativeProps extends ViewProps {
     boolean,
     false
   >;
+  preferredPlacement?: CT.WithDefault<PreferredPlacement, 'automatic'>;
   preventNativeDismiss?: CT.WithDefault<boolean, false>;
   nativeContainerBackgroundColor?: ColorValue | undefined;
   backgroundEffect?: CT.WithDefault<BackgroundEffect, 'automatic'>;
@@ -69,6 +72,7 @@ interface NativeProps extends ViewProps {
     BackgroundEffectBlurStyle,
     'systemMaterial'
   >;
+  sourceViewId?: string | undefined;
   // Events
   onWillAppear?: CT.DirectEventHandler<GenericEmptyEvent> | undefined;
   onDidAppear?: CT.DirectEventHandler<GenericEmptyEvent> | undefined;

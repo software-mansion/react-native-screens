@@ -104,4 +104,26 @@ UIVisualEffect *_Nullable RNSSheetBackgroundEffectFromProps(const react::RNSShee
 
 #endif // !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(26_1)
 
+#if !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+
+UISheetPresentationControllerPlacement RNSSheetPlacementFromHostProp(react::RNSSheetHostPreferredPlacement placement)
+{
+  switch (placement) {
+    using enum react::RNSSheetHostPreferredPlacement;
+    case Automatic:
+      return UISheetPresentationControllerPlacementAutomatic;
+    case Leading:
+      return UISheetPresentationControllerPlacementLeading;
+    case Center:
+      return UISheetPresentationControllerPlacementCenter;
+    case Trailing:
+      return UISheetPresentationControllerPlacementTrailing;
+    default:
+      RCTLogError(@"[RNScreens] Unsupported preferredPlacement value, falling back to automatic.");
+      return UISheetPresentationControllerPlacementAutomatic;
+  }
+}
+
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+
 }; // namespace rnscreens::conversion

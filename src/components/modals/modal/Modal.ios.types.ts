@@ -39,4 +39,19 @@ export interface ModalPropsIOS {
    * @platform ios >= 26.1
    */
   backgroundEffect?: ModalBackgroundEffect | undefined;
+
+  /**
+   * `id` of the {@link SheetSourceView} the modal anchors to.
+   *
+   * @remarks
+   * Follows the style the modal resolves to: on iOS 18 and later it behaves
+   * like `ios.sourceViewId` of {@link FormSheet}, earlier like that of
+   * {@link PageSheet}, including the caution about changing it while the
+   * modal dismisses.
+   *
+   * @defaultValue The modal uses the default placement.
+   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/sourceview | UISheetPresentationController.sourceView}
+   * @platform ios
+   */
+  sourceViewId?: string | undefined;
 }

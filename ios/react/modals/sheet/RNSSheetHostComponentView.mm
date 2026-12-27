@@ -8,6 +8,8 @@
 #import "RNSSheetHostShadowStateProxy.h"
 #import "RNSSheetProviders.h"
 
+#import "RNSSheetSourceViewRegistry.h"
+
 #import "RNSConversions-Sheet.h"
 #import "RNSDefines.h"
 
@@ -25,7 +27,8 @@ namespace react = facebook::react;
                                          RNSSheetContentWrapperDelegate,
                                          RNSSheetPresentationProvider,
                                          RNSSheetAppearanceProvider,
-                                         RNSSheetBehaviorProvider>
+                                         RNSSheetBehaviorProvider,
+                                         RNSSheetSourceViewRegistryObserver>
 @end
 
 @implementation RNSSheetHostComponentView {
@@ -49,6 +52,8 @@ namespace react = facebook::react;
   BOOL _preventNativeDismiss;
   UIColor *_Nullable _nativeContainerBackgroundColor;
   UIVisualEffect *_Nullable _backgroundEffect;
+  NSString *_Nullable _sourceViewId;
+  BOOL _isInMountingTransaction;
 
   CGFloat _reactContentsHeight;
 }
@@ -63,11 +68,15 @@ namespace react = facebook::react;
 
 - (void)initState
 {
+  // A view mounted in a transaction gets no `mountingTransactionWillMount` for it, only the `DidMount`.
+  _isInMountingTransaction = YES;
   [self resetProps];
   [self setupController];
 
   _reactEventEmitter = [RNSSheetHostEventEmitter new];
   _shadowStateProxy = [RNSSheetHostShadowStateProxy new];
+
+  [RNSSheetSourceViewRegistry.sharedRegistry addObserver:self];
 }
 
 - (void)resetProps
@@ -85,9 +94,15 @@ namespace react = facebook::react;
   _prefersEdgeAttachedInCompactHeight = NO;
   _preferredContentSize = CGSizeZero;
   _widthFollowsPreferredContentSizeWhenEdgeAttached = NO;
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
+  if (@available(iOS 27.0, *)) {
+    _preferredPlacement = UISheetPresentationControllerPlacementAutomatic;
+  }
+#endif // Check for iOS >= 27 && !TARGET_OS_VISION && !TARGET_OS_TV
   _preventNativeDismiss = NO;
   _nativeContainerBackgroundColor = nil;
   _backgroundEffect = nil;
+  _sourceViewId = nil;
 
   _reactContentsHeight = 0.0;
 }
@@ -117,6 +132,27 @@ namespace react = facebook::react;
 - (nullable UIWindow *)hostWindow
 {
   return self.window;
+}
+
+#pragma mark - RNSSheetAppearanceProvider
+
+- (nullable UIView *)sourceView
+{
+  return _sourceViewId != nil ? [RNSSheetSourceViewRegistry.sharedRegistry sourceViewWithId:_sourceViewId] : nil;
+}
+
+#pragma mark - RNSSheetSourceViewRegistryObserver
+
+- (void)sourceViewRegistryDidChangeSourceViewWithId:(NSString *)sourceViewId
+{
+  if ([sourceViewId isEqualToString:_sourceViewId]) {
+    [_controller setNeedsAppearanceUpdate];
+    // A source view also enters or leaves the window outside a mounting transaction, e.g. when a split column hides;
+    // inside one, the flush at its end applies the change.
+    if (!_isInMountingTransaction) {
+      [_controller flushPendingUpdates];
+    }
+  }
 }
 
 #pragma mark - RNSSheetBehaviorProvider
@@ -306,6 +342,15 @@ namespace react = facebook::react;
     [_controller setNeedsBehaviorUpdate];
   }
 
+#if !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+  if (@available(iOS 27.0, *)) {
+    if (oldComponentProps.preferredPlacement != newComponentProps.preferredPlacement) {
+      _preferredPlacement = rnscreens::conversion::RNSSheetPlacementFromHostProp(newComponentProps.preferredPlacement);
+      [_controller setNeedsBehaviorUpdate];
+    }
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(27_0)
+
   if (oldComponentProps.preventNativeDismiss != newComponentProps.preventNativeDismiss) {
     _preventNativeDismiss = static_cast<BOOL>(newComponentProps.preventNativeDismiss);
     [_controller setNeedsBehaviorUpdate];
@@ -342,6 +387,12 @@ namespace react = facebook::react;
   }
 #endif // !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(26_1)
 
+  if (oldComponentProps.sourceViewId != newComponentProps.sourceViewId) {
+    _sourceViewId =
+        newComponentProps.sourceViewId.empty() ? nil : RCTNSStringFromString(newComponentProps.sourceViewId);
+    [_controller setNeedsAppearanceUpdate];
+  }
+
   if (oldComponentProps.initialDetentIndex != newComponentProps.initialDetentIndex) {
     _initialDetentIndex = newComponentProps.initialDetentIndex;
   }
@@ -351,6 +402,8 @@ namespace react = facebook::react;
 
 - (void)invalidate
 {
+  [RNSSheetSourceViewRegistry.sharedRegistry removeObserver:self];
+
   if (_touchHandler != nil) {
     [_touchHandler detachFromView:_controller.contentView];
     _touchHandler = nil;
@@ -366,9 +419,16 @@ namespace react = facebook::react;
 
 #pragma mark - RCTMountingTransactionObserving
 
+- (void)mountingTransactionWillMount:(const facebook::react::MountingTransaction &)transaction
+                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
+{
+  _isInMountingTransaction = YES;
+}
+
 - (void)mountingTransactionDidMount:(const facebook::react::MountingTransaction &)transaction
                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
 {
+  _isInMountingTransaction = NO;
   [_controller flushPendingUpdates];
 }
 

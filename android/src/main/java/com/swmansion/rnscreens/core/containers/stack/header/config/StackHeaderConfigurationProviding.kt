@@ -34,6 +34,7 @@ internal interface StackHeaderConfigurationProviding {
     val centerSubview: StackHeaderSubviewProviding?
     val trailingSubview: StackHeaderSubviewProviding?
     val backgroundSubview: StackHeaderSubviewProviding?
+    val toolbarClipsSubviews: Boolean
     val toolbarMenuController: StackHeaderToolbarMenuController
 
     val titleCentered: Boolean
