@@ -1,0 +1,664 @@
+# Stack v5: nested toolbar menu on Android (experiment)
+#
+# A port of the Detox spec
+# FabricExample/e2e/single-feature-tests/stack-v5/test-stack-toolbar-nested-menu-android.e2e.ts.
+# Use it to compare the run time of Argent and Detox on the same assertions.
+# Each `echo` step has the name of the Detox test that it replaces.
+#
+# The test has no snapshots. The tree of an open menu contains only the focused
+# popup, and its Android resource ids identify each part:
+#   - com.fabricexample:id/content  a menu row, with or without a title
+#   - com.fabricexample:id/title    the title of a row
+#   - android:id/title              the header of a submenu
+#   - submenuarrow                  the caret of a row that opens a submenu
+#
+# Each menu check has these parts:
+#   - The `await` step finds the header and all row titles, from top to bottom.
+#   - The `hidden` step with N + 1 rows proves that the menu has no more than N rows.
+#   - The `submenuarrow` steps find the caret in each submenu row. The `hidden`
+#     step with one more caret proves that no other row has a caret.
+version: 1
+requires: { platform: android }
+steps:
+  - launch: com.fabricexample
+  # The app ignores a link that comes before its JS is ready.
+  - await: { visible: { id: root-screen-examples-scrollview }, timeout: 30000 }
+  - tool: open-url
+    args: { url: 'fabricexample://scenario/test-stack-toolbar-nested-menu-android' }
+  - await: { visible: { id: toolbar-nested-menu-scrollview }, timeout: 30000 }
+
+  # --- baseline: initial render and submenu structure ---
+  - echo: 'renders the header title and the prop-configured top-level menu'
+  - assert: { visible: { text: { matches: '^Toolbar Nested Menu Test$' } } }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'opens "Submenu A" with its "Header A" as the header'
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'falls back to the title "Submenu B" for the header of a submenu without menuTitle'
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Deep$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub B\.1$' }, after: { id: 'android:id/title', text: { matches: '^Submenu B$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Sub B\.1$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'opens the submenu nested inside "Submenu B"'
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Deep$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Deep\.1$' }, after: { id: 'android:id/title', text: { matches: '^Deep$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+
+  # --- click handling: items at all nesting levels ---
+  - echo: 'reports item-top as last clicked'
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } }
+  - await: { text: { in: { id: last-clicked-text }, equals: 'Last clicked: item-top' } }
+  - echo: 'reports sub-1-1 as last clicked'
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' } }
+  - await: { text: { in: { id: last-clicked-text }, equals: 'Last clicked: sub-1-1' } }
+  - echo: 'reports sub-1-2 as last clicked'
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' } }
+  - await: { text: { in: { id: last-clicked-text }, equals: 'Last clicked: sub-1-2' } }
+  - echo: 'reports sub-2-1 as last clicked'
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Sub B\.1$' } }
+  - await: { text: { in: { id: last-clicked-text }, equals: 'Last clicked: sub-2-1' } }
+  - echo: 'reports deep-1 as last clicked'
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Deep$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Deep\.1$' } }
+  - await: { text: { in: { id: last-clicked-text }, equals: 'Last clicked: deep-1' } }
+
+  # --- imperative command: leaf item inside a submenu ---
+  - echo: 'retitles sub-1-1 and leaves its sibling alone'
+  - tap: { id: cmd-target-picker }
+  - tap: { id: 'target-id-sub-1-1' }
+  - tap: { id: cmd-target-picker }
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: sub-1-1' } }
+  - tap: { id: cmd-title-picker }
+  - tap: { id: 'title-title x' }
+  - tap: { id: cmd-title-picker }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: Title X' } }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: no change' } }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: no change' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'keeps the id stable across the title change'
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } }
+  - await: { text: { in: { id: last-clicked-text }, equals: 'Last clicked: sub-1-1' } }
+  - echo: 'hides sub-1-2 when hidden = true'
+  - tap: { id: cmd-target-picker }
+  - tap: { id: 'target-id-sub-1-2' }
+  - tap: { id: cmd-target-picker }
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: sub-1-2' } }
+  - tap: { id: cmd-title-picker }
+  - tap: { id: 'title-no change' }
+  - tap: { id: cmd-title-picker }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: no change' } }
+  - tap: { id: cmd-hidden-picker }
+  - tap: { id: 'hidden-true' }
+  - tap: { id: cmd-hidden-picker }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: true' } }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: no change' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'restores sub-1-2 when hidden = false'
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: sub-1-2' } }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: no change' } }
+  - tap: { id: cmd-hidden-picker }
+  - tap: { id: 'hidden-false' }
+  - tap: { id: cmd-hidden-picker }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: false' } }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: no change' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+
+  # --- imperative command: submenu container ---
+  - echo: 'retitles the submenu without touching its children'
+  - tap: { id: cmd-target-picker }
+  - tap: { id: 'target-id-submenu-1' }
+  - tap: { id: cmd-target-picker }
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: submenu-1' } }
+  - tap: { id: cmd-title-picker }
+  - tap: { id: 'title-title x' }
+  - tap: { id: cmd-title-picker }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: Title X' } }
+  - tap: { id: cmd-hidden-picker }
+  - tap: { id: 'hidden-no change' }
+  - tap: { id: cmd-hidden-picker }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: no change' } }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: no change' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'hides the whole submenu when hidden = true'
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: submenu-1' } }
+  - tap: { id: cmd-title-picker }
+  - tap: { id: 'title-no change' }
+  - tap: { id: cmd-title-picker }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: no change' } }
+  - tap: { id: cmd-hidden-picker }
+  - tap: { id: 'hidden-true' }
+  - tap: { id: cmd-hidden-picker }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: true' } }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: no change' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'restores the submenu with its command-applied title when hidden = false'
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: submenu-1' } }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: no change' } }
+  - tap: { id: cmd-hidden-picker }
+  - tap: { id: 'hidden-false' }
+  - tap: { id: cmd-hidden-picker }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: false' } }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: no change' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+
+  # --- imperative command: menuTitle ---
+  - echo: 'replaces the submenu header'
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: submenu-1' } }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: no change' } }
+  - tap: { id: cmd-hidden-picker }
+  - tap: { id: 'hidden-no change' }
+  - tap: { id: cmd-hidden-picker }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: no change' } }
+  - tap: { id: cmd-menutitle-picker }
+  - tap: { id: 'menutitle-header x' }
+  - tap: { id: cmd-menutitle-picker }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: Header X' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'android:id/title', text: { matches: '^Header X$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'falls back to the title once menuTitle is cleared'
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: submenu-1' } }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: no change' } }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: no change' } }
+  - tap: { id: cmd-menutitle-picker }
+  - tap: { id: 'menutitle-undefined' }
+  - tap: { id: cmd-menutitle-picker }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: undefined' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'android:id/title', text: { matches: '^Title X$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'leaves the submenu entry without a title once both are cleared'
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: submenu-1' } }
+  - tap: { id: cmd-title-picker }
+  - tap: { id: 'title-undefined' }
+  - tap: { id: cmd-title-picker }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: undefined' } }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: no change' } }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: undefined' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } }
+  - assert: { visible: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/title', text: { matches: '^(?!(Top Item|Submenu B)$).+' } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+
+  # --- props update: drops all command state ---
+  - echo: 'rebuilds the whole tree from props when a single prop changes'
+  - tap: { id: add-extra-item-switch }
+  - await: { visible: { text: { matches: '^add extra item to submenu-1: true$' } } }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.3$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'removes the extra item again'
+  - tap: { id: add-extra-item-switch }
+  - await: { visible: { text: { matches: '^add extra item to submenu-1: false$' } } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+
+  # --- props update: submenu title and menuTitle ---
+  - echo: 'retitles the submenu without touching its children'
+  - tap: { id: submenu-1-title-picker }
+  - tap: { id: 'submenu-1-title-changed' }
+  - tap: { id: submenu-1-title-picker }
+  - await: { text: { in: { id: submenu-1-title-picker }, equals: 'submenu-1 title: Changed' } }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Changed$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Changed$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Changed$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'restores the original title'
+  - tap: { id: submenu-1-title-picker }
+  - tap: { id: 'submenu-1-title-submenu a' }
+  - tap: { id: submenu-1-title-picker }
+  - await: { text: { in: { id: submenu-1-title-picker }, equals: 'submenu-1 title: Submenu A' } }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'replaces the submenu header with menuTitle'
+  - tap: { id: submenu-1-menutitle-picker }
+  - tap: { id: 'submenu-1-menutitle-changed header' }
+  - tap: { id: submenu-1-menutitle-picker }
+  - await: { text: { in: { id: submenu-1-menutitle-picker }, equals: 'submenu-1 menuTitle: Changed Header' } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' }, after: { id: 'android:id/title', text: { matches: '^Changed Header$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'restores the original header'
+  - tap: { id: submenu-1-menutitle-picker }
+  - tap: { id: 'submenu-1-menutitle-header a' }
+  - tap: { id: submenu-1-menutitle-picker }
+  - await: { text: { in: { id: submenu-1-menutitle-picker }, equals: 'submenu-1 menuTitle: Header A' } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'falls back to the title when menuTitle is undefined'
+  - tap: { id: submenu-1-menutitle-picker }
+  - tap: { id: 'submenu-1-menutitle-undefined' }
+  - tap: { id: submenu-1-menutitle-picker }
+  - await: { text: { in: { id: submenu-1-menutitle-picker }, equals: 'submenu-1 menuTitle: undefined' } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' }, after: { id: 'android:id/title', text: { matches: '^Submenu A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'leaves the submenu entry without a title when both are undefined'
+  - tap: { id: submenu-1-title-picker }
+  - tap: { id: 'submenu-1-title-undefined' }
+  - tap: { id: submenu-1-title-picker }
+  - await: { text: { in: { id: submenu-1-title-picker }, equals: 'submenu-1 title: undefined' } }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } }
+  - assert: { visible: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/title', text: { matches: '^(?!(Top Item|Submenu B)$).+' } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'restores both the title and the header'
+  - tap: { id: submenu-1-title-picker }
+  - tap: { id: 'submenu-1-title-submenu a' }
+  - tap: { id: submenu-1-title-picker }
+  - await: { text: { in: { id: submenu-1-title-picker }, equals: 'submenu-1 title: Submenu A' } }
+  - tap: { id: submenu-1-menutitle-picker }
+  - tap: { id: 'submenu-1-menutitle-header a' }
+  - tap: { id: submenu-1-menutitle-picker }
+  - await: { text: { in: { id: submenu-1-menutitle-picker }, equals: 'submenu-1 menuTitle: Header A' } }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+
+  # --- props update: including and excluding submenus ---
+  - echo: 'drops submenu-1 from the menu'
+  - tap: { id: include-submenu-1-switch }
+  - await: { visible: { text: { matches: '^include submenu-1: false$' } } }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'brings submenu-1 back with its default children'
+  - tap: { id: include-submenu-1-switch }
+  - await: { visible: { text: { matches: '^include submenu-1: true$' } } }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.2$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub A\.1$' }, after: { id: 'android:id/title', text: { matches: '^Header A$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'drops submenu-2 from the menu'
+  - tap: { id: include-submenu-2-switch }
+  - await: { visible: { text: { matches: '^include submenu-2: false$' } } }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'brings submenu-2 back with its nested submenu'
+  - tap: { id: include-submenu-2-switch }
+  - await: { visible: { text: { matches: '^include submenu-2: true$' } } }
+  - tap: { text: More options }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } } }
+  - assert: { hidden: { id: 'android:id/title' } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Top Item$' } } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu A$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow, after: { id: submenuarrow } } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Deep$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub B\.1$' }, after: { id: 'android:id/title', text: { matches: '^Submenu B$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Sub B\.1$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Deep$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Deep\.1$' }, after: { id: 'android:id/title', text: { matches: '^Deep$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+
+  # --- imperative command: deeply nested submenu ---
+  - echo: 'retitles an item two levels down'
+  - tap: { id: cmd-target-picker }
+  - tap: { id: 'target-id-deep-1' }
+  - tap: { id: cmd-target-picker }
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: deep-1' } }
+  - tap: { id: cmd-title-picker }
+  - tap: { id: 'title-title x' }
+  - tap: { id: cmd-title-picker }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: Title X' } }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: no change' } }
+  - tap: { id: cmd-menutitle-picker }
+  - tap: { id: 'menutitle-no change' }
+  - tap: { id: cmd-menutitle-picker }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: no change' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Deep$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'android:id/title', text: { matches: '^Deep$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'keeps the id of the deeply nested item stable'
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Deep$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } }
+  - await: { text: { in: { id: last-clicked-text }, equals: 'Last clicked: deep-1' } }
+  - echo: 'retitles the nested submenu container itself'
+  - tap: { id: cmd-target-picker }
+  - tap: { id: 'target-id-deep-menu' }
+  - tap: { id: cmd-target-picker }
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: deep-menu' } }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: Title X' } }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: no change' } }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: no change' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub B\.1$' }, after: { id: 'android:id/title', text: { matches: '^Submenu B$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Sub B\.1$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'android:id/title', text: { matches: '^Title X$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'replaces the header of the nested submenu'
+  - await: { text: { in: { id: cmd-target-picker }, equals: 'target id: deep-menu' } }
+  - tap: { id: cmd-title-picker }
+  - tap: { id: 'title-no change' }
+  - tap: { id: cmd-title-picker }
+  - await: { text: { in: { id: cmd-title-picker }, equals: 'title: no change' } }
+  - await: { text: { in: { id: cmd-hidden-picker }, equals: 'hidden: no change' } }
+  - tap: { id: cmd-menutitle-picker }
+  - tap: { id: 'menutitle-header x' }
+  - tap: { id: cmd-menutitle-picker }
+  - await: { text: { in: { id: cmd-menutitle-picker }, equals: 'menuTitle: Header X' } }
+  - tap: { id: send-command-button }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Title X$' }, after: { id: 'android:id/title', text: { matches: '^Header X$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - echo: 'drops the command state at every level once props change'
+  - tap: { id: include-submenu-2-switch }
+  - await: { visible: { text: { matches: '^include submenu-2: false$' } } }
+  - tap: { id: include-submenu-2-switch }
+  - await: { visible: { text: { matches: '^include submenu-2: true$' } } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Deep$' }, after: { id: 'com.fabricexample:id/title', text: { matches: '^Sub B\.1$' }, after: { id: 'android:id/title', text: { matches: '^Submenu B$' } } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } } }
+  - assert: { visible: { id: submenuarrow, within: { id: 'com.fabricexample:id/content', next: { id: 'com.fabricexample:id/title', text: { matches: '^Sub B\.1$' } } } } }
+  - assert: { hidden: { id: submenuarrow, after: { id: submenuarrow } } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
+  - tap: { text: More options }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Submenu B$' } }
+  - tap: { id: 'com.fabricexample:id/title', text: { matches: '^Deep$' } }
+  - await: { visible: { id: 'com.fabricexample:id/title', text: { matches: '^Deep\.1$' }, after: { id: 'android:id/title', text: { matches: '^Deep$' } } } }
+  - assert: { hidden: { id: 'com.fabricexample:id/content', after: { id: 'com.fabricexample:id/content' } } }
+  - assert: { hidden: { id: submenuarrow } }
+  - tool: button
+    args: { button: back }
+  - await: { visible: { id: toolbar-nested-menu-scrollview } }
