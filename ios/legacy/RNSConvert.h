@@ -71,6 +71,10 @@ namespace react = facebook::react;
 + (UIUserInterfaceStyle)UIUserInterfaceStyleFromCppEquivalent:
     (react::RNSScreenStackHeaderConfigUserInterfaceStyle)userInterfaceStyle;
 
+/// Returns `UINavigationItemLargeTitleDisplayModeAlways` for `Inline` on iOS versions lower than 17.
++ (UINavigationItemLargeTitleDisplayMode)UINavigationItemLargeTitleDisplayModeFromCppEquivalent:
+    (react::RNSScreenStackHeaderConfigLargeTitleDisplayMode)largeTitleDisplayMode;
+
 + (RNSHeaderMinimizationBehavior)RNSHeaderMinimizationBehaviorFromCppEquivalent:
     (react::RNSScreenStackHeaderConfigMinimizationBehavior)minimizationBehavior;
 

@@ -787,6 +787,15 @@ Boolean that allows for disabling drop shadow under navigation header. The defau
 
 When set to `true`, it makes the title display using the large title effect.
 
+### `largeTitleDisplayMode` (iOS only)
+
+Controls how the large title is laid out. Applies only when `largeTitle` is `true`. Possible values:
+
+- `always` - the large title is displayed in a separate row, below the header items
+- `inline` - the large title is displayed in the same row as the header items. On a screen with a back button the system uses `always` instead. The system moves header items on the left to the overflow menu or next to the items on the right, depending on the iOS version.
+
+Defaults to `always`. `inline` requires iOS 17 or higher. On lower versions it falls back to `always`.
+
 ### `titleColor`
 
 Controls the color of the navigation header when the edge of any scrollable content reaches the matching edge of the navigation bar.

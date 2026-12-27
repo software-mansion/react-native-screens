@@ -86,6 +86,7 @@ static const NSNumber *const DEFAULT_TITLE_LARGE_FONT_SIZE = @34;
   _reactSubviews = [NSMutableArray new];
   _backTitleVisible = YES;
   _blurEffect = RNSBlurEffectStyleNone;
+  _largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
   _minimizationBehavior = RNSHeaderMinimizationBehaviorUndefined;
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
   if (@available(iOS 27.0, *)) {
@@ -685,7 +686,7 @@ RNS_IGNORE_SUPER_CALL_END
     navctr.navigationBar.prefersLargeTitles = YES;
   }
   navitem.largeTitleDisplayMode =
-      config.largeTitle ? UINavigationItemLargeTitleDisplayModeAlways : UINavigationItemLargeTitleDisplayModeNever;
+      config.largeTitle ? config.largeTitleDisplayMode : UINavigationItemLargeTitleDisplayModeNever;
 #endif
 
 #if !TARGET_OS_TV
@@ -1227,6 +1228,10 @@ static RCTResizeMode resizeModeFromCppEquiv(react::ImageResizeMode resizeMode)
   _hideShadow = newScreenProps.hideShadow;
 
   _largeTitle = newScreenProps.largeTitle;
+  if (newScreenProps.largeTitleDisplayMode != oldScreenProps.largeTitleDisplayMode) {
+    _largeTitleDisplayMode =
+        [RNSConvert UINavigationItemLargeTitleDisplayModeFromCppEquivalent:newScreenProps.largeTitleDisplayMode];
+  }
   if (newScreenProps.largeTitleFontFamily != oldScreenProps.largeTitleFontFamily) {
     _largeTitleFontFamily = RCTNSStringFromStringNilIfEmpty(newScreenProps.largeTitleFontFamily);
   }

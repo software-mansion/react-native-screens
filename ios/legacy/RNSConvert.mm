@@ -332,6 +332,23 @@
   }
 }
 
++ (UINavigationItemLargeTitleDisplayMode)UINavigationItemLargeTitleDisplayModeFromCppEquivalent:
+    (react::RNSScreenStackHeaderConfigLargeTitleDisplayMode)largeTitleDisplayMode
+{
+  switch (largeTitleDisplayMode) {
+    using enum react::RNSScreenStackHeaderConfigLargeTitleDisplayMode;
+    case Always:
+      return UINavigationItemLargeTitleDisplayModeAlways;
+    case Inline:
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0) && !TARGET_OS_TV
+      if (@available(iOS 17.0, *)) {
+        return UINavigationItemLargeTitleDisplayModeInline;
+      }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(17_0) && !TARGET_OS_TV
+      return UINavigationItemLargeTitleDisplayModeAlways;
+  }
+}
+
 + (RNSHeaderMinimizationBehavior)RNSHeaderMinimizationBehaviorFromCppEquivalent:
     (react::RNSScreenStackHeaderConfigMinimizationBehavior)minimizationBehavior
 {

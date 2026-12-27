@@ -269,6 +269,11 @@ class ScreenStackHeaderConfigViewManager :
         value: Boolean,
     ) = Unit
 
+    override fun setLargeTitleDisplayMode(
+        view: ScreenStackHeaderConfig?,
+        value: String?,
+    ) = Unit
+
     override fun setLargeTitleFontFamily(
         view: ScreenStackHeaderConfig?,
         value: String?,
