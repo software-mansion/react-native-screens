@@ -10,7 +10,7 @@ inputs:
       FabricExample/.argent/config.json sets e2e.baselinesDirectory, and older
       versions do not read it.
     required: false
-    default: '0.38.0'
+    default: '0.40.0'
   port:
     description: Port to serve the tool-server on.
     required: false
