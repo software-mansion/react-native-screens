@@ -823,20 +823,21 @@ export interface ScreenStackHeaderConfigProps extends ViewProps {
   largeTitle?: boolean | undefined;
   /**
    * Controls how the large title is laid out. Applies only when `largeTitle` is `true`.
-   * The following values are currently supported (they correspond to {@link https://developer.apple.com/documentation/uikit/uinavigationitem/largetitledisplaymode-swift.enum?language=objc|UINavigationItem.LargeTitleDisplayMode}):
    *
-   * - `always` – the large title is displayed in a separate row, below the header items
-   * - `inline` – the large title is displayed in the same row as the header items.
-   *   On a screen with a back button the system uses `always` instead. The system moves header items on the left
-   *   to the overflow menu or next to the items on the right, depending on the iOS version.
+   * @remarks
+   * The values correspond to
+   * {@link https://developer.apple.com/documentation/uikit/uinavigationitem/largetitledisplaymode-swift.enum | UINavigationItem.LargeTitleDisplayMode}.
+   * The following values are supported:
+   * - `'always'` — the large title is displayed in a separate row, below the header items.
+   * - `'inline'` — the large title is displayed in the same row as the header items.
+   *   On a screen with a back button the system uses `'always'` instead. The system moves
+   *   header items on the left to the overflow menu or next to the items on the right,
+   *   depending on the iOS version.
    *
-   * On iOS versions lower than 17, `inline` falls back to `always`.
+   * On iOS versions lower than 17, `'inline'` falls back to `'always'`.
    *
-   * @default `always`
-   *
-   * @platform ios
-   *
-   * @supported iOS 17 or higher
+   * @defaultValue `'always'`
+   * @platform ios >= 17
    */
   largeTitleDisplayMode?: HeaderLargeTitleDisplayMode | undefined;
   /**
