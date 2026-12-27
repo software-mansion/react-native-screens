@@ -33,6 +33,11 @@ UINavigationItemBackButtonDisplayMode
 UINavigationItemBackButtonDisplayModeFromReactRNSStackHeaderConfigIOSBackButtonDisplayMode(
     react::RNSStackHeaderConfigIOSBackButtonDisplayMode displayMode);
 
+/// `Inline` falls back to `Always` on iOS versions lower than 17.
+UINavigationItemLargeTitleDisplayMode
+UINavigationItemLargeTitleDisplayModeFromReactRNSStackHeaderConfigIOSLargeTitleDisplayMode(
+    react::RNSStackHeaderConfigIOSLargeTitleDisplayMode displayMode);
+
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
 
 API_AVAILABLE(ios(27.0))

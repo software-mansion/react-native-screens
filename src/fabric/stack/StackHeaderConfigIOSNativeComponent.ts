@@ -15,6 +15,8 @@ import { UnsafeMixed } from '../codegenUtils';
 
 type BackButtonDisplayMode = 'default' | 'generic' | 'minimal';
 
+type LargeTitleDisplayMode = 'always' | 'inline';
+
 type MinimizationBehavior =
   | 'automatic'
   | 'never'
@@ -87,6 +89,7 @@ export interface NativeProps extends ViewProps {
   largeTitle?: string | undefined;
   largeSubtitle?: string | undefined;
   largeTitleEnabled?: CT.WithDefault<boolean, false>;
+  largeTitleDisplayMode?: CT.WithDefault<LargeTitleDisplayMode, 'always'>;
 
   prompt?: string | undefined;
 

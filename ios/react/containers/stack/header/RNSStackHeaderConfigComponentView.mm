@@ -73,6 +73,7 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
   _largeTitle = nil;
   _largeSubtitle = nil;
   _largeTitleEnabled = NO;
+  _largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
   _prompt = nil;
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
   if (@available(iOS 27.0, *)) {
@@ -457,6 +458,12 @@ static void RNSAssertIsValidHeaderChild(UIView *child)
 
   if (oldHeaderProps.largeTitleEnabled != newHeaderProps.largeTitleEnabled) {
     _largeTitleEnabled = newHeaderProps.largeTitleEnabled;
+  }
+
+  if (oldHeaderProps.largeTitleDisplayMode != newHeaderProps.largeTitleDisplayMode) {
+    _largeTitleDisplayMode = rnscreens::conversion::
+        UINavigationItemLargeTitleDisplayModeFromReactRNSStackHeaderConfigIOSLargeTitleDisplayMode(
+            newHeaderProps.largeTitleDisplayMode);
   }
 
   if (oldHeaderProps.prompt != newHeaderProps.prompt) {

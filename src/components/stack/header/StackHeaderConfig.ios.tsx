@@ -61,6 +61,7 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
     largeTitle,
     largeSubtitle,
     largeTitleEnabled,
+    largeTitleDisplayMode,
     prompt,
     minimizationBehavior,
     restorationBehavior,
@@ -169,6 +170,7 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
       largeTitle={largeTitle}
       largeSubtitle={largeSubtitle}
       largeTitleEnabled={!!largeTitleEnabled}
+      largeTitleDisplayMode={largeTitleDisplayMode}
       prompt={prompt}
       minimizationBehavior={minimizationBehavior}
       restorationBehavior={restorationBehavior}
