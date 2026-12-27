@@ -1614,6 +1614,7 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 - (void)viewWillAppear:(BOOL)animated
 {
   [super viewWillAppear:animated];
+  [self setControllersBeneathSheetHiddenFromVoiceOver:YES];
   if (!_isSwiping) {
     [self.screenView notifyWillAppear];
     if (self.transitionCoordinator.isInteractive) {
@@ -1641,6 +1642,7 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 - (void)viewWillDisappear:(BOOL)animated
 {
   [super viewWillDisappear:animated];
+  [self setControllersBeneathSheetHiddenFromVoiceOver:NO];
   // self.navigationController might be null when we are dismissing a modal
   if (!self.transitionCoordinator.isInteractive && self.navigationController != nil) {
     // user might have long pressed ios 14 back button item,
@@ -1928,6 +1930,54 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
   _hasNotifiedDismissed = YES;
   _isRemovedFromParent = YES;
   [self.screenView notifyDismissedWithCount:_dismissCount];
+}
+
+#pragma mark - VoiceOver beneath a sheet
+
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+/// VoiceOver reads only the front-most presentation that counts as modal. UIKit always counts a full-screen one, but a
+/// sheet only while it covers more than about 85% of the window's height (iOS 18.5). A lower sheet is never read here.
+- (BOOL)isSheetOverFullScreenPresentation
+{
+  // Asks the controllers, not the screen view: once JS has removed the screen, the view has lost its controller while
+  // the sheet still closes. Only presented ones are asked for a presentation controller, see `setStackPresentation:`.
+  UIViewController *beneath = self.presentingViewController;
+  return self.parentViewController == nil && beneath.presentingViewController != nil &&
+      self.sheetPresentationController != nil && beneath.sheetPresentationController == nil;
+}
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
+
+/// While such a sheet is shown, nothing beneath it counts as modal and VoiceOver skips what the sheet makes unusable.
+- (void)setControllersBeneathSheetHiddenFromVoiceOver:(BOOL)hidden
+{
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+  if (![self isSheetOverFullScreenPresentation]) {
+    return;
+  }
+
+  // With an undimmed detent the screen right beneath the sheet stays usable, so VoiceOver has to reach it as well.
+  BOOL hidesNextScreen = hidden && self.sheetPresentationController.largestUndimmedDetentIdentifier == nil;
+
+  for (UIViewController *controller = self.presentingViewController; controller != nil;
+       controller = controller.presentingViewController) {
+    if (controller.presentingViewController == nil) {
+      // The root controller was not presented and has no container.
+      controller.view.accessibilityElementsHidden = hidden;
+      return;
+    }
+
+    UIView *container = controller.presentationController.containerView;
+    container.accessibilityElementsHidden = controller == self.presentingViewController ? hidesNextScreen : hidden;
+    container.accessibilityViewIsModal = !hidden;
+
+    if (!hidden && controller.view.window != nil && [controller isKindOfClass:RNSScreen.class] &&
+        [(RNSScreen *)controller isSheetOverFullScreenPresentation]) {
+      // This sheet is still shown and decides about all that is beneath itself.
+      [(RNSScreen *)controller setControllersBeneathSheetHiddenFromVoiceOver:YES];
+      return;
+    }
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
 }
 
 #pragma mark - transition progress related methods
