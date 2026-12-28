@@ -18,6 +18,7 @@ import com.swmansion.rnscreens.legacy.events.HeaderHeightChangeEvent
 import com.swmansion.rnscreens.legacy.events.ScreenAppearEvent
 import com.swmansion.rnscreens.legacy.events.ScreenDisappearEvent
 import com.swmansion.rnscreens.legacy.events.ScreenDismissedEvent
+import com.swmansion.rnscreens.legacy.events.ScreenNativeDismissCancelledEvent
 import com.swmansion.rnscreens.legacy.events.ScreenTransitionProgressEvent
 import com.swmansion.rnscreens.legacy.events.ScreenWillAppearEvent
 import com.swmansion.rnscreens.legacy.events.ScreenWillDisappearEvent
@@ -296,7 +297,9 @@ open class ScreenViewManager :
     override fun setPreventNativeDismiss(
         view: Screen?,
         value: Boolean,
-    ) = Unit
+    ) {
+        view?.preventNativeDismiss = value
+    }
 
     override fun setSwipeDirection(
         view: Screen?,
@@ -407,6 +410,7 @@ open class ScreenViewManager :
     override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> =
         mutableMapOf(
             ScreenDismissedEvent.EVENT_NAME to hashMapOf("registrationName" to "onDismissed"),
+            ScreenNativeDismissCancelledEvent.EVENT_NAME to hashMapOf("registrationName" to "onNativeDismissCancelled"),
             ScreenWillAppearEvent.EVENT_NAME to hashMapOf("registrationName" to "onWillAppear"),
             ScreenAppearEvent.EVENT_NAME to hashMapOf("registrationName" to "onAppear"),
             ScreenWillDisappearEvent.EVENT_NAME to hashMapOf("registrationName" to "onWillDisappear"),

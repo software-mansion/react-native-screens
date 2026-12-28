@@ -74,6 +74,10 @@ class Screen(
     var replaceAnimation = ReplaceAnimation.POP
     var stackAnimation = StackAnimation.DEFAULT
     var isGestureEnabled = true
+
+    // Whether JS holds the removal of this screen. A form sheet that the user tries to dismiss
+    // natively stays on screen then, and JS is notified of the attempt instead.
+    var preventNativeDismiss = false
     var screenOrientation: Int? = null
         private set
     var screenId: String? = null

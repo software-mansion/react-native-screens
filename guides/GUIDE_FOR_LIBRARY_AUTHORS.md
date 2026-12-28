@@ -153,9 +153,9 @@ A callback that gets called when the current screen is dismissed by hardware bac
 
 A callback that gets called when the native header back button is clicked on Android and `enableNativeBackButtonDismissal` is set to `false`.
 
-### `onNativeDismissCancelled` (iOS only)
+### `onNativeDismissCancelled`
 
-An internal callback called when screen is dismissed by gesture or by native header back button and `preventNativeDismiss` is set to `true`.
+An internal callback called when screen is dismissed by gesture or by native header back button and `preventNativeDismiss` is set to `true`. On Android, it is called only for a screen with `formSheet` presentation, when the sheet is swiped down or the area outside of it is tapped.
 
 ### `onWillAppear`
 
@@ -165,9 +165,9 @@ A callback that gets called when the current screen will appear. This is called 
 
 A callback that gets called when the current screen will disappear. This is called as soon as the transition begins.
 
-### `preventNativeDismiss` (iOS only)
+### `preventNativeDismiss`
 
-Boolean indicating whether to prevent current screen from being dismissed. Defaults to `false`.
+Boolean indicating whether to prevent current screen from being dismissed. On Android, it works only when `stackPresentation` is set to `formSheet`. Defaults to `false`.
 
 ### `replaceAnimation`
 
