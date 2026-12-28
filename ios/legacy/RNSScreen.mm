@@ -37,6 +37,12 @@ namespace react = facebook::react;
 constexpr NSInteger SHEET_FIT_TO_CONTENTS = -1;
 constexpr NSInteger SHEET_LARGEST_UNDIMMED_DETENT_NONE = -1;
 
+// On iOS 27.2 a push and a pop have the private curve 7. A switch over the public curves would lose it.
+static UIViewAnimationOptions animationOptionsFromCurve(UIViewAnimationCurve curve)
+{
+  return curve << 16;
+}
+
 struct ContentWrapperBox {
   __weak RNSScreenContentWrapper *contentWrapper{nil};
   float contentHeightErrata{0.f};
@@ -1585,6 +1591,8 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
   __weak id _previousFirstResponder;
   CGRect _lastViewFrame;
   UIView *_fakeView;
+  // Shows the progress instead of `_fakeView` while the animation of `_fakeView` is stuck at its end.
+  UIView *_interruptedProgressView;
   CADisplayLink *_animationTimer;
   CGFloat _currentAlpha;
   BOOL _closing;
@@ -1945,12 +1953,42 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 
     _fakeView.alpha = 0.0;
 
+    __block BOOL waitsForGesture = NO;
     auto animation = ^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
       [[context containerView] addSubview:self->_fakeView];
       self->_fakeView.alpha = 1.0;
-      self->_animationTimer = [CADisplayLink displayLinkWithTarget:self selector:@selector(handleAnimation)];
-      [self->_animationTimer addToRunLoop:[NSRunLoop currentRunLoop] forMode:NSDefaultRunLoopMode];
+      CADisplayLink *animationTimer = [CADisplayLink displayLinkWithTarget:self selector:@selector(handleAnimation)];
+      animationTimer.paused = YES;
+      [animationTimer addToRunLoop:[NSRunLoop currentRunLoop] forMode:NSDefaultRunLoopMode];
+      self->_animationTimer = animationTimer;
+
+      // UIKit sets the time offset of the animation after this block, and can release parts of the context by then.
+      waitsForGesture = context.isInteractive;
+      const NSTimeInterval duration = context.transitionDuration;
+      const UIViewAnimationCurve curve = context.completionCurve;
+      dispatch_async(dispatch_get_main_queue(), ^{
+        const BOOL isTransitionRunning = self->_animationTimer == animationTimer && self->_fakeView.superview != nil;
+        if (!isTransitionRunning) {
+          return;
+        }
+        if ([self isProgressAnimationAtEnd]) {
+          [self addInterruptedProgressView];
+          if (!waitsForGesture) {
+            [self animateInterruptedProgressWithDuration:duration curve:curve];
+          }
+        }
+        animationTimer.paused = NO;
+      });
     };
+
+    // A fast swipe can end before UIKit moves the animation of `_fakeView`.
+    [self.transitionCoordinator
+        notifyWhenInteractionChangesUsingBlock:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+          waitsForGesture = context.isInteractive || context.isCancelled;
+          if (!waitsForGesture) {
+            [self animateInterruptedProgressWithDuration:context.transitionDuration curve:context.completionCurve];
+          }
+        }];
 
     BOOL notifyDismissWhenTransitionEnds = _closing;
     [self.transitionCoordinator
@@ -1959,6 +1997,7 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
                           [self->_animationTimer setPaused:YES];
                           [self->_animationTimer invalidate];
                           [self->_fakeView removeFromSuperview];
+                          [self removeInterruptedProgressView];
                           // iOS 27 can skip viewDidDisappear when a tab switch
                           // interrupts popToRoot. If this screen was popped,
                           // notify JS when the transition ends.
@@ -1969,10 +2008,46 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
   }
 }
 
+// UIKit moves the animation of `_fakeView` by its time offset. When a pop interrupts a push, UIKit sets the offset to
+// the end at once, and only a gesture changes it later. Observed on iOS 27.2, not documented.
+- (BOOL)isProgressAnimationAtEnd
+{
+  CAAnimation *animation = [_fakeView.layer animationForKey:@"opacity"];
+  return animation != nil && animation.speed == 0 && animation.timeOffset > 0.99 * animation.duration;
+}
+
+- (void)addInterruptedProgressView
+{
+  _interruptedProgressView = [UIView new];
+  _interruptedProgressView.alpha = 0.0;
+  [_fakeView.superview addSubview:_interruptedProgressView];
+}
+
+- (void)animateInterruptedProgressWithDuration:(NSTimeInterval)duration curve:(UIViewAnimationCurve)curve
+{
+  [UIView animateWithDuration:duration
+                        delay:0
+                      options:animationOptionsFromCurve(curve)
+                   animations:^{
+                     self->_interruptedProgressView.alpha = 1.0;
+                   }
+                   completion:nil];
+}
+
+- (void)removeInterruptedProgressView
+{
+  [_interruptedProgressView removeFromSuperview];
+  _interruptedProgressView = nil;
+}
+
 - (void)handleAnimation
 {
   if ([[_fakeView layer] presentationLayer] != nil) {
-    CGFloat fakeViewAlpha = _fakeView.layer.presentationLayer.opacity;
+    if (_interruptedProgressView != nil && ![self isProgressAnimationAtEnd]) {
+      [self removeInterruptedProgressView];
+    }
+    UIView *progressView = _interruptedProgressView ?: _fakeView;
+    CGFloat fakeViewAlpha = progressView.layer.presentationLayer.opacity;
     if (_currentAlpha != fakeViewAlpha) {
       _currentAlpha = fmax(0.0, fmin(1.0, fakeViewAlpha));
       [self notifyTransitionProgress:_currentAlpha closing:_closing goingForward:_goingForward];
