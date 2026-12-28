@@ -90,7 +90,7 @@ function TabsScreen(props: TabsScreenProps) {
       userInterfaceStyle={mapUserInterfaceStyleToNative(
         ios?.experimental_tabBarUserInterfaceStyle,
       )}
-      systemItem={ios?.systemItem}
+      systemItem={ios?.tabBarItemSystemItem}
       tabRole={ios?.role}
       automaticallyActivatesSearch={ios?.automaticallyActivatesSearch}
       overrideScrollViewContentInsetAdjustmentBehavior={

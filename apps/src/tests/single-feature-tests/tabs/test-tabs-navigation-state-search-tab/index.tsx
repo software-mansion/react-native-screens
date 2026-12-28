@@ -76,7 +76,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     options: {
       tabBarItemTestID: 'search-tab-item',
       ios: {
-        systemItem: 'search',
+        tabBarItemSystemItem: 'search',
         role: 'search',
       },
     },

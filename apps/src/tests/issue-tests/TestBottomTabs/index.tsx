@@ -219,9 +219,9 @@ const TAB_CONFIGS: TabRouteConfig[] = [
         },
       },
       tabBarItemTitle: 'Tab3',
-      // systemItem: 'search', // iOS specific
-      // systemItem: 'contacts', // iOS specific
-      // systemItem: 'history', // iOS specific
+      // tabBarItemSystemItem: 'search', // iOS specific
+      // tabBarItemSystemItem: 'contacts', // iOS specific
+      // tabBarItemSystemItem: 'history', // iOS specific
     },
   },
   {
@@ -252,7 +252,7 @@ const TAB_CONFIGS: TabRouteConfig[] = [
           type: 'sfSymbol',
           name: 'rectangle.stack.fill',
         },
-        systemItem: 'search', // iOS specific
+        tabBarItemSystemItem: 'search', // iOS specific
       },
       tabBarItemTitle: 'Tab4',
 

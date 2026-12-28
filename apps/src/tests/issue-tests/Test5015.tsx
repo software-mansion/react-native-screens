@@ -62,7 +62,7 @@ export default function Test5015() {
         tabBarItemTitle="search"
         tabBarItemTestID="test5015-tab-search"
         ios={{
-          systemItem: 'search',
+          tabBarItemSystemItem: 'search',
           role: 'search',
           automaticallyActivatesSearch: true,
         }}>

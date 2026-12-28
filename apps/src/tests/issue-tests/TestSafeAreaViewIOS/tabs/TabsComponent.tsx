@@ -36,7 +36,7 @@ export default function TabsComponent() {
             type: 'sfSymbol',
             name: 'uiwindow.split.2x1',
           },
-          systemItem:
+          tabBarItemSystemItem:
             config.tabBarItemSystemItem !== 'disabled'
               ? config.tabBarItemSystemItem
               : undefined,

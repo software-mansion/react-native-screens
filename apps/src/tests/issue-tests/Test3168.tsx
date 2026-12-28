@@ -233,7 +233,9 @@ function TabsStackComponent() {
             type: 'sfSymbol',
             name: 'magnifyingglass',
           },
-          systemItem: searchBarConfig.useSystemItem ? 'search' : undefined,
+          tabBarItemSystemItem: searchBarConfig.useSystemItem
+            ? 'search'
+            : undefined,
         },
       },
     },
@@ -294,7 +296,7 @@ function Menu({ tabsMode = false }: { tabsMode?: boolean }) {
       />
       {tabsMode && (
         <SettingsSwitch
-          label="use systemItem"
+          label="use tabBarItemSystemItem"
           value={searchBarConfig.useSystemItem}
           onValueChange={value =>
             setSearchBarConfig({
