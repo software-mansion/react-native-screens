@@ -68,6 +68,13 @@ NS_ASSUME_NONNULL_END
                     withConfig:(nonnull RNSScreenStackHeaderConfig *)config;
 
 /**
+ * Sets `backAction` on the navigation item of a screen that prevents its native dismissal (`preventNativeDismiss`) and
+ * shows the system back button, and clears it otherwise. With the action set, a tap on the back button does not start
+ * a pop. The screen sends `onNativeDismissCancelled` instead. Requires iOS 16; does nothing on older systems and tvOS.
+ */
++ (void)updateBackActionOfViewController:(nullable UIViewController *)vc;
+
+/**
  * Returns `YES` when screens in the legacy stack are always laid out under the navigation bar
  * (`edgesForExtendedLayout = UIRectEdgeAll`), also when the header is opaque. In that case the content is inset below
  * an opaque bar by the `SafeAreaView` rendered by `ScreenStackItem` (JS) and the screen's origin in the navigation
