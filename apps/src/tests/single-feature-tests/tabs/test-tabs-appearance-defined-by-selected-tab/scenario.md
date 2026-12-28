@@ -11,8 +11,8 @@
 
 | Device        | Test on            | Setup                                                                          |
 | ------------- | ------------------ | ------------------------------------------------------------------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 | Portrait orientation; it is the primary verification surface (stacked layout). |
-| Android phone | API Level 36       | -                                                                              |
+| iPhone        | iOS 18, Latest iOS | Portrait orientation; it is the primary verification surface (stacked layout). |
+| Android phone | Latest Android     | -                                                                              |
 
 **E2E coverage details:** Not automated. All observable outcomes are purely visual - native tab bar background color, item icon and title colors, active indicator color, badge color, and blur effect. Detox does not expose color or typography attributes of native tab bar views on either platform, making automated assertion infeasible.
 
@@ -84,7 +84,7 @@ the in-screen "Select tab N" buttons (which call `navigation.selectTab`).
    - [ ] The Tab4 badge has value "Platform" and green background.
    - [ ] **iOS 18:** The tab bar background is dark navy.
          Unselected tab icons and titles are blue.
-   - [ ] **iOS 26:** The tab bar uses Liquid Glass; background color
+   - [ ] **iOS 26+:** The tab bar uses Liquid Glass; background color
          differences are not observable.
 
 ---
@@ -136,7 +136,7 @@ the in-screen "Select tab N" buttons (which call `navigation.selectTab`).
    - [ ] **iOS 18:** The tab bar background is the system background color - white
          in light appearance, near-black in dark appearance. Unselected tab icons are
          blue and unselected titles are teal.
-   - [ ] **iOS 26:** Only the selected-state colors (green icon, orange title)
+   - [ ] **iOS 26+:** Only the selected-state colors (green icon, orange title)
          are observable; the `systemBackground` color and the normal-state
          blue/teal colors are not applied under Liquid Glass.
 
@@ -145,7 +145,7 @@ the in-screen "Select tab N" buttons (which call `navigation.selectTab`).
 
    - [ ] **iOS 18:** The `systemBackground` tab bar background resolves to its
          light/dark variant automatically, confirming the colors are platform-resolved rather than static.
-   - [ ] **iOS 26:** Tab bar uses Liquid Glass (not systemBackground), adapting to
+   - [ ] **iOS 26+:** Tab bar uses Liquid Glass (not systemBackground), adapting to
          light/dark modes via dynamic translucency instead of solid colors.
 
 ---

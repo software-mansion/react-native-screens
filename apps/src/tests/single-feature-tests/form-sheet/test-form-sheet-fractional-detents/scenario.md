@@ -9,11 +9,11 @@
 | E2E coverage | TBD                                  |
 | Smoke test   | Yes                                  |
 
-| Device        | Test on      | Setup                                                                    |
-| ------------- | ------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 26.5     | -                                                                        |
-| iPad          | iOS 26.5     | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36 | -                                                                        |
+| Device        | Test on        | Setup                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------ |
+| iPhone        | Latest iOS     | -                                                                        |
+| iPad          | Latest iOS     | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android | -                                                                        |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 

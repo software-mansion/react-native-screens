@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                        |
 | Smoke test   | No                                         |
 
-| Device     | Test on  | Setup                                                                                                  |
-| ---------- | -------- | ------------------------------------------------------------------------------------------------------ |
-| iPhone Duo | iOS 27.1 | Closed in portrait at launch. Postures: closed portrait, open; unfold and close with the screen shown. |
+| Device     | Test on    | Setup                                                                                                  |
+| ---------- | ---------- | ------------------------------------------------------------------------------------------------------ |
+| iPhone Duo | Latest iOS | Closed in portrait at launch. Postures: closed portrait, open; unfold and close with the screen shown. |
 
 **E2E coverage details:** iPhone Duo is manual-only.
 

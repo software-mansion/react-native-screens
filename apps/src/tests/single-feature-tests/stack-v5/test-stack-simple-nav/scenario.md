@@ -9,10 +9,10 @@
 | E2E coverage | Incomplete              |
 | Smoke test   | Yes                     |
 
-| Device        | Test on            | Setup                                                                                                                   |
-| ------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| iPhone        | iOS 18.6, iOS 26.5 | -                                                                                                                       |
-| Android phone | API Level 36       | Gesture navigation enabled (Settings → Navigation mode → Gesture navigation), needed for the system gesture-back steps. |
+| Device        | Test on        | Setup                                                                                                                   |
+| ------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| iPhone        | Latest iOS     | -                                                                                                                       |
+| Android phone | Latest Android | Gesture navigation enabled (Settings → Navigation mode → Gesture navigation), needed for the system gesture-back steps. |
 
 **E2E coverage details:** iOS: all steps except Rapid tapping (edge case), including the native header back button (Native header back button step 1); for Edge-swipe / system gesture-back step 1, only the edge-swipe pop gesture is automated. Android (describeIfAndroid): all steps of Baseline, Push navigation, Re-pushing an already-present route, Pop via the on-screen button and Route key uniqueness (edge case) only. Manual only: on Android, Native header back button step 1 and Edge-swipe / system gesture-back step 1; on iOS, Edge-swipe / system gesture-back step 1 (canceling the swipe gesture before the halfway threshold cannot be automated with Detox); on both platforms, all steps of Rapid tapping (edge case), because Detox synchronizes on UI idle states between actions and cannot dispatch taps mid-animation.
 

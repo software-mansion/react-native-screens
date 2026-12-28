@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                                           |
 | Smoke test   | No                                                            |
 
-| Device | Test on  | Setup                                          |
-| ------ | -------- | ---------------------------------------------- |
-| iPad   | iOS 27.2 | Full screen, so that both columns are visible. |
+| Device | Test on    | Setup                                          |
+| ------ | ---------- | ---------------------------------------------- |
+| iPad   | Latest iOS | Full screen, so that both columns are visible. |
 
 <!-- scenario-metadata:end -->
 

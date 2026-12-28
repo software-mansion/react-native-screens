@@ -11,9 +11,9 @@
 
 | Device        | Test on            | Setup                                                                    |
 | ------------- | ------------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 | -                                                                        |
-| iPad          | iOS 26.5           | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36       | -                                                                        |
+| iPhone        | iOS 18, Latest iOS | -                                                                        |
+| iPad          | Latest iOS         | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android     | -                                                                        |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 
@@ -25,7 +25,7 @@ Verify the `preferredCornerRadius` property of the `FormSheet` component with de
 
 ## Note
 
-- **iOS 18:** the radius affects the **top** corners of the sheet. **iOS 26:** the radius affects **all** corners.
+- **iOS 18:** the radius affects the **top** corners of the sheet. **iOS 26+:** the radius affects **all** corners.
 - **iPad:** the sheet is presented as a floating panel, so the radius affects **all four** corners.
 - **Android:** rounded-corner clipping is applied only on API level 33+; the radius affects the **top** corners. Known limitation: updating the radius while the sheet is fully expanded to the top of the screen (1.0) makes the corners flat, change the radius at the 0.6 detent.
 
@@ -43,7 +43,7 @@ Verify the `preferredCornerRadius` property of the `FormSheet` component with de
 
 1. Tap "Open FormSheet".
 
-   - [ ] The sheet presents at the lower detent (0.6). The affected corners (see Note: top corners on iOS 18 and Android, all corners on iOS 26 and iPad) have the platform-default rounding. The title inside reads "Current Radius: systemDefault".
+   - [ ] The sheet presents at the lower detent (0.6). The affected corners (see Note: top corners on iOS 18 and Android, all corners on iOS 26+ and iPad) have the platform-default rounding. The title inside reads "Current Radius: systemDefault".
 
 ---
 

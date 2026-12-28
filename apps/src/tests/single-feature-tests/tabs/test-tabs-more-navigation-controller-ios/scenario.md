@@ -11,8 +11,8 @@
 
 | Device | Test on            |
 | ------ | ------------------ |
-| iPhone | iOS 18.6, iOS 26.2 |
-| iPad   | iOS 18.6, iOS 26.2 |
+| iPhone | Latest iOS         |
+| iPad   | iOS 18, Latest iOS |
 
 **E2E coverage details:** Ongoing research.
 

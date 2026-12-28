@@ -8,7 +8,7 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['iphone-duo'],
   osVersions: {
-    'iphone-duo': { createdOn: ['iOS 27.1', 'iOS 27.3'], testOn: ['iOS 27.1'] },
+    'iphone-duo': { createdOn: ['iOS 27.1', 'iOS 27.3'], testOn: ['latest'] },
   },
   deviceSetup: {
     'iphone-duo':

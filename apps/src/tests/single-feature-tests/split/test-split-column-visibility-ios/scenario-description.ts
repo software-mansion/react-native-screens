@@ -8,8 +8,8 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['ipad', 'iphone'],
   osVersions: {
-    ipad: { createdOn: ['iOS 26.5'], testOn: ['iOS 26.5'] },
-    iphone: { createdOn: ['iOS 26.5'], testOn: ['iOS 26.5'] },
+    ipad: { createdOn: ['iOS 26.5'], testOn: ['latest'] },
+    iphone: { createdOn: ['iOS 26.5'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'Regular horizontal size class; a compact window for Adaptation and accessibility.',

@@ -9,14 +9,8 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios', 'android'],
   devices: ['iphone', 'android-phone'],
   osVersions: {
-    iphone: {
-      createdOn: ['iOS 26.5'],
-      testOn: ['iOS 26.5'],
-    },
-    'android-phone': {
-      createdOn: ['API Level 36'],
-      testOn: ['API Level 36'],
-    },
+    iphone: { createdOn: ['iOS 26.5'], testOn: ['latest'] },
+    'android-phone': { createdOn: ['API Level 36'], testOn: ['latest'] },
   },
   e2eCoverage: 'full',
   e2eCoverageDetails: 'All manual test steps covered.',

@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                    |
 | Smoke test   | No                                     |
 
-| Device | Test on  | Setup                  |
-| ------ | -------- | ---------------------- |
-| iPad   | iOS 27.2 | Portrait, full screen. |
+| Device | Test on    | Setup                  |
+| ------ | ---------- | ---------------------- |
+| iPad   | Latest iOS | Portrait, full screen. |
 
 <!-- scenario-metadata:end -->
 

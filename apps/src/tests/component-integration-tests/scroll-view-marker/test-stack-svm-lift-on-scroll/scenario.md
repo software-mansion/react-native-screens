@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                      |
 | Smoke test   | No                              |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 36 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** We can't detect color flash with Detox.
 

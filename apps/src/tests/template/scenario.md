@@ -35,8 +35,8 @@ Step-by-step instructions for a tester to manually verify the scenario.
 
 1. Tap ...
 
-   - [ ] iOS 18: expected behavior on this OS version.
-   - [ ] iOS 26: expected behavior on this OS version.
+   - [ ] iOS 18: expected behavior on iOS 18.
+   - [ ] iOS 26+: expected behavior on iOS 26 and newer.
 
 2. Tap ...
 

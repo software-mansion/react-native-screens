@@ -9,10 +9,10 @@
 | E2E coverage | Incomplete             |
 | Smoke test   | Yes                    |
 
-| Device        | Test on            |
-| ------------- | ------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 |
-| Android phone | API Level 36       |
+| Device        | Test on        |
+| ------------- | -------------- |
+| iPhone        | Latest iOS     |
+| Android phone | Latest Android |
 
 **E2E coverage details:** The E2E test covers all steps except step 1 of Rapid programmatic switching (edge case), which is omitted because Detox automatically waits for the UI layer to become idle. Due to this synchronization model, it cannot execute rapid tab switching sequentially before the previous transition animation finishes.
 

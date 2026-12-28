@@ -9,11 +9,11 @@
 | E2E coverage | TBD                                         |
 | Smoke test   | No                                          |
 
-| Device        | Test on      | Setup                                                                    |
-| ------------- | ------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 26.1     | -                                                                        |
-| iPad          | iOS 26.1     | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36 | -                                                                        |
+| Device        | Test on        | Setup                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------ |
+| iPhone        | Latest iOS     | -                                                                        |
+| iPad          | Latest iOS     | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android | -                                                                        |
 
 <!-- scenario-metadata:end -->
 
@@ -24,8 +24,7 @@ Verify the present / dismiss flow of a stack that mixes both sheet styles: a `Pa
 ## Note
 
 - On Android both styles present the same bottom sheet dialog, so the stack behaves exactly like `test-form-sheet-stacking`. The content of each sheet is anchored to the top; on iOS it is centered within the current detent.
-- **iPad:** the First and Third sheets are wide, bottom-anchored cards; the Second is a centered floating panel (iOS 26). Presenting the panel from the card and the card from the panel must both work.
-- **iPad:** the centering of FormSheet happens on iOS 26, on iOS 27 the FormSheet keeps smaller size, but is no longer centered
+- **iPad:** the First and Third sheets are wide, bottom-anchored cards; the Second is a narrower floating panel, centered horizontally. On iOS 26 the panel is close to the middle of the screen, on iOS 27 and newer it is near the bottom. Presenting the panel from the card and the card from the panel must both work.
 
 ## Steps
 
@@ -45,11 +44,11 @@ Verify the present / dismiss flow of a stack that mixes both sheet styles: a `Pa
 
 2. Drag the First sheet up to 1.0 and tap "Open Second FormSheet".
 
-   - [ ] The green Second sheet presents on top at 0.4. iPhone: the First sheet is pushed back behind it. iPad: a centered panel appears over the wide card.
+   - [ ] The green Second sheet presents on top at 0.4. iPhone: the First sheet is pushed back behind it. iPad: a narrower floating panel appears over the wide card.
 
 3. Drag the Second sheet up to 1.0 and tap "Open Third PageSheet".
 
-   - [ ] The yellow Third sheet presents on top at 0.4. iPad: a wide, bottom-anchored card appears over the centered panel.
+   - [ ] The yellow Third sheet presents on top at 0.4. iPad: a wide, bottom-anchored card appears over the floating panel.
 
 ---
 

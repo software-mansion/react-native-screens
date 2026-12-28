@@ -8,8 +8,8 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['ipad', 'iphone-duo'],
   osVersions: {
-    ipad: { createdOn: ['iOS 27.3'], testOn: ['iOS 27.3'] },
-    'iphone-duo': { createdOn: ['iOS 27.1'], testOn: ['iOS 27.1'] },
+    ipad: { createdOn: ['iOS 27.3'], testOn: ['latest'] },
+    'iphone-duo': { createdOn: ['iOS 27.1'], testOn: ['latest'] },
   },
   deviceSetup: {
     ipad: 'App in full-screen mode (regular width and regular height size classes).',

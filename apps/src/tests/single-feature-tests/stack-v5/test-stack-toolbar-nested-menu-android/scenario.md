@@ -9,9 +9,9 @@
 | E2E coverage | Full                                     |
 | Smoke test   | No                                       |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 36 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** Covers all steps. Imperative command — change menuTitle step 3 and Props change — structural changes step 7 leave the submenu entry with no text for Detox to match, so both are reached by their position among the overflow menu's rows instead. The absence of a submenu header is asserted indirectly, as a header would show up as an extra match for the text it renders.
 

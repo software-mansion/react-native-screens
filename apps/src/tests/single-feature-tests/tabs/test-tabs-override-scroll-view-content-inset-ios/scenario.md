@@ -9,9 +9,9 @@
 | E2E coverage | Full                                               |
 | Smoke test   | No                                                 |
 
-| Device | Test on            |
-| ------ | ------------------ |
-| iPhone | iOS 18.6, iOS 26.2 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 <!-- scenario-metadata:end -->
 

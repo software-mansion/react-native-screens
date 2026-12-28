@@ -9,9 +9,9 @@
 | E2E coverage | TBD                           |
 | Smoke test   | No                            |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 36 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** The subview API is still subject to significant changes.
 

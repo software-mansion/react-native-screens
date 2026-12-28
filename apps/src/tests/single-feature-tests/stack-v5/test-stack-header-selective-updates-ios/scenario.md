@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                                |
 | Smoke test   | No                                        |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 26.5 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
 
 **E2E coverage details:** The Custom items after layout changes and Navigation sections are not automated. For manual testing perform Baseline, Update one item steps 1 and 6, and all steps of Add and remove an item, Custom items after layout changes and Navigation. Flashes, blurs and the color of a pressed custom item are not assertable with Detox.
 

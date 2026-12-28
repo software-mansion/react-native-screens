@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                       |
 | Smoke test   | No                               |
 
-| Device        | Test on      | Setup                                                                                        |
-| ------------- | ------------ | -------------------------------------------------------------------------------------------- |
-| Android phone | API Level 36 | Hardware Input enabled in the emulator settings (needed to test backButtonTintColorFocused). |
+| Device        | Test on        | Setup                                                                                        |
+| ------------- | -------------- | -------------------------------------------------------------------------------------------- |
+| Android phone | Latest Android | Hardware Input enabled in the emulator settings (needed to test backButtonTintColorFocused). |
 
 **E2E coverage details:** Automated: all steps of Baseline, steps 7-8 of Icon: `default` and all steps of Config applied before push, asserting only that the back button is absent or present; step 1 of Config applied before push is reached by reloading the screen rather than navigating back. Manual only: steps 1-6 of Icon: `default`, steps 1-3 of Icon: `imageSource` and changes when hidden and steps 1-3 of Icon: `drawableResource` (tint colors and icon identity); steps 4-6 of Icon: `imageSource` and changes when hidden and steps 4-5 of Icon: `drawableResource` (the `backButtonHidden` toggle already covered by steps 7-8 of Icon: `default` for default button settings).
 

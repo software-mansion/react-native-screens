@@ -9,12 +9,12 @@
 | E2E coverage | Incomplete                   |
 | Smoke test   | Yes                          |
 
-| Device | Test on  |
-| ------ | -------- |
-| iPhone | iOS 26.4 |
-| iPad   | iOS 26.4 |
+| Device | Test on    |
+| ------ | ---------- |
+| iPhone | Latest iOS |
+| iPad   | Latest iOS |
 
-**E2E coverage details:** Covers all manual scenario steps except the Toggle state retention and Menu representation (iOS 26) sections, which are not automated. On iOS 27 the header item "Menu 1" is only checked to exist, not to be visible.
+**E2E coverage details:** Covers all manual scenario steps except the Toggle state retention and Menu representation (iOS 26+) sections, which are not automated. On iOS 27 the header item "Menu 1" is only checked to exist, not to be visible.
 
 <!-- scenario-metadata:end -->
 
@@ -182,7 +182,7 @@ initial state only when the menu itself changes or its header item is removed.
 
 ---
 
-### Menu representation (iOS 26)
+### Menu representation (iOS 26+)
 
 1. Relaunch the app and navigate to the **Stack Header Menu (iOS)** screen.
 2. Toggle `menuRepresentation`

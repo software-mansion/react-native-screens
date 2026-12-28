@@ -8,7 +8,10 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios'],
   devices: ['iphone'],
   osVersions: {
-    iphone: { createdOn: ['iOS 26.5'], testOn: ['iOS 26.5'] },
+    iphone: {
+      createdOn: ['iOS 18.6', 'iOS 26.5', 'iOS 27.0'],
+      testOn: ['iOS 18', 'iOS 26', 'latest'],
+    },
   },
   deviceSetup: {
     iphone: 'A Pro Max model.',

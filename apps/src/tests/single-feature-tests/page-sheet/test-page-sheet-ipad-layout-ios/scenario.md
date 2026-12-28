@@ -9,10 +9,10 @@
 | E2E coverage | TBD                               |
 | Smoke test   | No                                |
 
-| Device | Test on  | Setup                                                                                                    |
-| ------ | -------- | -------------------------------------------------------------------------------------------------------- |
-| iPad   | iOS 26.1 | App in full-screen mode (regular width and regular height size classes). Primary target of the scenario. |
-| iPhone | iOS 26.1 | Parity check only.                                                                                       |
+| Device | Test on            | Setup                                                                                                    |
+| ------ | ------------------ | -------------------------------------------------------------------------------------------------------- |
+| iPad   | iOS 26, Latest iOS | App in full-screen mode (regular width and regular height size classes). Primary target of the scenario. |
+| iPhone | Latest iOS         | Parity check only.                                                                                       |
 
 <!-- scenario-metadata:end -->
 
@@ -22,7 +22,7 @@ Verify what distinguishes `PageSheet` from `FormSheet`: the layout UIKit picks i
 
 ## Note
 
-- The described behavior is observed on iOS 26, use this version for testing. On iOS 27, FormSheet no longer appears centered.
+- On iPad the FormSheet is centered horizontally on every iOS version. Its vertical position differs: close to the middle of the screen on iOS 26, near the bottom on iOS 27 and newer.
 
 ## Steps
 
@@ -52,7 +52,9 @@ Verify what distinguishes `PageSheet` from `FormSheet`: the layout UIKit picks i
 
 4. Tap "Dismiss PageSheet", then tap "Open FormSheet".
 
-   - [ ] A short floating panel presents, centered horizontally (not bottom-anchored, not full width).
+   - [ ] A short floating panel presents, centered horizontally (not full width).
+   - [ ] iOS 26: The panel is close to the middle of the screen.
+   - [ ] iOS 27+: The panel is near the bottom of the screen.
    - [ ] The host screen is dimmed and keeps its size and position.
    - [ ] "FormSheet content" and "Dismiss FormSheet" are centered within the panel.
 
@@ -71,7 +73,7 @@ Verify what distinguishes `PageSheet` from `FormSheet`: the layout UIKit picks i
 1. Rotate the iPad to landscape and repeat the portrait steps.
 
    - [ ] The page sheet is a centered card roughly as wide as the iPad is in portrait, still anchored to the bottom, with the host screen dimmed behind it.
-   - [ ] The form sheet is still a centered floating panel.
+   - [ ] The form sheet is still a floating panel, centered horizontally.
 
 ---
 

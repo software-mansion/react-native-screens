@@ -49,11 +49,13 @@ CI (Lint workflow) runs `yarn sync-scenario-metadata --check`. It fails when a b
 is missing or does not match `scenario-description.ts`, when `scenario.md` is
 not formatted with Prettier, when `scenario.md` has a hand-written
 `## Details`, `## E2E test`, `## Prerequisites` or `**OS test creation
-version:**`, or when the metadata is inconsistent (e.g. an `osVersions` key not
-in `devices`, an iOS device without `'ios'` in `platforms`). A few older test
-screens have no `scenario.md` yet; they are listed in
-`SCENARIOS_WITHOUT_SCENARIO_MD` in `scripts/sync-scenario-metadata.cts`. Do not
-add new entries; remove an entry when you write its `scenario.md`.
+version:**`, or when the metadata is inconsistent (e.g. missing or empty
+`platforms` or `devices`, an `osVersions` key not in `devices`, an iOS device
+without `'ios'` in `platforms`, or any of the [OS versions](#os-versions)
+errors). A few older test screens have no
+`scenario.md` yet; they are listed in `SCENARIOS_WITHOUT_SCENARIO_MD` in
+`scripts/sync-scenario-metadata.cts`. Do not add new entries; remove an entry
+when you write its `scenario.md`.
 
 ### Example
 
@@ -65,9 +67,15 @@ export const scenarioDescription: ScenarioDescription = {
   platforms: ['ios', 'android'],
   devices: ['iphone', 'iphone-duo', 'android-phone'],
   osVersions: {
-    iphone: { createdOn: ['iOS 26.5'], testOn: ['iOS 18.6', 'iOS 26.5'] },
-    'iphone-duo': { createdOn: ['iOS 27.1'], testOn: ['iOS 27.1'] },
-    'android-phone': { createdOn: ['API Level 36'], testOn: ['API Level 36'] },
+    // iOS 18 renders the full badge value, iOS 26+ truncates it ("iOS 18:" /
+    // "iOS 26+:" in the steps), so iOS 18 is checked next to the newest release.
+    iphone: {
+      createdOn: ['iOS 18.6', 'iOS 26.5', 'iOS 27.0'],
+      testOn: ['iOS 18', 'latest'],
+    },
+    // The Duo-only steps do not depend on the OS version.
+    'iphone-duo': { createdOn: ['iOS 27.1'], testOn: ['latest'] },
+    'android-phone': { createdOn: ['API Level 36.1'], testOn: ['latest'] },
   },
   deviceSetup: {
     'iphone-duo':
@@ -88,22 +96,14 @@ and only those. It is used to group release test runs per device, so a tester
 can do all iPhone runs, then all iPad runs, then all Duo runs, without switching
 back and forth.
 
-`osVersions` has two lists per device. Fill both for every device in `devices`:
-
-- `testOn` - OS versions a tester must run the scenario on (e.g. both iOS 18
-  and iOS 26 when the expected results differ between them).
-- `createdOn` - OS versions the scenario was written on and confirmed to work.
-  It stays in `scenario-description.ts` only and is not shown in `scenario.md`.
-
-Write versions as `iOS <major>.<minor>` for every iOS device, including iPad
-and iPhone Duo (`'iOS 26.5'` or `'iOS 26.0'`, not `'iOS 26'` or
-`'iPadOS 26.5'`), and as `API Level <number>` for Android devices
-(`'API Level 36'`, or `'API Level 36.1'` for a minor SDK release).
-`yarn sync-scenario-metadata --check` fails on any other format.
+`osVersions` is required and has two lists per device. Fill both, non-empty,
+for every device in `devices`; see [OS versions](#os-versions).
 
 The generated table has one row per device in `devices` and no other devices,
 with columns Device, Test on (and Setup when any device has
-`deviceSetup`).
+`deviceSetup`). `latest` is shown as `Latest iOS` / `Latest Android`.
+`createdOn` stays in `scenario-description.ts` only and is not shown in
+`scenario.md`.
 
 `deviceSetup` describes what a device needs before the scenario is run. Add it
 only for devices that need more than the default (e.g. iPad in full screen,
@@ -117,6 +117,89 @@ Not every test needs iPad or iPhone Duo coverage. Add `ipad` or `iphone-duo` onl
 the tested feature looks or behaves differently on that device, or exists only
 there (e.g. sidebar on iPad, vertical tab bar on iPhone Duo). Most scenarios run
 on iPhone and/or Android phone only.
+
+### OS versions
+
+Write a version as `'iOS <version>'` for every iOS device (including iPad and
+iPhone Duo, not `'iPadOS 26'`) and as `'API Level <version>'` for Android. No
+patch versions. The two lists differ in precision:
+
+- `createdOn`: the exact version the scenario was checked on.
+
+  - iOS: the major and minor, also `.0` (`'iOS 26.2'`, `'iOS 27.0'`).
+  - Android: the API level as Android Studio lists it for the system image
+    (`'API Level 36.0'`, `'API Level 36.1'`). API 35 and older have no minor
+    there, so write the major alone (`'API Level 35'`).
+
+  Some older scenarios hold a major alone (`'iOS 27'`, `'API Level 36'`)
+  because their minor was not recorded. Do not write that form in a new
+  scenario.
+
+- `testOn`: only as precise as needed. Usually `latest` or the major
+  (`'iOS 26'`, the newest iOS 26 release). Write a minor (`'iOS 26.0'`,
+  `'iOS 26.1'`) only when a result is known to differ on that release.
+
+**`createdOn`** - the versions the steps and expected results were actually
+checked on. Add a version when you confirm the scenario on it. Existing
+versions are never bumped or removed. `latest` is not allowed here.
+
+**`testOn`** - the versions a tester must run the scenario on. `latest` means
+the newest stable OS release (not a beta) at the time the scenario is run. It is
+not added by default: decide which of these cases the scenario is:
+
+| Scenario                                                | `createdOn`                | `testOn`               |
+| ------------------------------------------------------- | -------------------------- | ---------------------- |
+| Behaves the same on newer releases.                     | `['iOS 26.2']`             | `['latest']`           |
+| Behaves differently on an older release (check it too). | `['iOS 18.6', 'iOS 26.2']` | `['iOS 18', 'latest']` |
+| The tested behavior exists only on an older release.    | `['iOS 18.6']`             | `['iOS 18']`           |
+
+- "Behaves differently" means the steps expect a different result on that
+  version (`iOS 18:` / `iOS 26+:` checkbox prefixes and version subsections,
+  see [How to write OS and device differences](#how-to-write-os-and-device-differences)).
+  A version that behaves the same as the newest one (e.g. iOS 26 next to iOS 27) is not listed: `latest` covers it.
+- A different result on a newer release is the second case, not the third. Keep
+  `latest` and write the new result in the steps. Leaving `latest` out means
+  nobody checks the feature on the newest OS.
+- A version from a step shared by several iOS devices (e.g. iPhone and iPad)
+  goes into the `testOn` of each of them. A version from a checkbox or section
+  for one device goes only into that device's `testOn`.
+- A minimum version the feature needs (e.g. iOS 26.1+, API 34+) is not written
+  anywhere separately: `testOn` already says which versions to run on.
+- **Every `testOn` version other than `latest` must be covered by
+  `createdOn`**: a major by any `createdOn` version of that major (`'iOS 26'`
+  or `'iOS 26.2'`), a `<major>.<minor>` by that exact version. `latest` is not
+  checked against `createdOn`.
+
+Release testing runs `latest` on the newest OS release and an older version on
+that version. When a result on `latest` is unexpected, compare it with the
+versions in `createdOn` to tell a regression from a change in the new OS.
+
+#### When a new OS release changes the result
+
+A new release needs no edits as long as the results stay the same. When a run
+on `latest` gives a different result:
+
+1. Decide whether it is a bug or a change in the OS. For a bug, report it and
+   leave the steps as they are.
+2. For a change in the OS, close the old prefix and add a new one: `iOS 26+:`
+   becomes `iOS 26:`, and `iOS 27+:` gets the new result. A step without a
+   prefix is split into the same two prefixes.
+3. Add the exact version you checked the new result on to `createdOn` (e.g.
+   `'iOS 27.1'`).
+4. Add the previous version to `testOn` (`['iOS 26', 'latest']`) if its result
+   still has to be checked separately.
+
+#### CI check
+
+`yarn sync-scenario-metadata --check` fails on a missing `osVersions`, a
+device without `createdOn` or `testOn`, an empty list, a version in another
+format or listed twice, `latest` in `createdOn`, or a `testOn` version not
+covered by `createdOn`. One exception is listed in
+`scripts/sync-scenario-metadata.cts`: `SCENARIOS_WITHOUT_SCENARIO_MD`. Test
+screens without a `scenario.md` do not need `osVersions` (there are no steps to
+confirm yet). If they have it, it is validated as usual.
+
+Do not add new entries to this list.
 
 ### iPhone Duo posture set
 
@@ -179,12 +262,14 @@ Keep one `scenario.md` per test. Do not create per-device files
 
 - **Small OS / platform differences** inside a shared step (iOS 18 vs 26, iOS
   vs Android) go as prefixed checkboxes. Write the prefix with a space:
-  `iOS 18:`, `iOS 26:`, `Android:`. When the steps themselves differ per
-  platform, use a platform section (see below).
+  `iOS 18:`, `iOS 26+:`, `Android:`. `iOS 26:` applies only to iOS 26;
+  `iOS 26+:` applies to iOS 26 and every newer release, so it is the prefix a
+  run on `latest` follows. When the steps themselves differ per platform, use
+  a platform section (see below).
 
   ```text
       - [ ] iOS 18: the tab bar is opaque.
-      - [ ] iOS 26: the tab bar uses Liquid Glass.
+      - [ ] iOS 26+: the tab bar uses Liquid Glass.
       - [ ] Android: the tab bar is at the bottom.
   ```
 

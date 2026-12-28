@@ -60,6 +60,12 @@ export const scenarioDescription: ScenarioDescription = {
   details: '',
   platforms: ['android', 'ios'],
   devices: ['iphone', 'android-phone'],
+  // createdOn: the exact OS versions you confirmed the steps on ('iOS 26.2', 'API Level 36.1').
+  // testOn: pick one (guides/SCENARIO_RULES.md, "OS versions"):
+  // - same on newer releases: ['latest'],
+  // - different on an older release: ['iOS 18', 'latest'],
+  // - the behavior exists only on an older release: ['iOS 18'].
+  // Empty lists fail \`yarn sync-scenario-metadata --check\`.
   osVersions: {
     iphone: { createdOn: [], testOn: [] },
     'android-phone': { createdOn: [], testOn: [] },

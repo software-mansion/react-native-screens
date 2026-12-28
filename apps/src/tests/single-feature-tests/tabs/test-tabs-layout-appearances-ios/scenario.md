@@ -11,7 +11,7 @@
 
 | Device | Test on            | Setup                                                                                                                                                                                                |
 | ------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| iPhone | iOS 18.6, iOS 26.5 | Portrait on any iPhone for stacked; landscape on an iPhone Pro (non-Max) for compactInline; landscape on an iPhone Pro Max for inline (iOS 18 and lower only; on iOS 26 it also uses compactInline). |
+| iPhone | iOS 18, Latest iOS | Portrait on any iPhone for stacked; landscape on an iPhone Pro (non-Max) for compactInline; landscape on an iPhone Pro Max for inline (iOS 18 and lower only; on iOS 26 it also uses compactInline). |
 
 **E2E coverage details:** All verifiable outcomes are visual — font style (italic vs. normal) and font color of native tab bar item labels. Detox does not expose typographic attributes or color values of native UITabBarItem title labels, making automated assertion infeasible. Manual verification on a physical or simulated device is required for all steps.
 
@@ -58,20 +58,20 @@ and the `normal` state is using system default: `tabBarItemTitleFontStyle: 'norm
          tab (Info) is selected by default. Its title **"Info"** should appear in
          a **red** italic font. On iOS18, unselected tabs
          should have normal (non-italic) titles in **darker red**.
-         On iOS 26, unselected tab titles revert to the system
+         On iOS 26+, unselected tab titles revert to the system
          default appearance (not red).
 
 2. Tap **Tab1**.
 
    - [ ] "Tab1" title becomes **italic** and **red**.
          On iOS18, the previously selected "Info" tab title becomes normal
-         and darker red. On iOS 26, "Info" tab use system
+         and darker red. On iOS 26+, "Info" tab use system
          default appearance.
 
 3. Tap **Tab2**, then **Tab3**, then back to **Tab1**.
 
    - [ ] Each selected tab displays an italic, red title.
-         All other tabs display normal titles (iOS 18: darker red, iOS 26: system
+         All other tabs display normal titles (iOS 18: darker red, iOS 26+: system
          default color)
 
 ---
@@ -81,13 +81,13 @@ and the `normal` state is using system default: `tabBarItemTitleFontStyle: 'norm
 1. On an **iPhone Pro** simulator, rotate to **landscape** and navigate to the screen.
 
    - [ ] Selected tab title appears in the **italic**, **green**.
-         Unselected tab titles: display normal, on iOS 18: darker green, on iOS 26: system
+         Unselected tab titles: display normal, on iOS 18: darker green, on iOS 26+: system
          default color.
 
 2. Tap **Tab1**, **Tab2**, **Tab3** in turn.
 
    - [ ] Each tapped tab's title becomes italic and green. All other tab
-         (unselected) display normal titles, on iOS 18: darker green, on iOS 26: system
+         (unselected) display normal titles, on iOS 18: darker green, on iOS 26+: system
          default color.
 
 ---

@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                                         |
 | Smoke test   | No                                                 |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 37 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** No step is automated. For manual testing perform all steps. The result is visible only in pixels, which Detox does not read.
 

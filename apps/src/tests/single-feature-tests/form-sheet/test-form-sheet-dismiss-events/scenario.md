@@ -9,11 +9,11 @@
 | E2E coverage | Full                             |
 | Smoke test   | No                               |
 
-| Device        | Test on            | Setup                                                                    |
-| ------------- | ------------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 | -                                                                        |
-| iPad          | iOS 26.5           | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36       | -                                                                        |
+| Device        | Test on        | Setup                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------ |
+| iPhone        | Latest iOS     | -                                                                        |
+| iPad          | Latest iOS     | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android | -                                                                        |
 
 **E2E coverage details:** Covers all manual scenario steps on iPhone, iPad and Android phone. The system back step runs on Android only.
 
@@ -26,7 +26,7 @@ Verify the dismiss events of the `FormSheet` component with detents `[0.6, 1.0]`
 ## Note
 
 - Wait for the dismissal animation to finish before reading the log.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width; the backdrop is the dimmed area around the panel.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen); the backdrop is the dimmed area around the panel.
 
 ## Steps
 

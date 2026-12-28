@@ -9,9 +9,9 @@
 | E2E coverage | TBD                                                |
 | Smoke test   | No                                                 |
 
-| Device | Test on  | Setup                |
-| ------ | -------- | -------------------- |
-| iPhone | iOS 26.1 | Rotation not locked. |
+| Device | Test on    | Setup                |
+| ------ | ---------- | -------------------- |
+| iPhone | Latest iOS | Rotation not locked. |
 
 <!-- scenario-metadata:end -->
 

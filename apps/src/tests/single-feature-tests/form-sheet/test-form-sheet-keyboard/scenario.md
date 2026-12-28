@@ -9,10 +9,10 @@
 | E2E coverage | TBD                        |
 | Smoke test   | No                         |
 
-| Device        | Test on      | Setup                                                      |
-| ------------- | ------------ | ---------------------------------------------------------- |
-| iPhone        | iOS 26.5     | On the simulator make sure the software keyboard is shown. |
-| Android phone | API Level 36 | The emulator has to use the on-screen keyboard.            |
+| Device        | Test on        | Setup                                                      |
+| ------------- | -------------- | ---------------------------------------------------------- |
+| iPhone        | Latest iOS     | On the simulator make sure the software keyboard is shown. |
+| Android phone | Latest Android | The emulator has to use the on-screen keyboard.            |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 

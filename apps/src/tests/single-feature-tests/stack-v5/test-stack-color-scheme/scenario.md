@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                |
 | Smoke test   | Yes                       |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 37 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** Not automated. Detox does not have access to color attributes natively, making it impossible to reliably verify if the native header color has changed in response to a style update.
 

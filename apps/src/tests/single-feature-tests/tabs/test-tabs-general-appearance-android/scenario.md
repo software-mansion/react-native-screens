@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                             |
 | Smoke test   | No                                     |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 36 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 **E2E coverage details:** Covers only the tabBarItemLabelVisibilityMode verification (Label tab — tabBarItemLabelVisibilityMode steps 1-6). Label tab step 7, which involves cycling between modes, was omitted from having a dedicated test because the preceding test cases already cover tab switching and sufficiently validate this behavior. Other properties cannot be verified using Detox since it lacks access to color or visibility attributes on Android views, so it is not possible to programmatically assert whether a label is hidden or if a specific color value has been applied.
 

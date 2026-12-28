@@ -9,9 +9,9 @@
 | E2E coverage | TBD                              |
 | Smoke test   | No                               |
 
-| Device        | Test on      |
-| ------------- | ------------ |
-| Android phone | API Level 36 |
+| Device        | Test on        |
+| ------------- | -------------- |
+| Android phone | Latest Android |
 
 <!-- scenario-metadata:end -->
 

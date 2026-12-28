@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                             |
 | Smoke test   | No                                     |
 
-| Device        | Test on      | Setup                                                                                                                                                                                         |
-| ------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Android phone | API Level 36 | To test iconTintColorFocused: enable Hardware Input in the emulator settings, then use arrow keys to enable keyboard focus and press Ctrl+Tab to move keyboard focus into the header toolbar. |
+| Device        | Test on        | Setup                                                                                                                                                                                         |
+| ------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android phone | Latest Android | To test iconTintColorFocused: enable Hardware Input in the emulator settings, then use arrow keys to enable keyboard focus and press Ctrl+Tab to move keyboard focus into the header toolbar. |
 
 **E2E coverage details:** Not automated. Almost every check verifies which drawable is shown and its tint color per interaction state (normal / pressed / focused / disabled), pixel-level visual assertions Detox cannot express. The pressed and focused states additionally require observing rendering mid-gesture and hardware keyboard focus, neither of which Detox supports.
 

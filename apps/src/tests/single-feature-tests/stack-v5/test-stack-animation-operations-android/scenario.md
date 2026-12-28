@@ -9,9 +9,9 @@
 | E2E coverage | Incomplete                                |
 | Smoke test   | No                                        |
 
-| Device        | Test on      | Setup                                                                                                                                                                                                                                                                                                                               |
-| ------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Android phone | API Level 37 | System animations on (Settings → Accessibility → Color and motion → Remove animations is off). For **Interrupted operations (with extended animation duration scale)** only: in Developer options set "Animator duration scale" and "Transition animation scale" to 5x before step 1 of that group and back to 1x after its step 5. |
+| Device        | Test on        | Setup                                                                                                                                                                                                                                                                                                                               |
+| ------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android phone | Latest Android | System animations on (Settings → Accessibility → Color and motion → Remove animations is off). For **Interrupted operations (with extended animation duration scale)** only: in Developer options set "Animator duration scale" and "Transition animation scale" to 5x before step 1 of that group and back to 1x after its step 5. |
 
 **E2E coverage details:** No step is automated. For manual testing perform all steps. Which screen moves, in which direction, and whether an intermediate screen flashes are not assertable with Detox; only the resulting stack would be.
 

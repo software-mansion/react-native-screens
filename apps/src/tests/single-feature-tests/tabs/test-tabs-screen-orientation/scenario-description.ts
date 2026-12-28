@@ -6,10 +6,6 @@ export const scenarioDescription: ScenarioDescription = {
   details: 'Test screen orientation behavior for TabsScreen',
   platforms: ['ios', 'android'],
   devices: ['iphone', 'android-phone'],
-  osVersions: {
-    iphone: { createdOn: [], testOn: [] },
-    'android-phone': { createdOn: [], testOn: [] },
-  },
   e2eCoverage: 'tbd',
   e2eCoverageDetails:
     "Probably won't be implemented; this will be decided once the functionality works.",

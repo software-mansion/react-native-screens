@@ -9,10 +9,10 @@
 | E2E coverage | TBD                                                 |
 | Smoke test   | No                                                  |
 
-| Device | Test on            | Setup                                                                    |
-| ------ | ------------------ | ------------------------------------------------------------------------ |
-| iPhone | iOS 18.6, iOS 26.5 | -                                                                        |
-| iPad   | iOS 26.5           | App in full-screen mode (regular width and regular height size classes). |
+| Device | Test on    | Setup                                                                    |
+| ------ | ---------- | ------------------------------------------------------------------------ |
+| iPhone | Latest iOS | -                                                                        |
+| iPad   | Latest iOS | App in full-screen mode (regular width and regular height size classes). |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 
@@ -27,7 +27,7 @@ Verify the `largestUndimmedDetentIndex` property of the `FormSheet` component wi
 - iOS only - Android implementation is planned separately.
 - The "Increment Background Counter" button stays at the top of the host screen so it remains reachable above the sheet at every detent; the largest detent is 0.8 on purpose.
 - With the default `'none'` every detent is dimmed; a tap on the dimmed area dismisses the sheet instead of reaching the button underneath.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width; the host screen stays visible around the panel.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally (on iOS 27 and newer near the bottom of the screen); the host screen stays visible around the panel.
 
 ## Steps
 

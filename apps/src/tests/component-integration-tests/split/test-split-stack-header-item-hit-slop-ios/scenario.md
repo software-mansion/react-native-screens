@@ -11,8 +11,8 @@
 
 | Device     | Test on            | Setup                                                                                                         |
 | ---------- | ------------------ | ------------------------------------------------------------------------------------------------------------- |
-| iPad       | iOS 18.6, iOS 27.2 | Landscape, full screen, so that both columns are visible.                                                     |
-| iPhone Duo | iOS 27.2           | Open in landscape at launch. Postures: open landscape, closed portrait; close and open with the screen shown. |
+| iPad       | iOS 18, Latest iOS | Landscape, full screen, so that both columns are visible.                                                     |
+| iPhone Duo | Latest iOS         | Open in landscape at launch. Postures: open landscape, closed portrait; close and open with the screen shown. |
 
 <!-- scenario-metadata:end -->
 

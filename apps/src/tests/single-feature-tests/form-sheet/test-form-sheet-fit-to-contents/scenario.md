@@ -9,11 +9,11 @@
 | E2E coverage | TBD                               |
 | Smoke test   | No                                |
 
-| Device        | Test on            | Setup                                                                    |
-| ------------- | ------------------ | ------------------------------------------------------------------------ |
-| iPhone        | iOS 18.6, iOS 26.5 | -                                                                        |
-| iPad          | iOS 26.5           | App in full-screen mode (regular width and regular height size classes). |
-| Android phone | API Level 36       | -                                                                        |
+| Device        | Test on        | Setup                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------ |
+| iPhone        | Latest iOS     | -                                                                        |
+| iPad          | Latest iOS     | App in full-screen mode (regular width and regular height size classes). |
+| Android phone | Latest Android | -                                                                        |
 
 **E2E coverage details:** Planned, but will be implemented separately.
 
@@ -27,7 +27,7 @@ Verify `detents="fitToContents"` of the `FormSheet` component. This test ensures
 
 - **iOS:** the sheet has extra empty space at the bottom – the native bottom inset (home indicator area) is added below the content.
 - **Android:** when content is mounted/unmounted, the sheet updates its height immediately, without animation. Animating dynamic content size changes should be investigated separately.
-- **iPad:** the sheet is presented as a centered floating panel with a fixed width; `fitToContents` applies to the panel height.
+- **iPad:** the sheet is presented as a floating panel with a fixed width, centered horizontally; `fitToContents` applies to the panel height.
 
 ## Steps
 
