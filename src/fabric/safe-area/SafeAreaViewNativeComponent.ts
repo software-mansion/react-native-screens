@@ -19,6 +19,7 @@ export interface NativeProps extends ViewProps {
         end?: CT.WithDefault<EdgeMode, 'off'>;
       }>
     | undefined;
+  providerId?: string | undefined;
 }
 
 export default codegenNativeComponent<NativeProps>('RNSSafeAreaView', {

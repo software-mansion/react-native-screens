@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useSafeAreaProviderId } from '../../safe-area/useSafeAreaProviderId';
 import {
   ImageResolvedAssetSource,
   StyleSheet,
@@ -53,6 +54,10 @@ function TabsScreen(props: TabsScreenProps) {
       screenKey: filteredBaseProps.screenKey,
     });
 
+  const initialSafeAreaProviderId = useSafeAreaProviderId(
+    filteredBaseProps.safeAreaProviderId,
+  );
+
   const iconProps = parseIconsToNativeProps(ios?.icon, ios?.selectedIcon);
 
   return (
@@ -64,6 +69,7 @@ function TabsScreen(props: TabsScreenProps) {
       {...lifecycleCallbacks}
       {...iconProps}
       {...filteredBaseProps}
+      safeAreaProviderId={initialSafeAreaProviderId}
       // iOS-specific
       isTitleUndefined={
         baseProps.title === null || baseProps.title === undefined

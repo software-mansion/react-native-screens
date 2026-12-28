@@ -193,6 +193,13 @@ internal class StackScreenViewManager :
         // iOS only.
     }
 
+    override fun setSafeAreaProviderId(
+        view: StackScreen,
+        value: String?,
+    ) {
+        view.safeAreaProviderId = value
+    }
+
     companion object {
         const val REACT_CLASS = "RNSStackScreen"
         private const val TAG = "StackScreenViewManager"

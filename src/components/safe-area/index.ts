@@ -1,4 +1,7 @@
+export { SafeAreaProvider } from './SafeAreaProvider';
 export { SafeAreaView } from './SafeAreaView';
+
+export type { SafeAreaProviderProps } from './SafeAreaProvider.types';
 
 export type {
   SafeAreaViewEdge,

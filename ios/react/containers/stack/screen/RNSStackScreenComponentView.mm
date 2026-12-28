@@ -1,5 +1,6 @@
 #import "RNSStackScreenComponentView.h"
 #import <React/RCTConversions.h>
+#import <React/RCTLog.h>
 #import <React/RCTMountingTransactionObserving.h>
 #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
 #import <react/renderer/components/rnscreens/EventEmitters.h>
@@ -43,6 +44,8 @@ namespace react = facebook::react;
   BOOL _hasUpdatedActivityMode;
   BOOL _reportsFrameToShadowTree;
 }
+
+@synthesize safeAreaProviderId = _safeAreaProviderId;
 
 - (instancetype)initWithFrame:(CGRect)frame
 {
@@ -233,6 +236,14 @@ RNS_IGNORE_SUPER_CALL_END
   if (oldComponentProps.screenKey != newComponentProps.screenKey) {
     RCTAssert(_screenKey == nil, @"[RNScreens] ScreenController cannot change its screenKey");
     _screenKey = RCTNSStringFromStringNilIfEmpty(newComponentProps.screenKey);
+  }
+
+  if (oldComponentProps.safeAreaProviderId != newComponentProps.safeAreaProviderId) {
+    if (_safeAreaProviderId == nil) {
+      _safeAreaProviderId = RCTNSStringFromStringNilIfEmpty(newComponentProps.safeAreaProviderId);
+    } else {
+      RCTLogWarn(@"[RNScreens] safeAreaProviderId cannot be changed after it is set. The change is ignored.");
+    }
   }
 
   if (oldComponentProps.reportsFrameToShadowTree != newComponentProps.reportsFrameToShadowTree) {
