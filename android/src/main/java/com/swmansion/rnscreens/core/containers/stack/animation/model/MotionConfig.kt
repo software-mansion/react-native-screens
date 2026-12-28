@@ -11,4 +11,18 @@ internal sealed interface MotionConfig {
             preset.requireAllowedAt(PresetLevel.MOTION)
         }
     }
+
+    /**
+     * A property without a track stays at rest; `scaleX` and `scaleY` take their axis over `scale`.
+     */
+    data class Custom(
+        val translateX: TrackConfig.Translate? = null,
+        val translateY: TrackConfig.Translate? = null,
+        val opacity: TrackConfig.Fraction? = null,
+        val scale: TrackConfig.Scalar? = null,
+        val scaleX: TrackConfig.Scalar? = null,
+        val scaleY: TrackConfig.Scalar? = null,
+        val rotate: TrackConfig.Scalar? = null,
+        val dim: TrackConfig.Dim? = null,
+    ) : MotionConfig
 }
