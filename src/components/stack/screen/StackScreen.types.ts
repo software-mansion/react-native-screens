@@ -1,6 +1,7 @@
 import type { ViewProps } from 'react-native';
 import type { EmptyEventPayload, NativeEventHandler } from '../../shared/types';
 import type { StackScreenAnimation } from './animation';
+import type { StackScreenPropsAndroid } from './StackScreen.android.types';
 
 /**
  * Payload of the native dismiss event.
@@ -178,4 +179,12 @@ export type StackScreenProps = {
    * @platform android
    */
   replaceAnimation?: StackScreenReplaceAnimation | undefined;
+
+  // Platform-specific
+  /**
+   * Android-specific props.
+   *
+   * @platform android
+   */
+  android?: StackScreenPropsAndroid | undefined;
 };

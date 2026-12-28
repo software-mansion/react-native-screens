@@ -14,6 +14,7 @@ import com.swmansion.rnscreens.core.containers.stack.host.StackContainerDelegate
 import com.swmansion.rnscreens.core.containers.stack.host.StackContainerParent
 import com.swmansion.rnscreens.core.containers.stack.screen.StackContainerItem
 import com.swmansion.rnscreens.core.utils.RNSLog
+import com.swmansion.rnscreens.react.common.safearea.ReactScrollViewInsetsApplicator
 import com.swmansion.rnscreens.react.containers.stack.screen.StackScreen
 import com.swmansion.rnscreens.react.utils.FragmentManagerHelper
 import com.swmansion.rnscreens.react.utils.ViewIdGenerator
@@ -30,7 +31,13 @@ internal class StackHost(
     StackContainerDelegate,
     StackContainerParent {
     internal val renderedScreens: ArrayList<StackScreen> = arrayListOf()
-    private val container = StackContainer(reactContext, WeakReference(this), ViewIdGenerator)
+    private val container =
+        StackContainer(
+            reactContext,
+            WeakReference(this),
+            ViewIdGenerator,
+            ReactScrollViewInsetsApplicator,
+        )
     private val containerUpdateCoordinator = StackContainerUpdateCoordinator()
     private var isLayoutEnqueued = false
 

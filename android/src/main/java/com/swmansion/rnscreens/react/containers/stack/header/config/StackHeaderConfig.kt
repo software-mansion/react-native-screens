@@ -19,6 +19,7 @@ import com.swmansion.rnscreens.core.containers.stack.header.toolbar.StackHeaderT
 import com.swmansion.rnscreens.core.containers.stack.header.toolbar.model.StackHeaderToolbarMenuConfig
 import com.swmansion.rnscreens.core.containers.stack.header.toolbar.update.StackHeaderToolbarMenuElementRawUpdate
 import com.swmansion.rnscreens.core.containers.stack.header.toolbar.update.StackHeaderToolbarMenuIconResolver
+import com.swmansion.rnscreens.core.containers.stack.screen.ContentScrollViewChangeObserver
 import com.swmansion.rnscreens.core.utils.IconResolution
 import com.swmansion.rnscreens.core.utils.PropIconResolver
 import com.swmansion.rnscreens.react.common.ShadowStateProxy
@@ -35,7 +36,8 @@ internal class StackHeaderConfig(
     StackHeaderConfigurationProviding,
     StackHeaderDelegate,
     StackHeaderToolbarMenuDelegate,
-    OnStackHeaderSubviewChangeListener {
+    OnStackHeaderSubviewChangeListener,
+    ContentScrollViewChangeObserver {
     // region Handling configuration changes
 
     private var configObserver: StackHeaderConfigurationObserver? = null
@@ -180,7 +182,7 @@ internal class StackHeaderConfig(
      * one). Re-triggers lift-on-scroll so the coordinator can resolve and apply
      * the up-to-date `liftOnScrollTargetView`.
      */
-    internal fun onContentScrollViewChanged() {
+    override fun onContentScrollViewChanged() {
         invalidate(StackHeaderInvalidationFlags.LIFT_ON_SCROLL)
     }
 

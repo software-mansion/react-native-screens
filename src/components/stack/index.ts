@@ -23,6 +23,8 @@ export type {
   StackScreenAnimationEasingName,
   StackScreenAnimationBezier,
   StackScreenAnimationLength,
+  // Android
+  StackScreenPropsAndroid,
 } from './screen';
 
 export type {

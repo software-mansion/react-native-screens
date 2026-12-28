@@ -14,6 +14,7 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.common.annotations.UnstableReactNativeAPI
 import com.facebook.react.uimanager.StateWrapper
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.views.scroll.ReactScrollView
 import com.facebook.react.views.view.ReactViewGroup
 import com.swmansion.rnscreens.core.common.safearea.EdgeInsets
 import com.swmansion.rnscreens.core.common.safearea.OnInterfaceInsetsChangeListener
@@ -206,14 +207,32 @@ class SafeAreaView(
         return true
     }
 
-    private fun readSafeAreaGeometry() =
-        SafeAreaGeometry(
-            providerInterfaceInsets,
-            windowSystemInsets,
+    private fun readSafeAreaGeometry(): SafeAreaGeometry {
+        // The content of such a scroll view is already below the top inset and above the bottom one.
+        val isInInsetScrollView = isInInsetScrollView()
+
+        return SafeAreaGeometry(
+            if (isInInsetScrollView) providerInterfaceInsets.copy(top = 0f, bottom = 0f) else providerInterfaceInsets,
+            if (isInInsetScrollView) windowSystemInsets.copy(top = 0f, bottom = 0f) else windowSystemInsets,
             positionInProvider = (provider.get() as? View)?.let { positionIn(it) },
             positionInBoundary = windowInsetsBoundary.get()?.let { positionIn(it) },
             positionInRoot = positionIn(rootView),
         )
+    }
+
+    private fun isInInsetScrollView(): Boolean {
+        var ancestor = parent
+        while (ancestor != null) {
+            if (ancestor is ReactScrollView && ancestor.hasInsets()) {
+                return true
+            }
+            ancestor = ancestor.parent
+        }
+        return false
+    }
+
+    private fun ReactScrollView.hasInsets() =
+        reactScrollViewScrollState.scrollAwayPaddingTop > 0 || reactScrollViewScrollState.scrollAwayPaddingBottom > 0
 
     private fun findAncestorWindowInsetsBoundary(): View? {
         var ancestor = parent

@@ -1,6 +1,7 @@
 package com.swmansion.rnscreens.react.views.scrollviewmarker
 
 import android.annotation.SuppressLint
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ScrollView
 import androidx.core.view.children
@@ -22,13 +23,25 @@ class ScrollViewMarker(
     }
 
     override fun onDetachedFromWindow() {
+        unregisterFromSeekingAncestor()
         hasAttemptedRegistration = false
         super.onDetachedFromWindow()
+    }
+
+    override fun onViewRemoved(child: View) {
+        super.onViewRemoved(child)
+        if (child === registeredScrollView) {
+            unregisterFromSeekingAncestor()
+        }
     }
 
     // endregion
 
     private var hasAttemptedRegistration: Boolean = false
+
+    // Set while the scroll view is registered.
+    private var registeredScrollView: ViewGroup? = null
+    private var seekingAncestor: ScrollViewSeeking? = null
 
     /**
      * Currently we discover only ScrollView or NestedScrollView.
@@ -63,7 +76,17 @@ class ScrollViewMarker(
 
     private fun registerWithSeekingAncestor() {
         val scrollView = findScrollView()
-        findFirstSeekingAncestor()?.registerScrollView(this, scrollView)
+        val ancestor = findFirstSeekingAncestor() ?: return
+        ancestor.registerScrollView(this, scrollView)
+        registeredScrollView = scrollView
+        seekingAncestor = ancestor
+    }
+
+    private fun unregisterFromSeekingAncestor() {
+        val scrollView = registeredScrollView ?: return
+        seekingAncestor?.unregisterScrollView(this, scrollView)
+        registeredScrollView = null
+        seekingAncestor = null
     }
 
     private fun maybeRegisterWithSeekingAncestor() {

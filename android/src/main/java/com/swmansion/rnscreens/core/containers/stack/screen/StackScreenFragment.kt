@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.swmansion.rnscreens.core.common.colorscheme.ColorSchemeProviding
+import com.swmansion.rnscreens.core.common.safearea.ScrollViewInsetsApplicator
 import com.swmansion.rnscreens.core.containers.stack.animation.ScreenTransitionProviding
 import com.swmansion.rnscreens.core.containers.stack.animation.engine.TransitionSlot
 import com.swmansion.rnscreens.core.containers.stack.header.StackHeaderBackPressHandler
@@ -23,6 +24,7 @@ internal class StackScreenFragment(
     private val updateBatchStateProvider: WeakReference<StackUpdateBatchStateProviding>,
     private val colorSchemeProvider: WeakReference<ColorSchemeProviding>,
     private val transitionProvider: WeakReference<ScreenTransitionProviding>,
+    private val scrollViewInsetsApplicator: ScrollViewInsetsApplicator,
 ) : Fragment() {
     private var screenLifecycleEventEmitter: StackScreenAppearanceEventsEmitter? = null
 
@@ -67,6 +69,7 @@ internal class StackScreenFragment(
             canNavigateBack,
             updateBatchStateProvider,
             colorSchemeProvider,
+            scrollViewInsetsApplicator,
         ) { pressedItem ->
             backPressHandler.get()?.handleHeaderBackButtonPress(pressedItem)
                 ?: Log.w(TAG, "[RNScreens] Header back button press dropped - handler is gone")

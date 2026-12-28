@@ -21,6 +21,12 @@ internal class ContainerItemSupport {
         contentScrollView = WeakReference(scrollView)
     }
 
+    fun unregisterScrollView(scrollView: ViewGroup) {
+        if (contentScrollView.refersToCompat(scrollView)) {
+            contentScrollView.clear()
+        }
+    }
+
     fun registerNestedContainer(container: Container) {
         nestedContainer = WeakReference(container)
     }
