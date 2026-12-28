@@ -845,7 +845,7 @@ RNS_IGNORE_SUPER_CALL_END
     // the transition animation block does not get triggered. This is ok, because with both of those
     // types of transitions there is no "shared" navigation bar that needs to be updated in an animated
     // way.
-    [vc.transitionCoordinator
+    BOOL isQueued = [vc.transitionCoordinator
         animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
           [self setAnimatedConfig:vc withConfig:config];
         }
@@ -862,6 +862,9 @@ RNS_IGNORE_SUPER_CALL_END
             [self setAnimatedConfig:fromVC withConfig:config];
           }
         }];
+    if (!isQueued) {
+      [self setAnimatedConfig:vc withConfig:config];
+    }
   } else {
     [self setAnimatedConfig:vc withConfig:config];
   }
