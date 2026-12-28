@@ -1114,7 +1114,7 @@ RNS_IGNORE_SUPER_CALL_END
   if (_disableSwipeBack) {
     return NO;
   }
-  RNSScreenView *topScreen = _reactSubviews.lastObject;
+  RNSScreenView *topScreen = [self activeTopScreen];
 
   BOOL customAnimationOnSwipePropSetAndSelectedAnimationIsCustom =
       topScreen.customAnimationOnSwipe && [RNSScreenStackAnimator isCustomAnimation:topScreen.stackAnimation];
@@ -1211,7 +1211,7 @@ RNS_IGNORE_SUPER_CALL_END
 
 - (void)handleSwipe:(UIPanGestureRecognizer *)gestureRecognizer
 {
-  RNSScreenView *topScreen = _reactSubviews.lastObject;
+  RNSScreenView *topScreen = [self activeTopScreen];
   float translation;
   float velocity;
   float distance;
