@@ -18,7 +18,7 @@
 
 ## Description
 
-A header item can be hit outside of its bounds: it has a hit slop. In this scenario the header item of each stack has a hit slop to the left of it, inside the navigation bar, and below it, where the hit slop reaches out of the navigation bar. The stack of the primary column is nested in the column (`disableStackIntegration`), and the stack of the secondary column is integrated with it.
+A header item can be hit outside of its bounds: it has a hit slop. In this scenario the header item of each stack has a hit slop to the left of it, inside the navigation bar, and below it, where the hit slop reaches out of the navigation bar. The stack of the primary column is nested in the column (`disablesStackIntegration`), and the stack of the secondary column is integrated with it.
 
 It validates that a tap in the hit slop of the header item is registered in both stacks. It guards against a hit slop that works only for the item of a nested stack, and against one that works only inside the navigation bar.
 
