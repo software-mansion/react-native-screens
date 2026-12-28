@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { useStackV4SAVExampleContext } from './StackV4SAVExampleContext';
 import { StackNavigationProp } from '.';
-import { SafeAreaView } from 'react-native-screens/experimental';
+import { LegacySafeAreaView } from 'react-native-screens/experimental';
 import { mapContentStringToComponent } from '../shared';
 
 export default function TestScreen({ navigation }: StackNavigationProp) {
@@ -27,14 +27,14 @@ export default function TestScreen({ navigation }: StackNavigationProp) {
   );
 
   return (
-    <SafeAreaView
+    <LegacySafeAreaView
       edges={{
-        top: config.safeAreaTopEdge ? 'additive' : 'off',
-        bottom: config.safeAreaBottomEdge ? 'additive' : 'off',
-        start: config.safeAreaStartEdge ? 'additive' : 'off',
-        end: config.safeAreaEndEdge ? 'additive' : 'off',
+        top: config.safeAreaTopEdge,
+        bottom: config.safeAreaBottomEdge,
+        left: config.safeAreaLeftEdge,
+        right: config.safeAreaRightEdge,
       }}>
       {content}
-    </SafeAreaView>
+    </LegacySafeAreaView>
   );
 }

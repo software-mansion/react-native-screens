@@ -172,6 +172,9 @@
         "RNSFullWindowOverlay": {
           "className": "RNSFullWindowOverlay"
         },
+        "RNSLegacySafeAreaView": {
+          "className": "RNSLegacySafeAreaViewComponentView"
+        },
         "RNSModalScreen": {
           "className": "RNSModalScreen"
         },

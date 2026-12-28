@@ -27,6 +27,7 @@
 
 #include <react/renderer/components/rnscreens/RNSTabsHostComponentDescriptor.h>
 #include <react/renderer/components/rnscreens/legacy/RNSFullWindowOverlayComponentDescriptor.h>
+#include <react/renderer/components/rnscreens/legacy/RNSLegacySafeAreaViewComponentDescriptor.h>
 #include <react/renderer/components/rnscreens/legacy/RNSModalScreenComponentDescriptor.h>
 #include <react/renderer/components/rnscreens/legacy/RNSScreenComponentDescriptor.h>
 #include <react/renderer/components/rnscreens/legacy/RNSScreenStackHeaderConfigComponentDescriptor.h>

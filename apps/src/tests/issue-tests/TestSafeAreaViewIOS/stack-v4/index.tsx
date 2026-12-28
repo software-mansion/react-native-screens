@@ -42,8 +42,8 @@ export default function StackV4SAVExample({
     content: 'regularView',
     safeAreaTopEdge: true,
     safeAreaBottomEdge: true,
-    safeAreaStartEdge: true,
-    safeAreaEndEdge: true,
+    safeAreaLeftEdge: true,
+    safeAreaRightEdge: true,
   });
 
   return (
