@@ -485,6 +485,11 @@ class Screen(
         parent?.let {
             for (i in 0 until it.childCount) {
                 val child = it.getChildAt(i)
+                // Android draws a view held by `startViewTransition` after its removal whatever
+                // its visibility, so holding one that isn't visible, such as a view hidden with
+                // `display: 'none'`, shows it until the transition ends. Neither it nor its
+                // subtree is held.
+                val isVisible = child?.visibility == View.VISIBLE
 
                 if (parent is SwipeRefreshLayout && child is ImageView) {
                     // SwipeRefreshLayout class which has CircleImageView as a child,
@@ -496,7 +501,7 @@ class Screen(
                     // index `onMeasure` caches for it, which then outlives the child it points at.
                     // TODO: find a better way to handle this scenario
                     it.addView(View(context))
-                } else {
+                } else if (isVisible) {
                     child?.let { view -> it.startViewTransition(view) }
                 }
 
@@ -506,7 +511,7 @@ class Screen(
                     startTransitionRecursive(child.toolbar)
                 }
 
-                if (child is ViewGroup) {
+                if (child is ViewGroup && isVisible) {
                     startTransitionRecursive(child)
                 }
             }
