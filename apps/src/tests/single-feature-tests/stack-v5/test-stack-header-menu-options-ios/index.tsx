@@ -23,9 +23,9 @@ function TestStackHeaderMenuOptionsIOS() {
 }
 
 function buildHeaderConfig(
-  displaysInline: boolean,
+  displayInline: boolean,
   nestedDisplayInline: boolean,
-  displaysAsPalette: boolean,
+  displayAsPalette: boolean,
   paletteDisplayInline: boolean,
 ): StackHeaderConfigProps {
   return {
@@ -66,9 +66,9 @@ function buildHeaderConfig(
                 id: 'submenu-sorting',
                 type: 'menu',
                 title: 'Sort By',
-                displaysInline: displaysInline,
+                displayInline,
                 icon: { type: 'sfSymbol', name: 'arrow.up.arrow.down' },
-                usesSingleSelection: true,
+                singleSelection: true,
                 children: [
                   {
                     id: 'sort-name',
@@ -93,7 +93,7 @@ function buildHeaderConfig(
                     id: 'submenu-rating',
                     type: 'menu',
                     title: 'Rating',
-                    displaysInline: nestedDisplayInline,
+                    displayInline: nestedDisplayInline,
                     icon: { type: 'sfSymbol', name: 'star' },
                     children: [
                       {
@@ -146,8 +146,8 @@ function buildHeaderConfig(
                 id: 'palette-submenu',
                 type: 'menu',
                 title: 'Text Style',
-                displaysAsPalette: displaysAsPalette,
-                displaysInline: paletteDisplayInline,
+                displayAsPalette,
+                displayInline: paletteDisplayInline,
                 icon: { type: 'sfSymbol', name: 'textformat' },
                 children: [
                   {
@@ -197,24 +197,24 @@ function buildHeaderConfig(
 
 function ConfigScreen() {
   const navigation = useStackNavigationContext();
-  const [displaysInline, setDisplayInline] = useState(false);
+  const [displayInline, setDisplayInline] = useState(false);
   const [nestedDisplayInline, setNestedDisplayInline] = useState(false);
-  const [displaysAsPalette, setDisplayAsPalette] = useState(false);
+  const [displayAsPalette, setDisplayAsPalette] = useState(false);
   const [paletteDisplayInline, setPaletteDisplayInline] = useState(false);
 
   const { setRouteOptions, routeKey } = navigation;
   const headerConfig = useMemo(
     () =>
       buildHeaderConfig(
-        displaysInline,
+        displayInline,
         nestedDisplayInline,
-        displaysAsPalette,
+        displayAsPalette,
         paletteDisplayInline,
       ),
     [
-      displaysInline,
+      displayInline,
       nestedDisplayInline,
-      displaysAsPalette,
+      displayAsPalette,
       paletteDisplayInline,
     ],
   );
@@ -228,31 +228,31 @@ function ConfigScreen() {
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic">
       <Text testID="text-display-inline" style={styles.label}>
-        To test <Text style={styles.code}>displaysInline</Text> (iOS 17.0+) try
+        To test <Text style={styles.code}>displayInline</Text> (iOS 17.0+) try
         different combinations with nested menus:
       </Text>
       <Button
         testID="toggle-display-inline-sort-by"
-        title={`displaysInline (Sort By): ${displaysInline}`}
+        title={`displayInline (Sort By): ${displayInline}`}
         onPress={() => setDisplayInline(prev => !prev)}
       />
       <Button
         testID="toggle-display-inline-rating"
-        title={`displaysInline (Rating): ${nestedDisplayInline}`}
+        title={`displayInline (Rating): ${nestedDisplayInline}`}
         onPress={() => setNestedDisplayInline(prev => !prev)}
       />
       <Text style={styles.label}>
-        <Text style={styles.code}>displaysAsPalette</Text> works best combined
-        with <Text style={styles.code}>displaysInline</Text>:
+        <Text style={styles.code}>displayAsPalette</Text> works best combined
+        with <Text style={styles.code}>displayInline</Text>:
       </Text>
       <Button
         testID="toggle-display-as-palette"
-        title={`displaysAsPalette (Text Style): ${displaysAsPalette}`}
+        title={`displayAsPalette (Text Style): ${displayAsPalette}`}
         onPress={() => setDisplayAsPalette(prev => !prev)}
       />
       <Button
         testID="toggle-display-inline-text-style"
-        title={`displaysInline (Text Style): ${paletteDisplayInline}`}
+        title={`displayInline (Text Style): ${paletteDisplayInline}`}
         onPress={() => setPaletteDisplayInline(prev => !prev)}
       />
     </ScrollView>

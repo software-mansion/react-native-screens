@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Button, StyleSheet, Text, View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-screens/experimental';
 import { Split } from 'react-native-screens';
-import type { SplitHostPrimaryColumnBackgroundStyleIOS } from 'react-native-screens';
+import type { SplitHostPrimaryBackgroundStyleIOS } from 'react-native-screens';
 import type { SplitBaseConfig } from './helpers/types';
 import { Colors } from '@apps/shared/styling';
 
@@ -10,7 +10,7 @@ const ConfigPanel = ({
   setPrimaryBgStyle,
 }: {
   setPrimaryBgStyle: (
-    primaryBgStyle: SplitHostPrimaryColumnBackgroundStyleIOS,
+    primaryBgStyle: SplitHostPrimaryBackgroundStyleIOS,
   ) => void;
 }) => (
   <View style={styles.configPanel}>
@@ -43,14 +43,14 @@ const SplitPrimaryBackgroundStyleApp = ({
   splitBaseConfig: SplitBaseConfig;
 }) => {
   const [primaryBgStyle, setPrimaryBgStyle] =
-    useState<SplitHostPrimaryColumnBackgroundStyleIOS>('automatic');
+    useState<SplitHostPrimaryBackgroundStyleIOS>('automatic');
 
   return (
     <Split.Host
       {...splitBaseConfig}
       ios={{
         ...splitBaseConfig.ios,
-        primaryColumnBackgroundStyle: primaryBgStyle,
+        primaryBackgroundStyle: primaryBgStyle,
       }}>
       <Split.Column>
         <View style={styles.leftColumn} />

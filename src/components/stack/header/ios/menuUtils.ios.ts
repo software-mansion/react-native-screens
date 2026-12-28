@@ -20,9 +20,6 @@ export function mapMenuToNative(menu: StackHeaderConfigMenuIOS): NativeMenuIOS {
   const {
     icon,
     children,
-    usesSingleSelection,
-    displaysInline,
-    displaysAsPalette,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     onSelectionChange,
     ...rest
@@ -30,9 +27,6 @@ export function mapMenuToNative(menu: StackHeaderConfigMenuIOS): NativeMenuIOS {
 
   return {
     ...rest,
-    singleSelection: usesSingleSelection,
-    displayInline: displaysInline,
-    displayAsPalette: displaysAsPalette,
     icon: resolveIconAssetSources(icon),
     children: children.map(mapMenuElementToNative),
   };

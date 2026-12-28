@@ -129,7 +129,7 @@ function buildMenuRepresentation(
     type: 'menu',
     id: `repr-menu-${index}`,
     title: `Repr ${index}`,
-    usesSingleSelection: true,
+    singleSelection: true,
     onSelectionChange: selection =>
       showToast(`Repr ${index} selected "${selection}"`),
     children: [
@@ -220,7 +220,7 @@ function buildHeaderConfig(
             id: `submenu-${i}`,
             type: 'menu',
             title: `Submenu with Radio`,
-            usesSingleSelection: true,
+            singleSelection: true,
             onSelectionChange: selection =>
               showToast(`Selected unique "${selection}"`),
             children: [

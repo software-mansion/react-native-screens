@@ -26,14 +26,14 @@ const LAYOUT_MODES: StackHeaderConfigLayoutModeAndroid[] = [
 
 interface Config {
   enabled: boolean;
-  liftsOnScroll: TriState;
+  liftOnScroll: TriState;
   layoutMode: StackHeaderConfigLayoutModeAndroid;
   hidden: boolean;
 }
 
 const DEFAULT_CONFIG: Config = {
   enabled: true,
-  liftsOnScroll: 'undefined', // -> default (true)
+  liftOnScroll: 'undefined', // -> default (true)
   layoutMode: 'inline',
   hidden: false,
 };
@@ -53,7 +53,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
     android: {
       type: 'small',
       layoutMode: config.layoutMode,
-      liftsOnScroll: resolveTriState(config.liftsOnScroll),
+      liftOnScroll: resolveTriState(config.liftOnScroll),
     },
   };
 }
@@ -104,9 +104,9 @@ function ConfigScreen() {
         />
         <SettingsPicker<TriState>
           testID="liftonscroll-picker"
-          label="liftsOnScroll"
-          value={config.liftsOnScroll}
-          onValueChange={v => updateConfig('liftsOnScroll', v)}
+          label="liftOnScroll"
+          value={config.liftOnScroll}
+          onValueChange={v => updateConfig('liftOnScroll', v)}
           items={TRI_STATE_VALUES}
         />
         <SettingsPicker<StackHeaderConfigLayoutModeAndroid>

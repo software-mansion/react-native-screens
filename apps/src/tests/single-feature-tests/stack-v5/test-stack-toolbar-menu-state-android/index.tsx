@@ -25,10 +25,10 @@ import {
 } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
 
-// Long on purpose: `expandedTitleMaxLines` only affects the expanded title of a
+// Long on purpose: `maxLines` only affects the expanded title of a
 // `medium` / `large` header, so it needs a title that actually wraps.
 const HEADER_TITLE =
-  'Toolbar Menu State with a deliberately long header title for expandedTitleMaxLines';
+  'Toolbar Menu State with a deliberately long header title for maxLines';
 
 const ALL_IDS = [
   'action',
@@ -96,7 +96,7 @@ function buildMenu(
       },
       {
         groupID: 'sort',
-        usesSingleSelection: true,
+        singleSelection: true,
         onSelectionChange: ids => onGroupChange('sort', ids),
       },
     ],
@@ -201,7 +201,7 @@ function MainScreen() {
 
   const [headerType, setHeaderType] =
     useState<StackHeaderConfigTypeAndroid>('small');
-  const [expandedTitleMaxLines, setMaxLines] = useState<MaxLinesOption>('1');
+  const [maxLines, setMaxLines] = useState<MaxLinesOption>('1');
   const [headerHidden, setHeaderHidden] = useState(false);
   const [menuVersion, setMenuVersion] = useState(1);
   // Bumped by "Re-send menu" only, so the effect below rebuilds a deep-equal
@@ -243,7 +243,7 @@ function MainScreen() {
         isVisible: !headerHidden,
         android: {
           type: headerType,
-          expandedTitleMaxLines: Number(expandedTitleMaxLines),
+          maxLines: Number(maxLines),
           toolbarMenu: buildMenu(
             menuVersion,
             handleItemPress,
@@ -257,7 +257,7 @@ function MainScreen() {
     setRouteOptions,
     routeKey,
     headerType,
-    expandedTitleMaxLines,
+    maxLines,
     headerHidden,
     menuVersion,
     resendCount,
@@ -312,8 +312,8 @@ function MainScreen() {
           testID="header-type-picker"
         />
         <SettingsPicker<MaxLinesOption>
-          label="expandedTitleMaxLines"
-          value={expandedTitleMaxLines}
+          label="maxLines"
+          value={maxLines}
           items={[...MAX_LINES]}
           onValueChange={setMaxLines}
           testID="max-lines-picker"

@@ -19,10 +19,10 @@ export type StackHeaderItemProps = {
   placement: StackHeaderItemPlacement;
   itemId?: string | undefined;
   identifier?: string | undefined;
-  sharedBackgroundVisible?: boolean | undefined;
+  hidesSharedBackground?: boolean | undefined;
   visibilityPriority?: StackHeaderConfigItemVisibilityPriorityIOS | undefined;
   axisBehavior?: StackHeaderConfigItemAxisBehaviorIOS | undefined;
-  removesPadding?: boolean | undefined;
+  paddingRemoved?: boolean | undefined;
   title?: string | undefined;
   icon?: PlatformIconIOS | undefined;
   render?: (() => ReactElement) | undefined;

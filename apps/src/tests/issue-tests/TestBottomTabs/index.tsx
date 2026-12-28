@@ -282,7 +282,7 @@ function App() {
         defaultRouteName="Tab1"
         ios={{
           tabBarTintColor: Colors.YellowLight100,
-          tabBarMinimizationBehavior: 'onScrollDown',
+          tabBarMinimizeBehavior: 'onScrollDown',
         }}
       />
     </ConfigWrapperContext.Provider>

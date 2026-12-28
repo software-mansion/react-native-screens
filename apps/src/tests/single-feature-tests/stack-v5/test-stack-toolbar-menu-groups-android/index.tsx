@@ -98,12 +98,12 @@ function buildMenu(
     groups: [
       {
         groupID: 'colors',
-        usesSingleSelection: config.singleSelectionOnColors,
+        singleSelection: config.singleSelectionOnColors,
         onSelectionChange: ids => onGroupChange('colors', ids),
       },
       {
         groupID: 'size',
-        usesSingleSelection: true,
+        singleSelection: true,
         onSelectionChange: ids => onGroupChange('size', ids),
       },
     ],
@@ -141,7 +141,7 @@ function buildMenu(
         groups: [
           {
             groupID: 'theme',
-            usesSingleSelection: true,
+            singleSelection: true,
             onSelectionChange: ids => onGroupChange('theme', ids),
           },
         ],
@@ -330,7 +330,7 @@ function MainScreen() {
 
         <Text style={styles.heading}>Menu Config — Props</Text>
         <SettingsSwitch
-          label="usesSingleSelection on colors"
+          label="singleSelection on colors"
           value={config.singleSelectionOnColors}
           onValueChange={v =>
             applyConfig({ ...config, singleSelectionOnColors: v })

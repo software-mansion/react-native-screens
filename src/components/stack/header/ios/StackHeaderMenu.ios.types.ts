@@ -12,16 +12,15 @@ import type { StackPlatformIconIOS } from '../StackHeaderConfig.ios.types';
  * - `'action'` — a button that fires
  *   {@link StackHeaderConfigMenuItemIOS.onPress | onPress} when tapped. Cannot
  *   be used inside a
- *   {@link StackHeaderConfigMenuIOS.usesSingleSelection | usesSingleSelection}
- *   menu.
+ *   {@link StackHeaderConfigMenuIOS.singleSelection | singleSelection} menu.
  * - `'toggle'` — a stateful item whose on/off state is tracked automatically.
  *   Toggle items do not fire `onPress`; instead, parent menu (or Single
  *   Selection Root in case of
- *   {@link StackHeaderConfigMenuIOS.usesSingleSelection | usesSingleSelection})
- *   is passed currently selected items with
+ *   {@link StackHeaderConfigMenuIOS.singleSelection | singleSelection}) is
+ *   passed currently selected items with
  *   {@link StackHeaderConfigMenuIOS.onSelectionChange | onSelectionChange}.
  * - `'automatic'` — resolved at render time: becomes `'toggle'` when the item
- *   is under `usesSingleSelection` hierarchy, `'action'` otherwise.
+ *   is under `singleSelection` hierarchy, `'action'` otherwise.
  */
 export type StackHeaderConfigMenuItemTypeIOS =
   | 'action'
@@ -75,7 +74,7 @@ export interface StackHeaderConfigMenuItemIOS {
    * Only meaningful when
    * {@link StackHeaderConfigMenuItemIOS.itemType | itemType} resolves to
    * `'toggle'`. Inside a
-   * {@link StackHeaderConfigMenuIOS.usesSingleSelection | usesSingleSelection}
+   * {@link StackHeaderConfigMenuIOS.singleSelection | singleSelection}
    * hierarchy, at most one item can set this to `true`.
    *
    * The initial state does not trigger
@@ -138,9 +137,8 @@ export interface StackHeaderConfigMenuItemIOS {
  * @remarks
  * A menu is a container that can hold both leaf items
  * ({@link StackHeaderConfigMenuItemIOS}) and nested menus. Set
- * {@link StackHeaderConfigMenuIOS.usesSingleSelection | usesSingleSelection} to
- * `true` to make the menu behave like a radio group across its entire
- * hierarchy.
+ * {@link StackHeaderConfigMenuIOS.singleSelection | singleSelection} to `true`
+ * to make the menu behave like a radio group across its entire hierarchy.
  *
  * The topmost menu that enables this prop becomes Single Selection Root. Only
  * the root receives
@@ -178,18 +176,18 @@ export interface StackHeaderConfigMenuIOS {
    * Enables single selection mode for this menu and its descendants.
    *
    * @remarks
-   * The topmost menu with `usesSingleSelection` enabled becomes Single
-   * Selection Root. At most one toggle item in the entire hierarchy rooted at
-   * this menu can be selected at a time.
+   * The topmost menu with `singleSelection` enabled becomes Single Selection
+   * Root. At most one toggle item in the entire hierarchy rooted at this menu
+   * can be selected at a time.
    *
    * Items with {@link StackHeaderConfigMenuItemIOS.itemType | itemType} set to
-   * `'automatic'` are resolved to `'toggle'` inside a `usesSingleSelection`
+   * `'automatic'` are resolved to `'toggle'` inside a `singleSelection`
    * hierarchy. `'action'` items are disallowed.
    *
    * @defaultValue `false`
    * @platform ios
    */
-  usesSingleSelection?: boolean | undefined;
+  singleSelection?: boolean | undefined;
   /**
    * Icon displayed for the submenu.
    *
@@ -210,7 +208,7 @@ export interface StackHeaderConfigMenuIOS {
    * @defaultValue `false`
    * @platform ios
    */
-  displaysInline?: boolean | undefined;
+  displayInline?: boolean | undefined;
   /**
    * Displays the menu as a row of compact items (palette).
    *
@@ -221,7 +219,7 @@ export interface StackHeaderConfigMenuIOS {
    * @defaultValue `false`
    * @platform ios >= 17
    */
-  displaysAsPalette?: boolean | undefined;
+  displayAsPalette?: boolean | undefined;
   /**
    * Child elements of this menu.
    *

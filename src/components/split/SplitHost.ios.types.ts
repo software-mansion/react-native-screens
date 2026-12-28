@@ -82,7 +82,7 @@ export type SplitHostSplitBehaviorIOS =
  *
  * @experimental
  */
-export type SplitHostPrimaryColumnEdgeIOS = 'leading' | 'trailing';
+export type SplitHostPrimaryEdgeIOS = 'leading' | 'trailing';
 
 /**
  * Background style of the primary view controller of a Split.
@@ -100,7 +100,7 @@ export type SplitHostPrimaryColumnEdgeIOS = 'leading' | 'trailing';
  *
  * @experimental
  */
-export type SplitHostPrimaryColumnBackgroundStyleIOS =
+export type SplitHostPrimaryBackgroundStyleIOS =
   | 'automatic'
   | 'none'
   | 'sidebar';
@@ -177,7 +177,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios
    */
-  primaryColumnMinimumWidth?: number | undefined;
+  minimumPrimaryColumnWidth?: number | undefined;
   /**
    * Maximum width for the primary sidebar.
    *
@@ -187,7 +187,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios
    */
-  primaryColumnMaximumWidth?: number | undefined;
+  maximumPrimaryColumnWidth?: number | undefined;
   /**
    * Preferred width for the primary sidebar.
    *
@@ -198,7 +198,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios
    */
-  primaryColumnPreferredWidthOrFraction?: number | undefined;
+  preferredPrimaryColumnWidthOrFraction?: number | undefined;
   /**
    * Minimum width for the intermediate sidebar.
    *
@@ -208,7 +208,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios
    */
-  supplementaryColumnMinimumWidth?: number | undefined;
+  minimumSupplementaryColumnWidth?: number | undefined;
   /**
    * Maximum width for the intermediate sidebar.
    *
@@ -218,7 +218,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios
    */
-  supplementaryColumnMaximumWidth?: number | undefined;
+  maximumSupplementaryColumnWidth?: number | undefined;
   /**
    * Preferred width for the intermediate sidebar.
    *
@@ -229,7 +229,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios
    */
-  supplementaryColumnPreferredWidthOrFraction?: number | undefined;
+  preferredSupplementaryColumnWidthOrFraction?: number | undefined;
   /**
    * Minimum width for the secondary component.
    *
@@ -239,7 +239,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios >= 26
    */
-  secondaryColumnMinimumWidth?: number | undefined;
+  minimumSecondaryColumnWidth?: number | undefined;
   /**
    * Preferred width for the secondary component.
    *
@@ -250,7 +250,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios >= 26
    */
-  secondaryColumnPreferredWidthOrFraction?: number | undefined;
+  preferredSecondaryColumnWidthOrFraction?: number | undefined;
   /**
    * Minimum width for the inspector component.
    *
@@ -261,7 +261,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios >= 26
    */
-  inspectorColumnMinimumWidth?: number | undefined;
+  minimumInspectorColumnWidth?: number | undefined;
   /**
    * Maximum width for the inspector component.
    *
@@ -272,7 +272,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios >= 26
    */
-  inspectorColumnMaximumWidth?: number | undefined;
+  maximumInspectorColumnWidth?: number | undefined;
   /**
    * Preferred width for the inspector component.
    *
@@ -283,7 +283,7 @@ export interface SplitHostColumnMetricsIOS {
    *
    * @platform ios >= 26
    */
-  inspectorColumnPreferredWidthOrFraction?: number | undefined;
+  preferredInspectorColumnWidthOrFraction?: number | undefined;
 }
 
 /**
@@ -483,9 +483,7 @@ export interface SplitHostPropsIOS {
    * @see {@link https://developer.apple.com/documentation/uikit/uisplitviewcontroller/primarybackgroundstyle | UISplitViewController.primaryBackgroundStyle}
    * @platform ios >= 26
    */
-  primaryColumnBackgroundStyle?:
-    | SplitHostPrimaryColumnBackgroundStyleIOS
-    | undefined;
+  primaryBackgroundStyle?: SplitHostPrimaryBackgroundStyleIOS | undefined;
   /**
    * Indicates on which side primary sidebar is placed, affecting the split
    * view layout.
@@ -493,7 +491,7 @@ export interface SplitHostPropsIOS {
    * @defaultValue `'leading'`
    * @platform ios
    */
-  primaryColumnEdge?: SplitHostPrimaryColumnEdgeIOS | undefined;
+  primaryEdge?: SplitHostPrimaryEdgeIOS | undefined;
   /**
    * Determines whether inspector column should be displayed.
    *

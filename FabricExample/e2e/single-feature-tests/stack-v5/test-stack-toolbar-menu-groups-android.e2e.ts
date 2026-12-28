@@ -75,9 +75,9 @@ const SETTINGS_CONTROL = {
 const tapById = (id: string) => scrollToAndTap(id, SETTINGS_CONTROL);
 
 const SWITCHES = {
-  usesSingleSelection: {
+  singleSelection: {
     id: 'single-selection-switch',
-    label: 'usesSingleSelection on colors',
+    label: 'singleSelection on colors',
   },
   includeBlue: { id: 'include-blue-switch', label: 'include Blue' },
   divider: { id: 'divider-switch', label: 'divider enabled' },
@@ -339,7 +339,7 @@ describeIfAndroid('@smoke Stack Toolbar Menu Groups', () => {
   });
 
   it('should switch the colors group between multi-toggle and single-selection', async () => {
-    await toggleSwitch(SWITCHES.usesSingleSelection, true);
+    await toggleSwitch(SWITCHES.singleSelection, true);
     // Rebuilt: check boxes became radio buttons, `defaultToggled` restored.
     await withOverflowMenu(async () => {
       await expectRadioButton('Red', true);
@@ -354,7 +354,7 @@ describeIfAndroid('@smoke Stack Toolbar Menu Groups', () => {
       await expectRadioButton('Red', false);
     });
 
-    await toggleSwitch(SWITCHES.usesSingleSelection, false);
+    await toggleSwitch(SWITCHES.singleSelection, false);
     await withOverflowMenu(async () => {
       await expectCheckBox('Red', true);
       await expectCheckBox('Green', false);

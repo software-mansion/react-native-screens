@@ -133,7 +133,7 @@ describeIfIOS('@smoke Stack Header Menu (iOS)', () => {
     });
   });
 
-  describe('"Submenu with Radio" nested usesSingleSelection menu', () => {
+  describe('"Submenu with Radio" nested singleSelection menu', () => {
     it('should select Radio 1-1 by default when opening the submenu', async () => {
       await element(by.text('Submenu with Radio')).tap();
 
@@ -254,7 +254,7 @@ describeIfIOS(
       await expect(checkmarkFor('Toggle 1-1')).toBeVisible();
     });
 
-    it('should keep Radio 1-1 selected when deselecting it in a usesSingleSelection submenu', async () => {
+    it('should keep Radio 1-1 selected when deselecting it in a singleSelection submenu', async () => {
       await dismissMenu();
 
       await setPicker(
@@ -275,7 +275,7 @@ describeIfIOS(
       await expect(checkmarkFor('Radio 1-1')).toBeVisible();
     });
 
-    it('should move the usesSingleSelection checkmark from Radio 1-1 to Radio 1-2', async () => {
+    it('should move the singleSelection checkmark from Radio 1-1 to Radio 1-2', async () => {
       await dismissMenu();
 
       await setPicker(

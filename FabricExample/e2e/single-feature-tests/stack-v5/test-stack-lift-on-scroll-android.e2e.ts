@@ -42,7 +42,7 @@ const TOP_HEADING = 'Header config';
 const HEADER_TITLE = 'Lift on scroll';
 const LIFT_PICKER = 'liftonscroll-picker';
 /** The picker's `label` prop — option testIDs are derived from it. */
-const PICKER_LABEL = 'liftsOnScroll';
+const PICKER_LABEL = 'liftOnScroll';
 const LAYOUT_MODE_PICKER = 'layout-mode-picker';
 const LAYOUT_MODE_PICKER_LABEL = 'layoutMode';
 
@@ -284,7 +284,7 @@ describeIfAndroid('Stack v5: header lift on scroll (Android)', () => {
       .withTimeout(5000);
   });
 
-  describe('baseline — liftsOnScroll defaults to true', () => {
+  describe('baseline — liftOnScroll defaults to true', () => {
     it('should render an attached small header, flat at rest', async () => {
       await expectHeaderAttached();
       await expectAppBarFlat();
@@ -310,7 +310,7 @@ describeIfAndroid('Stack v5: header lift on scroll (Android)', () => {
     });
   });
 
-  describe('liftsOnScroll = false', () => {
+  describe('liftOnScroll = false', () => {
     beforeAll(async () => {
       await selectLiftOnScroll('false');
     });
@@ -324,7 +324,7 @@ describeIfAndroid('Stack v5: header lift on scroll (Android)', () => {
     });
   });
 
-  describe('liftsOnScroll set back to a lifting value', () => {
+  describe('liftOnScroll set back to a lifting value', () => {
     it('should restore lift for the explicit true value', async () => {
       await selectLiftOnScroll('true');
 

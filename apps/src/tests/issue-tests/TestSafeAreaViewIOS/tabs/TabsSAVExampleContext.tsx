@@ -1,12 +1,12 @@
 import { createContext, Dispatch, SetStateAction, useContext } from 'react';
 import type {
   TabsScreenSystemItemIOS,
-  TabsHostTabBarMinimizationBehaviorIOS,
+  TabsHostTabBarMinimizeBehaviorIOS,
 } from 'react-native-screens';
 import { ContentType } from '../shared';
 
 export interface TabsSAVExampleConfig {
-  tabBarMinimizationBehavior: TabsHostTabBarMinimizationBehaviorIOS;
+  tabBarMinimizeBehavior: TabsHostTabBarMinimizeBehaviorIOS;
   tabBarItemSystemItem: 'disabled' | TabsScreenSystemItemIOS;
 
   safeAreaTopEdge: boolean;

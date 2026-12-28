@@ -103,8 +103,8 @@ interface Config {
   largeSubtitle: LargeSubtitleOption;
   leadingItemsCount: number;
   trailingItemsCount: number;
-  sharedBackgroundVisible: boolean;
-  removesPadding: boolean;
+  hidesSharedBackground: boolean;
+  paddingRemoved: boolean;
   title: TitleOption;
   subtitle: TitleOption;
   hitSlop: HitSlopValue;
@@ -135,8 +135,8 @@ const DEFAULT_CONFIG: Config = {
   largeSubtitle: 'none',
   leadingItemsCount: 2,
   trailingItemsCount: 2,
-  sharedBackgroundVisible: true,
-  removesPadding: false,
+  hidesSharedBackground: false,
+  paddingRemoved: false,
   title: 'short',
   subtitle: 'short',
   hitSlop: '0',
@@ -183,8 +183,8 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
       (_, i): StackHeaderConfigCustomItemIOS => ({
         type: 'custom',
         id: `leading-${i}`,
-        sharedBackgroundVisible: config.sharedBackgroundVisible,
-        removesPadding: config.removesPadding,
+        hidesSharedBackground: config.hidesSharedBackground,
+        paddingRemoved: config.paddingRemoved,
         render: () => <ResizingItem />,
       }),
     );
@@ -203,8 +203,8 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
     (_, i): StackHeaderConfigCustomItemIOS => ({
       type: 'custom',
       id: `trailing-${i}`,
-      sharedBackgroundVisible: config.sharedBackgroundVisible,
-      removesPadding: config.removesPadding,
+      hidesSharedBackground: config.hidesSharedBackground,
+      paddingRemoved: config.paddingRemoved,
       render: () => <ResizingItem />,
     }),
   );
@@ -302,14 +302,14 @@ function ConfigScreen() {
         onValueChange={v => updateConfig('promptEnabled', v)}
       />
       <SettingsSwitch
-        label="sharedBackgroundVisible"
-        value={config.sharedBackgroundVisible}
-        onValueChange={v => updateConfig('sharedBackgroundVisible', v)}
+        label="hidesSharedBackground"
+        value={config.hidesSharedBackground}
+        onValueChange={v => updateConfig('hidesSharedBackground', v)}
       />
       <SettingsSwitch
-        label="removesPadding"
-        value={config.removesPadding}
-        onValueChange={v => updateConfig('removesPadding', v)}
+        label="paddingRemoved"
+        value={config.paddingRemoved}
+        onValueChange={v => updateConfig('paddingRemoved', v)}
       />
       <SettingsSwitch
         label="large header enabled"

@@ -61,12 +61,12 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
     scrollFlagEnterAlwaysCollapsedEnabled,
     scrollFlagExitUntilCollapsedEnabled,
     scrollFlagSnapEnabled,
-    liftsOnScroll,
+    liftOnScroll,
     toolbarMenu,
     toolbarMenuGroupDividerVisible,
-    toolbarContentInsetStart,
-    toolbarContentInsetEnd,
-    expandedTitleMaxLines,
+    contentInsetStart,
+    contentInsetEnd,
+    maxLines,
     titleFontColor,
     subtitleFontColor,
     expandedTitleFontColor,
@@ -141,10 +141,10 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
       backButtonTintColorNormal={backButtonIconTintColorNormal}
       backButtonTintColorPressed={backButtonIconTintColorPressed}
       backButtonTintColorFocused={backButtonIconTintColorFocused}
-      liftOnScroll={liftsOnScroll}
-      contentInsetStart={toolbarContentInsetStart}
-      contentInsetEnd={toolbarContentInsetEnd}
-      maxLines={expandedTitleMaxLines}
+      liftOnScroll={liftOnScroll}
+      contentInsetStart={contentInsetStart}
+      contentInsetEnd={contentInsetEnd}
+      maxLines={maxLines}
       titleColor={titleFontColor}
       subtitleColor={subtitleFontColor}
       expandedTitleColor={expandedTitleFontColor}
@@ -376,9 +376,9 @@ function parseGroupsToNativeProps(
   if (!groups?.length) {
     return undefined;
   }
-  return groups.map(({ groupID, usesSingleSelection }) => ({
+  return groups.map(({ groupID, singleSelection }) => ({
     groupId: groupID,
-    singleSelection: usesSingleSelection,
+    singleSelection,
   }));
 }
 
@@ -479,7 +479,7 @@ function assertRadioInitialSelection(
 ): void {
   if (menu.groups && menu.children) {
     for (const group of menu.groups) {
-      if (!group.usesSingleSelection) {
+      if (!group.singleSelection) {
         continue;
       }
       let count = 0;

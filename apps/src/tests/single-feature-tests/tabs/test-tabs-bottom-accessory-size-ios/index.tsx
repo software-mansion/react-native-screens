@@ -102,7 +102,7 @@ function TestTabsBottomAccessorySize() {
       routeConfigs={ROUTE_CONFIGS}
       ios={{
         tabBarControllerMode: 'tabSidebar',
-        tabBarMinimizationBehavior: 'onScrollDown',
+        tabBarMinimizeBehavior: 'onScrollDown',
       }}
     />
   );

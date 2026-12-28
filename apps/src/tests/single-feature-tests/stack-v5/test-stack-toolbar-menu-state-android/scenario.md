@@ -46,7 +46,7 @@ selection events, and take effect once the header is shown again.
 - **Change toolbarMenu prop** is the only real menu change on this screen.
 - `hostColorScheme` is only visible when it differs from the effective scheme
   already in use; if the device is already dark, pick `light` instead.
-- `expandedTitleMaxLines` affects the **expanded** title of a `medium` / `large` header
+- `maxLines` affects the **expanded** title of a `medium` / `large` header
   only — it is ignored for `small`, and a collapsed title is always a single
   line. The header title is long on purpose so the wrap is visible; step 6 of
   **B. State survives header rebuilds** therefore runs after step 4 of the
@@ -108,7 +108,7 @@ selection events, and take effect once the header is shown again.
    - [ ] The submenu popup header reads "Header X". The row still reads
          "Changed".
 
-6. Change `expandedTitleMaxLines` from `1` to `2`.
+6. Change `maxLines` from `1` to `2`.
 
    - [ ] The expanded title now wraps onto two lines instead of being
          ellipsized.

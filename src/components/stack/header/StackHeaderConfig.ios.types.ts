@@ -113,17 +113,17 @@ export interface StackHeaderConfigSupportsMenuIOS {
  */
 export interface StackHeaderConfigSupportsInlineVisualModificationsIOS {
   /**
-   * Whether the item is shown on the shared liquid glass background.
+   * Whether the liquid glass background for this item should be hidden.
    *
    * @remarks
    * On iOS 26, adjacent bar button items are grouped inside a shared liquid
-   * glass background. Setting this to `false` removes the shared
-   * background from this item.
+   * glass background. Setting this to `true` removes the shared background from
+   * this item.
    *
-   * @defaultValue `true`
+   * @defaultValue `false`
    * @platform ios >= 26
    */
-  sharedBackgroundVisible?: boolean | undefined;
+  hidesSharedBackground?: boolean | undefined;
   /**
    * Whether the internal padding around the item's content should be removed.
    *
@@ -135,7 +135,7 @@ export interface StackHeaderConfigSupportsInlineVisualModificationsIOS {
    * @defaultValue `false`
    * @platform ios >= 27
    */
-  removesPadding?: boolean | undefined;
+  paddingRemoved?: boolean | undefined;
 }
 
 /**

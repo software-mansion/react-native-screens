@@ -66,7 +66,7 @@ export default function TabsComponent() {
       <TabsContainer
         routeConfigs={TAB_CONFIGS}
         ios={{
-          tabBarMinimizationBehavior: config.tabBarMinimizationBehavior,
+          tabBarMinimizeBehavior: config.tabBarMinimizeBehavior,
         }}
       />
     </ConfigWrapperContext.Provider>

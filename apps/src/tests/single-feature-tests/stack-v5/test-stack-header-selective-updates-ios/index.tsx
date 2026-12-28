@@ -85,7 +85,7 @@ function buildMenu(
   menuMode: 'single' | 'multi',
   showToast: (text: string) => void,
 ): StackHeaderConfigMenuIOS {
-  const usesSingleSelection = menuMode === 'single';
+  const singleSelection = menuMode === 'single';
 
   const children: StackHeaderConfigMenuElementIOS[] = [
     {
@@ -112,7 +112,7 @@ function buildMenu(
   return {
     type: 'menu',
     id: `menu-${itemIndex}`,
-    usesSingleSelection: usesSingleSelection,
+    singleSelection,
     onSelectionChange: selection =>
       showToast(
         `Item ${itemIndex + 1} [${menuMode}]: "${selection.join('", "')}"`,

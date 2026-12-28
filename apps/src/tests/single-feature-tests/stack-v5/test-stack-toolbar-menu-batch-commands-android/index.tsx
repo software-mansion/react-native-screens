@@ -35,12 +35,12 @@ function buildMenu(
   const groups = [
     {
       groupID: 'fruits',
-      usesSingleSelection: false,
+      singleSelection: false,
       onSelectionChange: (ids: string[]) => onGroupChange('fruits', ids),
     },
     {
       groupID: 'view',
-      usesSingleSelection: true,
+      singleSelection: true,
       onSelectionChange: (ids: string[]) => onGroupChange('view', ids),
     },
   ];

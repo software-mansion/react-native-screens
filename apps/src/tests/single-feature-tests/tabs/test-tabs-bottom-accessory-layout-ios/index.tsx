@@ -123,7 +123,7 @@ function ScrollDownTab() {
 
   useEffect(() => {
     if (!isSelected) return;
-    updateHostConfig({ ios: { tabBarMinimizationBehavior: 'onScrollDown' } });
+    updateHostConfig({ ios: { tabBarMinimizeBehavior: 'onScrollDown' } });
   }, [isSelected, updateHostConfig]);
 
   return (
@@ -150,7 +150,7 @@ function ScrollUpTab() {
 
   useEffect(() => {
     if (!isSelected) return;
-    updateHostConfig({ ios: { tabBarMinimizationBehavior: 'onScrollUp' } });
+    updateHostConfig({ ios: { tabBarMinimizeBehavior: 'onScrollUp' } });
   }, [isSelected, updateHostConfig]);
 
   const scrollViewRef = React.useRef<ScrollView>(null);
