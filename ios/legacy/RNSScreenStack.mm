@@ -659,9 +659,30 @@ RNS_IGNORE_SUPER_CALL_END
 
       // if you want to present another modal quick enough after dismissing the previous one,
       // it will result in wrong changeRootController, see repro in
-      // https://github.com/software-mansion/react-native-screens/issues/1299 We call `updateContainer` again in
-      // `presentationControllerDidDismiss` to cover this case and present new controller
+      // https://github.com/software-mansion/react-native-screens/issues/1299 and
+      // https://github.com/software-mansion/react-native-screens/issues/4446. We run this update again once that
+      // dismissal ends. Until then `updatingModals` stays set, so other updates are deferred to the retry.
       if (previous.beingDismissed) {
+        __block BOOL retried = NO;
+        void (^retry)(void) = ^{
+          if (retried) {
+            return;
+          }
+          retried = YES;
+          weakSelf.updatingModals = NO;
+          weakSelf.scheduleModalsUpdate = NO;
+          [weakSelf updateContainer];
+        };
+        // NO without a coordinator or when it can't queue the completion; check again every ~16 ms then.
+        BOOL queued = [previous.transitionCoordinator
+            animateAlongsideTransition:nil
+                            completion:^(id<UIViewControllerTransitionCoordinatorContext> _) {
+                              retry();
+                            }];
+        if (!queued) {
+          dispatch_after(
+              dispatch_time(DISPATCH_TIME_NOW, (int64_t)(NSEC_PER_SEC / 60)), dispatch_get_main_queue(), retry);
+        }
         return;
       }
 
