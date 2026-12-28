@@ -440,7 +440,7 @@ export interface StackHeaderConfigToolbarMenuGroupAndroid {
    * @defaultValue `false`
    * @platform android
    */
-  usesSingleSelection?: boolean | undefined;
+  singleSelection?: boolean | undefined;
   /**
    * Callback invoked when the selection within the group changes.
    *
@@ -614,8 +614,7 @@ export interface StackHeaderConfigCommandsAndroid {
    * configuration: they survive every native header rebuild — an effective
    * color scheme change, a header
    * {@link StackHeaderConfigPropsAndroid.type | type},
-   * {@link StackHeaderConfigPropsAndroid.expandedTitleMaxLines | expandedTitleMaxLines}
-   * or
+   * {@link StackHeaderConfigPropsAndroid.maxLines | maxLines} or
    * {@link StackHeaderConfigPropsAndroid.collapsedTitleGravityMode | collapsedTitleGravityMode}
    * change, hiding and re-showing the header, reattaching the screen (e.g.
    * switching tabs) — and unrelated re-renders. Updates sent while the header
@@ -903,7 +902,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue `true`
    * @platform android
    */
-  liftsOnScroll?: boolean | undefined;
+  liftOnScroll?: boolean | undefined;
   /**
    * Background color of the header.
    *
@@ -924,7 +923,7 @@ export interface StackHeaderConfigPropsAndroid {
    * content is scrolled beneath the app bar, the background animates from
    * {@link StackHeaderConfigPropsAndroid.backgroundColor | backgroundColor} to
    * this color. Requires
-   * {@link StackHeaderConfigPropsAndroid.liftsOnScroll | liftsOnScroll}.
+   * {@link StackHeaderConfigPropsAndroid.liftOnScroll | liftOnScroll}.
    *
    * For `'medium'` / `'large'` headers, this is the color of the content scrim
    * that fades in as the header collapses. The scrim is drawn above the header
@@ -1129,7 +1128,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue `1`
    * @platform android
    */
-  expandedTitleMaxLines?: number | undefined;
+  maxLines?: number | undefined;
   /**
    * Start inset of the toolbar.
    *
@@ -1152,13 +1151,13 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue Material's default is used.
    * @platform android
    */
-  toolbarContentInsetStart?: number | undefined;
+  contentInsetStart?: number | undefined;
   /**
    * End inset of the toolbar content area.
    *
    * @remarks
    * The end-side counterpart of
-   * {@link StackHeaderConfigPropsAndroid.toolbarContentInsetStart | toolbarContentInsetStart}.
+   * {@link StackHeaderConfigPropsAndroid.contentInsetStart | contentInsetStart}.
    * Applies to all header types. Like its start-side counterpart it is a
    * minimum, so it is inert while the toolbar menu shows items that already
    * reach further in.
@@ -1166,7 +1165,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue Material's default is used.
    * @platform android
    */
-  toolbarContentInsetEnd?: number | undefined;
+  contentInsetEnd?: number | undefined;
   /**
    * Color of the title text.
    *

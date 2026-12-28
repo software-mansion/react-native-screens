@@ -15,8 +15,6 @@ export default function StackHeaderItem(props: StackHeaderItemProps) {
     menu,
     menuRepresentation,
     isEnabled,
-    sharedBackgroundVisible,
-    removesPadding,
     ...rest
   } = props;
 
@@ -44,8 +42,6 @@ export default function StackHeaderItem(props: StackHeaderItemProps) {
     <StackHeaderItemIOSNativeComponent
       {...rest}
       disabled={negate(isEnabled)}
-      hidesSharedBackground={negate(sharedBackgroundVisible)}
-      paddingRemoved={removesPadding}
       icon={resolvedIcon}
       menu={resolvedMenu}
       menuRepresentation={resolvedMenuRepresentation}

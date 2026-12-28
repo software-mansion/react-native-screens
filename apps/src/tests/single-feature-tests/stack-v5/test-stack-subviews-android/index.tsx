@@ -56,7 +56,7 @@ interface Config {
   hidden: boolean;
   title: TextOption;
   subtitle: TextOption;
-  expandedTitleMaxLines: MaxLinesValue;
+  maxLines: MaxLinesValue;
   titleCentered: boolean;
   subtitleCentered: boolean;
   expandedTitleHorizontalGravity: StackHeaderConfigTitleHorizontalGravityAndroid;
@@ -64,8 +64,8 @@ interface Config {
   collapsedTitleHorizontalGravity: StackHeaderConfigTitleHorizontalGravityAndroid;
   collapsedTitleVerticalGravity: StackHeaderConfigTitleVerticalGravityAndroid;
   collapsedTitleGravityMode: StackHeaderConfigCollapsedTitleGravityModeAndroid;
-  toolbarContentInsetStart: DpValue;
-  toolbarContentInsetEnd: DpValue;
+  contentInsetStart: DpValue;
+  contentInsetEnd: DpValue;
   menuItems: MenuItemsValue;
   leadingSize: SubviewSize;
   centerSize: SubviewSize;
@@ -88,7 +88,7 @@ const DEFAULT_CONFIG: Config = {
   hidden: false,
   title: 'short',
   subtitle: 'short',
-  expandedTitleMaxLines: '1',
+  maxLines: '1',
   titleCentered: false,
   subtitleCentered: false,
   expandedTitleHorizontalGravity: 'start',
@@ -96,8 +96,8 @@ const DEFAULT_CONFIG: Config = {
   collapsedTitleHorizontalGravity: 'start',
   collapsedTitleVerticalGravity: 'center',
   collapsedTitleGravityMode: 'availableSpace',
-  toolbarContentInsetStart: 'default',
-  toolbarContentInsetEnd: 'default',
+  contentInsetStart: 'default',
+  contentInsetEnd: 'default',
   menuItems: '0',
   leadingSize: 'none',
   centerSize: 'none',
@@ -263,13 +263,13 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
       collapsedTitleHorizontalGravity: config.collapsedTitleHorizontalGravity,
       collapsedTitleVerticalGravity: config.collapsedTitleVerticalGravity,
       collapsedTitleGravityMode: config.collapsedTitleGravityMode,
-      expandedTitleMaxLines: Number(config.expandedTitleMaxLines),
+      maxLines: Number(config.maxLines),
       toolbarMenu:
         config.menuItems === '0'
           ? undefined
           : { children: buildMenuItems(config.menuItems) },
-      toolbarContentInsetStart: resolveDp(config.toolbarContentInsetStart),
-      toolbarContentInsetEnd: resolveDp(config.toolbarContentInsetEnd),
+      contentInsetStart: resolveDp(config.contentInsetStart),
+      contentInsetEnd: resolveDp(config.contentInsetEnd),
       scrollFlagScrollEnabled: resolveScrollFlag(
         config.scrollFlagScrollEnabled,
       ),
@@ -432,9 +432,9 @@ function ConfigScreen() {
               items={GRAVITY_MODE_OPTIONS}
             />
             <SettingsPicker<MaxLinesValue>
-              label="expandedTitleMaxLines"
-              value={config.expandedTitleMaxLines}
-              onValueChange={v => updateConfig('expandedTitleMaxLines', v)}
+              label="maxLines"
+              value={config.maxLines}
+              onValueChange={v => updateConfig('maxLines', v)}
               items={MAX_LINES_OPTIONS}
             />
           </>
@@ -444,16 +444,16 @@ function ConfigScreen() {
           <View style={styles.rowItem}>
             <SettingsPicker<DpValue>
               label="inset start"
-              value={config.toolbarContentInsetStart}
-              onValueChange={v => updateConfig('toolbarContentInsetStart', v)}
+              value={config.contentInsetStart}
+              onValueChange={v => updateConfig('contentInsetStart', v)}
               items={DP_OPTIONS}
             />
           </View>
           <View style={styles.rowItem}>
             <SettingsPicker<DpValue>
               label="inset end"
-              value={config.toolbarContentInsetEnd}
-              onValueChange={v => updateConfig('toolbarContentInsetEnd', v)}
+              value={config.contentInsetEnd}
+              onValueChange={v => updateConfig('contentInsetEnd', v)}
               items={DP_OPTIONS}
             />
           </View>

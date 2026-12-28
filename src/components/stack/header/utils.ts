@@ -45,10 +45,10 @@ function walkMenuTreeAndValidateCallbacks(
   menu: StackHeaderConfigMenuIOS,
   insideSingleSelection: boolean,
 ): void {
-  // If this menu starts a `usesSingleSelection` hierarchy, mark it.
+  // If this menu starts a `singleSelection` hierarchy, mark it.
   // If already inside one, stay inside.
   const isInsideSingleSelection =
-    insideSingleSelection || !!menu.usesSingleSelection;
+    insideSingleSelection || !!menu.singleSelection;
 
   for (const child of menu.children) {
     if (child.type === 'menuItem') {
@@ -69,8 +69,8 @@ function walkMenuTreeAndValidateCallbacks(
       if (isInsideSingleSelection && child.onSelectionChange) {
         console.warn(
           `[RNScreens] onSelectionChange on menu "${child.id}" will not fire ` +
-            'because it is nested inside a usesSingleSelection hierarchy. ' +
-            'Place onSelectionChange on the topmost usesSingleSelection menu instead.',
+            'because it is nested inside a singleSelection hierarchy. ' +
+            'Place onSelectionChange on the topmost singleSelection menu instead.',
         );
       }
 

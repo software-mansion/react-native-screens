@@ -146,7 +146,7 @@ and hidden items preserving their selection in callbacks.
 
 ### Props update — change group type
 
-1. Toggle "usesSingleSelection on colors" ON.
+1. Toggle "singleSelection on colors" ON.
 
    - [ ] Props rebuild occurs. Open the overflow menu: the colors
          group now behaves as single-selection. Only Red is checked
@@ -158,7 +158,7 @@ and hidden items preserving their selection in callbacks.
    - [ ] When the menu is reopened, Green is checked. Red is
          unchecked (radio behavior).
 
-3. Toggle "usesSingleSelection on colors" OFF.
+3. Toggle "singleSelection on colors" OFF.
 
    - [ ] Props rebuild occurs. The colors group reverts to
          multi-toggle. Open the menu: only Red is checked

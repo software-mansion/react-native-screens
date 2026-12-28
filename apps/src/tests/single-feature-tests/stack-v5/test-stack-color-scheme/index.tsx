@@ -91,7 +91,7 @@ function buildToolbarMenu(
       },
       {
         groupID: 'sort',
-        usesSingleSelection: true,
+        singleSelection: true,
         onSelectionChange: ids => onGroupChange('sort', ids),
       },
     ],

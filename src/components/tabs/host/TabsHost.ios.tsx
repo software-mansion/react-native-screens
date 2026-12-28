@@ -59,7 +59,7 @@ function TabsHost(props: TabsHostProps) {
       tabBarHiddenAnimationEnabled={ios?.tabBarVisibilityAnimated}
       tabBarControllerMode={ios?.tabBarControllerMode}
       tabBarSidebarPreferredPlacement={ios?.tabBarSidebarPreferredPlacement}
-      tabBarMinimizeBehavior={ios?.tabBarMinimizationBehavior}
+      tabBarMinimizeBehavior={ios?.tabBarMinimizeBehavior}
       tabBarTintColor={ios?.tabBarTintColor}
       bottomAccessoryHidden={negate(ios?.bottomAccessoryVisible)}
       prominentScreenKey={ios?.prominentScreenKey}

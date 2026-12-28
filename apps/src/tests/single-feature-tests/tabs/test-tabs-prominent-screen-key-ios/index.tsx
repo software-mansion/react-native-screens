@@ -230,7 +230,7 @@ function TestTabsProminentScreenKey() {
       <NavigationContainer>
         <TabsContainerWithHostConfigContext
           routeConfigs={ROUTE_CONFIGS}
-          ios={{ tabBarMinimizationBehavior: 'onScrollDown' }}
+          ios={{ tabBarMinimizeBehavior: 'onScrollDown' }}
         />
       </NavigationContainer>
     </NavigationIndependentTree>

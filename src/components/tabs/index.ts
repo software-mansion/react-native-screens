@@ -18,7 +18,7 @@ export type {
   // iOS
   TabsHostMoreTabSelectEventIOS,
   TabsHostBottomAccessoryComponentFactoryIOS,
-  TabsHostTabBarMinimizationBehaviorIOS,
+  TabsHostTabBarMinimizeBehaviorIOS,
   TabsHostTabBarControllerModeIOS,
   TabsHostTabBarSidebarPreferredPlacementIOS,
   TabsHostPropsIOS,

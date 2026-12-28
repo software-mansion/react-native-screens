@@ -27,7 +27,7 @@ const ROUTE_CONFIGS: StackRouteConfig[] = [
           type: 'small',
           scrollFlagScrollEnabled: true,
           scrollFlagEnterAlwaysEnabled: true,
-          liftsOnScroll: true,
+          liftOnScroll: true,
         },
       },
     },

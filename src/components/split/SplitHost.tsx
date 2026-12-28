@@ -4,7 +4,6 @@ import SplitHostNativeComponent, {
   Commands as SplitHostNativeCommands,
 } from '../../fabric/split/SplitHostNativeComponent';
 import type {
-  SplitHostColumnMetricsIOS,
   SplitHostDisplayModeIOS,
   SplitHostSplitBehaviorIOS,
 } from './SplitHost.ios.types';
@@ -46,9 +45,7 @@ function SplitHost({ ref, ios, ...props }: SplitHostProps) {
     onDisplayModeWillChange,
     inspectorVisible,
     secondaryToggleButtonVisible,
-    primaryColumnBackgroundStyle,
-    primaryColumnEdge,
-    columnMetrics,
+    primaryBackgroundStyle,
     ...iosProps
   } = ios ?? {};
   const { preferredDisplayMode, preferredSplitBehavior } = iosProps;
@@ -124,12 +121,10 @@ function SplitHost({ ref, ios, ...props }: SplitHostProps) {
       showInspector={inspectorVisible}
       showSecondaryToggleButton={secondaryToggleButtonVisible}
       primaryBackgroundStyle={
-        primaryColumnBackgroundStyle === 'automatic'
+        primaryBackgroundStyle === 'automatic'
           ? 'default'
-          : primaryColumnBackgroundStyle
+          : primaryBackgroundStyle
       }
-      primaryEdge={primaryColumnEdge}
-      columnMetrics={mapColumnMetricsToNative(columnMetrics)}
       // The native spec types the display modes as strings, see the TODO there.
       onDisplayModeWillChange={
         onDisplayModeWillChange as NativeProps['onDisplayModeWillChange']
@@ -137,30 +132,6 @@ function SplitHost({ ref, ios, ...props }: SplitHostProps) {
       style={styles.container}>
       {props.children}
     </SplitHostNativeComponent>
-  );
-}
-
-function mapColumnMetricsToNative(
-  metrics: SplitHostColumnMetricsIOS | undefined,
-): NativeProps['columnMetrics'] {
-  return (
-    metrics && {
-      minimumPrimaryColumnWidth: metrics.primaryColumnMinimumWidth,
-      maximumPrimaryColumnWidth: metrics.primaryColumnMaximumWidth,
-      preferredPrimaryColumnWidthOrFraction:
-        metrics.primaryColumnPreferredWidthOrFraction,
-      minimumSupplementaryColumnWidth: metrics.supplementaryColumnMinimumWidth,
-      maximumSupplementaryColumnWidth: metrics.supplementaryColumnMaximumWidth,
-      preferredSupplementaryColumnWidthOrFraction:
-        metrics.supplementaryColumnPreferredWidthOrFraction,
-      minimumSecondaryColumnWidth: metrics.secondaryColumnMinimumWidth,
-      preferredSecondaryColumnWidthOrFraction:
-        metrics.secondaryColumnPreferredWidthOrFraction,
-      minimumInspectorColumnWidth: metrics.inspectorColumnMinimumWidth,
-      maximumInspectorColumnWidth: metrics.inspectorColumnMaximumWidth,
-      preferredInspectorColumnWidthOrFraction:
-        metrics.inspectorColumnPreferredWidthOrFraction,
-    }
   );
 }
 

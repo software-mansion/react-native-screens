@@ -9,7 +9,7 @@ import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { SettingsPicker } from '@apps/shared';
-import { TabsHostTabBarMinimizationBehaviorIOS } from 'react-native-screens';
+import { TabsHostTabBarMinimizeBehaviorIOS } from 'react-native-screens';
 
 function ConfigScreen() {
   const { hostConfig, updateHostConfig } = useTabsHostConfig();
@@ -20,11 +20,11 @@ function ConfigScreen() {
           Controls when the tab bar minimizes. Switch to Tab2 and scroll up/down
           to observe the behaviour. Requires iOS 26+.
         </Text>
-        <SettingsPicker<TabsHostTabBarMinimizationBehaviorIOS>
-          label="tabBarMinimizationBehavior"
-          value={hostConfig.ios?.tabBarMinimizationBehavior ?? 'automatic'}
+        <SettingsPicker<TabsHostTabBarMinimizeBehaviorIOS>
+          label="tabBarMinimizeBehavior"
+          value={hostConfig.ios?.tabBarMinimizeBehavior ?? 'automatic'}
           onValueChange={value =>
-            updateHostConfig({ ios: { tabBarMinimizationBehavior: value } })
+            updateHostConfig({ ios: { tabBarMinimizeBehavior: value } })
           }
           items={['automatic', 'onScrollDown', 'onScrollUp', 'never']}
         />
@@ -41,7 +41,7 @@ function TestScreen() {
       testID="test-screen-scroll">
       {Array.from({ length: 40 }, (_, i) => (
         <View key={i} style={styles.scrollItem}>
-          <Text>Row {i + 1} — scroll to test tabBarMinimizationBehavior</Text>
+          <Text>Row {i + 1} — scroll to test tabBarMinimizeBehavior</Text>
         </View>
       ))}
     </ScrollView>

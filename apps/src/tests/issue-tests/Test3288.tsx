@@ -27,7 +27,7 @@ import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import type {
-  TabsHostTabBarMinimizationBehaviorIOS,
+  TabsHostTabBarMinimizeBehaviorIOS,
   TabsHostBottomAccessoryEnvironmentIOS,
 } from 'react-native-screens';
 import { NavigationContainer } from '@react-navigation/native';
@@ -36,7 +36,7 @@ type BottomAccessoryConfig = {
   shown: boolean;
   backgroundColor: ColorValue;
   shouldAdaptToEnvironment: boolean;
-  tabBarMinimizationBehavior: TabsHostTabBarMinimizationBehaviorIOS;
+  tabBarMinimizeBehavior: TabsHostTabBarMinimizeBehaviorIOS;
 };
 
 type BottomAccessoryContextInterface = {
@@ -48,7 +48,7 @@ const DEFAULT_BOTTOM_ACCESSORY_CONFIG: BottomAccessoryConfig = {
   shown: true,
   backgroundColor: 'transparent',
   shouldAdaptToEnvironment: true,
-  tabBarMinimizationBehavior: 'onScrollDown',
+  tabBarMinimizeBehavior: 'onScrollDown',
 };
 
 const BottomAccessoryContext =
@@ -94,13 +94,13 @@ function Config() {
           setConfig({ ...config, shouldAdaptToEnvironment: value })
         }
       />
-      <SettingsPicker<TabsHostTabBarMinimizationBehaviorIOS>
-        label="tabBarMinimizationBehavior"
-        value={config.tabBarMinimizationBehavior}
+      <SettingsPicker<TabsHostTabBarMinimizeBehaviorIOS>
+        label="tabBarMinimizeBehavior"
+        value={config.tabBarMinimizeBehavior}
         onValueChange={value =>
           setConfig({
             ...config,
-            tabBarMinimizationBehavior: value,
+            tabBarMinimizeBehavior: value,
           })
         }
         items={['automatic', 'onScrollDown', 'onScrollUp', 'never']}
@@ -229,8 +229,7 @@ function Tabs() {
       <TabsContainer
         routeConfigs={TAB_CONFIGS}
         ios={{
-          tabBarMinimizationBehavior:
-            bottomAccessoryConfig.tabBarMinimizationBehavior,
+          tabBarMinimizeBehavior: bottomAccessoryConfig.tabBarMinimizeBehavior,
           bottomAccessory: bottomAccessoryConfig.shown
             ? environment =>
                 getBottomAccessory(environment, bottomAccessoryConfig)

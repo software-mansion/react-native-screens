@@ -95,7 +95,7 @@ function buildMenu(
     groups: [
       {
         groupID: 'options',
-        usesSingleSelection: false,
+        singleSelection: false,
         onSelectionChange: ids => onGroupChange('options', ids),
       },
     ],

@@ -43,7 +43,7 @@ function TestScreen() {
       testID="test-screen-scroll">
       {Array.from({ length: 40 }, (_, i) => (
         <View key={i} style={styles.scrollItem}>
-          <Text>Row {i + 1} — scroll to test tabBarMinimizationBehavior</Text>
+          <Text>Row {i + 1} — scroll to test tabBarMinimizeBehavior</Text>
         </View>
       ))}
     </ScrollView>

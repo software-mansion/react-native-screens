@@ -70,8 +70,8 @@ export type CenterProbeSize = (typeof CENTER_PROBE_SIZES)[number];
 export type MenuItemsValue = (typeof MENU_ITEMS_VALUES)[number];
 
 interface Config {
-  toolbarContentInsetStart: DpValue;
-  toolbarContentInsetEnd: DpValue;
+  contentInsetStart: DpValue;
+  contentInsetEnd: DpValue;
   type: StackHeaderConfigTypeAndroid;
   titleCentered: boolean;
   collapsedTitleHorizontalGravity: StackHeaderConfigTitleHorizontalGravityAndroid;
@@ -84,8 +84,8 @@ interface Config {
 }
 
 const DEFAULT_CONFIG: Config = {
-  toolbarContentInsetStart: 'default',
-  toolbarContentInsetEnd: 'default',
+  contentInsetStart: 'default',
+  contentInsetEnd: 'default',
   type: 'small',
   titleCentered: false,
   collapsedTitleHorizontalGravity: 'start',
@@ -111,8 +111,8 @@ const OFF_CENTER_PRESET: Config = {
 
 const FIXED_PRESET: Config = {
   ...OFF_CENTER_PRESET,
-  toolbarContentInsetStart: '0',
-  toolbarContentInsetEnd: '0',
+  contentInsetStart: '0',
+  contentInsetEnd: '0',
 };
 
 const ConfigContext = React.createContext<{
@@ -166,8 +166,8 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps {
     backButtonVisible: config.backButtonVisible,
     android: {
       type: config.type,
-      toolbarContentInsetStart: resolveDp(config.toolbarContentInsetStart),
-      toolbarContentInsetEnd: resolveDp(config.toolbarContentInsetEnd),
+      contentInsetStart: resolveDp(config.contentInsetStart),
+      contentInsetEnd: resolveDp(config.contentInsetEnd),
       titleCentered: config.titleCentered,
       collapsedTitleHorizontalGravity: config.collapsedTitleHorizontalGravity,
       collapsedTitleGravityMode: config.collapsedTitleGravityMode,
@@ -249,8 +249,8 @@ function RtlControls() {
     <>
       <Text style={styles.heading}>Layout direction</Text>
       <Text style={styles.note}>
-        toolbarContentInsetStart/End are relative, so they swap under RTL.
-        Restart or reload the app after toggling.
+        contentInsetStart/End are relative, so they swap under RTL. Restart or
+        reload the app after toggling.
       </Text>
       <Text style={styles.note} testID="content-insets-is-rtl">
         {`I18nManager.isRTL == ${I18nManager.isRTL}`}
@@ -276,16 +276,16 @@ function ConfigControls() {
       <Text style={styles.heading}>Content insets</Text>
       <SettingsPicker<DpValue>
         testID="content-inset-start-picker"
-        label="toolbarContentInsetStart"
-        value={config.toolbarContentInsetStart}
-        onValueChange={v => updateConfig('toolbarContentInsetStart', v)}
+        label="contentInsetStart"
+        value={config.contentInsetStart}
+        onValueChange={v => updateConfig('contentInsetStart', v)}
         items={DP_VALUES}
       />
       <SettingsPicker<DpValue>
         testID="content-inset-end-picker"
-        label="toolbarContentInsetEnd"
-        value={config.toolbarContentInsetEnd}
-        onValueChange={v => updateConfig('toolbarContentInsetEnd', v)}
+        label="contentInsetEnd"
+        value={config.contentInsetEnd}
+        onValueChange={v => updateConfig('contentInsetEnd', v)}
         items={DP_VALUES}
       />
 

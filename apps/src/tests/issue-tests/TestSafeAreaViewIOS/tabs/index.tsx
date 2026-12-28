@@ -11,7 +11,7 @@ import {
 
 export default function TabsSAVExample() {
   const [exampleConfig, setExampleConfig] = useState<TabsSAVExampleConfig>({
-    tabBarMinimizationBehavior: 'automatic',
+    tabBarMinimizeBehavior: 'automatic',
     tabBarItemSystemItem: 'disabled',
     content: 'regularView',
     safeAreaTopEdge: true,

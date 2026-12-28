@@ -72,7 +72,7 @@ export function TabsScreen() {
       routeConfigs={TAB_ROUTE_CONFIGS}
       ios={{
         bottomAccessory: AccessoryContent,
-        tabBarMinimizationBehavior: 'onScrollDown',
+        tabBarMinimizeBehavior: 'onScrollDown',
       }}
     />
   );

@@ -56,7 +56,7 @@ export type TabsHostBottomAccessoryComponentFactoryIOS = (
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uitabbarcontroller/minimizebehavior | UITabBarController.MinimizeBehavior}
  */
-export type TabsHostTabBarMinimizationBehaviorIOS =
+export type TabsHostTabBarMinimizeBehaviorIOS =
   | 'automatic'
   | 'never'
   | 'onScrollDown'
@@ -138,9 +138,7 @@ export interface TabsHostPropsIOS {
    * @defaultValue `'automatic'`
    * @platform ios >= 26
    */
-  tabBarMinimizationBehavior?:
-    | TabsHostTabBarMinimizationBehaviorIOS
-    | undefined;
+  tabBarMinimizeBehavior?: TabsHostTabBarMinimizeBehaviorIOS | undefined;
   /**
    * Specifies component used as bottom accessory.
    *
@@ -214,7 +212,7 @@ export interface TabsHostPropsIOS {
    * the child `Tabs.Screen`s. Where supported, that tab receives enhanced
    * visual emphasis in the tab bar - it is detached from the other items onto
    * its own surface and stays visible when the tab bar minimizes on scroll (see
-   * {@link TabsHostPropsIOS.tabBarMinimizationBehavior | tabBarMinimizationBehavior}).
+   * {@link TabsHostPropsIOS.tabBarMinimizeBehavior | tabBarMinimizeBehavior}).
    *
    * When omitted, a tab with {@link TabsScreenPropsIOS.role | role} set to
    * `'search'` and
