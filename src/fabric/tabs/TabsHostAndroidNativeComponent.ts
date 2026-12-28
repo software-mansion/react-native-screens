@@ -79,6 +79,11 @@ export interface NativeProps extends ViewProps {
     'auto'
   >;
   tabBarItemGravity?: CT.WithDefault<TabsHostTabBarItemGravityAndroid, 'auto'>;
+  tabBarItemPaddingTop?: CT.WithDefault<CT.Float, -1.0>;
+  tabBarItemPaddingBottom?: CT.WithDefault<CT.Float, -1.0>;
+  tabBarItemActiveIndicatorLabelPadding?: CT.WithDefault<CT.Float, -1.0>;
+  tabBarItemIconLabelHorizontalSpacing?: CT.WithDefault<CT.Float, -1.0>;
+  tabBarItemLabelMaxLines?: CT.WithDefault<CT.Int32, 0>;
 }
 
 export default codegenNativeComponent<NativeProps>('RNSTabsHostAndroid', {

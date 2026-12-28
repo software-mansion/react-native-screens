@@ -115,4 +115,87 @@ export interface TabsHostPropsAndroid {
    * @platform android
    */
   tabBarItemGravity?: TabsHostTabBarItemGravityAndroid | undefined;
+  /**
+   * Specifies the space in dp above the icon and the active indicator of each
+   * tab bar item.
+   *
+   * @remarks
+   * Applies to the whole tab bar. The value must not be negative. A value above
+   * the default can make the tab bar taller. A value below the default does not
+   * make the tab bar shorter than Material's minimum height.
+   *
+   * Items that show no label get at least this distance both above and below
+   * the icon. With the icon next to the label, items that show their label
+   * ignore it.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemPaddingTop?: number | undefined;
+  /**
+   * Specifies the distance in dp from the label of each tab bar item to the
+   * bottom of the item.
+   *
+   * @remarks
+   * Applies to the whole tab bar, and only to items that show their label below
+   * the icon. The value must not be negative. It affects the height of the tab
+   * bar the same way as
+   * {@link TabsHostPropsAndroid.tabBarItemPaddingTop | tabBarItemPaddingTop}.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemPaddingBottom?: number | undefined;
+  /**
+   * Specifies the distance in dp between the active indicator and the label of
+   * each tab bar item while the icon is above the label.
+   *
+   * @remarks
+   * Applies to the whole tab bar. The value must not be negative. It affects the
+   * height of the tab bar the same way as
+   * {@link TabsHostPropsAndroid.tabBarItemPaddingTop | tabBarItemPaddingTop}.
+   *
+   * With the icon next to the label, the distance between them is
+   * {@link TabsHostPropsAndroid.tabBarItemIconLabelHorizontalSpacing | tabBarItemIconLabelHorizontalSpacing}.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemActiveIndicatorLabelPadding?: number | undefined;
+  /**
+   * Specifies the distance in dp between the icon and the label of each tab
+   * bar item while the icon is next to the label.
+   *
+   * @remarks
+   * Applies to the whole tab bar, and only while
+   * {@link TabsHostPropsAndroid.tabBarItemIconGravity | tabBarItemIconGravity}
+   * resolves to `'start'`; the active indicator grows with the distance unless
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedWidth | tabBarItemActiveIndicatorExpandedWidth}
+   * fixes its width. The value must not be negative.
+   *
+   * With the icon above the label, the distance between the active indicator and
+   * the label is
+   * {@link TabsHostPropsAndroid.tabBarItemActiveIndicatorLabelPadding | tabBarItemActiveIndicatorLabelPadding}.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemIconLabelHorizontalSpacing?: number | undefined;
+  /**
+   * Specifies the maximum number of lines of each tab bar item's label.
+   *
+   * @remarks
+   * Applies to the whole tab bar, in both item layouts. The value must be
+   * positive. A longer label is cut at the last line. The Material 3 Expressive
+   * style sets no practical limit, so a long label wraps and makes the tab bar
+   * taller; `1` keeps every label on one line.
+   *
+   * @note
+   * On API 34 and lower, a label below the icon that is cut at a limit above
+   * `1` ends without `...`. This is a limitation of the native tab bar.
+   *
+   * @defaultValue Material's default is used.
+   * @platform android
+   */
+  tabBarItemLabelMaxLines?: number | undefined;
 }

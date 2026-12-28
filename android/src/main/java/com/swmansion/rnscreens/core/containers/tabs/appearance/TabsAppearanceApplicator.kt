@@ -6,6 +6,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.StateListDrawable
+import android.os.Build
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.MenuItem
 import android.widget.TextView
@@ -32,6 +34,57 @@ internal class TabsAppearanceApplicator(
         val iconBoxPx = dpToPxRounded(iconBoxDp, density)
         if (bottomNavigationView.itemIconSize != iconBoxPx) {
             bottomNavigationView.itemIconSize = iconBoxPx
+        }
+    }
+
+    /**
+     * The setters forward to every item view and re-lay it out. Only the changed ones run: Material's
+     * setLabelMaxLines has no equality check and discards the text layout of every label, and the
+     * padding setters re-run setChecked on every item.
+     */
+    @SuppressLint("RestrictedApi")
+    internal fun applyItemSpacing(
+        overrides: TabsItemSpacingOverrides,
+        defaults: TabsAppearanceDefaults,
+    ) {
+        val spacing = TabsItemSpacing.resolve(overrides, defaults, density)
+        val applied = TabsItemSpacing.current(bottomNavigationView)
+        if (spacing == applied) {
+            return
+        }
+        if (spacing.itemPaddingTopPx != applied.itemPaddingTopPx) {
+            bottomNavigationView.itemPaddingTop = spacing.itemPaddingTopPx
+        }
+        if (spacing.itemPaddingBottomPx != applied.itemPaddingBottomPx) {
+            bottomNavigationView.itemPaddingBottom = spacing.itemPaddingBottomPx
+        }
+        if (spacing.iconLabelHorizontalSpacingPx != applied.iconLabelHorizontalSpacingPx) {
+            bottomNavigationView.iconLabelHorizontalSpacing = spacing.iconLabelHorizontalSpacingPx
+        }
+        if (spacing.activeIndicatorLabelPaddingPx != applied.activeIndicatorLabelPaddingPx) {
+            bottomNavigationView.activeIndicatorLabelPadding = spacing.activeIndicatorLabelPaddingPx
+            // NavigationBarItemView's setter writes the margin of the label below the icon and requests at
+            // most a layout of the item view, which does not re-measure the label's container.
+            for (itemView in bottomNavigationView.itemViews) {
+                itemView.labelGroup.requestLayout()
+            }
+        }
+        if (spacing.labelMaxLines != applied.labelMaxLines) {
+            bottomNavigationView.setLabelMaxLines(spacing.labelMaxLines)
+            restoreSingleLineEllipsis(spacing.labelMaxLines)
+        }
+    }
+
+    // On API 34 and lower, NavigationBarItemView.setLabelMaxLines removes the ellipsis of the label below the
+    // icon for a limit above 1, which the bar's style starts with, and does not restore it for a limit of 1.
+    @SuppressLint("RestrictedApi", "PrivateResource") // NavigationBarItemView; the label views have no public ids.
+    private fun restoreSingleLineEllipsis(labelMaxLines: Int) {
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.UPSIDE_DOWN_CAKE || labelMaxLines != 1) {
+            return
+        }
+        for (itemView in bottomNavigationView.itemViews) {
+            itemView.findViewById<TextView>(R.id.navigation_bar_item_small_label_view).ellipsize = TextUtils.TruncateAt.END
+            itemView.findViewById<TextView>(R.id.navigation_bar_item_large_label_view).ellipsize = TextUtils.TruncateAt.END
         }
     }
 

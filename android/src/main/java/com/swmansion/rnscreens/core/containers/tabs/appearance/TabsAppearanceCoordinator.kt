@@ -62,6 +62,7 @@ internal class TabsAppearanceCoordinator(
         appearance: TabsAppearance?,
         defaults: TabsAppearanceDefaults,
         layout: TabsItemLayout,
+        itemSpacing: TabsItemSpacingOverrides,
         isTabBarHidden: Boolean,
     ): Float {
         if (appearanceApplicator.applyItemLayout(layout)) {
@@ -76,7 +77,8 @@ internal class TabsAppearanceCoordinator(
             )
         }
         appearanceApplicator.applyIconBox(iconBoxDp)
-        // After the icon box, whose setter writes the same margins.
+        appearanceApplicator.applyItemSpacing(itemSpacing, defaults)
+        // After the icon box and the item spacing, whose setters write the same margins.
         appearanceApplicator.applyIconLabelMargins()
         appearanceApplicator.updateSharedAppearance(appearance, defaults, isTabBarHidden)
         // After every setter that builds new item ripples (NavigationBarItemView.refreshItemBackground), which a

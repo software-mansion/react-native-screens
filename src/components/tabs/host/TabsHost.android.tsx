@@ -49,7 +49,16 @@ function TabsHost(props: TabsHostProps) {
       // Android-specific
       tabBarRespectsIMEInsets={android?.tabBarRespectsIMEInsets}
       tabBarItemIconGravity={android?.tabBarItemIconGravity}
-      tabBarItemGravity={android?.tabBarItemGravity}>
+      tabBarItemGravity={android?.tabBarItemGravity}
+      tabBarItemPaddingTop={android?.tabBarItemPaddingTop}
+      tabBarItemPaddingBottom={android?.tabBarItemPaddingBottom}
+      tabBarItemActiveIndicatorLabelPadding={
+        android?.tabBarItemActiveIndicatorLabelPadding
+      }
+      tabBarItemIconLabelHorizontalSpacing={
+        android?.tabBarItemIconLabelHorizontalSpacing
+      }
+      tabBarItemLabelMaxLines={android?.tabBarItemLabelMaxLines}>
       {children}
     </TabsHostAndroidNativeComponent>
   );
