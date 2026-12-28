@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ScrollView
-import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
@@ -39,6 +38,7 @@ import com.swmansion.rnscreens.core.containers.tabs.item.TabsItemInvalidationFla
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsScreenFragment
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsScreenFragmentDelegate
 import com.swmansion.rnscreens.core.utils.RNSLog
+import com.swmansion.rnscreens.core.utils.ReplaceableThemeContextWrapper
 import com.swmansion.rnscreens.core.utils.ViewIdProviding
 import com.swmansion.rnscreens.core.utils.createTransactionWithReordering
 import java.lang.ref.WeakReference
@@ -129,7 +129,7 @@ class TabsContainer internal constructor(
         get() = checkNotNull(fragmentManager) { "[RNScreens] Attempt to use nullish FragmentManager" }
 
     private val themedContext =
-        ContextThemeWrapper(
+        ReplaceableThemeContextWrapper(
             context,
             R.style.Theme_Material3_DayNight_NoActionBar,
         )
