@@ -50,6 +50,7 @@ let headerSearchPaths: [String] = [
     "ios/react/modals/full-screen-modal/conversion",
     "ios/react/modals/sheet",
     "ios/react/modals/sheet/conversion",
+    "ios/react/modals/sheet/source-view",
     "ios/react/utils",
     "ios/react/utils/extensions",
     "ios/react/views/safe-area",

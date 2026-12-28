@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 import {
   FormSheet,
+  Modal,
   PageSheet,
   type SheetPreferredPlacement,
 } from 'react-native-screens';
@@ -74,7 +75,9 @@ function SheetContent({
 function TestFormSheetPreferredPlacement() {
   const [placement, setPlacement] =
     useState<SheetPreferredPlacement>('automatic');
-  const [openSheet, setOpenSheet] = useState<'form' | 'page' | null>(null);
+  const [openSheet, setOpenSheet] = useState<'form' | 'page' | 'modal' | null>(
+    null,
+  );
   const close = () => setOpenSheet(null);
 
   return (
@@ -96,6 +99,12 @@ function TestFormSheetPreferredPlacement() {
         color={Colors.primary}
         onPress={() => setOpenSheet('page')}
         testID="open-pagesheet-button"
+      />
+      <Button
+        title="Open Modal"
+        color={Colors.primary}
+        onPress={() => setOpenSheet('modal')}
+        testID="open-modal-button"
       />
       <FormSheet
         isOpen={openSheet === 'form'}
@@ -124,6 +133,17 @@ function TestFormSheetPreferredPlacement() {
           onDismiss={close}
         />
       </PageSheet>
+      <Modal
+        isOpen={openSheet === 'modal'}
+        onNativeDismiss={close}
+        ios={{ preferredPlacement: placement }}>
+        <SheetContent
+          label="Modal"
+          placement={placement}
+          onPlacementChange={setPlacement}
+          onDismiss={close}
+        />
+      </Modal>
     </View>
   );
 }

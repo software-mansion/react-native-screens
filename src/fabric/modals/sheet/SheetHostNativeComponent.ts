@@ -72,6 +72,7 @@ interface NativeProps extends ViewProps {
     BackgroundEffectBlurStyle,
     'systemMaterial'
   >;
+  sourceViewId?: string | undefined;
   // Events
   onWillAppear?: CT.DirectEventHandler<GenericEmptyEvent> | undefined;
   onDidAppear?: CT.DirectEventHandler<GenericEmptyEvent> | undefined;

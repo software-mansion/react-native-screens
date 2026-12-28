@@ -113,11 +113,47 @@ export interface FormSheetPropsIOS {
    * It takes effect only while the sheet is narrower than the presenting
    * view: on iPad, on an unfolded iPhone Duo, or on iPhone in a compact-height
    * environment when `prefersEdgeAttachedInCompactHeight` and
-   * `widthFollowsPreferredContentSizeWhenEdgeAttached` are `true`.
+   * `widthFollowsPreferredContentSizeWhenEdgeAttached` are `true`. It is
+   * ignored while the sheet is anchored to a source view (`sourceViewId`).
    *
    * @defaultValue `'automatic'`
    * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/preferredplacement | UISheetPresentationController.preferredPlacement}
    * @platform ios >= 27
    */
   preferredPlacement?: FormSheetPreferredPlacement | undefined;
+
+  /**
+   * `id` of the {@link SheetSourceView} the sheet anchors to.
+   *
+   * @remarks
+   * The sheet is centered over the source view, as close as the screen edges allow.
+   * A floating sheet, such as on iPad in full screen or on an unfolded iPhone
+   * Duo, moves on both axes. A sheet attached to the bottom edge moves only
+   * horizontally, so it moves only when it is narrower than the screen, such as
+   * in iPhone landscape with `widthFollowsPreferredContentSizeWhenEdgeAttached`.
+   * The position of the source view is used even when the source view is
+   * clipped, for example scrolled out of sight in a `ScrollView`.
+   *
+   * The source view must be in the same window as the sheet. While no source
+   * view with this `id` is in the window, for example when it is unmounted,
+   * its screen is covered by a pushed screen, its tab is not selected or its
+   * split column is hidden, the sheet uses the default placement. While the
+   * sheet is anchored, `preferredPlacement` is ignored.
+   *
+   * While the sheet is open, it moves when this prop changes, when the source
+   * view enters or leaves the window, and, without animation, when the source
+   * view is in another sheet that moves.
+   *
+   * @warning
+   * The sheet keeps following this prop and its source view while it
+   * dismisses. Changing the prop, or unmounting the source view, during the
+   * dismissal moves the sheet towards its new placement, for example the
+   * center of the screen, as it slides away. Keep both unchanged until
+   * `onDidDisappear`.
+   *
+   * @defaultValue The sheet uses the default placement.
+   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/sourceview | UISheetPresentationController.sourceView}
+   * @platform ios
+   */
+  sourceViewId?: string | undefined;
 }

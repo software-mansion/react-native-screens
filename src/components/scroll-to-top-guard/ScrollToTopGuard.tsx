@@ -1,4 +1,5 @@
 import React from 'react';
+import { View } from 'react-native';
 import type { ScrollToTopGuardProps } from './ScrollToTopGuard.types';
 
 /**
@@ -13,14 +14,14 @@ import type { ScrollToTopGuardProps } from './ScrollToTopGuard.types';
  *
  * On iPhone, the component has an effect from iOS 27.
  *
- * Falls back to `React.Fragment` on platforms other than iOS.
+ * Falls back to a plain `View` on platforms other than iOS.
  *
  * @see {@link https://github.com/react/react-native/issues/56061 | The issue report}
  * @platform ios >= 26
  * @experimental
  */
-function ScrollToTopGuard({ children }: ScrollToTopGuardProps) {
-  return <>{children}</>;
+function ScrollToTopGuard(props: ScrollToTopGuardProps) {
+  return <View {...props} />;
 }
 
 export { ScrollToTopGuard };
