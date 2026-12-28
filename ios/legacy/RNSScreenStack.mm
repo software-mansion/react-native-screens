@@ -1600,6 +1600,26 @@ RNS_IGNORE_SUPER_CALL_END
   [_controller willMoveToParentViewController:nil];
   [_controller.view removeFromSuperview];
   [_controller removeFromParentViewController];
+  if (_controller.transitionCoordinator != nil) {
+    // The stack is recycled while a push or pop is still running, e.g. when the app is terminated
+    // (RCTSurfacePresenter stops all surfaces on UIApplicationWillTerminateNotification) or reloaded
+    // right after a navigation. UIKit then throws "Failed to preempt running transition" from
+    // setViewControllers:. Let that controller finish its transition on its own and reuse the view
+    // with a fresh one.
+    _controller.delegate = nil;
+#if !TARGET_OS_TV
+    _controller.interactivePopGestureRecognizer.delegate = nil;
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+    if (@available(iOS 26, *)) {
+      _controller.interactiveContentPopGestureRecognizer.delegate = nil;
+    }
+#endif // Check for iOS >= 26.0
+#endif // !TARGET_OS_TV
+    _controller = [RNSNavigationController new];
+    _controller.delegate = self;
+    _controller.view.backgroundColor = _nativeContainerBackgroundColor;
+    _updateScheduled = NO;
+  }
 #if !TARGET_OS_TV
   // UINavigationController hides its toolbar by default. Restore that state before reuse.
   [_controller setToolbarHidden:YES animated:NO];
