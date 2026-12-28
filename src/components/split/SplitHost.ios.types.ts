@@ -512,7 +512,7 @@ export interface SplitHostPropsIOS {
    * @defaultValue `false`
    * @platform ios
    */
-  secondaryToggleButtonVisible?: boolean | undefined;
+  showsSecondaryOnlyButton?: boolean | undefined;
   /**
    * Specifies which column should be shown when the split view collapses to a
    * single column.

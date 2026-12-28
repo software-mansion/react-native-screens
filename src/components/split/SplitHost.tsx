@@ -44,7 +44,7 @@ function SplitHost({ ref, ios, ...props }: SplitHostProps) {
   const {
     onDisplayModeWillChange,
     inspectorVisible,
-    secondaryToggleButtonVisible,
+    showsSecondaryOnlyButton,
     primaryBackgroundStyle,
     ...iosProps
   } = ios ?? {};
@@ -119,7 +119,7 @@ function SplitHost({ ref, ios, ...props }: SplitHostProps) {
       {...props}
       {...iosProps}
       showInspector={inspectorVisible}
-      showSecondaryToggleButton={secondaryToggleButtonVisible}
+      showSecondaryToggleButton={showsSecondaryOnlyButton}
       primaryBackgroundStyle={
         primaryBackgroundStyle === 'automatic'
           ? 'default'
