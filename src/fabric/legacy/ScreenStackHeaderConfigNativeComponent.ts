@@ -46,6 +46,8 @@ type BlurEffect =
 
 type UserInterfaceStyle = 'unspecified' | 'light' | 'dark';
 
+type LargeTitleDisplayMode = 'always' | 'inline';
+
 type HeaderLetterSpacing = {
   title?: CT.Float | undefined;
   largeTitle?: CT.Float | undefined;
@@ -78,6 +80,7 @@ export interface NativeProps extends ViewProps {
   hidden?: boolean | undefined;
   hideShadow?: boolean | undefined;
   largeTitle?: boolean | undefined;
+  largeTitleDisplayMode?: CT.WithDefault<LargeTitleDisplayMode, 'always'>;
   largeTitleFontFamily?: string | undefined;
   largeTitleFontSize?: CT.Int32 | undefined;
   largeTitleFontWeight?: string | undefined;
