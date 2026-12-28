@@ -241,11 +241,12 @@ function IndicatorTab() {
         `icon`: drawableResource star_big_off{'\n'}
         `selectedIcon`: drawableResource star_big_on{'\n'}
         `tabBarItemIconSize` NOT set (system default){'\n'}
-        `tabBarItemActiveIndicatorWidth`: 56{'\n'}
+        `tabBarItemActiveIndicatorWidth`: 72{'\n'}
         `tabBarItemActiveIndicatorHeight`: 36{'\n'}
         {'\n'}
-        This tab&apos;s active indicator is 56x36dp. The other tabs&apos; active
-        indicators wrap their own icons.{'\n'}
+        This tab&apos;s active indicator is 72dp wide: wider than the default
+        56dp pill. The other tabs&apos; active indicators wrap their own icons.
+        {'\n'}
         The tab bar height does not change when switching tabs. Use the Controls
         tab to change the sizes at runtime.
       </Text>
@@ -456,7 +457,7 @@ const ANDROID_ROUTES: TabRouteConfig[] = [
         icon: { type: 'drawableResource', name: 'star_big_off' },
         selectedIcon: { type: 'drawableResource', name: 'star_big_on' },
         standardAppearance: {
-          tabBarItemActiveIndicatorWidth: 56,
+          tabBarItemActiveIndicatorWidth: 72,
           tabBarItemActiveIndicatorHeight: 36,
         },
       },

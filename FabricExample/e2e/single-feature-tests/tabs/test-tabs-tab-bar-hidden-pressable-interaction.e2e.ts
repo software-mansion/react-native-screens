@@ -37,12 +37,13 @@ describeIfAndroid('Tab Bar Hidden Pressable Interaction', () => {
   it('content in the strip freed by the hidden tab bar should receive touches', async () => {
     // The Pressable is 120dp tall and anchored to the bottom of the screen, so
     // it covers both the strip the tab bar freed and the system navigation bar
-    // below it. 40dp below its top edge is inside the strip - the bar is at
-    // least 80dp tall plus the bottom system inset - and clear of the system
-    // navigation bar, on which taps never reach the app.
+    // below it. The tap lands 56dp above the screen bottom: inside the strip
+    // even without a bottom system inset - the bar is 64dp tall plus the
+    // inset - and above the 48dp three-button navigation bar, on which taps
+    // never reach the app.
     await element(by.id('tab-bar-hidden-bottom-pressable')).tap({
       x: 100,
-      y: 40,
+      y: 64,
     });
 
     await expect(element(by.id('tab-bar-hidden-press-count'))).toHaveText(

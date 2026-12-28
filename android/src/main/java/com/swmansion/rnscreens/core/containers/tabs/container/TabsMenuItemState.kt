@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.core.containers.tabs.container
 
+import com.swmansion.rnscreens.core.containers.tabs.appearance.TabsActiveIndicatorGeometry
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsItemInvalidationFlags
 
 /**
@@ -19,7 +20,5 @@ internal class TabsMenuItemState {
      */
     fun consumePendingFlags(): TabsItemInvalidationFlags = pendingFlags.also { pendingFlags = TabsItemInvalidationFlags.NONE }
 
-    var appliedActiveIndicatorWidthPx: Int? = null
-
-    var appliedActiveIndicatorHeightPx: Int? = null
+    var appliedActiveIndicator: TabsActiveIndicatorGeometry? = null
 }
