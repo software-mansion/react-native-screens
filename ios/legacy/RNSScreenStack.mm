@@ -262,10 +262,18 @@ namespace react = facebook::react;
 @end
 #endif
 
-// Set once a swipe back was refused for a screen that prevents its native dismissal, until the next touch begins.
-// One swipe reaches several recognizers, of this stack and of the stacks it is nested in, and only one of them
-// reports the cancelled dismissal.
-static BOOL RNSHasReportedPreventedSwipe = NO;
+// The stacks that refused a swipe back for a screen that prevents its native dismissal and reported it, until the next
+// touch begins. One swipe reaches several recognizers, of a stack and of the stacks it is nested in, and only one of
+// them reports the cancelled dismissal. Stacks next to each other do not share a swipe, so each reports its own.
+static NSHashTable<RNSScreenStackView *> *RNSStacksThatReportedPreventedSwipe(void)
+{
+  static NSHashTable<RNSScreenStackView *> *stacks;
+  static dispatch_once_t onceToken;
+  dispatch_once(&onceToken, ^{
+    stacks = [NSHashTable weakObjectsHashTable];
+  });
+  return stacks;
+}
 
 @implementation RNSScreenStackView {
   UINavigationController *_controller;
@@ -990,23 +998,40 @@ RNS_IGNORE_SUPER_CALL_END
 }
 
 #if !TARGET_OS_TV && !TARGET_OS_VISION
-// Whether the recognizer takes touches anywhere on the screen, and not only from an edge.
-- (BOOL)isFullScreenSwipeRecognizer:(UIGestureRecognizer *)gestureRecognizer
+// Whether this stack, one it is nested in or one nested in it has already reported the swipe.
+- (BOOL)hasReportedPreventedSwipe
 {
-#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
-  if (@available(iOS 26, *)) {
-    if (gestureRecognizer == _controller.interactiveContentPopGestureRecognizer) {
+  for (RNSScreenStackView *stack in RNSStacksThatReportedPreventedSwipe()) {
+    if ([self isDescendantOfView:stack] || [stack isDescendantOfView:self]) {
       return YES;
     }
   }
-#endif // check for iOS >= 26
-  return [gestureRecognizer isKindOfClass:[RNSPanGestureRecognizer class]];
+  return NO;
 }
 
-// Whether the pan moves in the direction that dismisses the top screen, by the same rules as `handleSwipe:`. Our own
-// recognizers can ask to begin whichever way the pan moves, and one that scrolls or swipes forward is not an attempt
-// to leave. UIKit's edge swipe only starts from the edge that goes back, so it and pans that have not moved yet count
-// as moving back.
+// Whether the recognizer is the one UIKit added in iOS 26 for a swipe back from anywhere on the screen.
+- (BOOL)isNativeContentPopRecognizer:(UIGestureRecognizer *)gestureRecognizer
+{
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
+  if (@available(iOS 26, *)) {
+    return gestureRecognizer == _controller.interactiveContentPopGestureRecognizer;
+  }
+#endif // check for iOS >= 26
+  return NO;
+}
+
+// Whether the recognizer takes touches anywhere on the screen, and not only from an edge.
+- (BOOL)isFullScreenSwipeRecognizer:(UIGestureRecognizer *)gestureRecognizer
+{
+  return [self isNativeContentPopRecognizer:gestureRecognizer] ||
+      [gestureRecognizer isKindOfClass:[RNSPanGestureRecognizer class]];
+}
+
+// Whether the pan moves in the direction that dismisses the top screen. A recognizer that takes touches anywhere can
+// ask to begin whichever way the pan moves, and one that scrolls or swipes forward is not an attempt to leave. Our own
+// recognizers follow the rules of `handleSwipe:`. UIKit's content pop always goes back towards the trailing edge,
+// whatever the stack animation. UIKit's edge swipe only starts from the edge that goes back, so it and pans that have
+// not moved yet count as moving back.
 - (BOOL)isPanMovingBack:(UIGestureRecognizer *)gestureRecognizer topScreen:(RNSScreenView *)topScreen
 {
   if (![gestureRecognizer isKindOfClass:[UIPanGestureRecognizer class]] ||
@@ -1016,6 +1041,12 @@ RNS_IGNORE_SUPER_CALL_END
   CGPoint velocity = [(UIPanGestureRecognizer *)gestureRecognizer velocityInView:gestureRecognizer.view];
   if (CGPointEqualToPoint(velocity, CGPointZero)) {
     return YES;
+  }
+  if ([self isNativeContentPopRecognizer:gestureRecognizer]) {
+    BOOL isRTL =
+        _controller.view.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+    CGFloat backVelocity = isRTL ? -velocity.x : velocity.x;
+    return backVelocity > 0 && fabs(velocity.x) > fabs(velocity.y);
   }
   BOOL isInverted = topScreen.stackAnimation == RNSScreenStackAnimationSlideFromLeft;
   if (topScreen.swipeDirection == RNSScreenSwipeDirectionVertical) {
@@ -1067,9 +1098,9 @@ RNS_IGNORE_SUPER_CALL_END
     // then let us reattach it and report the cancel. Refuse the swipe instead and report the cancel right away, the
     // same way a back button tap is cancelled before its transition starts.
     _isFullWidthSwipingWithPanGesture = NO;
-    if (!RNSHasReportedPreventedSwipe && [self isPanMovingBack:gestureRecognizer topScreen:topScreen] &&
+    if (![self hasReportedPreventedSwipe] && [self isPanMovingBack:gestureRecognizer topScreen:topScreen] &&
         ![self hasNestedStackOwningSwipe:gestureRecognizer]) {
-      RNSHasReportedPreventedSwipe = YES;
+      [RNSStacksThatReportedPreventedSwipe() addObject:self];
       [topScreen notifyDismissCancelledWithDismissCount:1];
     }
     return NO;
@@ -1401,7 +1432,7 @@ RNS_IGNORE_SUPER_CALL_END
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceivePressOrTouchEvent:(NSObject *)event
 {
   if ([event isKindOfClass:[UITouch class]] && ((UITouch *)event).phase == UITouchPhaseBegan) {
-    RNSHasReportedPreventedSwipe = NO;
+    [RNSStacksThatReportedPreventedSwipe() removeAllObjects];
   }
 
   RNSScreenView *topScreen = [self activeTopScreen];
