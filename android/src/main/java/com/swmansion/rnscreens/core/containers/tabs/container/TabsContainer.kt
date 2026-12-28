@@ -616,6 +616,7 @@ class TabsContainer internal constructor(
         pendingStateUpdateRequest = null
     }
 
+    @SuppressLint("RestrictedApi")
     private fun updateNavigationMenuStructure() {
         val menu = bottomNavigationView.menu
         val isMenuInSync =
@@ -627,10 +628,17 @@ class TabsContainer internal constructor(
         if (isMenuInSync) {
             return
         }
+
+        // Every added item makes an active presenter rebuild the views of all items.
+        val presenter = bottomNavigationView.presenter
+        presenter.setUpdateSuspended(true)
         menu.clear()
         tabsModel.forEach { fragment ->
             menu.getOrCreateMenuItemForFragment(fragment)
         }
+        presenter.setUpdateSuspended(false)
+        presenter.updateMenuView(true)
+
         bottomNavigationView.resetMenuItemStates()
     }
 
