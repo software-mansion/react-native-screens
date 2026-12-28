@@ -441,5 +441,5 @@ export interface TabsScreenPropsIOS {
    * @platform ios
    * @experimental
    */
-  experimental_userInterfaceStyle?: TabsUserInterfaceStyleIOS | undefined;
+  experimental_tabBarUserInterfaceStyle?: TabsUserInterfaceStyleIOS | undefined;
 }

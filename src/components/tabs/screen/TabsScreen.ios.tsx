@@ -88,7 +88,7 @@ function TabsScreen(props: TabsScreenProps) {
         ios?.scrollEdgeAppearance,
       )}
       userInterfaceStyle={mapUserInterfaceStyleToNative(
-        ios?.experimental_userInterfaceStyle,
+        ios?.experimental_tabBarUserInterfaceStyle,
       )}
       systemItem={ios?.systemItem}
       tabRole={ios?.role}
