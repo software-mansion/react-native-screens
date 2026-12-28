@@ -1,0 +1,5 @@
+{
+  "e2e": {
+    "baselinesDirectory": "../react-native-screens-testing/FabricExample/.argent/e2e/__baselines__"
+  }
+}

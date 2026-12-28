@@ -5,9 +5,14 @@ description: >-
 
 inputs:
   argent-version:
-    description: Version of @swmansion/argent to install.
+    description: >-
+      Version of @swmansion/argent to install. Use 0.38.0 or later:
+      FabricExample/.argent/config.json sets e2e.baselinesDirectory, and older
+      versions do not read it. The default is 0.40.0. Argent 0.39 and later
+      record a test as a `version: 3` file, and 0.38.0 does not run such a
+      file. 0.40.0 also adds `url` to the `launch:` step.
     required: false
-    default: '0.34.0'
+    default: '0.40.0'
   port:
     description: Port to serve the tool-server on.
     required: false
