@@ -16,7 +16,7 @@ import { CenteredLayoutView } from '@apps/shared/CenteredLayoutView';
 const DEFAULT_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
   tabBarBackgroundColor: Colors.NavyLight100,
   tabBarItemRippleColor: Colors.WhiteTransparentDark,
-  tabBarItemTitleVisibilityMode: 'labeled',
+  tabBarItemLabelVisibilityMode: 'labeled',
   normal: {
     tabBarItemIconColor: Colors.BlueLight100,
     tabBarItemTitleFontColor: Colors.BlueLight40,
@@ -29,15 +29,15 @@ const DEFAULT_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
     tabBarItemIconColor: Colors.YellowDark100,
     tabBarItemTitleFontColor: Colors.YellowDark40,
   },
-  tabBarItemActiveIndicatorVisible: true,
+  tabBarItemActiveIndicatorEnabled: true,
   tabBarItemActiveIndicatorColor: Colors.GreenLight40,
-  tabBarItemBadgeFontColor: Colors.White,
+  tabBarItemBadgeTextColor: Colors.White,
   tabBarItemBadgeBackgroundColor: Colors.GreenDark100,
 };
 
 const TAB4_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
   tabBarBackgroundColor: PlatformColor('@android:color/system_background'),
-  tabBarItemTitleVisibilityMode: 'labeled',
+  tabBarItemLabelVisibilityMode: 'labeled',
   normal: {
     tabBarItemIconColor: PlatformColor('@android:color/holo_blue_dark'),
     tabBarItemTitleFontColor: PlatformColor('@android:color/holo_blue_dark'),
@@ -46,11 +46,11 @@ const TAB4_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
     tabBarItemIconColor: PlatformColor('@android:color/holo_green_dark'),
     tabBarItemTitleFontColor: PlatformColor('@android:color/holo_green_dark'),
   },
-  tabBarItemActiveIndicatorVisible: true,
+  tabBarItemActiveIndicatorEnabled: true,
   tabBarItemActiveIndicatorColor: PlatformColor(
     '@android:color/system_accent1_100',
   ),
-  tabBarItemBadgeFontColor: PlatformColor('@android:color/white'),
+  tabBarItemBadgeTextColor: PlatformColor('@android:color/white'),
   tabBarItemBadgeBackgroundColor: PlatformColor(
     '@android:color/holo_orange_dark',
   ),
@@ -256,7 +256,7 @@ function TestTabsAppearanceDefinedBySelectedTab() {
               },
               standardAppearance: {
                 ...DEFAULT_APPEARANCE_ANDROID,
-                tabBarItemBadgeFontColor: Colors.GreenDark100,
+                tabBarItemBadgeTextColor: Colors.GreenDark100,
                 tabBarItemBadgeBackgroundColor: Colors.RedDark100,
               },
             },

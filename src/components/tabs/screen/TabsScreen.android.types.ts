@@ -17,7 +17,7 @@ import type { TabsPlatformIconAndroid } from './TabsScreenIcon.types';
  *
  * @see {@link https://github.com/material-components/material-components-android/blob/master/docs/components/BottomNavigation.md#making-navigation-bar-accessible | Material Components documentation}
  */
-export type TabsScreenTabBarItemTitleVisibilityModeAndroid =
+export type TabsScreenTabBarItemLabelVisibilityModeAndroid =
   | 'automatic'
   | 'selected'
   | 'labeled'
@@ -70,8 +70,8 @@ export interface TabsScreenAppearanceAndroid {
    * @defaultValue `'automatic'`
    * @platform android
    */
-  tabBarItemTitleVisibilityMode?:
-    | TabsScreenTabBarItemTitleVisibilityModeAndroid
+  tabBarItemLabelVisibilityMode?:
+    | TabsScreenTabBarItemLabelVisibilityModeAndroid
     | undefined;
   /**
    * Defines the colors for all tab bar items which are in their unselected and
@@ -132,7 +132,7 @@ export interface TabsScreenAppearanceAndroid {
    * @defaultValue `true`
    * @platform android
    */
-  tabBarItemActiveIndicatorVisible?: boolean | undefined;
+  tabBarItemActiveIndicatorEnabled?: boolean | undefined;
   /**
    * Specifies the width of this tab's active indicator in dp.
    *
@@ -207,7 +207,7 @@ export interface TabsScreenAppearanceAndroid {
    * @defaultValue A color from the default Material 3 theme is used.
    * @platform android
    */
-  tabBarItemBadgeFontColor?: ColorValue | undefined;
+  tabBarItemBadgeTextColor?: ColorValue | undefined;
 }
 
 /**

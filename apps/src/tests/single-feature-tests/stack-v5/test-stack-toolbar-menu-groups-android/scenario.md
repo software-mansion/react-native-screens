@@ -21,7 +21,7 @@ This test focuses on toolbar menu groups on the Stack v5 header
 for Android. It verifies multi-toggle (checkbox) and single-selection (radio)
 group behavior, `onSelectionChange` callbacks with correct IDs on groups of
 items, `onPress` on action items, `defaultToggled`,
-`toolbarMenuGroupDividerVisible`, runtime props changes (group type change,
+`toolbarMenuGroupDividerEnabled`, runtime props changes (group type change,
 adding/removing items, a real `toolbarMenu` change resetting command state),
 and imperative
 `updateToolbarMenuElements` commands for setting `checked`, `title`, `hidden`,

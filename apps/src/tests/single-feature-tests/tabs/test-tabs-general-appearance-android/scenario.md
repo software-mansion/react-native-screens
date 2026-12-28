@@ -13,7 +13,7 @@
 | ------------- | ------------ |
 | Android phone | API Level 36 |
 
-**E2E coverage details:** Covers only the tabBarItemTitleVisibilityMode verification (Label tab — tabBarItemTitleVisibilityMode steps 1-6). Label tab step 7, which involves cycling between modes, was omitted from having a dedicated test because the preceding test cases already cover tab switching and sufficiently validate this behavior. Other properties cannot be verified using Detox since it lacks access to color or visibility attributes on Android views, so it is not possible to programmatically assert whether a label is hidden or if a specific color value has been applied.
+**E2E coverage details:** Covers only the tabBarItemLabelVisibilityMode verification (Label tab — tabBarItemLabelVisibilityMode steps 1-6). Label tab step 7, which involves cycling between modes, was omitted from having a dedicated test because the preceding test cases already cover tab switching and sufficiently validate this behavior. Other properties cannot be verified using Detox since it lacks access to color or visibility attributes on Android views, so it is not possible to programmatically assert whether a label is hidden or if a specific color value has been applied.
 
 <!-- scenario-metadata:end -->
 
@@ -55,12 +55,12 @@ animation and the persistent active indicator shape.
 
 ---
 
-### Label tab — tabBarItemTitleVisibilityMode
+### Label tab — tabBarItemLabelVisibilityMode
 
 1. Tap the second tab from the left side.
 
    - [ ] The Label tab content ("Label Visibility Mode") is visible.
-   - [ ] The `tabBarItemTitleVisibilityMode` picker shows `automatic`.
+   - [ ] The `tabBarItemLabelVisibilityMode` picker shows `automatic`.
    - [ ] Tab bar renders labels using the system default behavior - only selected
          tab title is visible.
 

@@ -122,7 +122,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
           tabBarBackgroundColor: Colors.RedDark100,
-          tabBarItemActiveIndicatorVisible: false,
+          tabBarItemActiveIndicatorEnabled: false,
         },
       },
     },
@@ -137,7 +137,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
           tabBarBackgroundColor: 'transparent',
-          tabBarItemActiveIndicatorVisible: false,
+          tabBarItemActiveIndicatorEnabled: false,
         },
       },
     },

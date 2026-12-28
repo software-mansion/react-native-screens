@@ -90,7 +90,7 @@ const ROUTE_OPTIONS: TabRouteOptions = {
     standardAppearance: {
       // Without 'labeled', Android hides labels on all unselected tabs (auto mode with 6 tabs),
       // making it hard to identify tabs when executing the scenario.
-      tabBarItemTitleVisibilityMode: 'labeled',
+      tabBarItemLabelVisibilityMode: 'labeled',
     },
   },
 };

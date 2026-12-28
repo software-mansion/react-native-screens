@@ -37,7 +37,7 @@ export type {
   TabsPlatformIconDrawableResourceAndroid,
   TabsPlatformIconSharedAndroid,
   TabsPlatformIconTintingAndroid,
-  TabsScreenTabBarItemTitleVisibilityModeAndroid,
+  TabsScreenTabBarItemLabelVisibilityModeAndroid,
   TabsScreenItemStateAppearanceAndroid,
   TabsScreenAppearanceAndroid,
   TabsScreenPropsAndroid,

@@ -21,7 +21,7 @@
 ## Description
 
 Validates the `tabBarItemBadgeValue` prop on `TabsScreen` and the
-badge appearance props (`tabBarItemBadgeBackgroundColor` and Android only: `tabBarItemBadgeFontColor`). The scenario covers
+badge appearance props (`tabBarItemBadgeBackgroundColor` and Android only: `tabBarItemBadgeTextColor`). The scenario covers
 four badge cases: a badge with default system appearance, a
 long numeric string that overflows the max display width, a custom string
 badge, and an emoji badge. For iOS, it also exercises
