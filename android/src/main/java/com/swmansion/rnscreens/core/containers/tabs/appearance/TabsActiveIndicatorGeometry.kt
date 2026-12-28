@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.core.containers.tabs.appearance
 
+import com.google.android.material.navigation.NavigationBarView
 import com.swmansion.rnscreens.core.utils.pxToDp
 
 /** The padding between the start icon gravity's pill and its content, start and end unresolved. */
@@ -12,12 +13,16 @@ internal data class TabsExpandedPaddingPx(
 
 /**
  * The active indicator sizes of one NavigationBarItemView in px, one per setter. Material reads
- * [heightPx] only in the top icon gravity and [widthPx] in the start one only as the minimum width of
- * a wrap-content pill.
+ * [heightPx] only in the top icon gravity, [widthPx] in the start one only as the minimum width of a
+ * wrap-content pill, and the expanded fields only in the start one. [expandedWidthPx] is encoded as
+ * [TabsAppearanceDefaults.activeIndicatorExpandedWidthPx] is.
  */
 internal data class TabsActiveIndicatorGeometry(
     val widthPx: Int,
     val heightPx: Int,
+    val expandedWidthPx: Int,
+    val expandedHeightPx: Int,
+    val expandedMarginHorizontalPx: Int,
 ) {
     companion object {
         // NavigationBarMenuView.createMenuItem pushes the style's values to every new item view, as long as
@@ -26,8 +31,13 @@ internal data class TabsActiveIndicatorGeometry(
             TabsActiveIndicatorGeometry(
                 widthPx = defaults.activeIndicatorWidthPx,
                 heightPx = defaults.activeIndicatorHeightPx,
+                expandedWidthPx = defaults.activeIndicatorExpandedWidthPx,
+                expandedHeightPx = defaults.activeIndicatorExpandedHeightPx,
+                expandedMarginHorizontalPx = defaults.activeIndicatorExpandedMarginHorizontalPx,
             )
 
+        // A change of any prop read here must raise ICON_SIZE or ACTIVE_INDICATOR_SIZE, see
+        // TabsScreen.resolveAppearanceInvalidationFlags.
         fun resolve(
             appearance: TabsAppearance?,
             defaults: TabsAppearanceDefaults,
@@ -49,6 +59,20 @@ internal data class TabsActiveIndicatorGeometry(
                             )
                     },
                 heightPx = dpToPxRounded(effectiveIndicatorHeightDp(appearance, defaults, density), density),
+                expandedWidthPx =
+                    when (val width = appearance?.tabBarItemActiveIndicatorExpandedWidth) {
+                        null -> defaults.activeIndicatorExpandedWidthPx
+                        TabsActiveIndicatorExpandedWidth.WrapContent -> NavigationBarView.ACTIVE_INDICATOR_WIDTH_WRAP_CONTENT
+                        TabsActiveIndicatorExpandedWidth.MatchParent -> NavigationBarView.ACTIVE_INDICATOR_WIDTH_MATCH_PARENT
+                        is TabsActiveIndicatorExpandedWidth.Fixed -> dpToPxRounded(width.dp, density)
+                    },
+                expandedHeightPx =
+                    appearance?.tabBarItemActiveIndicatorExpandedHeight?.takeIf { it > 0f }?.let { dpToPxRounded(it, density) }
+                        ?: defaults.activeIndicatorExpandedHeightPx,
+                // 0 is a valid margin: the pill reaches the item's edges.
+                expandedMarginHorizontalPx =
+                    appearance?.tabBarItemActiveIndicatorExpandedMarginHorizontal?.takeIf { it >= 0f }?.let { dpToPxRounded(it, density) }
+                        ?: defaults.activeIndicatorExpandedMarginHorizontalPx,
             )
         }
     }

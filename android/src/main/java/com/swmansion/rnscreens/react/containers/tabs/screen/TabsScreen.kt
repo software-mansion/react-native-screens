@@ -118,8 +118,12 @@ class TabsScreen(
         if (oldValue?.tabBarItemIconSize != newValue?.tabBarItemIconSize) {
             flags = flags or TabsItemInvalidationFlags.ICON_SIZE
         }
+        // Together with the icon size above, these must name every prop TabsActiveIndicatorGeometry.resolve reads.
         if (oldValue?.tabBarItemActiveIndicatorWidth != newValue?.tabBarItemActiveIndicatorWidth ||
-            oldValue?.tabBarItemActiveIndicatorHeight != newValue?.tabBarItemActiveIndicatorHeight
+            oldValue?.tabBarItemActiveIndicatorHeight != newValue?.tabBarItemActiveIndicatorHeight ||
+            oldValue?.tabBarItemActiveIndicatorExpandedWidth != newValue?.tabBarItemActiveIndicatorExpandedWidth ||
+            oldValue?.tabBarItemActiveIndicatorExpandedHeight != newValue?.tabBarItemActiveIndicatorExpandedHeight ||
+            oldValue?.tabBarItemActiveIndicatorExpandedMarginHorizontal != newValue?.tabBarItemActiveIndicatorExpandedMarginHorizontal
         ) {
             flags = flags or TabsItemInvalidationFlags.ACTIVE_INDICATOR_SIZE
         }

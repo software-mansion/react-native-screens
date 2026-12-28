@@ -37,6 +37,7 @@ import TestTabsTabBarExperimentalUserInterfaceStyle from './test-tabs-tab-bar-ex
 import TestTabsDynamicTabCount from './test-tabs-dynamic-tab-count';
 import TestTabsAnimation from './test-tabs-animation-ios';
 import TestTabsItemLayout from './test-tabs-item-layout-android';
+import TestTabsItemExpandedActiveIndicator from './test-tabs-item-expanded-active-indicator-android';
 // Scenario entry-point components — each scenario's default export re-exported
 // under a name for direct rendering (e.g. from App.tsx or e2e harnesses).
 export { default as TestTabsSimpleNav } from './test-tabs-simple-nav';
@@ -74,6 +75,7 @@ export { default as TestTabsTabBarExperimentalUserInterfaceStyle } from './test-
 export { default as TestTabsDynamicTabCount } from './test-tabs-dynamic-tab-count';
 export { default as TestTabsAnimation } from './test-tabs-animation-ios';
 export { default as TestTabsItemLayout } from './test-tabs-item-layout-android';
+export { default as TestTabsItemExpandedActiveIndicator } from './test-tabs-item-expanded-active-indicator-android';
 
 const scenarios = {
   TestTabsSimpleNav,
@@ -111,6 +113,7 @@ const scenarios = {
   TestTabsDynamicTabCount,
   TestTabsAnimation,
   TestTabsItemLayout,
+  TestTabsItemExpandedActiveIndicator,
 };
 
 const TabsScenarioGroup: ScenarioGroup<keyof typeof scenarios> = {

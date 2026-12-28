@@ -73,7 +73,12 @@ export interface TabsHostPropsAndroid {
    * back above it when it becomes narrower. The width of the tab bar itself does
    * not matter.
    *
-   * With `'start'`, the active indicator hugs the icon and the label and
+   * With `'start'`, the active indicator hugs the icon and the label;
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedWidth | tabBarItemActiveIndicatorExpandedWidth},
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedHeight | tabBarItemActiveIndicatorExpandedHeight}
+   * and
+   * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorExpandedMarginHorizontal | tabBarItemActiveIndicatorExpandedMarginHorizontal}
+   * size it otherwise.
    * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorWidth | tabBarItemActiveIndicatorWidth}
    * and
    * {@link TabsScreenAppearanceAndroid.tabBarItemActiveIndicatorHeight | tabBarItemActiveIndicatorHeight}
