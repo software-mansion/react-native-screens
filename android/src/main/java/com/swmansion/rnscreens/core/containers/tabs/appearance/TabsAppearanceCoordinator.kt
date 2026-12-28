@@ -51,8 +51,9 @@ internal class TabsAppearanceCoordinator(
         }
         appearanceApplicator.applyIconBox(iconBoxDp)
         appearanceApplicator.updateSharedAppearance(appearance, defaults, isTabBarHidden)
-        // After the shared colors, whose setters build new item ripples (NavigationBarItemView
-        // .refreshItemBackground). A new ripple shares the pill's drawable again, even a copy from an earlier pass.
+        // After the shared colors: a changed color, like a menu rebuild, builds new item ripples
+        // (NavigationBarItemView.refreshItemBackground). A new ripple shares the pill's drawable again, even a copy
+        // from an earlier pass.
         activeIndicatorApplicator.separateFromRipples()
         return iconBoxDp
     }
