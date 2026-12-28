@@ -1592,8 +1592,13 @@ RNS_IGNORE_SUPER_CALL_END
 #endif // TARGET_OS_TV
   _reactSubviews = [NSMutableArray new];
 
-  for (UIViewController *controller in _presentedModals) {
-    [controller dismissViewControllerAnimated:NO completion:nil];
+  // Dismiss the whole chain at once, from the controller that presented the first modal. Calling
+  // `dismissViewControllerAnimated:` on each modal fails with two or more of them: on the first modal UIKit dismisses
+  // only the modals above it, and the later calls reach modals that are already being dismissed. The first modal then
+  // stays on screen without its content and blocks all touches.
+  UIViewController *firstModal = _presentedModals.firstObject;
+  if (firstModal.presentingViewController != nil && !firstModal.isBeingDismissed) {
+    [firstModal.presentingViewController dismissViewControllerAnimated:NO completion:nil];
   }
 
   [_presentedModals removeAllObjects];
