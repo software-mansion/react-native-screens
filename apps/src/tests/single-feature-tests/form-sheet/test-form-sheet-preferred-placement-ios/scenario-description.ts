@@ -4,7 +4,7 @@ export const scenarioDescription: ScenarioDescription = {
   name: 'Preferred Placement (iOS)',
   key: 'test-form-sheet-preferred-placement-ios',
   details:
-    'ios.preferredPlacement moves a FormSheet or PageSheet narrower than the screen to the leading edge, center or trailing edge, before and while presented.',
+    'ios.preferredPlacement moves a FormSheet, PageSheet or Modal narrower than the screen to the leading edge, center or trailing edge, before and while presented.',
   platforms: ['ios'],
   devices: ['iphone', 'iphone-duo', 'ipad'],
   osVersions: {
