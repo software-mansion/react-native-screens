@@ -6,7 +6,8 @@ class TabsHostLayoutCoordinator(
     private val hostView: TabsHost,
     private val layoutCallback: () -> Unit,
 ) {
-    private var hasPostLayoutPending = false
+    internal var hasPostLayoutPending = false
+        private set
     private var hasChoreographerLayoutPending = false
 
     /**
