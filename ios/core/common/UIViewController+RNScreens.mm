@@ -37,6 +37,16 @@ static UIInterfaceOrientationMask RNSInterfaceOrientationMaskFromOrientation(RNS
 
 @implementation UIViewController (RNScreens)
 
+- (nullable UIViewController *)rnscreens_findLastChildViewControllerThroughPlainControllers
+{
+  UIViewController *lastViewController = [[self childViewControllers] lastObject];
+  while ([lastViewController isMemberOfClass:[UIViewController class]]) {
+    lastViewController = [[lastViewController childViewControllers] lastObject];
+  }
+
+  return lastViewController;
+}
+
 #if !TARGET_OS_TV
 - (UIInterfaceOrientationMask)reactNativeScreensSupportedInterfaceOrientations
 {
@@ -56,7 +66,8 @@ static UIInterfaceOrientationMask RNSInterfaceOrientationMaskFromOrientation(RNS
 
 - (id<RNSOrientationProviding>)findChildRNSOrientationProvidingViewController
 {
-  UIViewController *lastViewController = [[self childViewControllers] lastObject];
+  UIViewController *lastViewController = [self rnscreens_findLastChildViewControllerThroughPlainControllers];
+
   if ([lastViewController respondsToSelector:@selector(evaluateOrientation)]) {
     return static_cast<id<RNSOrientationProviding>>(lastViewController);
   }
