@@ -1,7 +1,10 @@
 package com.swmansion.rnscreens.core.containers.tabs.container
 
 import android.content.Context
+import android.os.Build
 import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsItemInvalidationFlags
 
@@ -41,6 +44,73 @@ open class TabsBottomNavigationView(
      */
     internal fun resetMenuItemStates() {
         menuItemStates.clear()
+    }
+
+    // endregion
+
+    // region Layout requests
+
+    private var layoutRanSinceLastCheck = false
+
+    private val layoutSuppressionTracker: TabsLayoutSuppressionTracker =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            TabsLayoutSuppressionTracker.Platform()
+        } else {
+            TabsLayoutSuppressionTracker.Remembered()
+        }
+
+    override fun onLayout(
+        changed: Boolean,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+    ) {
+        super.onLayout(changed, left, top, right, bottom)
+        layoutRanSinceLastCheck = true
+    }
+
+    /**
+     * Re-raises the layout requests the bar's subtree lost during a pass run outside ViewRootImpl's
+     * traversal, when the bar was laid out since the previous call. A request made during an
+     * ancestor's layout, such as Material resizing the active indicator from an OnLayoutChangeListener,
+     * stops at that ancestor, whose flag `View.layout` clears afterwards. The request never reaches this view,
+     * and `View.isInLayout` is false outside ViewRootImpl's pass, so lost requests are found by their flags.
+     *
+     * @return whether a request was re-raised; the caller must run its pass again, then call
+     * [onSecondLayoutPassFinished].
+     */
+    internal fun reraiseLayoutRequestsLostDuringLayout(): Boolean {
+        if (!layoutRanSinceLastCheck) {
+            return false
+        }
+        layoutRanSinceLastCheck = false
+        layoutSuppressionTracker.onReraiseStarted()
+        return reraiseLostLayoutRequests(this)
+    }
+
+    internal fun onSecondLayoutPassFinished() {
+        layoutSuppressionTracker.onSecondLayoutPassFinished()
+    }
+
+    // Layout never enters a GONE view or a suppressed view group, so the requests in them stay pending by
+    // design and re-raising them would schedule a pass every frame. getValidLayoutRequesters skips GONE views too.
+    private fun reraiseLostLayoutRequests(view: View): Boolean {
+        if (view.visibility == GONE || (view is ViewGroup && layoutSuppressionTracker.isSuppressed(view))) {
+            return false
+        }
+        var isReraised = false
+        if (view.isLayoutRequested && (view.parent as? View)?.isLayoutRequested == false) {
+            view.requestLayout()
+            layoutSuppressionTracker.onReraised(view)
+            isReraised = true
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                isReraised = reraiseLostLayoutRequests(view.getChildAt(i)) || isReraised
+            }
+        }
+        return isReraised
     }
 
     // endregion
