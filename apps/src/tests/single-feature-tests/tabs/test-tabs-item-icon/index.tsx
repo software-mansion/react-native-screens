@@ -8,6 +8,14 @@ import {
   DEFAULT_TAB_ROUTE_OPTIONS,
 } from '@apps/shared/containers/tabs';
 import { Colors } from '@apps/shared/styling';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { TabBarBand } from '@apps/tests/shared/components/tabs/TabBarBand';
+
+// Android crop targets of the Argent test
+// (FabricExample/.argent/e2e/test-tabs-item-icon-android.yaml), see TabBarBand.
+const DRAWABLE_TAB_BAR_BAND_TEST_ID =
+  'test-tabs-item-icon-drawable-tab-bar-band';
+const IMAGE_TAB_BAR_BAND_TEST_ID = 'test-tabs-item-icon-image-tab-bar-band';
 
 function TintTab() {
   return (
@@ -92,6 +100,7 @@ function XcassetDrawableResourceTab() {
           </Text>
         </>
       )}
+      <TabBarBand testID={DRAWABLE_TAB_BAR_BAND_TEST_ID} />
     </View>
   );
 }
@@ -153,6 +162,7 @@ function ImageTab() {
           </>
         )}
       </Text>
+      <TabBarBand testID={IMAGE_TAB_BAR_BAND_TEST_ID} />
     </View>
   );
 }
@@ -304,11 +314,14 @@ const ROUTE_CONFIGS = Platform.select({
 });
 
 function TestTabsItemIcon() {
+  // The provider keeps TabBarBand's bottom inset live, see TabBarBand.
   return (
-    <TabsContainerWithHostConfigContext
-      routeConfigs={ROUTE_CONFIGS}
-      ios={{ tabBarTintColor: Colors.GreenDark100 }}
-    />
+    <SafeAreaProvider>
+      <TabsContainerWithHostConfigContext
+        routeConfigs={ROUTE_CONFIGS}
+        ios={{ tabBarTintColor: Colors.GreenDark100 }}
+      />
+    </SafeAreaProvider>
   );
 }
 
