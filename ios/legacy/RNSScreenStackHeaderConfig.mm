@@ -21,6 +21,7 @@
 #import "RNSBarButtonItem.h"
 #import "RNSConvert.h"
 #import "RNSDefines.h"
+#import "RNSNavigationBar.h"
 #import "RNSScreen.h"
 #import "RNSSearchBar.h"
 #import "UINavigationBar+RNSUtility.h"
@@ -85,6 +86,7 @@ static const NSNumber *const DEFAULT_TITLE_LARGE_FONT_SIZE = @34;
   self.hidden = YES;
   _reactSubviews = [NSMutableArray new];
   _backTitleVisible = YES;
+  _direction = UISemanticContentAttributeForceLeftToRight;
   _blurEffect = RNSBlurEffectStyleNone;
   _minimizationBehavior = RNSHeaderMinimizationBehaviorUndefined;
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
@@ -781,6 +783,7 @@ RNS_IGNORE_SUPER_CALL_END
 #if !TARGET_OS_TV
           RNSSearchBar *searchBar = subview.subviews[0];
           searchBarPresent = true;
+          searchBar.controller.searchBar.semanticContentAttribute = config.direction;
           navitem.searchController = searchBar.controller;
           navitem.hidesSearchBarWhenScrolling = searchBar.hideWhenScrolling;
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(16_0)
@@ -946,23 +949,61 @@ RNS_IGNORE_SUPER_CALL_END
 #endif
 }
 
+/**
+ * Before iOS 26, views that UIKit creates inside the navigation bar (e.g. the back button) don't pick up the layout
+ * direction from the trait, so we set their semantic direction with appearance rules. The rules are keyed by the trait,
+ * which is overridden for each navigation controller, so stacks with opposite directions don't affect each other.
+ */
++ (void)registerNavigationBarAppearanceForLayoutDirection
+{
+  static dispatch_once_t onceToken;
+  dispatch_once(&onceToken, ^{
+    UITraitCollection *ltr =
+        [UITraitCollection traitCollectionWithLayoutDirection:UITraitEnvironmentLayoutDirectionLeftToRight];
+    UITraitCollection *rtl =
+        [UITraitCollection traitCollectionWithLayoutDirection:UITraitEnvironmentLayoutDirectionRightToLeft];
+    [[UIView appearanceForTraitCollection:ltr whenContainedInInstancesOfClasses:@[ RNSNavigationBar.class ]]
+        setSemanticContentAttribute:UISemanticContentAttributeForceLeftToRight];
+    [[UIView appearanceForTraitCollection:rtl whenContainedInInstancesOfClasses:@[ RNSNavigationBar.class ]]
+        setSemanticContentAttribute:UISemanticContentAttributeForceRightToLeft];
+  });
+}
+
 - (void)applySemanticContentAttributeIfNeededToNavCtrl:(UINavigationController *)navCtrl
 {
-  if ((self.direction == UISemanticContentAttributeForceLeftToRight ||
-       self.direction == UISemanticContentAttributeForceRightToLeft) &&
-      // iOS 12 cancels swipe gesture when direction is changed. See #1091
-      navCtrl.view.semanticContentAttribute != self.direction) {
-    // This is needed for swipe back gesture direction
-    navCtrl.view.semanticContentAttribute = self.direction;
+  if (self.direction != UISemanticContentAttributeForceLeftToRight &&
+      self.direction != UISemanticContentAttributeForceRightToLeft) {
+    return;
+  }
 
-    // This is responsible for the direction of the navigationBar and its contents
+  [RNSScreenStackHeaderConfig registerNavigationBarAppearanceForLayoutDirection];
+
+  UITraitEnvironmentLayoutDirection layoutDirection = self.direction == UISemanticContentAttributeForceRightToLeft
+      ? UITraitEnvironmentLayoutDirectionRightToLeft
+      : UITraitEnvironmentLayoutDirectionLeftToRight;
+
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
+  if (@available(iOS 17.0, tvOS 17.0, *)) {
+    if (navCtrl.traitCollection.layoutDirection != layoutDirection) {
+      navCtrl.traitOverrides.layoutDirection = layoutDirection;
+    }
+  } else
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
+  {
+    UIViewController *parentViewController = navCtrl.parentViewController;
+    if (parentViewController != nil && navCtrl.traitCollection.layoutDirection != layoutDirection) {
+      [parentViewController
+          setOverrideTraitCollection:[UITraitCollection traitCollectionWithLayoutDirection:layoutDirection]
+              forChildViewController:navCtrl];
+    }
+  }
+
+  // Keep the explicit legacy value synchronized because stack gestures and animations inspect it directly.
+  if (navCtrl.view.semanticContentAttribute != self.direction) {
+    navCtrl.view.semanticContentAttribute = self.direction;
+  }
+  if (navCtrl.navigationBar.semanticContentAttribute != self.direction) {
     navCtrl.navigationBar.semanticContentAttribute = self.direction;
-    [[UIButton appearanceWhenContainedInInstancesOfClasses:@[ navCtrl.navigationBar.class ]]
-        setSemanticContentAttribute:self.direction];
-    [[UIView appearanceWhenContainedInInstancesOfClasses:@[ navCtrl.navigationBar.class ]]
-        setSemanticContentAttribute:self.direction];
-    [[UISearchBar appearanceWhenContainedInInstancesOfClasses:@[ navCtrl.navigationBar.class ]]
-        setSemanticContentAttribute:self.direction];
   }
 }
 
