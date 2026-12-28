@@ -121,6 +121,31 @@ class ScreenStack(
             ?.dispatchEvent(StackFinishTransitioningEvent(surfaceId, id))
     }
 
+    override fun onViewAdded(child: View) {
+        super.onViewAdded(child)
+        requestEnclosingFormSheetLayout()
+    }
+
+    override fun onViewRemoved(child: View) {
+        super.onViewRemoved(child)
+        requestEnclosingFormSheetLayout()
+    }
+
+    // `BottomSheetBehavior` looks for the scrolling child of a sheet only when the sheet is laid out,
+    // and a layout request of this stack doesn't reach the sheet, because the React views in between
+    // don't pass it on. Without a new layout pass the sheet would keep the scrolling child of a screen
+    // that is no longer attached, and treat touches inside its old bounds as touches on it.
+    private fun requestEnclosingFormSheetLayout() {
+        var ancestor = parent
+        while (ancestor != null) {
+            if (ancestor is Screen && ancestor.usesFormSheetPresentation()) {
+                (ancestor.parent as? View)?.requestLayout()
+                return
+            }
+            ancestor = ancestor.parent
+        }
+    }
+
     override fun removeScreenAt(index: Int) {
         dismissedWrappers.remove(getScreenFragmentWrapperAt(index))
         super.removeScreenAt(index)
