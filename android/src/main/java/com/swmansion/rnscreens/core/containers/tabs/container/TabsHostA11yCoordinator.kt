@@ -6,12 +6,10 @@ import android.view.View
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import androidx.core.view.children
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.swmansion.rnscreens.core.containers.tabs.item.TabsContainerItem
 
 internal class TabsHostA11yCoordinator(
-    private val bottomNavigationView: BottomNavigationView,
+    private val bottomNavigationView: TabsBottomNavigationView,
 ) {
     /**
      * @return `false` when the menu item's view doesn't exist yet, so the test ID could not be set.
@@ -51,5 +49,5 @@ internal class TabsHostA11yCoordinator(
 
     // Third-party SDKs can freely assign their own ids to id-less views in TabsBottomNavigationView's subtree and there is no way to
     // coordinate that id space with them, so we should search ids only inside Material's menu items scope.
-    private fun findTabItemView(menuItemId: Int): View? = bottomNavigationView.menuViewGroup.children.firstOrNull { it.id == menuItemId }
+    private fun findTabItemView(menuItemId: Int): View? = bottomNavigationView.itemViews.firstOrNull { it.id == menuItemId }
 }

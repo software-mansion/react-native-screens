@@ -13,6 +13,7 @@ internal class TabsAppearanceCoordinator(
     titleFontResolver: FontResolver,
 ) {
     private val appearanceApplicator = TabsAppearanceApplicator(bottomNavigationView, titleFontResolver)
+    private val activeIndicatorApplicator = TabsActiveIndicatorApplicator(bottomNavigationView)
 
     private var appliedIconBoxDp: Float? = null
 
@@ -35,9 +36,8 @@ internal class TabsAppearanceCoordinator(
     }
 
     /**
-     * Applies the bar-wide appearance (icon box, shared colours and visibility) and returns the icon
-     * box the menu items are sized in. Menu items whose icons depend on a changed icon box are
-     * invalidated.
+     * Applies the bar-wide appearance and returns the icon box the menu items are sized in. Invalidates
+     * the parts of the menu items that depend on a bar-wide value that changed.
      */
     internal fun updateBarAppearance(
         appearance: TabsAppearance?,
@@ -51,6 +51,9 @@ internal class TabsAppearanceCoordinator(
         }
         appearanceApplicator.applyIconBox(iconBoxDp)
         appearanceApplicator.updateSharedAppearance(appearance, defaults, isTabBarHidden)
+        // After the shared colors, whose setters build new item ripples (NavigationBarItemView
+        // .refreshItemBackground). A new ripple shares the pill's drawable again, even a copy from an earlier pass.
+        activeIndicatorApplicator.separateFromRipples()
         return iconBoxDp
     }
 
