@@ -19,7 +19,7 @@
 // -------------------
 // After the app is built, Xcode emits a precompiled module for `RNScreens` under
 // `.../SwiftExplicitPrecompiledModules/RNScreens-*.pcm`. We dump its inputs with
-// `clang -module-file-info` and assert that every input header is either:
+// `swiftc -dump-pcm` and assert that every input header is either:
 //   * a system / SDK header (UIKit, Foundation, the SDK itself), or
 //   * one of the module's own public headers (incl. RNS-owned `RCT*` categories
 //     such as `RCTConvert+RNSTabs.h`).
@@ -166,7 +166,7 @@ function findPcms(root) {
 function readModuleInputs(pcm) {
   let output;
   try {
-    output = execFileSync('xcrun', ['clang', '-module-file-info', pcm], {
+    output = execFileSync('xcrun', ['swiftc', '-dump-pcm', pcm], {
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'ignore'],
     });
