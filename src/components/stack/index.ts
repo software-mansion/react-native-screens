@@ -57,6 +57,7 @@ export type {
   // iOS
   StackPlatformIconIOS,
   StackHeaderBackButtonDisplayModeIOS,
+  StackHeaderLargeTitleDisplayModeIOS,
   StackHeaderMinimizationBehaviorIOS,
   StackHeaderRestorationBehaviorIOS,
   StackHeaderSafeAreaAdjustmentIOS,

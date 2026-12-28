@@ -474,6 +474,20 @@ export type StackHeaderBackButtonDisplayModeIOS =
   | 'minimal';
 
 /**
+ * Controls how the large title is laid out.
+ *
+ * @remarks
+ * The following values are supported:
+ * - `'always'` — the large title is displayed in a separate row, below the
+ *   header items.
+ * - `'inline'` — the large title is displayed in the same row as the header
+ *   items. On a screen with a back button the system uses `'always'` instead.
+ *   The system moves leading items to the overflow menu or next to the
+ *   trailing items, depending on the iOS version.
+ */
+export type StackHeaderLargeTitleDisplayModeIOS = 'always' | 'inline';
+
+/**
  * Controls when the navigation bar minimizes in response to scrolling.
  *
  * @remarks
@@ -867,6 +881,16 @@ export interface StackHeaderConfigPropsIOS {
    * @platform ios
    */
   largeTitleEnabled?: boolean | undefined;
+  /**
+   * Controls how the large title is laid out when `largeTitleEnabled = true`.
+   *
+   * @remarks
+   * On iOS versions lower than 17, `'inline'` falls back to `'always'`.
+   *
+   * @defaultValue `'always'`
+   * @platform ios >= 17
+   */
+  largeTitleDisplayMode?: StackHeaderLargeTitleDisplayModeIOS | undefined;
   /**
    * Large subtitle text, displayed when `largeTitleEnabled = true`.
    *

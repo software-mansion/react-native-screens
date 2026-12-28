@@ -70,6 +70,23 @@ UINavigationItemBackButtonDisplayModeFromReactRNSStackHeaderConfigIOSBackButtonD
   }
 }
 
+UINavigationItemLargeTitleDisplayMode
+UINavigationItemLargeTitleDisplayModeFromReactRNSStackHeaderConfigIOSLargeTitleDisplayMode(
+    react::RNSStackHeaderConfigIOSLargeTitleDisplayMode displayMode)
+{
+  switch (displayMode) {
+    case react::RNSStackHeaderConfigIOSLargeTitleDisplayMode::Always:
+      return UINavigationItemLargeTitleDisplayModeAlways;
+    case react::RNSStackHeaderConfigIOSLargeTitleDisplayMode::Inline:
+#if RNS_IPHONE_OS_VERSION_AVAILABLE(17_0) && !TARGET_OS_TV
+      if (@available(iOS 17.0, *)) {
+        return UINavigationItemLargeTitleDisplayModeInline;
+      }
+#endif // RNS_IPHONE_OS_VERSION_AVAILABLE(17_0) && !TARGET_OS_TV
+      return UINavigationItemLargeTitleDisplayModeAlways;
+  }
+}
+
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(27_0) && !TARGET_OS_VISION && !TARGET_OS_TV
 
 UIBarMinimizationBehavior UIBarMinimizationBehaviorFromReactRNSStackHeaderConfigIOSMinimizationBehavior(
