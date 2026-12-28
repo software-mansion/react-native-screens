@@ -32,7 +32,8 @@ class SearchBarView(
 
     private var searchViewFormatter: SearchViewFormatter? = null
 
-    private var areListenersSet: Boolean = false
+    // The search view this search bar's listeners are bound to. The fragment may replace it.
+    private var boundSearchView: SearchView? = null
 
     private val headerConfig: ScreenStackHeaderConfig?
         get() {
@@ -54,9 +55,9 @@ class SearchBarView(
     private fun setSearchViewProps() {
         val searchView = screenStackFragment?.searchView
         if (searchView != null) {
-            if (!areListenersSet) {
+            if (boundSearchView !== searchView) {
                 setSearchViewListeners(searchView)
-                areListenersSet = true
+                boundSearchView = searchView
             }
 
             searchView.inputType = inputType.toAndroidInputType(autoCapitalize)
@@ -81,6 +82,15 @@ class SearchBarView(
             if (autoFocus) {
                 screenStackFragment?.searchView?.focus()
             }
+        }
+
+        // The fragment may already hold a search view this search bar never saw being created, e.g.
+        // one created while the screen was covered, before this search bar was attached.
+        // `onSearchViewCreate` won't fire for it again, so bind to it here.
+        val existingSearchView = screenStackFragment?.searchView
+        if (existingSearchView != null && boundSearchView !== existingSearchView) {
+            searchViewFormatter = SearchViewFormatter(existingSearchView)
+            setSearchViewProps()
         }
     }
 

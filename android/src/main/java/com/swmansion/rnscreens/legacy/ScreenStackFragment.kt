@@ -496,6 +496,11 @@ class ScreenStackFragment :
                 setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
                 actionView = searchView
             }
+        } else {
+            // The search bar was removed from the header. Drop its search view: a search bar added
+            // back later is a new SearchBarView, and it would otherwise keep reusing this one, with
+            // the listeners (and the expanded state) of the removed SearchBarView.
+            searchView = null
         }
     }
 
