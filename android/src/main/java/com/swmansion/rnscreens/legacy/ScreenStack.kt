@@ -12,6 +12,7 @@ import com.swmansion.rnscreens.legacy.bottomsheet.sheetShouldUseDimmingView
 import com.swmansion.rnscreens.legacy.bottomsheet.usesFormSheetPresentation
 import com.swmansion.rnscreens.legacy.events.StackFinishTransitioningEvent
 import com.swmansion.rnscreens.legacy.stack.views.ChildrenDrawingOrderStrategy
+import com.swmansion.rnscreens.legacy.stack.views.DrawDisappearingFirst
 import com.swmansion.rnscreens.legacy.stack.views.ReverseFromIndex
 import com.swmansion.rnscreens.legacy.stack.views.ReverseOrder
 import com.swmansion.rnscreens.legacy.stack.views.ScreensCoordinatorLayout
@@ -32,7 +33,7 @@ class ScreenStack(
     private var currentVisibleBottom: ScreenFragmentWrapper? = null
 
     private var childrenDrawingOrderStrategy: ChildrenDrawingOrderStrategy? = null
-    private var disappearingTransitioningChildren: MutableList<View> = ArrayList()
+    private val disappearingTransitioningChildren: MutableList<View> = ArrayList()
 
     var goingForward = false
 
@@ -219,8 +220,7 @@ class ScreenStack(
 
         if (shouldUseOpenAnimation &&
             newTop != null &&
-            needsDrawReordering(newTop, stackAnimation) &&
-            visibleBottom == null
+            needsDrawReordering(newTop, stackAnimation)
         ) {
             // When using an open animation in which screens overlap (eg. fade_from_bottom or
             // slide_from_bottom), we want to draw the previous screens under the new one,
@@ -231,7 +231,20 @@ class ScreenStack(
             // https://github.com/airbnb/native-navigation/blob/9cf50bf9b751b40778f473f3b19fcfe2c4d40599/lib/android/src/main/java/com/airbnb/android/react/navigation/ScreenCoordinatorLayout.java#L18
             // Note: This should not be set in case there is only a single screen in stack or animation `none` is used.
             // Atm needsDrawReordering implementation guards that assuming that first screen on stack uses `NONE` animation.
-            childrenDrawingOrderStrategy = ReverseOrder()
+            childrenDrawingOrderStrategy =
+                when {
+                    visibleBottom == null -> ReverseOrder()
+
+                    // newTop is translucent and visibleBottom is not attached yet, e.g. `replace` removes
+                    // the opaque screen that covered it. The screens from visibleBottom to newTop are
+                    // attached in this update and stay visible, so reversing them would draw them in the
+                    // wrong order. Instead, draw only the removed screens below them.
+                    !visibleBottom.fragment.isAdded -> DrawDisappearingFirst(disappearingTransitioningChildren)
+
+                    // visibleBottom stays attached: keep the default order, e.g. a removed form sheet
+                    // slides out above the screens that stay.
+                    else -> null
+                }
         } else if (newTop != null &&
             newTopAlreadyInStack &&
             topScreenWrapper?.isTranslucent() == true &&
