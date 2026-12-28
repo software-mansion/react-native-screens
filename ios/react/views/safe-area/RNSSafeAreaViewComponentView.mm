@@ -41,7 +41,7 @@ namespace react = facebook::react;
 
   if (self.window != nil) {
     _providerView = [self findNearestAncestorProvider];
-    [self updateStateIfNeeded];
+    [self setNeedsLayout];
   } else {
     _providerView = nil;
   }
@@ -73,16 +73,30 @@ namespace react = facebook::react;
 
 - (void)safeAreaProviderInsetsDidChange:(NSNotification *)notification
 {
+  [self setNeedsLayout];
+}
+
+// UIKit can call this while React Native sets `center` and then `bounds`, when this view has the
+// new center and the old size. Thus the insets are read in the layout pass.
+- (void)safeAreaInsetsDidChange
+{
+  [super safeAreaInsetsDidChange];
+  [self setNeedsLayout];
+}
+
+- (void)layoutSubviews
+{
+  [super layoutSubviews];
   [self updateStateIfNeeded];
 }
 
 - (void)updateStateIfNeeded
 {
-  if (_providerView == nil) {
+  if (self.window == nil) {
     return;
   }
 
-  UIEdgeInsets safeAreaInsets = _providerView.providerSafeAreaInsets;
+  const UIEdgeInsets safeAreaInsets = self.safeAreaInsets;
 
   if (UIEdgeInsetsEqualToEdgeInsets(safeAreaInsets, _currentSafeAreaInsets)) {
     return;
@@ -182,7 +196,7 @@ namespace react = facebook::react;
   [super finalizeUpdates:updateMask];
 
   if (updateMask & RNComponentViewUpdateMaskProps) {
-    [self updateStateIfNeeded];
+    [self setNeedsLayout];
   }
 
   // The edges or the layout direction may have changed.
