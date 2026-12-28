@@ -158,11 +158,11 @@ whole configuration as applied at attach time (no runtime changes involved).
 14. Toggle "Style back button (deep pink)" off, then pop and re-push the
     details screen
 
-    - [ ] The back button title follows the buttons style again: green 22pt
-          at the scroll edge, red italic after scrolling away
+    - [ ] iOS 18: the back button title follows the buttons style again:
+          green 22pt at the scroll edge, red italic after scrolling away
 
-    - [ ] iOS 26+: in portrait at the scroll edge, the back button may show
-          only the chevron; the title shows after scrolling away
+    - [ ] iOS 26+: in portrait the back button shows only the chevron at the
+          scroll edge; after scrolling away the title shows in red italic
 
     - [ ] Toggle it back on, re-push and scroll down — the title is deep pink
           again
