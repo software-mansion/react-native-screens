@@ -96,7 +96,7 @@ function Tab2Screen() {
               BLUE
             </Text>
             {'\n'}
-            `tabBarItemBadgeFontColor`:{' '}
+            `tabBarItemBadgeTextColor`:{' '}
             <Text style={{ color: Colors.YellowDark100, fontWeight: 'bold' }}>
               YELLOW
             </Text>
@@ -137,7 +137,7 @@ function Tab3Screen() {
             PURPLE
           </Text>
           {'\n'}
-          `tabBarItemBadgeFontColor`:{' '}
+          `tabBarItemBadgeTextColor`:{' '}
           <Text style={{ color: Colors.NavyLight100, fontWeight: 'bold' }}>
             NAVY
           </Text>
@@ -172,7 +172,7 @@ function Tab4Screen() {
           {'\n'}
           `tabBarItemBadgeBackgroundColor`: `transparent`
           {'\n'}
-          `tabBarItemBadgeFontColor`:{' '}
+          `tabBarItemBadgeTextColor`:{' '}
           <Text style={{ color: Colors.RedLight100, fontWeight: 'bold' }}>
             RED
           </Text>
@@ -196,7 +196,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemTitleVisibilityMode: 'labeled',
+          tabBarItemLabelVisibilityMode: 'labeled',
         },
       },
     },
@@ -224,9 +224,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemTitleVisibilityMode: 'labeled',
+          tabBarItemLabelVisibilityMode: 'labeled',
           tabBarItemBadgeBackgroundColor: Colors.BlueDark100,
-          tabBarItemBadgeFontColor: Colors.YellowDark100,
+          tabBarItemBadgeTextColor: Colors.YellowDark100,
         },
       },
     },
@@ -250,9 +250,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemTitleVisibilityMode: 'labeled',
+          tabBarItemLabelVisibilityMode: 'labeled',
           tabBarItemBadgeBackgroundColor: Colors.PurpleDark100,
-          tabBarItemBadgeFontColor: Colors.NavyLight100,
+          tabBarItemBadgeTextColor: Colors.NavyLight100,
         },
       },
     },
@@ -275,9 +275,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemTitleVisibilityMode: 'labeled',
+          tabBarItemLabelVisibilityMode: 'labeled',
           tabBarItemBadgeBackgroundColor: 'transparent',
-          tabBarItemBadgeFontColor: Colors.RedLight100,
+          tabBarItemBadgeTextColor: Colors.RedLight100,
         },
       },
     },

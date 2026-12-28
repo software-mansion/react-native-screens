@@ -68,7 +68,7 @@ const TAB_ROUTE_CONFIGS: TabRouteConfig[] = [
       tabBarItemTitle: 'Home',
       android: {
         standardAppearance: {
-          tabBarItemTitleVisibilityMode: 'selected',
+          tabBarItemLabelVisibilityMode: 'selected',
         },
       },
     },
@@ -81,7 +81,7 @@ const TAB_ROUTE_CONFIGS: TabRouteConfig[] = [
       tabBarItemTitle: 'Settings',
       android: {
         standardAppearance: {
-          tabBarItemTitleVisibilityMode: 'selected',
+          tabBarItemLabelVisibilityMode: 'selected',
         },
       },
     },

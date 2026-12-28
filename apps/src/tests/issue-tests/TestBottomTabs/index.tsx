@@ -20,7 +20,7 @@ enableFreeze(true);
 const DEFAULT_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
   tabBarBackgroundColor: Colors.NavyLight100,
   tabBarItemRippleColor: Colors.WhiteTransparentDark,
-  tabBarItemTitleVisibilityMode: 'automatic',
+  tabBarItemLabelVisibilityMode: 'automatic',
   normal: {
     tabBarItemIconColor: Colors.BlueLight100,
     tabBarItemTitleFontColor: Colors.BlueLight40,
@@ -33,14 +33,14 @@ const DEFAULT_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
     tabBarItemIconColor: Colors.YellowDark100,
     tabBarItemTitleFontColor: Colors.YellowDark40,
   },
-  tabBarItemActiveIndicatorVisible: true,
+  tabBarItemActiveIndicatorEnabled: true,
   tabBarItemActiveIndicatorColor: Colors.GreenLight40,
   tabBarItemTitleSmallLabelFontSize: 10,
   tabBarItemTitleLargeLabelFontSize: 16,
   tabBarItemTitleFontFamily: 'monospace',
   tabBarItemTitleFontStyle: 'italic',
   tabBarItemTitleFontWeight: 700,
-  tabBarItemBadgeFontColor: Colors.RedDark120,
+  tabBarItemBadgeTextColor: Colors.RedDark120,
   tabBarItemBadgeBackgroundColor: Colors.RedDark40,
 };
 

@@ -63,7 +63,7 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
     scrollFlagSnapEnabled,
     liftOnScroll,
     toolbarMenu,
-    toolbarMenuGroupDividerVisible,
+    toolbarMenuGroupDividerEnabled,
     contentInsetStart,
     contentInsetEnd,
     maxLines,
@@ -131,7 +131,7 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
       collapsable={false}
       style={StyleSheet.absoluteFill}
       toolbarMenu={parsedToolbarMenu}
-      toolbarMenuGroupDividerEnabled={toolbarMenuGroupDividerVisible}
+      toolbarMenuGroupDividerEnabled={toolbarMenuGroupDividerEnabled}
       onToolbarMenuItemPress={handleToolbarMenuItemPress}
       onToolbarMenuGroupSelectionChange={handleToolbarMenuGroupSelectionChange}
       {...baseProps}

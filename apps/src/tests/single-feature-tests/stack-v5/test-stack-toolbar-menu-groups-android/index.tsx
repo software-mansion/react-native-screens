@@ -244,7 +244,7 @@ function MainScreen() {
         title: HEADER_TITLE,
         android: {
           toolbarMenu: buildMenu(config, handleItemPress, handleGroupChange),
-          toolbarMenuGroupDividerVisible: config.dividerEnabled,
+          toolbarMenuGroupDividerEnabled: config.dividerEnabled,
         },
       },
       headerConfigRef,
@@ -259,7 +259,7 @@ function MainScreen() {
           title: HEADER_TITLE,
           android: {
             toolbarMenu: buildMenu(next, handleItemPress, handleGroupChange),
-            toolbarMenuGroupDividerVisible: next.dividerEnabled,
+            toolbarMenuGroupDividerEnabled: next.dividerEnabled,
           },
         },
       });

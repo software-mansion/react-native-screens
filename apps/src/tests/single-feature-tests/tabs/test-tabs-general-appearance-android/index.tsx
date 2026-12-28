@@ -13,7 +13,7 @@ import { SettingsPicker } from '@apps/shared';
 import type { TabsScreenAppearanceAndroid } from 'react-native-screens';
 
 type LabelVisibilityMode = NonNullable<
-  TabsScreenAppearanceAndroid['tabBarItemTitleVisibilityMode']
+  TabsScreenAppearanceAndroid['tabBarItemLabelVisibilityMode']
 >;
 
 const LABEL_VISIBILITY_OPTIONS: LabelVisibilityMode[] = [
@@ -46,7 +46,7 @@ function LabelTab() {
         android: {
           ...DEFAULT_TAB_ROUTE_OPTIONS.android,
           standardAppearance: {
-            tabBarItemTitleVisibilityMode: value,
+            tabBarItemLabelVisibilityMode: value,
           },
         },
       });
@@ -58,12 +58,12 @@ function LabelTab() {
     <View style={styles.screen}>
       <Text style={styles.label}>Label Visibility Mode</Text>
       <Text style={styles.hint}>
-        Only `tabBarItemTitleVisibilityMode` is defined.{'\n'} Labels follow the
+        Only `tabBarItemLabelVisibilityMode` is defined.{'\n'} Labels follow the
         toggled value.
       </Text>
       <SettingsPicker<LabelVisibilityMode>
         testID="general-appearance-android-label-visibility-picker"
-        label="tabBarItemTitleVisibilityMode"
+        label="tabBarItemLabelVisibilityMode"
         value={labelVisibility}
         onValueChange={onLabelVisibilityChange}
         items={LABEL_VISIBILITY_OPTIONS}
@@ -77,12 +77,12 @@ function RippleTab() {
     <View style={styles.screen}>
       <Text style={styles.label}>Ripple Effect</Text>
       <Text style={styles.hint}>
-        `tabBarItemTitleVisibilityMode`: 'labeled'
+        `tabBarItemLabelVisibilityMode`: 'labeled'
         {'\n'}`tabBarBackgroundColor`:{' '}
         <Text style={{ color: Colors.NavyDark100 }}>NavyDark100</Text>
         {'\n'}`tabBarItemRippleColor`:{' '}
         <Text style={{ color: Colors.YellowDark100 }}>YellowDark100</Text>
-        {'\n'}`tabBarItemActiveIndicatorVisible`: `false`
+        {'\n'}`tabBarItemActiveIndicatorEnabled`: `false`
         {'\n'}`tabBarItemActiveIndicatorColor`:{' '}
         <Text style={{ color: Colors.GreenLight100 }}>GreenLight100</Text>
         {'\n'}
@@ -96,12 +96,12 @@ function IndicatorTab() {
     <View style={styles.screen}>
       <Text style={styles.label}>Active Indicator Enabled</Text>
       <Text style={styles.hint}>
-        `tabBarItemTitleVisibilityMode`: 'labeled'
+        `tabBarItemLabelVisibilityMode`: 'labeled'
         {'\n'}`tabBarBackgroundColor`:{' '}
         <Text style={{ color: Colors.PurpleDark100 }}>PurpleDark100</Text>
         {'\n'}`tabBarItemRippleColor`:{' '}
         <Text style={{ color: Colors.YellowDark100 }}>YellowDark100</Text>
-        {'\n'}`tabBarItemActiveIndicatorVisible`: `true`
+        {'\n'}`tabBarItemActiveIndicatorEnabled`: `true`
         {'\n'}`tabBarItemActiveIndicatorColor`:{' '}
         <Text style={{ color: Colors.GreenLight100 }}>GreenLight100</Text>
         {'\n'}
@@ -131,7 +131,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemTitleVisibilityMode: 'automatic',
+          tabBarItemLabelVisibilityMode: 'automatic',
         },
       },
     },
@@ -147,9 +147,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
         standardAppearance: {
           tabBarBackgroundColor: Colors.NavyDark100,
           tabBarItemRippleColor: Colors.YellowDark100,
-          tabBarItemActiveIndicatorVisible: false,
+          tabBarItemActiveIndicatorEnabled: false,
           tabBarItemActiveIndicatorColor: Colors.GreenLight100,
-          tabBarItemTitleVisibilityMode: 'labeled',
+          tabBarItemLabelVisibilityMode: 'labeled',
         },
       },
     },
@@ -165,9 +165,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
         standardAppearance: {
           tabBarBackgroundColor: Colors.PurpleDark100,
           tabBarItemRippleColor: Colors.YellowDark100,
-          tabBarItemActiveIndicatorVisible: true,
+          tabBarItemActiveIndicatorEnabled: true,
           tabBarItemActiveIndicatorColor: Colors.GreenLight100,
-          tabBarItemTitleVisibilityMode: 'labeled',
+          tabBarItemLabelVisibilityMode: 'labeled',
         },
       },
     },

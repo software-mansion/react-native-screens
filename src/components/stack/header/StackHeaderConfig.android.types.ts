@@ -1000,7 +1000,7 @@ export interface StackHeaderConfigPropsAndroid {
    * @defaultValue `false`
    * @platform android >= 28
    */
-  toolbarMenuGroupDividerVisible?: boolean | undefined;
+  toolbarMenuGroupDividerEnabled?: boolean | undefined;
   /**
    * Horizontally centers the title within the app bar.
    *

@@ -94,12 +94,11 @@ function mapAppearanceToNativeProps(
     normal,
     selected,
     focused,
-    tabBarItemTitleVisibilityMode,
+    tabBarItemLabelVisibilityMode,
     tabBarItemActiveIndicatorColor,
-    tabBarItemActiveIndicatorVisible,
     tabBarItemTitleFontWeight,
     tabBarItemBadgeBackgroundColor,
-    tabBarItemBadgeFontColor,
+    tabBarItemBadgeTextColor,
     ...rest
   } = appearance;
 
@@ -108,10 +107,9 @@ function mapAppearanceToNativeProps(
     tabBarBackgroundColor: processColor(tabBarBackgroundColor),
     tabBarItemRippleColor: processColor(tabBarItemRippleColor),
     tabBarItemLabelVisibilityMode:
-      tabBarItemTitleVisibilityMode === 'automatic'
+      tabBarItemLabelVisibilityMode === 'automatic'
         ? 'auto'
-        : tabBarItemTitleVisibilityMode,
-    tabBarItemActiveIndicatorEnabled: tabBarItemActiveIndicatorVisible,
+        : tabBarItemLabelVisibilityMode,
     normal: mapItemStateAppearanceToNativeProp(normal),
     selected: mapItemStateAppearanceToNativeProp(selected),
     focused: mapItemStateAppearanceToNativeProp(focused),
@@ -125,7 +123,7 @@ function mapAppearanceToNativeProps(
     tabBarItemBadgeBackgroundColor: processColor(
       tabBarItemBadgeBackgroundColor,
     ),
-    tabBarItemBadgeTextColor: processColor(tabBarItemBadgeFontColor),
+    tabBarItemBadgeTextColor: processColor(tabBarItemBadgeTextColor),
   };
 }
 

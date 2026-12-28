@@ -8,12 +8,12 @@ const selectLabelVisibilityMode = (
 ) =>
   selectPickerOption({
     pickerId: 'general-appearance-android-label-visibility-picker',
-    label: 'tabBarItemTitleVisibilityMode',
+    label: 'tabBarItemLabelVisibilityMode',
     option: mode,
   });
 
 describeIfAndroid(
-  'Tab Bar General Appearance (Android) - tabBarItemTitleVisibilityMode',
+  'Tab Bar General Appearance (Android) - tabBarItemLabelVisibilityMode',
   () => {
     beforeAll(async () => {
       await device.reloadReactNative();
@@ -27,7 +27,7 @@ describeIfAndroid(
     it('auto mode shows label only on the selected tab', async () => {
       await expect(
         element(by.id('general-appearance-android-label-visibility-picker')),
-      ).toHaveLabel('tabBarItemTitleVisibilityMode: automatic');
+      ).toHaveLabel('tabBarItemLabelVisibilityMode: automatic');
 
       await expect(
         element(
