@@ -990,46 +990,62 @@ RNS_IGNORE_SUPER_CALL_END
 }
 
 #if !TARGET_OS_TV && !TARGET_OS_VISION
-// Whether the pan moves in the direction that dismisses the top screen. A full screen pan can ask to begin whichever
-// way it moves, and one that scrolls or swipes forward is not an attempt to leave. Edge swipes only start from the
-// edge that goes back, so they and pans that have not moved yet count as moving back.
-- (BOOL)isPanMovingBack:(UIGestureRecognizer *)gestureRecognizer topScreen:(RNSScreenView *)topScreen
+// Whether the recognizer takes touches anywhere on the screen, and not only from an edge.
+- (BOOL)isFullScreenSwipeRecognizer:(UIGestureRecognizer *)gestureRecognizer
 {
-  if (![gestureRecognizer isKindOfClass:[UIPanGestureRecognizer class]]) {
-    return YES;
-  }
-  BOOL isEdgeSwipe = [gestureRecognizer isKindOfClass:[UIScreenEdgePanGestureRecognizer class]];
 #if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
   if (@available(iOS 26, *)) {
-    // The iOS 26 full screen recognizer is an edge recognizer by class, but takes touches anywhere on the screen.
-    isEdgeSwipe = isEdgeSwipe && gestureRecognizer != _controller.interactiveContentPopGestureRecognizer;
+    if (gestureRecognizer == _controller.interactiveContentPopGestureRecognizer) {
+      return YES;
+    }
   }
 #endif // check for iOS >= 26
-  if (isEdgeSwipe) {
+  return [gestureRecognizer isKindOfClass:[RNSPanGestureRecognizer class]];
+}
+
+// Whether the pan moves in the direction that dismisses the top screen, by the same rules as `handleSwipe:`. Our own
+// recognizers can ask to begin whichever way the pan moves, and one that scrolls or swipes forward is not an attempt
+// to leave. UIKit's edge swipe only starts from the edge that goes back, so it and pans that have not moved yet count
+// as moving back.
+- (BOOL)isPanMovingBack:(UIGestureRecognizer *)gestureRecognizer topScreen:(RNSScreenView *)topScreen
+{
+  if (![gestureRecognizer isKindOfClass:[UIPanGestureRecognizer class]] ||
+      gestureRecognizer == _controller.interactivePopGestureRecognizer) {
     return YES;
   }
   CGPoint velocity = [(UIPanGestureRecognizer *)gestureRecognizer velocityInView:gestureRecognizer.view];
   if (CGPointEqualToPoint(velocity, CGPointZero)) {
     return YES;
   }
+  BOOL isInverted = topScreen.stackAnimation == RNSScreenStackAnimationSlideFromLeft;
   if (topScreen.swipeDirection == RNSScreenSwipeDirectionVertical) {
-    return velocity.y > 0 && fabs(velocity.y) > fabs(velocity.x);
+    CGFloat backVelocity = isInverted ? -velocity.y : velocity.y;
+    return backVelocity > 0 && fabs(velocity.y) > fabs(velocity.x);
   }
   BOOL isRTL = _controller.view.semanticContentAttribute == UISemanticContentAttributeForceRightToLeft;
-  BOOL isInverted = topScreen.stackAnimation == RNSScreenStackAnimationSlideFromLeft;
   CGFloat backVelocity = (isRTL != isInverted) ? -velocity.x : velocity.x;
   return backVelocity > 0 && fabs(velocity.x) > fabs(velocity.y);
 }
 
-// Whether a stack nested in this one, under the swipe, can go back itself. That stack owns the swipe: before, its
-// recognizer won over ours, and JS pops the navigator of the stack that reports the cancel.
+// Whether a stack nested in this one, where the swipe started, can go back with this kind of swipe itself. That stack
+// owns the swipe: before, its recognizer won over ours, and JS pops the navigator of the stack that reports the cancel.
 - (BOOL)hasNestedStackOwningSwipe:(UIGestureRecognizer *)gestureRecognizer
 {
-  UIView *view = [self hitTest:[gestureRecognizer locationInView:self] withEvent:nil];
+  // The recognizers of a nested stack only get the touch when it began inside that stack, wherever it has moved since.
+  CGPoint startPoint = [gestureRecognizer locationInView:self];
+  if ([gestureRecognizer isKindOfClass:[UIPanGestureRecognizer class]]) {
+    CGPoint translation = [(UIPanGestureRecognizer *)gestureRecognizer translationInView:self];
+    startPoint = CGPointMake(startPoint.x - translation.x, startPoint.y - translation.y);
+  }
+  BOOL isFullScreenSwipe = [self isFullScreenSwipeRecognizer:gestureRecognizer];
+
+  UIView *view = [self hitTest:startPoint withEvent:nil];
   while (view != nil && view != self) {
     if ([view isKindOfClass:[RNSScreenStackView class]]) {
       RNSScreenStackView *nestedStack = (RNSScreenStackView *)view;
-      if (!nestedStack.disableSwipeBack && [nestedStack canSwipeBack]) {
+      BOOL canRecognizeSwipe =
+          !isFullScreenSwipe || [nestedStack activeTopScreen].isFullScreenSwipeEffectivelyEnabled;
+      if (!nestedStack.disableSwipeBack && [nestedStack canSwipeBack] && canRecognizeSwipe) {
         return YES;
       }
     }
