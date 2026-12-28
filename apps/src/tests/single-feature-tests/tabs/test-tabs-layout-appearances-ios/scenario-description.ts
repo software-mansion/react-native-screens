@@ -19,6 +19,6 @@ export const scenarioDescription: ScenarioDescription = {
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
-    'All verifiable outcomes are visual — font style (italic vs. normal) and font color of native tab bar item labels. Detox does not expose typographic attributes or color values of native UITabBarItem title labels, making automated assertion infeasible. Manual verification on a physical or simulated device is required for all steps.',
+    'Argent screenshot test on iPhone 17 (iOS 27.0) covers stacked mode, compactInline mode and rotating between them. Manual: the iOS 18 only inline sections (iPhone Pro Max), the darker unselected title colors on iOS 18.6, and a run on iOS 26.5.',
   smokeTest: false,
 };
