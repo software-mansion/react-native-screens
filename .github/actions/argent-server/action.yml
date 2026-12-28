@@ -1,7 +1,8 @@
 name: Start Argent tool-server
 description: >-
-  Installs the Argent CLI and starts a tool-server for later steps and
-  ARGENT_SERVER_LOG for the caller to collect on failure.
+  Installs the Argent CLI and starts a tool-server for later steps. Exports
+  ARGENT_SERVER_LOG, for the caller to collect on failure, and
+  ARGENT_SERVER_PID, for scripts/e2e/stop-argent-server.sh.
 
 inputs:
   argent-version:
@@ -33,15 +34,18 @@ runs:
         echo "node=$(node --version)" >> "$GITHUB_OUTPUT"
         echo "$HOME/.argent-cli/bin" >> "$GITHUB_PATH"
 
+    # If the cache download hangs, actions/cache stops it after 3 minutes and
+    # the job continues with a cache miss.
     - name: Argent cache
       id: argent-cache
       uses: actions/cache@v4
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: '3'
       with:
         path: ${{ steps.argent-prefix.outputs.dir }}
         key: argent-${{ inputs.argent-version }}-${{ runner.os }}-${{ runner.arch }}-node-${{ steps.argent-prefix.outputs.node }}
 
-    # Install the pinned CLI first: `npx @swmansion/argent@<v> init` only pins
-    # the installer, which then installs the latest release globally.
+    # No `argent init`: it only sets up editors and agents, not the tool-server.
     - name: Install Argent
       if: steps.argent-cache.outputs.cache-hit != 'true'
       shell: bash
@@ -50,13 +54,12 @@ runs:
         ARGENT_PREFIX: ${{ steps.argent-prefix.outputs.dir }}
       run: npm install --global --prefix "$ARGENT_PREFIX" "@swmansion/argent@$ARGENT_VERSION"
 
-    - name: Initialize Argent
+    - name: Print Argent version
       shell: bash
-      run: |
-        argent init --yes
-        argent --version
+      run: argent --version
 
-    # The script exports ARGENT_SERVER_LOG and waits until the server serves.
+    # The script exports ARGENT_SERVER_LOG and ARGENT_SERVER_PID, and waits
+    # until the server serves.
     - name: Start tool-server
       shell: bash
       env:
