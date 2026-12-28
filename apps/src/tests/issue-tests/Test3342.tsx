@@ -74,7 +74,7 @@ function Screen2(stackNavProp: StackNavigationProp) {
             type: 'sfSymbol',
             name: 'house',
           },
-          experimental_userInterfaceStyle: 'light',
+          experimental_tabBarUserInterfaceStyle: 'light',
         },
       },
     },

@@ -18,7 +18,7 @@ function HomeScreen() {
   const navigation = useStackNavigationContext();
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>experimental_userInterfaceStyle</Text>
+      <Text style={styles.title}>experimental_tabBarUserInterfaceStyle</Text>
       <Text style={styles.description}>
         Select an interface style to preview how the tab bar and navigation bar
         respond.
