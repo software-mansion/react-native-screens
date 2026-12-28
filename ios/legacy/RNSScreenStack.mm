@@ -776,7 +776,27 @@ RNS_IGNORE_SUPER_CALL_END
   // When the transition is ongoing the property won't be updated immediatly. We therefore avoid
   // making any updated when transition is ongoing and schedule updates for when the transition
   // is complete.
-  if (_controller.transitionCoordinator != nil) {
+  // Since iOS 18, UIKit transitions are interruptible. A screen that is settling out (UIKit has
+  // already taken it off `viewControllers`, e.g. a zoom dismissal springing back onto its source)
+  // must not hold back a single new push: it is applied at once and UIKit interrupts the pop,
+  // instead of waiting for the transition's completion, which can come long after it looks finished.
+  BOOL canInterruptSettlingPop = NO;
+  if (@available(iOS 18, *)) {
+    id<UIViewControllerTransitionCoordinator> coordinator = _controller.transitionCoordinator;
+    UIViewController *leaving = [coordinator viewControllerForKey:UITransitionContextFromViewControllerKey];
+    UIViewController *incoming = controllers.lastObject;
+    if (coordinator != nil && leaving != nil && incoming != leaving &&
+        ![_controller.viewControllers containsObject:leaving] &&
+        ![_controller.viewControllers containsObject:incoming]) {
+      NSMutableArray<UIViewController *> *remaining = [controllers mutableCopy];
+      [remaining removeObject:leaving];
+      if (remaining.count == _controller.viewControllers.count + 1) {
+        canInterruptSettlingPop = YES;
+        controllers = remaining;
+      }
+    }
+  }
+  if (_controller.transitionCoordinator != nil && !canInterruptSettlingPop) {
     if (!_updateScheduled) {
       _updateScheduled = YES;
       __weak RNSScreenStackView *weakSelf = self;
