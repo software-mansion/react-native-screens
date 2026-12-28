@@ -278,6 +278,11 @@ open class ScreenViewManager :
         value: Boolean,
     ) = Unit
 
+    override fun setHideTabBarWhenPushed(
+        view: Screen?,
+        value: Boolean,
+    ) = Unit
+
     override fun setCustomAnimationOnSwipe(
         view: Screen?,
         value: Boolean,

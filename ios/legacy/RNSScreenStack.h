@@ -18,6 +18,17 @@ NS_ASSUME_NONNULL_BEGIN
 #endif // !TARGET_OS_TV
                                                              >
 
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+/**
+ * Hides the tab bar of the enclosing `TabsHost` when `viewController`, becoming (or staying) the top screen of this
+ * stack, is not its root and has `hideTabBarWhenPushed`. Otherwise gives the tab bar back to `TabsHost` (its
+ * `tabBarHidden` prop) if this stack hid it, and leaves it as it is if not. Runs along with the ongoing stack
+ * transition when `animated` is `YES`. Does nothing below iOS 18, or unless this stack is placed directly in a tab
+ * of `TabsHost`.
+ */
+- (void)updateTabBarVisibilityForViewController:(UIViewController *)viewController animated:(BOOL)animated;
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
+
 @end
 
 @interface RNSScreenStackView : RNSReactBaseView <RNSScreenContainerDelegate>

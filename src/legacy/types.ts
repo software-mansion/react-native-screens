@@ -226,6 +226,17 @@ export interface ScreenProps extends ViewProps {
    */
   hideKeyboardOnSwipe?: boolean | undefined;
   /**
+   * Whether the tab bar of the enclosing `TabsHost` should be hidden while this screen is on top of its stack.
+   * The tab bar hides and shows together with the push and pop transitions, follows an interactive pop gesture,
+   * and is not shown while `TabsHost` has `tabBarHidden`. Applies to screens of a stack placed directly in a tab;
+   * has no effect on the root screen of the stack or in a stack nested in another one. Setting `tabBarHidden` of
+   * `TabsHost` to `false` while this screen is on top shows the tab bar until the stack changes.
+   * Defaults to `false`.
+   *
+   * @platform ios >= 18
+   */
+  hideTabBarWhenPushed?: boolean | undefined;
+  /**
    * Boolean indicating whether, when the Android default back button is clicked, the `pop` action should be performed on the native side or on the JS side to be able to prevent it.
    * Unfortunately the same behavior is not available on iOS since the behavior of native back button cannot be changed there.
    * Defaults to `false`.

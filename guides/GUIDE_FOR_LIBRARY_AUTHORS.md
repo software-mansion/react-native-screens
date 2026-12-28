@@ -93,6 +93,10 @@ gestureResponseDistance: {
 
 Whether the keyboard should hide when swiping to the previous screen. Defaults to `false`.
 
+### `hideTabBarWhenPushed` (iOS only)
+
+Whether the tab bar of the enclosing `TabsHost` should be hidden while this screen is on top of its stack. The tab bar hides and shows together with the push and pop transitions, follows an interactive pop gesture, and is not shown while `TabsHost` has `tabBarHidden`. Applies to screens of a stack placed directly in a tab; has no effect on the root screen of the stack or in a stack nested in another one. Setting `tabBarHidden` of `TabsHost` to `false` while this screen is on top shows the tab bar until the stack changes. Available from iOS 18. Defaults to `false`.
+
 ### `homeIndicatorHidden` (iOS only)
 
 Whether the home indicator should be hidden on this screen. Defaults to `false`.

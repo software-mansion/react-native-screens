@@ -120,6 +120,7 @@ export interface NativeProps extends ViewProps {
   replaceAnimation?: CT.WithDefault<ReplaceAnimation, 'pop'>;
   swipeDirection?: CT.WithDefault<SwipeDirection, 'horizontal'>;
   hideKeyboardOnSwipe?: boolean | undefined;
+  hideTabBarWhenPushed?: boolean | undefined;
   activityState?: CT.WithDefault<CT.Float, -1.0>;
   navigationBarColor?: ColorValue | undefined;
   navigationBarTranslucent?: boolean | undefined;
