@@ -47,7 +47,9 @@ function TabsHost(props: TabsHostProps) {
       ref={componentNodeRef}
       {...filteredBaseProps}
       // Android-specific
-      tabBarRespectsIMEInsets={android?.tabBarRespectsIMEInsets}>
+      tabBarRespectsIMEInsets={android?.tabBarRespectsIMEInsets}
+      tabBarItemIconGravity={android?.tabBarItemIconGravity}
+      tabBarItemGravity={android?.tabBarItemGravity}>
       {children}
     </TabsHostAndroidNativeComponent>
   );

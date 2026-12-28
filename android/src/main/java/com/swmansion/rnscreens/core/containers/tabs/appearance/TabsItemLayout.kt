@@ -34,8 +34,9 @@ internal enum class TabsItemGravity(
 }
 
 /**
- * The item layout the bar applies: the pair NavigationBarView reads from its style in the
- * constructor (start icon gravity at a window width of 600dp and more under the Expressive style).
+ * The item layout of the bar: the pair NavigationBarView reads from its style in the constructor
+ * (start icon gravity at a window width of 600dp and more under the Expressive style). The bar
+ * applies it again on every whole-bar appearance pass, re-resolved for the current configuration.
  */
 internal data class TabsItemLayout(
     val iconGravity: TabsItemIconGravity,
@@ -47,5 +48,26 @@ internal data class TabsItemLayout(
                 TabsItemIconGravity.fromMaterial(bar.itemIconGravity),
                 TabsItemGravity.fromMaterial(bar.itemGravity),
             )
+
+        /**
+         * Null means auto. An auto [itemGravity] follows a set [iconGravity], paired as in the Material style; with
+         * both auto, the layout is the style's.
+         */
+        fun resolve(
+            iconGravity: TabsItemIconGravity?,
+            itemGravity: TabsItemGravity?,
+            defaults: TabsAppearanceDefaults,
+        ): TabsItemLayout {
+            val autoItemGravity =
+                when (iconGravity) {
+                    TabsItemIconGravity.TOP -> TabsItemGravity.TOP_CENTER
+                    TabsItemIconGravity.START -> TabsItemGravity.CENTER
+                    null -> defaults.itemGravity
+                }
+            return TabsItemLayout(
+                iconGravity ?: defaults.itemIconGravity,
+                itemGravity ?: autoItemGravity,
+            )
+        }
     }
 }

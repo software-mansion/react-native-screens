@@ -55,6 +55,10 @@ internal class TabsAppearanceCoordinator(
         layout: TabsItemLayout,
         isTabBarHidden: Boolean,
     ): Float {
+        if (appearanceApplicator.applyItemLayout(layout)) {
+            // Material keeps each item's pill width across a gravity change, and the width differs per gravity.
+            bottomNavigationView.invalidateAllMenuItems(TabsItemInvalidationFlags.ACTIVE_INDICATOR_SIZE)
+        }
         val iconBoxDp = resolveIconBoxDp(defaults, layout)
         if (iconBoxDp != appliedIconBoxDp) {
             appliedIconBoxDp = iconBoxDp
@@ -63,10 +67,12 @@ internal class TabsAppearanceCoordinator(
             )
         }
         appearanceApplicator.applyIconBox(iconBoxDp)
+        // After the icon box, whose setter writes the same margins.
+        appearanceApplicator.applyIconLabelMargins()
         appearanceApplicator.updateSharedAppearance(appearance, defaults, isTabBarHidden)
-        // After the shared colors: a changed color, like a menu rebuild, builds new item ripples
-        // (NavigationBarItemView.refreshItemBackground). A new ripple shares the pill's drawable again, even a copy
-        // from an earlier pass.
+        // After every setter that builds new item ripples (NavigationBarItemView.refreshItemBackground), which a
+        // changed icon gravity or shared color does, like a menu rebuild. A new ripple shares the pill's drawable
+        // again, even a copy from an earlier pass.
         activeIndicatorApplicator.separateFromRipples()
         return iconBoxDp
     }
