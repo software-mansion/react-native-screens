@@ -1,0 +1,42 @@
+// Regression test for react-native-screens#5526. From FabricExample/android:
+// ./gradlew -I gradle/test-unrelated-application.gradle :app:assembleDebug \
+//   :rnscreens-unrelated-react-app:generateAutolinkingNewArchitectureFiles -PreactNativeArchitectures=arm64-v8a
+// An Android application that does not consume Screens must not have to publish
+// the codegen path when the selected application is built.
+gradle.settingsEvaluated { settings ->
+    if (settings.findProject(":app") == null) {
+        return
+    }
+    [
+        "rnscreens-unrelated-app": "",
+        "rnscreens-unrelated-react-app": '''
+// The main app already aligns the Java toolchains. Avoid a second React
+// application registering AGP DSL finalizers on already evaluated projects.
+ext.set("react.internal.disableJavaVersionAlignment", true)
+apply plugin: "com.facebook.react"
+// Deliberately do not call autolinkLibrariesWithApp or depend on Screens.
+''',
+    ].each { name, reactPlugin ->
+        def unrelated = new File(settings.rootDir, ".gradle/${name}")
+        unrelated.mkdirs()
+        new File(unrelated, "build.gradle").text = """
+apply plugin: "com.android.application"
+${reactPlugin}
+android {
+    namespace "com.example.${name.replace('-', '_')}"
+    compileSdk rootProject.ext.compileSdkVersion
+}
+"""
+        settings.include(":${name}")
+        settings.project(":${name}").projectDir = unrelated
+
+        // Make only the marker path unusable. Both fixtures must be
+        // excluded, even if their own preBuild tasks are scheduled.
+        def markerParent = new File(unrelated, "build/generated/rnscreens")
+        markerParent.parentFile.mkdirs()
+        if (markerParent.isDirectory()) {
+            throw new GradleException("Expected a file at ${markerParent}; use a clean regression fixture")
+        }
+        markerParent.text = "not a directory"
+    }
+}
