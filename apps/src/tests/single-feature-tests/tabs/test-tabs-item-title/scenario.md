@@ -14,7 +14,7 @@
 | iPhone        | iOS 18.6, iOS 26.5 | Portrait orientation; it is the primary verification surface (stacked layout). |
 | Android phone | API Level 36       | -                                                                              |
 
-**E2E coverage details:** The Argent test automates all steps, but only on the OS versions that CI runs. It covers Stability check step 1 only by its end state, not during rapid cycling. Do the steps manually on iOS 18.6 and iOS 26.5, where the expected results of step 1 of "`title` prop and long-string truncation" and of "`tabBarItemTitleFontColor` in different states" are different.
+**E2E coverage details:** The Argent test automates all steps except Font and Position steps 3-8, but only on the OS versions that CI runs. It covers Stability check step 1 only by its end state, not during rapid cycling. Do Font and Position steps 1 and 3-8 manually on Android. Do the steps manually on iOS 18.6 and iOS 26.5, where the expected results of step 1 of "`title` prop and long-string truncation" and of "`tabBarItemTitleFontColor` in different states" are different.
 
 <!-- scenario-metadata:end -->
 
@@ -57,7 +57,9 @@ iOS Known Issues:
          due to the known native bug noted above, the long title may overflow
          into adjacent items instead of showing an ellipsis.
    - [ ] The second tab is titled **Color** and the third **Font**. All labels use
-         the system default font, weight, and position.
+         the default font, weight, and position.
+   - [ ] Android: The labels use Material's default label font
+         (`sans-serif-medium`, slightly heavier than regular text).
    - [ ] On iOS the active tab title color is the host default tint (green).
 
 ---
@@ -103,6 +105,35 @@ iOS Known Issues:
    - [ ] The custom typography and position reappear when the tab is
          re-selected.
    - [ ] On iOS: The vertical offset is consistent across selections.
+
+3. Android only: Set "Font props" to `weight 700`.
+
+   - [ ] All three titles are bold and upright, at the default size.
+
+4. Android only: Set "Font props" to `style italic`.
+
+   - [ ] All three titles are italic and lighter than in step 3, at the
+         default size.
+
+5. Android only: Set "Font props" to `family monospace`.
+
+   - [ ] All three titles are in a monospace font, upright, not bold, at the
+         default size.
+
+6. Android only: Set "Font props" to `serif, weight normal`.
+
+   - [ ] All three titles are in a serif font, upright, not bold, at the
+         default size.
+
+7. Android only: Set "Font props" to `none`.
+
+   - [ ] All three titles are upright and lighter than in Font and Position
+         step 3, in Material's default label font (`sans-serif-medium`, slightly
+         heavier than regular text) at the default size.
+
+8. Android only: Set "Font props" to `all`.
+
+   - [ ] The titles look the same as in step 1 of **Font and Position**.
 
 ---
 

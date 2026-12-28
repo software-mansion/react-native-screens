@@ -22,6 +22,7 @@ import com.swmansion.rnscreens.core.containers.stack.header.toolbar.update.Stack
 import com.swmansion.rnscreens.core.utils.IconResolution
 import com.swmansion.rnscreens.core.utils.PropIconResolver
 import com.swmansion.rnscreens.react.common.ShadowStateProxy
+import com.swmansion.rnscreens.react.common.text.ReactFontResolver
 import com.swmansion.rnscreens.react.common.text.ReactTextAppearance
 import com.swmansion.rnscreens.react.containers.stack.header.subview.StackHeaderSubview
 import com.swmansion.rnscreens.react.utils.resolveImage
@@ -161,12 +162,13 @@ internal class StackHeaderConfig(
         by invalidatingProperty(null, StackHeaderInvalidationFlags.CONTENT_INSETS)
         internal set
 
-    override val titleAppearance = ReactTextAppearance(reactContext.assets, ::invalidateTextAppearance)
-    override val subtitleAppearance = ReactTextAppearance(reactContext.assets, ::invalidateTextAppearance)
-    override val expandedTitleAppearance = ReactTextAppearance(reactContext.assets, ::invalidateTextAppearance)
-    override val collapsedTitleAppearance = ReactTextAppearance(reactContext.assets, ::invalidateTextAppearance)
-    override val expandedSubtitleAppearance = ReactTextAppearance(reactContext.assets, ::invalidateTextAppearance)
-    override val collapsedSubtitleAppearance = ReactTextAppearance(reactContext.assets, ::invalidateTextAppearance)
+    private val fontResolver = ReactFontResolver(reactContext.assets)
+    override val titleAppearance = ReactTextAppearance(fontResolver, ::invalidateTextAppearance)
+    override val subtitleAppearance = ReactTextAppearance(fontResolver, ::invalidateTextAppearance)
+    override val expandedTitleAppearance = ReactTextAppearance(fontResolver, ::invalidateTextAppearance)
+    override val collapsedTitleAppearance = ReactTextAppearance(fontResolver, ::invalidateTextAppearance)
+    override val expandedSubtitleAppearance = ReactTextAppearance(fontResolver, ::invalidateTextAppearance)
+    override val collapsedSubtitleAppearance = ReactTextAppearance(fontResolver, ::invalidateTextAppearance)
 
     private fun invalidateTextAppearance() = invalidate(StackHeaderInvalidationFlags.TITLE_APPEARANCE)
 

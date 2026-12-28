@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
+import type { TabsScreenAppearanceAndroid } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import {
   TabsContainerWithHostConfigContext,
+  useTabsNavigationContext,
   type TabRouteConfig,
   DEFAULT_TAB_ROUTE_OPTIONS,
 } from '@apps/shared/containers/tabs';
 import { Colors } from '@apps/shared/styling';
+import { SettingsPicker } from '@apps/shared';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
@@ -51,6 +54,30 @@ function TabBarBand({ testID }: { testID: string }) {
     />
   );
 }
+
+const ANDROID_FONT_PRESETS = {
+  all: {
+    tabBarItemTitleFontFamily: 'monospace',
+    tabBarItemTitleSmallLabelFontSize: 8,
+    tabBarItemTitleLargeLabelFontSize: 18,
+    tabBarItemTitleFontStyle: 'italic',
+    tabBarItemTitleFontWeight: '700',
+  },
+  'weight 700': { tabBarItemTitleFontWeight: '700' },
+  'style italic': { tabBarItemTitleFontStyle: 'italic' },
+  'family monospace': { tabBarItemTitleFontFamily: 'monospace' },
+  'serif, weight normal': {
+    tabBarItemTitleFontFamily: 'serif',
+    tabBarItemTitleFontWeight: 'normal',
+  },
+  none: {},
+} satisfies Record<string, TabsScreenAppearanceAndroid>;
+
+type AndroidFontPreset = keyof typeof ANDROID_FONT_PRESETS;
+
+const ANDROID_FONT_PRESET_NAMES = Object.keys(
+  ANDROID_FONT_PRESETS,
+) as AndroidFontPreset[];
 
 function ColorTab() {
   return (
@@ -130,32 +157,50 @@ function FontTab() {
           </Text>
         </>
       ) : (
-        <>
-          {/* "Font Config" (not "Font") so the tab bar item titled "Font" is
-            the only exact text match for e2e taps. */}
-          <Text style={styles.label}>Font Config</Text>
-          <Text style={styles.hint}>
-            `tabBarItemTitleFontFamily`: &quot;monospace&quot;{'\n'}
-            `tabBarItemTitleSmallLabelFontSize`: 8{'\n'}
-            `tabBarItemTitleLargeLabelFontSize`: 18{'\n'}
-            `tabBarItemTitleFontStyle`: &quot;italic&quot;{'\n'}
-            `tabBarItemTitleFontWeight`: &quot;700&quot;{'\n'}
-            {'\n'}
-            {'\n'}
-            Title should render in{' '}
-            <Text style={{ fontWeight: '700' }}>bold</Text>{' '}
-            <Text style={{ fontStyle: 'italic' }}>italic</Text>{' '}
-            <Text style={{ fontFamily: 'monospace' }}>monospace</Text>.
-            Unselected tabs use the{' '}
-            <Text style={{ fontStyle: 'italic' }}>italic </Text>
-            <Text style={{ fontSize: 8 }}>small label size (8sp)</Text>; the
-            selected tab scales up to the{' '}
-            <Text style={{ fontSize: 18 }}>large label size (18sp)</Text>.
-          </Text>
-        </>
+        <AndroidFontContent />
       )}
       <TabBarBand testID={FONT_TAB_BAR_BAND_TEST_ID} />
     </View>
+  );
+}
+
+function AndroidFontContent() {
+  const { routeKey, setRouteOptions } = useTabsNavigationContext();
+  const [preset, setPreset] = useState<AndroidFontPreset>('all');
+
+  const onPresetChange = useCallback(
+    (value: AndroidFontPreset) => {
+      setPreset(value);
+      setRouteOptions(routeKey, {
+        android: {
+          ...DEFAULT_TAB_ROUTE_OPTIONS.android,
+          standardAppearance: ANDROID_FONT_PRESETS[value],
+        },
+      });
+    },
+    [routeKey, setRouteOptions],
+  );
+
+  const props = Object.entries(ANDROID_FONT_PRESETS[preset]);
+
+  return (
+    <>
+      {/* "Font Config" (not "Font") so the tab bar item titled "Font" is
+        the only exact text match for e2e taps. */}
+      <Text style={styles.label}>Font Config</Text>
+      <Text style={styles.hint}>
+        {props.length > 0
+          ? props.map(([name, value]) => `\`${name}\`: ${value}`).join('\n')
+          : 'No font props: titles use the default tab bar font.'}
+      </Text>
+      <SettingsPicker<AndroidFontPreset>
+        testID="tabs-item-title-android-font-preset-picker"
+        label="Font props"
+        value={preset}
+        onValueChange={onPresetChange}
+        items={ANDROID_FONT_PRESET_NAMES}
+      />
+    </>
   );
 }
 
@@ -247,13 +292,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
       },
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
-        standardAppearance: {
-          tabBarItemTitleFontFamily: 'monospace',
-          tabBarItemTitleSmallLabelFontSize: 8,
-          tabBarItemTitleLargeLabelFontSize: 18,
-          tabBarItemTitleFontStyle: 'italic',
-          tabBarItemTitleFontWeight: '700',
-        },
+        standardAppearance: ANDROID_FONT_PRESETS.all,
       },
     },
   },

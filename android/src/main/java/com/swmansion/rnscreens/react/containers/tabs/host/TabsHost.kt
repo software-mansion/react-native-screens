@@ -49,7 +49,7 @@ class TabsHost(
             reactContext,
             WeakReference(this),
             ViewIdGenerator,
-            ReactFontResolver(reactContext),
+            ReactFontResolver(reactContext.assets),
             ::ReactTabsBottomNavigationView,
         ).apply {
             layoutParams =

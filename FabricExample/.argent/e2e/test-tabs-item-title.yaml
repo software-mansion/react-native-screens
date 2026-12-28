@@ -4,8 +4,9 @@
 # Source of truth: apps/src/tests/single-feature-tests/tabs/test-tabs-item-title/index.tsx
 # Scenario:        apps/src/tests/single-feature-tests/tabs/test-tabs-item-title/scenario.md
 #
-# Covers every scenario step on iPhone and Android. A step reference names the scenario.md section
-# and the step number in that section ("Font color 2" exists on Android only). Sections:
+# Covers every scenario step on iPhone and Android, except Font and Position 3-8 (Android: the
+# "Font props" presets), which are MANUAL. A step reference names the scenario.md section and the
+# step number in that section ("Font color 2" exists on Android only). Sections:
 # "Title" = `title` prop and long-string truncation, "Font color" = `tabBarItemTitleFontColor` in
 # different states, "Font and Position", "Stability check".
 # The known issues (no truncation on iOS 18, normal-state color not applied on iOS 26) are
@@ -149,6 +150,8 @@ steps:
   - when: { platform: android }
     steps:
       - snapshot: { name: font-selected, cropOn: { id: test-tabs-item-title-font-tab-bar-band }, maxMismatch: 0.01 }
+
+  - echo: 'MANUAL (scenario Font and Position 3-8, Android only): each "Font props" preset restyles all three tab titles'
 
   # --- Scenario Stability check 1: stability — cycle forward, then back ---
   - echo: "Scenario Stability check 1 — stability: cycle long-title → Color → Font, then Font → Color → long-title; no crash/freeze, styling applies on each selection"
