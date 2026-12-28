@@ -85,6 +85,10 @@ class Screen(
     // Keeps `startTransitionRecursive` / `endTransitionRecursive` calls paired. Should be used on UI thread only.
     private var isRemovalTransitionStarted = false
 
+    // Every (parent, child) pair `startTransitionRecursive` called `startViewTransition` on, released one for one.
+    // Re-walking the current children at the end misses views removed during the hold, and Android keeps drawing them.
+    private val heldTransitions = ArrayList<Pair<ViewGroup, View>>()
+
     // Props for controlling modal presentation
     var isSheetGrabberVisible: Boolean = false
 
@@ -463,21 +467,8 @@ class Screen(
         if (isRemovalTransitionStarted) {
             isRemovalTransitionStarted = false
             isBeingRemoved = false
-            endTransitionRecursive(this)
-        }
-    }
-
-    private fun endTransitionRecursive(parent: ViewGroup) {
-        parent.children.forEach { childView ->
-            parent.endViewTransition(childView)
-
-            if (childView is ScreenStackHeaderConfig) {
-                endTransitionRecursive(childView.toolbar)
-            }
-
-            if (childView is ViewGroup) {
-                endTransitionRecursive(childView)
-            }
+            heldTransitions.forEach { (parent, child) -> parent.endViewTransition(child) }
+            heldTransitions.clear()
         }
     }
 
@@ -497,7 +488,10 @@ class Screen(
                     // TODO: find a better way to handle this scenario
                     it.addView(View(context))
                 } else {
-                    child?.let { view -> it.startViewTransition(view) }
+                    child?.let { view ->
+                        it.startViewTransition(view)
+                        heldTransitions.add(it to view)
+                    }
                 }
 
                 if (child is ScreenStackHeaderConfig) {
