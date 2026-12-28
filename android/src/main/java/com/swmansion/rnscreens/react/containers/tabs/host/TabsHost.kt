@@ -44,6 +44,9 @@ class TabsHost(
 
     private var hasFirstLayoutWithInsets: Boolean = false
 
+    // Not reset on detach: a reattached tab bar keeps the height it was laid out with.
+    private var isTabBarReadyToDraw: Boolean = false
+
     private val container: TabsContainer =
         TabsContainer(
             reactContext,
@@ -175,10 +178,17 @@ class TabsHost(
      * `onPreDraw` is a reliable signal for this: within a single `ViewRootImpl.performTraversals()` insets are
      * dispatched and layout runs before `dispatchOnPreDraw()`, so by the time this fires the frame's insets have
      * been applied. See https://github.com/software-mansion/react-native-screens/pull/4161 for details.
+     *
+     * The insets reach the tab bar only with the layout posted to the message queue, so the first draw is skipped
+     * while that layout is pending. [hasFirstLayoutWithInsets] is set first: later requests go to
+     * `ReactChoreographer` and can't prolong the wait.
      */
     override fun onPreDraw(): Boolean {
         hasFirstLayoutWithInsets = true
-        return true
+        if (!isTabBarReadyToDraw) {
+            isTabBarReadyToDraw = tabBarHidden || !layoutCoordinator.hasPostLayoutPending
+        }
+        return isTabBarReadyToDraw
     }
 
     override fun requestLayout() {
