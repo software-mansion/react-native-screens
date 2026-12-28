@@ -147,12 +147,25 @@ and has no effect while the icon sits above the label.
    - [ ] The label wraps onto 4 lines next to the icon.
    - [ ] The pill is taller than the "Config" pill in step 1.
 
+3. Tap the "Config" tab, set "tabBarItemActiveIndicatorExpandedWidth" to
+   `matchParent`, then tap the "Notifications and alerts" tab.
+
+   - [ ] The pill is as tall as in step 2 and every line of the label sits
+         inside it.
+
+4. Tap the "Config" tab, set "tabBarItemActiveIndicatorExpandedWidth" to `140`,
+   then tap the "Notifications and alerts" tab.
+
+   - [ ] The pill is as tall as in step 2 and every line of the label sits
+         inside it.
+
 ---
 
 ### Rotation
 
-1. Tap the "Config" tab, set "tabBarItemIconGravity" and "tabBarItemGravity" to
-   `auto`, then rotate the device to landscape.
+1. Tap the "Config" tab, set "tabBarItemActiveIndicatorExpandedWidth" to
+   `wrapContent`, "tabBarItemIconGravity" and "tabBarItemGravity" to `auto`, then
+   rotate the device to landscape.
 
    - [ ] The selected tab's icon sits next to its label; the other tabs show
          only their icons.

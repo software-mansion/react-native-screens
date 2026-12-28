@@ -20,6 +20,15 @@ internal class TabsAppearanceCoordinator(
     private val density: Float
         get() = bottomNavigationView.resources.displayMetrics.density
 
+    init {
+        // The pill height depends on the measured label, so the bar asks for it during its measure.
+        bottomNavigationView.afterItemsMeasured = {
+            activeIndicatorApplicator.resolveExpandedHeights { menuItemId ->
+                bottomNavigationView.menuItemStateOrNull(menuItemId)?.appliedActiveIndicator
+            }
+        }
+    }
+
     // Icon box is bar-wide: the largest effective size across tabs.
     internal fun resolveIconBoxDp(
         defaults: TabsAppearanceDefaults,

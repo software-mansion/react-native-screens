@@ -1,5 +1,6 @@
 package com.swmansion.rnscreens.core.containers.tabs.appearance
 
+import android.graphics.Rect
 import com.google.android.material.navigation.NavigationBarView
 import com.swmansion.rnscreens.core.utils.pxToDp
 
@@ -9,7 +10,11 @@ internal data class TabsExpandedPaddingPx(
     val topPx: Int,
     val endPx: Int,
     val bottomPx: Int,
-)
+) {
+    // A new Rect per call: the item view keeps the reference it is given. The sides match an LTR item;
+    // TabsActiveIndicatorApplicator.applyExpandedPadding replaces the margins Material copies from them.
+    fun toRect() = Rect(startPx, topPx, endPx, bottomPx)
+}
 
 /**
  * The active indicator sizes of one NavigationBarItemView in px, one per setter. Material reads
@@ -23,10 +28,12 @@ internal data class TabsActiveIndicatorGeometry(
     val expandedWidthPx: Int,
     val expandedHeightPx: Int,
     val expandedMarginHorizontalPx: Int,
+    val expandedPadding: TabsExpandedPaddingPx,
 ) {
     companion object {
-        // NavigationBarMenuView.createMenuItem pushes the style's values to every new item view, as long as
-        // nothing calls NavigationBarView's bar-wide active indicator size setters.
+        // NavigationBarMenuView.createMenuItem pushes the style's values to every new item view, copying the
+        // padding into its margins in the start icon gravity, as long as nothing calls NavigationBarView's
+        // bar-wide active indicator size and padding setters.
         fun fromStyle(defaults: TabsAppearanceDefaults): TabsActiveIndicatorGeometry =
             TabsActiveIndicatorGeometry(
                 widthPx = defaults.activeIndicatorWidthPx,
@@ -34,6 +41,7 @@ internal data class TabsActiveIndicatorGeometry(
                 expandedWidthPx = defaults.activeIndicatorExpandedWidthPx,
                 expandedHeightPx = defaults.activeIndicatorExpandedHeightPx,
                 expandedMarginHorizontalPx = defaults.activeIndicatorExpandedMarginHorizontalPx,
+                expandedPadding = defaults.activeIndicatorExpandedPadding,
             )
 
         // A change of any prop read here must raise ICON_SIZE or ACTIVE_INDICATOR_SIZE, see
@@ -45,13 +53,14 @@ internal data class TabsActiveIndicatorGeometry(
             iconBoxDp: Float,
             density: Float,
         ): TabsActiveIndicatorGeometry {
-            val expandedPadding = defaults.activeIndicatorExpandedPadding
+            val expandedPadding = resolveExpandedPadding(appearance, defaults, density)
             return TabsActiveIndicatorGeometry(
                 widthPx =
                     when (layout.iconGravity) {
                         TabsItemIconGravity.TOP -> dpToPxRounded(effectiveIndicatorWidthDp(appearance, defaults, density), density)
                         // Material takes this width as the minimum of the pill that hugs icon and label, and requests
-                        // layout on every pass while the minimum keeps the pill wider than its content.
+                        // layout on every pass while the minimum keeps the pill wider than its content. The padding is
+                        // the one TabsActiveIndicatorApplicator.applyExpandedPadding writes in the same pass.
                         TabsItemIconGravity.START ->
                             minOf(
                                 defaults.activeIndicatorWidthPx,
@@ -73,6 +82,7 @@ internal data class TabsActiveIndicatorGeometry(
                 expandedMarginHorizontalPx =
                     appearance?.tabBarItemActiveIndicatorExpandedMarginHorizontal?.takeIf { it >= 0f }?.let { dpToPxRounded(it, density) }
                         ?: defaults.activeIndicatorExpandedMarginHorizontalPx,
+                expandedPadding = expandedPadding,
             )
         }
     }
@@ -104,3 +114,23 @@ internal fun effectiveIndicatorHeightDp(
 ): Float =
     appearance?.tabBarItemActiveIndicatorHeight?.takeIf { it > 0f }
         ?: (effectiveIconSizeDp(appearance, defaults, density) + autoIndicatorVerticalPaddingDp(defaults, density))
+
+// Unlike a pill size, 0 is a real padding here; only a negative value falls back to the style.
+private fun resolveExpandedPadding(
+    appearance: TabsAppearance?,
+    defaults: TabsAppearanceDefaults,
+    density: Float,
+): TabsExpandedPaddingPx {
+    val style = defaults.activeIndicatorExpandedPadding
+
+    fun side(
+        dp: Float?,
+        stylePx: Int,
+    ): Int = dp?.takeIf { it >= 0f }?.let { dpToPxRounded(it, density) } ?: stylePx
+    return TabsExpandedPaddingPx(
+        startPx = side(appearance?.tabBarItemActiveIndicatorExpandedPaddingStart, style.startPx),
+        topPx = side(appearance?.tabBarItemActiveIndicatorExpandedPaddingTop, style.topPx),
+        endPx = side(appearance?.tabBarItemActiveIndicatorExpandedPaddingEnd, style.endPx),
+        bottomPx = side(appearance?.tabBarItemActiveIndicatorExpandedPaddingBottom, style.bottomPx),
+    )
+}
