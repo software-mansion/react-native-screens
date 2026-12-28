@@ -42,6 +42,7 @@
 - (void)viewWillAppear:(BOOL)animated
 {
   [super viewWillAppear:animated];
+  _isAppearingOrAppeared = YES;
   [_delegate viewControllerViewWillAppear:self];
 }
 
@@ -54,6 +55,7 @@
 - (void)viewWillDisappear:(BOOL)animated
 {
   [super viewWillDisappear:animated];
+  _isAppearingOrAppeared = NO;
   [_delegate viewControllerViewWillDisappear:self];
 }
 

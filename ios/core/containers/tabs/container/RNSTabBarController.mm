@@ -227,6 +227,24 @@ static void rns_pushViewController(__unsafe_unretained id self,
 
 #pragma mark - UIKit callbacks
 
+// On the UITab path UIKit doesn't always forward this controller's appearance to the selected tab. Attached inside a
+// `ScreenContainer` screen while an enclosing native-stack push runs, this controller gets `viewDidAppear:` without
+// `viewWillAppear:`. The selected tab then stays "disappeared" and UIKit doesn't pass the safe area down to it: its
+// content and navigation bar sit under the status bar until another tab is chosen. Forward the appearance in that case.
+// See https://github.com/software-mansion/react-native-screens/issues/5514.
+- (void)viewDidAppear:(BOOL)animated
+{
+  [super viewDidAppear:animated];
+
+  UIViewController *_Nullable selectedController = [self effectiveSelectedViewController];
+  if (![self usesUITabAPI] || ![selectedController isKindOfClass:RNSTabsScreenViewController.class] ||
+      static_cast<RNSTabsScreenViewController *>(selectedController).isAppearingOrAppeared) {
+    return;
+  }
+  [selectedController beginAppearanceTransition:YES animated:NO];
+  [selectedController endAppearanceTransition];
+}
+
 - (void)didMoveToParentViewController:(UIViewController *)parent
 {
   [super didMoveToParentViewController:parent];

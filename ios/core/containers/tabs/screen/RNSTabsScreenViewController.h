@@ -40,6 +40,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, weak, nullable) id<RNSTabsScreenViewControllerDelegate> delegate;
 
 /**
+ * YES from `viewWillAppear:` until `viewWillDisappear:`.
+ */
+@property (nonatomic, readonly) BOOL isAppearingOrAppeared;
+
+/**
  * Tell the controller that the tab screen it owns has got its configuration related to appearance changed.
  */
 - (void)tabItemAppearanceHasChanged;
