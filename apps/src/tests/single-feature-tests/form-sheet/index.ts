@@ -23,6 +23,7 @@ import TestFormSheetPreferredPlacement from './test-form-sheet-preferred-placeme
 import TestFormSheetPresentationState from './test-form-sheet-presentation-state';
 import TestFormSheetPreventNativeDismiss from './test-form-sheet-prevent-native-dismiss';
 import TestFormSheetScrollStopsAtTop from './test-form-sheet-scroll-stops-at-top';
+import TestFormSheetSourceView from './test-form-sheet-source-view-ios';
 import TestFormSheetStacking from './test-form-sheet-stacking';
 
 // Scenario entry-point components — each scenario's default export re-exported
@@ -48,6 +49,7 @@ export { default as TestFormSheetPreferredPlacement } from './test-form-sheet-pr
 export { default as TestFormSheetPresentationState } from './test-form-sheet-presentation-state';
 export { default as TestFormSheetPreventNativeDismiss } from './test-form-sheet-prevent-native-dismiss';
 export { default as TestFormSheetScrollStopsAtTop } from './test-form-sheet-scroll-stops-at-top';
+export { default as TestFormSheetSourceView } from './test-form-sheet-source-view-ios';
 export { default as TestFormSheetStacking } from './test-form-sheet-stacking';
 
 const scenarios = {
@@ -72,6 +74,7 @@ const scenarios = {
   TestFormSheetPresentationState,
   TestFormSheetPreventNativeDismiss,
   TestFormSheetScrollStopsAtTop,
+  TestFormSheetSourceView,
   TestFormSheetStacking,
 };
 

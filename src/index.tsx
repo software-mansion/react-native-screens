@@ -18,6 +18,7 @@ export * from './components/stack';
 export * from './components/split';
 export * from './components/scroll-view-marker';
 export * from './components/modals/form-sheet';
+export * from './components/modals/sheet-source-view';
 export * from './components/modals/page-sheet';
 export * from './components/modals/modal';
 export * from './components/modals/contained-modal';

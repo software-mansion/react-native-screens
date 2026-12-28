@@ -1,4 +1,7 @@
-import type { SheetBackgroundEffectIOS } from '../sheet';
+import type {
+  SheetBackgroundEffectIOS,
+  SheetPreferredPlacementIOS,
+} from '../sheet';
 
 /**
  * Material the system renders behind the modal's content.
@@ -7,6 +10,15 @@ import type { SheetBackgroundEffectIOS } from '../sheet';
  * Accepts any {@link SheetBackgroundEffectIOS} value.
  */
 export type ModalBackgroundEffectIOS = SheetBackgroundEffectIOS;
+
+/**
+ * Horizontal position of a modal that does not span the width of the
+ * presenting view.
+ *
+ * @remarks
+ * Accepts any {@link SheetPreferredPlacementIOS} value.
+ */
+export type ModalPreferredPlacementIOS = SheetPreferredPlacementIOS;
 
 /**
  * iOS-specific props for {@link Modal}.
@@ -39,4 +51,29 @@ export interface ModalPropsIOS {
    * @platform ios >= 26.1
    */
   backgroundEffect?: ModalBackgroundEffectIOS | undefined;
+
+  /**
+   * Horizontal position of the modal when it does not span the width of the
+   * presenting view.
+   *
+   * @defaultValue `'automatic'`
+   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/preferredplacement | UISheetPresentationController.preferredPlacement}
+   * @platform ios >= 27
+   */
+  preferredPlacement?: ModalPreferredPlacementIOS | undefined;
+
+  /**
+   * `id` of the {@link SheetSourceView} the modal anchors to.
+   *
+   * @remarks
+   * Follows the style the modal resolves to: on iOS 18 and later it behaves
+   * like `ios.sourceViewID` of {@link FormSheet}, earlier like that of
+   * {@link PageSheet}, including the caution about changing it while the
+   * modal dismisses.
+   *
+   * @defaultValue The modal uses the default placement.
+   * @see {@link https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/sourceview | UISheetPresentationController.sourceView}
+   * @platform ios
+   */
+  sourceViewID?: string | undefined;
 }
