@@ -353,15 +353,15 @@ export interface TabsScreenPropsIOS {
    * {@link TabsScreenPropsBase.tabBarItemTitle | tabBarItemTitle}.
    *
    * @info
-   * On iOS 26, `systemItem: 'search'` acts as a detached tab bar item, which
-   * does not display any title (system or custom). This no longer applies on
-   * iOS 27; to get a similar separation use
+   * On iOS 26, `tabBarItemSystemItem: 'search'` acts as a detached tab bar
+   * item, which does not display any title (system or custom). This no longer
+   * applies on iOS 27; to get a similar separation use
    * {@link TabsScreenPropsIOS.role | role} set to `'search'` together with
    * {@link TabsScreenPropsIOS.automaticallyActivatesSearch | automaticallyActivatesSearch}.
    *
    * @platform ios
    */
-  systemItem?: TabsScreenSystemItemIOS | undefined;
+  tabBarItemSystemItem?: TabsScreenSystemItemIOS | undefined;
   /**
    * Gives this tab a system role. Currently the only role is `'search'`,
    * which marks the tab as the system search tab.
@@ -380,8 +380,8 @@ export interface TabsScreenPropsIOS {
    *
    * @tip
    * This prop does not affect the tab bar item's icon or title - combine it
-   * with {@link TabsScreenPropsIOS.systemItem | systemItem} set to `'search'`
-   * for the system magnifier item.
+   * with {@link TabsScreenPropsIOS.tabBarItemSystemItem | tabBarItemSystemItem}
+   * set to `'search'` for the system magnifier item.
    *
    * @warning
    * The native tab class cannot change during the screen's lifetime -

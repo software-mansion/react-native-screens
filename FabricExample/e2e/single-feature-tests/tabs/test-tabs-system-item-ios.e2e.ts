@@ -122,10 +122,12 @@ describeIfIOS('Tab Bar System Item', () => {
 
     it('should display the Runtime Config screen content', async () => {
       await expect(element(by.text('Runtime Config'))).toBeVisible();
-      await expect(element(by.text("systemItem: 'favorites'"))).toBeVisible();
+      await expect(
+        element(by.text("tabBarItemSystemItem: 'favorites'")),
+      ).toBeVisible();
       await expect(element(by.text('title: undefined (system)'))).toBeVisible();
       await expect(
-        element(by.text('icon: system (from systemItem)')),
+        element(by.text('icon: system (from tabBarItemSystemItem)')),
       ).toBeVisible();
       await expect(element(by.id('system-item-selector'))).toBeVisible();
       await expect(element(by.text('favorites'))).toBeVisible();
@@ -147,13 +149,15 @@ describeIfIOS('Tab Bar System Item', () => {
     });
   });
 
-  describe('Runtime Config tab — systemItem cycling', () => {
-    it('should update the tab bar item when switching to history systemItem', async () => {
+  describe('Runtime Config tab — tabBarItemSystemItem cycling', () => {
+    it('should update the tab bar item when switching to history tabBarItemSystemItem', async () => {
       await expect(element(by.text('Runtime Config'))).toBeVisible();
       await tapOptionButton('history');
       await expect(
         element(
-          by.id('config-systemitem').and(by.label("systemItem: 'history'")),
+          by
+            .id('config-systemitem')
+            .and(by.label("tabBarItemSystemItem: 'history'")),
         ),
       ).toExist();
 
@@ -166,12 +170,14 @@ describeIfIOS('Tab Bar System Item', () => {
       ).not.toExist();
     });
 
-    it('should update the tab bar item when switching to search systemItem', async () => {
+    it('should update the tab bar item when switching to search tabBarItemSystemItem', async () => {
       const frameXBeforeSearch = await getTabBarItemFrameX('History');
       await tapOptionButton('search');
       await expect(
         element(
-          by.id('config-systemitem').and(by.label("systemItem: 'search'")),
+          by
+            .id('config-systemitem')
+            .and(by.label("tabBarItemSystemItem: 'search'")),
         ),
       ).toBeVisible();
 
@@ -200,12 +206,14 @@ describeIfIOS('Tab Bar System Item', () => {
       }
     });
 
-    it('should update the tab bar item when switching to favorites systemItem', async () => {
+    it('should update the tab bar item when switching to favorites tabBarItemSystemItem', async () => {
       const frameXBeforeFavorites = await getTabBarItemFrameX('Search');
       await tapOptionButton('favorites');
       await expect(
         element(
-          by.id('config-systemitem').and(by.label("systemItem: 'favorites'")),
+          by
+            .id('config-systemitem')
+            .and(by.label("tabBarItemSystemItem: 'favorites'")),
         ),
       ).toBeVisible();
 
@@ -229,10 +237,12 @@ describeIfIOS('Tab Bar System Item', () => {
 
   describe('Runtime Config tab — title override cycling', () => {
     it('should update the tab bar item label when switching to custom title', async () => {
-      await expect(element(by.text("systemItem: 'favorites'"))).toBeVisible();
+      await expect(
+        element(by.text("tabBarItemSystemItem: 'favorites'")),
+      ).toBeVisible();
       await expect(element(by.text('title: undefined (system)'))).toBeVisible();
       await expect(
-        element(by.text('icon: system (from systemItem)')),
+        element(by.text('icon: system (from tabBarItemSystemItem)')),
       ).toBeVisible();
 
       await tapOptionButton('custom');
@@ -350,7 +360,9 @@ describeIfIOS('Tab Bar System Item', () => {
       await tapSystemIconOption();
       await expect(
         element(
-          by.id('config-icon').and(by.label('icon: system (from systemItem)')),
+          by
+            .id('config-icon')
+            .and(by.label('icon: system (from tabBarItemSystemItem)')),
         ),
       ).toBeVisible();
 
@@ -364,7 +376,7 @@ describeIfIOS('Tab Bar System Item', () => {
   });
 
   describe('Runtime Config tab — combined overrides', () => {
-    it('should update tab bar item with combined selection of search systemItem + custom title + heart icon', async () => {
+    it('should update tab bar item with combined selection of search tabBarItemSystemItem + custom title + heart icon', async () => {
       const frameXBeforeSearch = await getTabBarItemFrameX('Favorites');
 
       await tapOptionButton('search');
@@ -373,7 +385,9 @@ describeIfIOS('Tab Bar System Item', () => {
 
       await expect(
         element(
-          by.id('config-systemitem').and(by.label("systemItem: 'search'")),
+          by
+            .id('config-systemitem')
+            .and(by.label("tabBarItemSystemItem: 'search'")),
         ),
       ).toBeVisible();
       await expect(
@@ -417,7 +431,9 @@ describeIfIOS('Tab Bar System Item', () => {
 
       await expect(
         element(
-          by.id('config-systemitem').and(by.label("systemItem: 'search'")),
+          by
+            .id('config-systemitem')
+            .and(by.label("tabBarItemSystemItem: 'search'")),
         ),
       ).toBeVisible();
       await expect(
@@ -428,14 +444,16 @@ describeIfIOS('Tab Bar System Item', () => {
       ).toBeVisible();
     });
 
-    it('should retain custom title and heart icon when switching to history systemItem', async () => {
+    it('should retain custom title and heart icon when switching to history tabBarItemSystemItem', async () => {
       const frameXBeforeHistory = await getTabBarItemFrameX('Custom');
 
       await tapOptionButton('history');
 
       await expect(
         element(
-          by.id('config-systemitem').and(by.label("systemItem: 'history'")),
+          by
+            .id('config-systemitem')
+            .and(by.label("tabBarItemSystemItem: 'history'")),
         ),
       ).toBeVisible();
       await expect(
@@ -470,7 +488,9 @@ describeIfIOS('Tab Bar System Item', () => {
 
       await expect(
         element(
-          by.id('config-systemitem').and(by.label("systemItem: 'history'")),
+          by
+            .id('config-systemitem')
+            .and(by.label("tabBarItemSystemItem: 'history'")),
         ),
       ).toBeVisible();
       await expect(
@@ -478,7 +498,9 @@ describeIfIOS('Tab Bar System Item', () => {
       ).toBeVisible();
       await expect(
         element(
-          by.id('config-icon').and(by.label('icon: system (from systemItem)')),
+          by
+            .id('config-icon')
+            .and(by.label('icon: system (from tabBarItemSystemItem)')),
         ),
       ).toBeVisible();
 
@@ -498,7 +520,9 @@ describeIfIOS('Tab Bar System Item', () => {
 
       await expect(
         element(
-          by.id('config-systemitem').and(by.label("systemItem: 'history'")),
+          by
+            .id('config-systemitem')
+            .and(by.label("tabBarItemSystemItem: 'history'")),
         ),
       ).toBeVisible();
       await expect(
@@ -506,7 +530,9 @@ describeIfIOS('Tab Bar System Item', () => {
       ).toBeVisible();
       await expect(
         element(
-          by.id('config-icon').and(by.label('icon: system (from systemItem)')),
+          by
+            .id('config-icon')
+            .and(by.label('icon: system (from tabBarItemSystemItem)')),
         ),
       ).toBeVisible();
 
@@ -531,13 +557,17 @@ describeIfIOS('Tab Bar System Item', () => {
 
       await expect(
         element(
-          by.id('config-systemitem').and(by.label("systemItem: 'history'")),
+          by
+            .id('config-systemitem')
+            .and(by.label("tabBarItemSystemItem: 'history'")),
         ),
       ).toBeVisible();
       await expect(element(by.text('title: undefined (system)'))).toBeVisible();
       await expect(
         element(
-          by.id('config-icon').and(by.label('icon: system (from systemItem)')),
+          by
+            .id('config-icon')
+            .and(by.label('icon: system (from tabBarItemSystemItem)')),
         ),
       ).toBeVisible();
 

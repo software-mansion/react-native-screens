@@ -70,7 +70,7 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     options: {
       tabBarItemTitle: 'Tab 3',
       ios: {
-        systemItem: 'search',
+        tabBarItemSystemItem: 'search',
       },
     },
   },
