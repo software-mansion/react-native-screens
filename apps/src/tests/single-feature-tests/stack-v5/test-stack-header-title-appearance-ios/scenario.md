@@ -6,12 +6,14 @@
 | ------------ | ---------------------------------------- |
 | Key          | `test-stack-header-title-appearance-ios` |
 | Platforms    | iOS                                      |
-| E2E coverage | Incomplete                               |
+| E2E coverage | Full                                     |
 | Smoke test   | No                                       |
 
 | Device | Test on  |
 | ------ | -------- |
 | iPhone | iOS 26.0 |
+
+**E2E coverage details:** Argent screenshot tests cover steps 1-7 on iPhone 17 (iOS 27.0).
 
 <!-- scenario-metadata:end -->
 
@@ -42,6 +44,13 @@ restoring props to their defaults at runtime, and `PlatformColor` resolution.
 - Subtitle and large subtitle (both the text and the subtitle appearance
   keys) require iOS 26+. On older iOS versions the subtitle-related options
   should have no effect while title/large title styling keeps working.
+- Shortcut presets apply the same options as the pickers in the steps below:
+  the presets for Steps 2-7 each apply the appearance options of that step, and
+  enable the appearance they change. Step 4 has no preset: `largeTitleEnabled`
+  keeps its own switch.
+- The two lines under the presets list every option of `standardAppearance`
+  and `scrollEdgeAppearance` that is not `default` (or `off` when the
+  appearance is not passed).
 
 ## Steps
 
@@ -49,7 +58,7 @@ restoring props to their defaults at runtime, and `PlatformColor` resolution.
 
 2. Enable `standardAppearance`. Under title, select `red` for `color`.
 
-   - [ ] When fully scrolled to top, nothing changes
+   - [ ] When fully scrolled to top, the title is red too: with `scrollEdgeAppearance` unset, the scroll edge uses `standardAppearance`
 
    - [ ] When scrolled down, title is red, font family, size (!), weight, style remain default
 
@@ -57,7 +66,7 @@ restoring props to their defaults at runtime, and `PlatformColor` resolution.
    italic for `fontStyle`. Under subtitle select blue for `color`, 12 for `fontSize`,
    Courier New for `fontFamily`, 400 for `fontWeight`, normal for `fontStyle`.
 
-   - [ ] When fully scrolled to top, nothing changes
+   - [ ] When fully scrolled to top, the same configuration is visible (`scrollEdgeAppearance` is still unset)
 
    - [ ] When scrolled down, updated configuration is visible on both title and subtitle
 
@@ -69,11 +78,12 @@ restoring props to their defaults at runtime, and `PlatformColor` resolution.
 
    - [ ] Updated configuration for large title is visible and matches large subtitle.
 
-6. Unset `largeTitleEnabled`. Enable `scrollEdgeAppearance`. Select all the same options
+6. Under `standardAppearance`, set large title `color` to `platform`.
+   Scroll to top.
+
+   - [ ] Large title color is updated to a shade of green.
+
+7. Unset `largeTitleEnabled`. Enable `scrollEdgeAppearance`. Select all the same options
    as in 3. but swap `title` and `subtitle` options. Scroll to top.
 
    - [ ] Upon scrolling to the edge, configurations swap but are otherwise identical.
-
-7. Set large title `color` to `platform`.
-
-   - [ ] Large title color is updated to a shade of green.
