@@ -213,6 +213,31 @@ namespace react = facebook::react;
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
 #endif // !TARGET_OS_TV
 
+#if TARGET_OS_TV
+#pragma mark - UIGestureRecognizerDelegate
+
+// UIKit pops this controller on Menu, with a recognizer it is the delegate of. Focus reaches a presented screen only
+// once its transition ends, so until then a Menu press still comes here and would pop the screen underneath.
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceivePress:(UIPress *)press
+{
+  // Also set when an ancestor presents, e.g. the root stack over a stack nested in a tab.
+  if (press.type != UIPressTypeMenu || !self.presentedViewController.isBeingPresented) {
+    return YES;
+  }
+  // The tab bar controller is asked next and would swallow the press. Its recognizer sits this press out, so that the
+  // press reaches the root view, where JS can handle it and close the presented screen.
+  for (UIGestureRecognizer *recognizer in self.tabBarController.view.gestureRecognizers) {
+    if (recognizer.enabled && [recognizer.allowedPressTypes containsObject:@(UIPressTypeMenu)]) {
+      recognizer.enabled = NO;
+      dispatch_async(dispatch_get_main_queue(), ^{
+        recognizer.enabled = YES;
+      });
+    }
+  }
+  return NO;
+}
+#endif // TARGET_OS_TV
+
 - (void)willMoveToParentViewController:(UIViewController *)parent
 {
   [super willMoveToParentViewController:parent];
