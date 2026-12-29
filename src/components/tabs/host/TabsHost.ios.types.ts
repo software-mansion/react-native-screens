@@ -105,22 +105,6 @@ export type TabsHostTabBarSidebarPreferredPlacementIOS =
  */
 export interface TabsHostPropsIOS {
   /**
-   * Whether changes of {@link TabsHostPropsBase.tabBarVisible | tabBarVisible}
-   * are animated.
-   *
-   * @remarks
-   * When `true`, the tab bar is hidden and shown with the system transition
-   * (`UITabBarController.setTabBarHidden(_:animated:)`). When `false`, the
-   * tab bar disappears and reappears immediately.
-   *
-   * On versions earlier than iOS 18, the tab bar visibility is never animated,
-   * regardless of this prop.
-   *
-   * @defaultValue `true`
-   * @platform ios >= 18
-   */
-  tabBarVisibilityAnimated?: boolean | undefined;
-  /**
    * Specifies the color used for selected tab's text and icon color.
    *
    * @remarks

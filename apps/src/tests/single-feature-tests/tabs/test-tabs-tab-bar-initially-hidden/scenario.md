@@ -20,7 +20,7 @@
 ## Description
 
 This test scenario focuses on lack of animation directly after first render when the
-`ios.tabBarVisibilityAnimated` is enabled and the tab bar is initially hidden.
+`tabBarVisibilityAnimated` is enabled and the tab bar is initially hidden.
 
 ## Steps
 
