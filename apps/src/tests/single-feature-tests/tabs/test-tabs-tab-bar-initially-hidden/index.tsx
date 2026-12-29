@@ -28,10 +28,10 @@ function ConfigScreen() {
       {Platform.OS === 'ios' && (
         <SettingsSwitch
           style={{ marginBottom: 15 }}
-          label="ios.tabBarVisibilityAnimated"
-          value={hostConfig.ios?.tabBarVisibilityAnimated ?? true}
+          label="tabBarVisibilityAnimated"
+          value={hostConfig.tabBarVisibilityAnimated ?? true}
           onValueChange={value =>
-            updateHostConfig({ ios: { tabBarVisibilityAnimated: value } })
+            updateHostConfig({ tabBarVisibilityAnimated: value })
           }
           testID="tab-bar-hidden-animation-enabled-switch"
         />
@@ -58,7 +58,7 @@ function TestTabsTabBarInitiallyHidden() {
     <TabsContainerWithHostConfigContext
       routeConfigs={ROUTE_CONFIGS}
       tabBarVisible={false}
-      ios={{ tabBarVisibilityAnimated: true }}
+      tabBarVisibilityAnimated
     />
   );
 }

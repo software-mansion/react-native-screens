@@ -305,12 +305,29 @@ export interface TabsHostPropsBase {
    *
    * @remarks
    * On iOS 18+, whether the change is animated is controlled by
-   * {@link TabsHostPropsIOS.tabBarVisibilityAnimated | ios.tabBarVisibilityAnimated}.
+   * {@link TabsHostPropsBase.tabBarVisibilityAnimated | tabBarVisibilityAnimated}.
    *
    * @defaultValue `true`
    * @platform android, ios
    */
   tabBarVisible?: boolean | undefined;
+  // Currently iOS-only, but we plan to support it on Android
+  /**
+   * Whether changes of {@link TabsHostPropsBase.tabBarVisible | tabBarVisible}
+   * are animated.
+   *
+   * @remarks
+   * When `true`, the tab bar is hidden and shown with the system transition
+   * (`UITabBarController.setTabBarHidden(_:animated:)`). When `false`, the
+   * tab bar disappears and reappears immediately.
+   *
+   * On versions earlier than iOS 18, the tab bar visibility is never animated,
+   * regardless of this prop.
+   *
+   * @defaultValue `true`
+   * @platform ios >= 18
+   */
+  tabBarVisibilityAnimated?: boolean | undefined;
   /**
    * Allows for native container view customization.
    *

@@ -27,6 +27,7 @@ function TabsHost(props: TabsHostProps) {
     nativeContainerStyle,
     rejectsStaleNavStateUpdates,
     tabBarVisible,
+    tabBarVisibilityAnimated,
     onTabSelect: onTabSelected,
     navStateRequest,
     ...filteredBaseProps
@@ -54,9 +55,9 @@ function TabsHost(props: TabsHostProps) {
       {...filteredBaseProps}
       rejectStaleNavStateUpdates={rejectsStaleNavStateUpdates}
       tabBarHidden={negate(tabBarVisible)}
+      tabBarHiddenAnimationEnabled={tabBarVisibilityAnimated}
       // iOS-specific
       layoutDirection={direction}
-      tabBarHiddenAnimationEnabled={ios?.tabBarVisibilityAnimated}
       tabBarControllerMode={ios?.tabBarControllerMode}
       tabBarSidebarPreferredPlacement={ios?.tabBarSidebarPreferredPlacement}
       tabBarMinimizeBehavior={ios?.tabBarMinimizeBehavior}

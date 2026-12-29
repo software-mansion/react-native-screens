@@ -24,6 +24,9 @@ function TabsHost(props: TabsHostProps) {
     nativeContainerStyle,
     rejectsStaleNavStateUpdates,
     tabBarVisible,
+    // iOS-only for now
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    tabBarVisibilityAnimated,
     onTabSelect: onTabSelected,
     navStateRequest,
     ...filteredBaseProps

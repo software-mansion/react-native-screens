@@ -21,7 +21,7 @@
 ## Description
 
 This test scenario focuses on the visibility management of the tab bar. It validates the tabBarVisible property, ensuring that the UI responds dynamically to state changes without layout shifts or persistence errors.
-On iOS, it also validates the `ios.tabBarVisibilityAnimated` property, which controls whether the transition is animated (iOS 18+).
+On iOS, it also validates the `tabBarVisibilityAnimated` property, which controls whether the transition is animated (iOS 18+).
 
 ## Steps
 
@@ -33,7 +33,7 @@ On iOS, it also validates the `ios.tabBarVisibilityAnimated` property, which con
 
 2. Toggle `tabBarVisible` to `false`.
 
-   - [ ] Tab bar should disappear. On iOS 18+, the transition should be animated (`ios.tabBarVisibilityAnimated` defaults to `true`); on Android and iOS < 18 the tab bar disappears immediately.
+   - [ ] Tab bar should disappear. On iOS 18+, the transition should be animated (`tabBarVisibilityAnimated` defaults to `true`); on Android and iOS < 18 the tab bar disappears immediately.
 
 3. Toggle `tabBarVisible` back to `true`.
 
@@ -43,10 +43,10 @@ On iOS, it also validates the `ios.tabBarVisibilityAnimated` property, which con
 
 ### (iOS only) Hiding animation can be enabled and disabled dynamically
 
-1. (iOS only) Toggle `ios.tabBarVisibilityAnimated` to `false`, then repeat steps 2-3 of **Basic functionality**.
+1. (iOS only) Toggle `tabBarVisibilityAnimated` to `false`, then repeat steps 2-3 of **Basic functionality**.
 
    - [ ] Tab bar should disappear and reappear immediately, without animation.
 
-2. (iOS only) Toggle `ios.tabBarVisibilityAnimated` back to `true`, then repeat steps 2-3 of **Basic functionality**.
+2. (iOS only) Toggle `tabBarVisibilityAnimated` back to `true`, then repeat steps 2-3 of **Basic functionality**.
 
    - [ ] Tab bar should disappear and reappear with animation again.
