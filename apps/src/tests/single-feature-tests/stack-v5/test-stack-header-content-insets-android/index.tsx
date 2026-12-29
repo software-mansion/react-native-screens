@@ -187,7 +187,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps {
           ? undefined
           : { children: buildMenuItems(config.menuItems) },
       // Keeps the collapsed state of medium/large reachable from any offset.
-      scrollFlagEnterAlwaysEnabled: config.type === 'small' ? undefined : true,
+      scrollFlagEnterAlways: config.type === 'small' ? undefined : true,
     },
   };
 }

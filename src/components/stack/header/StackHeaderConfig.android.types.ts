@@ -809,7 +809,7 @@ export interface StackHeaderConfigPropsAndroid {
    * `'large'` headers use `true`.
    * @platform android
    */
-  scrollFlagScrollEnabled?: boolean | undefined;
+  scrollFlagScroll?: boolean | undefined;
   /**
    * When enabled, the header re-expands as soon as the user scrolls back toward
    * the top of the content, regardless of the ScrollView's current scroll
@@ -818,38 +818,38 @@ export interface StackHeaderConfigPropsAndroid {
    * @remarks
    * Without this flag, the header only begins expanding once the list has
    * reached the top of its content. Requires
-   * {@link StackHeaderConfigPropsAndroid.scrollFlagScrollEnabled | scrollFlagScrollEnabled}.
+   * {@link StackHeaderConfigPropsAndroid.scrollFlagScroll | scrollFlagScroll}.
    *
    * @defaultValue `false`
    * @platform android
    */
-  scrollFlagEnterAlwaysEnabled?: boolean | undefined;
+  scrollFlagEnterAlways?: boolean | undefined;
   /**
    * Modifies
-   * {@link StackHeaderConfigPropsAndroid.scrollFlagEnterAlwaysEnabled | scrollFlagEnterAlwaysEnabled}
+   * {@link StackHeaderConfigPropsAndroid.scrollFlagEnterAlways | scrollFlagEnterAlways}
    * so that the initial re-entry stops at the header's collapsed height (the
    * toolbar); the remainder expands only after the ScrollView reaches the top
    * of its content.
    *
    * @remarks
-   * Requires `scrollFlagEnterAlwaysEnabled`.
+   * Requires `scrollFlagEnterAlways`.
    *
    * This flag does not have any effect for `'small'` header.
    *
    * @defaultValue `false`
    * @platform android
    */
-  scrollFlagEnterAlwaysCollapsedEnabled?: boolean | undefined;
+  scrollFlagEnterAlwaysCollapsed?: boolean | undefined;
   /**
    * When enabled, the header collapses only until its minimum height (the
    * toolbar) remains pinned at the top.
    *
    * @remarks
    * Without this flag, the entire header scrolls off the screen. Requires
-   * {@link StackHeaderConfigPropsAndroid.scrollFlagScrollEnabled | scrollFlagScrollEnabled}.
+   * {@link StackHeaderConfigPropsAndroid.scrollFlagScroll | scrollFlagScroll}.
    *
    * Setting this flag for `'small'` header is equivalent to disabling
-   * `scrollFlagScrollEnabled`.
+   * `scrollFlagScroll`.
    *
    * @note
    * Even when this flag is disabled, a strip with the height of the system top
@@ -859,22 +859,22 @@ export interface StackHeaderConfigPropsAndroid {
    * `'large'` headers use `true`.
    * @platform android
    */
-  scrollFlagExitUntilCollapsedEnabled?: boolean | undefined;
+  scrollFlagExitUntilCollapsed?: boolean | undefined;
   /**
    * When enabled, the header snaps to its nearest edge (fully expanded, or
    * fully collapsed as defined by
-   * {@link StackHeaderConfigPropsAndroid.scrollFlagExitUntilCollapsedEnabled | scrollFlagExitUntilCollapsedEnabled})
+   * {@link StackHeaderConfigPropsAndroid.scrollFlagExitUntilCollapsed | scrollFlagExitUntilCollapsed})
    * after a scroll gesture ends, instead of resting partway.
    *
    * @remarks
    * Requires
-   * {@link StackHeaderConfigPropsAndroid.scrollFlagScrollEnabled | scrollFlagScrollEnabled}.
+   * {@link StackHeaderConfigPropsAndroid.scrollFlagScroll | scrollFlagScroll}.
    *
    * @defaultValue The `'small'` header uses `false`, and the `'medium'` and
    * `'large'` headers use `true`.
    * @platform android
    */
-  scrollFlagSnapEnabled?: boolean | undefined;
+  scrollFlagSnap?: boolean | undefined;
   /**
    * Whether the app bar lifts (applies a tonal/elevation shift) when content is
    * scrolled beneath it.

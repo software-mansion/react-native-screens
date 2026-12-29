@@ -74,11 +74,11 @@ interface Config {
   backgroundCollapseMode: StackHeaderConfigBackgroundSubviewCollapseModeAndroid;
   hitSlop: HitSlopValue;
   pressRetentionOffset: PressRetentionValue;
-  scrollFlagScrollEnabled: ScrollFlagValue;
-  scrollFlagEnterAlwaysEnabled: ScrollFlagValue;
-  scrollFlagEnterAlwaysCollapsedEnabled: ScrollFlagValue;
-  scrollFlagExitUntilCollapsedEnabled: ScrollFlagValue;
-  scrollFlagSnapEnabled: ScrollFlagValue;
+  scrollFlagScroll: ScrollFlagValue;
+  scrollFlagEnterAlways: ScrollFlagValue;
+  scrollFlagEnterAlwaysCollapsed: ScrollFlagValue;
+  scrollFlagExitUntilCollapsed: ScrollFlagValue;
+  scrollFlagSnap: ScrollFlagValue;
 }
 
 const DEFAULT_CONFIG: Config = {
@@ -106,11 +106,11 @@ const DEFAULT_CONFIG: Config = {
   backgroundCollapseMode: 'parallax',
   hitSlop: '0',
   pressRetentionOffset: '0',
-  scrollFlagScrollEnabled: 'undefined',
-  scrollFlagEnterAlwaysEnabled: 'undefined',
-  scrollFlagEnterAlwaysCollapsedEnabled: 'undefined',
-  scrollFlagExitUntilCollapsedEnabled: 'undefined',
-  scrollFlagSnapEnabled: 'undefined',
+  scrollFlagScroll: 'undefined',
+  scrollFlagEnterAlways: 'undefined',
+  scrollFlagEnterAlwaysCollapsed: 'undefined',
+  scrollFlagExitUntilCollapsed: 'undefined',
+  scrollFlagSnap: 'undefined',
 };
 
 const SUBVIEW_SIZES: SubviewSize[] = ['none', 'sm', 'md', 'lg', 'xl'];
@@ -270,19 +270,15 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
           : { children: buildMenuItems(config.menuItems) },
       contentInsetStart: resolveDp(config.contentInsetStart),
       contentInsetEnd: resolveDp(config.contentInsetEnd),
-      scrollFlagScrollEnabled: resolveScrollFlag(
-        config.scrollFlagScrollEnabled,
+      scrollFlagScroll: resolveScrollFlag(config.scrollFlagScroll),
+      scrollFlagEnterAlways: resolveScrollFlag(config.scrollFlagEnterAlways),
+      scrollFlagEnterAlwaysCollapsed: resolveScrollFlag(
+        config.scrollFlagEnterAlwaysCollapsed,
       ),
-      scrollFlagEnterAlwaysEnabled: resolveScrollFlag(
-        config.scrollFlagEnterAlwaysEnabled,
+      scrollFlagExitUntilCollapsed: resolveScrollFlag(
+        config.scrollFlagExitUntilCollapsed,
       ),
-      scrollFlagEnterAlwaysCollapsedEnabled: resolveScrollFlag(
-        config.scrollFlagEnterAlwaysCollapsedEnabled,
-      ),
-      scrollFlagExitUntilCollapsedEnabled: resolveScrollFlag(
-        config.scrollFlagExitUntilCollapsedEnabled,
-      ),
-      scrollFlagSnapEnabled: resolveScrollFlag(config.scrollFlagSnapEnabled),
+      scrollFlagSnap: resolveScrollFlag(config.scrollFlagSnap),
     },
   };
 }
@@ -497,37 +493,33 @@ function ConfigScreen() {
         />
         <Text style={styles.heading}>Scroll Flags</Text>
         <SettingsPicker<ScrollFlagValue>
-          label="scrollFlagScrollEnabled"
-          value={config.scrollFlagScrollEnabled}
-          onValueChange={v => updateConfig('scrollFlagScrollEnabled', v)}
+          label="scrollFlagScroll"
+          value={config.scrollFlagScroll}
+          onValueChange={v => updateConfig('scrollFlagScroll', v)}
           items={SCROLL_FLAG_VALUES}
         />
         <SettingsPicker<ScrollFlagValue>
-          label="scrollFlagEnterAlwaysEnabled"
-          value={config.scrollFlagEnterAlwaysEnabled}
-          onValueChange={v => updateConfig('scrollFlagEnterAlwaysEnabled', v)}
+          label="scrollFlagEnterAlways"
+          value={config.scrollFlagEnterAlways}
+          onValueChange={v => updateConfig('scrollFlagEnterAlways', v)}
           items={SCROLL_FLAG_VALUES}
         />
         <SettingsPicker<ScrollFlagValue>
-          label="scrollFlagEnterAlwaysCollapsedEnabled"
-          value={config.scrollFlagEnterAlwaysCollapsedEnabled}
-          onValueChange={v =>
-            updateConfig('scrollFlagEnterAlwaysCollapsedEnabled', v)
-          }
+          label="scrollFlagEnterAlwaysCollapsed"
+          value={config.scrollFlagEnterAlwaysCollapsed}
+          onValueChange={v => updateConfig('scrollFlagEnterAlwaysCollapsed', v)}
           items={SCROLL_FLAG_VALUES}
         />
         <SettingsPicker<ScrollFlagValue>
-          label="scrollFlagExitUntilCollapsedEnabled"
-          value={config.scrollFlagExitUntilCollapsedEnabled}
-          onValueChange={v =>
-            updateConfig('scrollFlagExitUntilCollapsedEnabled', v)
-          }
+          label="scrollFlagExitUntilCollapsed"
+          value={config.scrollFlagExitUntilCollapsed}
+          onValueChange={v => updateConfig('scrollFlagExitUntilCollapsed', v)}
           items={SCROLL_FLAG_VALUES}
         />
         <SettingsPicker<ScrollFlagValue>
-          label="scrollFlagSnapEnabled"
-          value={config.scrollFlagSnapEnabled}
-          onValueChange={v => updateConfig('scrollFlagSnapEnabled', v)}
+          label="scrollFlagSnap"
+          value={config.scrollFlagSnap}
+          onValueChange={v => updateConfig('scrollFlagSnap', v)}
           items={SCROLL_FLAG_VALUES}
         />
         <Text style={styles.heading}>Pressable Settings</Text>

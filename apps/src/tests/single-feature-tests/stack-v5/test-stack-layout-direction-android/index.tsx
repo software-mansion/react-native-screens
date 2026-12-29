@@ -134,7 +134,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps {
       trailingSubview: makeProbe('T'),
       toolbarMenu: buildMenu(config.menu),
       // Keeps the collapsed state of the large header reachable from any offset.
-      scrollFlagEnterAlwaysEnabled: isSmall ? undefined : true,
+      scrollFlagEnterAlways: isSmall ? undefined : true,
     },
   };
 }

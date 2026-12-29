@@ -56,11 +56,11 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
     backButtonIconTintColorPressed,
     backButtonIconTintColorFocused,
     overflowIcon,
-    scrollFlagScrollEnabled,
-    scrollFlagEnterAlwaysEnabled,
-    scrollFlagEnterAlwaysCollapsedEnabled,
-    scrollFlagExitUntilCollapsedEnabled,
-    scrollFlagSnapEnabled,
+    scrollFlagScroll,
+    scrollFlagEnterAlways,
+    scrollFlagEnterAlwaysCollapsed,
+    scrollFlagExitUntilCollapsed,
+    scrollFlagSnap,
     liftOnScroll,
     toolbarMenu,
     toolbarMenuGroupDividerEnabled,
@@ -118,11 +118,11 @@ function StackHeaderConfig(props: StackHeaderConfigProps) {
   const backButtonIconProps = parseBackButtonIconToNativeProps(backButtonIcon);
   const overflowIconProps = parseOverflowIconToNativeProps(overflowIcon);
   const scrollFlagProps = resolveScrollFlags(filteredAndroidProps.type, {
-    scrollFlagScrollEnabled,
-    scrollFlagEnterAlwaysEnabled,
-    scrollFlagEnterAlwaysCollapsedEnabled,
-    scrollFlagExitUntilCollapsedEnabled,
-    scrollFlagSnapEnabled,
+    scrollFlagScroll,
+    scrollFlagEnterAlways,
+    scrollFlagEnterAlwaysCollapsed,
+    scrollFlagExitUntilCollapsed,
+    scrollFlagSnap,
   });
 
   return (
@@ -256,24 +256,20 @@ const SCROLL_FLAG_DEFAULTS_BY_TYPE: Record<
 
 function resolveScrollFlags(
   type: StackHeaderConfigTypeAndroid | undefined,
-  overrides: Pick<
-    StackHeaderConfigPropsAndroid,
-    `${keyof ScrollFlagFields}Enabled`
-  >,
+  overrides: Pick<StackHeaderConfigPropsAndroid, keyof ScrollFlagFields>,
 ): ScrollFlagFields {
   const defaults = SCROLL_FLAG_DEFAULTS_BY_TYPE[type ?? 'small'];
   return {
-    scrollFlagScroll:
-      overrides.scrollFlagScrollEnabled ?? defaults.scrollFlagScroll,
+    scrollFlagScroll: overrides.scrollFlagScroll ?? defaults.scrollFlagScroll,
     scrollFlagEnterAlways:
-      overrides.scrollFlagEnterAlwaysEnabled ?? defaults.scrollFlagEnterAlways,
+      overrides.scrollFlagEnterAlways ?? defaults.scrollFlagEnterAlways,
     scrollFlagEnterAlwaysCollapsed:
-      overrides.scrollFlagEnterAlwaysCollapsedEnabled ??
+      overrides.scrollFlagEnterAlwaysCollapsed ??
       defaults.scrollFlagEnterAlwaysCollapsed,
     scrollFlagExitUntilCollapsed:
-      overrides.scrollFlagExitUntilCollapsedEnabled ??
+      overrides.scrollFlagExitUntilCollapsed ??
       defaults.scrollFlagExitUntilCollapsed,
-    scrollFlagSnap: overrides.scrollFlagSnapEnabled ?? defaults.scrollFlagSnap,
+    scrollFlagSnap: overrides.scrollFlagSnap ?? defaults.scrollFlagSnap,
   };
 }
 

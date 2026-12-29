@@ -107,9 +107,9 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps {
       // Header content must be able to pass under the status bar to exercise
       // the scrim: the small toolbar scrolls fully off, and medium/large exit
       // fully unless exitUntilCollapsed pins the toolbar below the inset.
-      scrollFlagScrollEnabled: true,
-      scrollFlagEnterAlwaysEnabled: true,
-      scrollFlagExitUntilCollapsedEnabled:
+      scrollFlagScroll: true,
+      scrollFlagEnterAlways: true,
+      scrollFlagExitUntilCollapsed:
         config.type === 'small' ? undefined : config.exitUntilCollapsed,
 
       backgroundColor: resolveBackgroundColor(config.backgroundColor),
@@ -186,7 +186,7 @@ function ConfigScreen() {
         />
         <SettingsSwitch
           testID="exit-until-collapsed-switch"
-          label="scrollFlagExitUntilCollapsedEnabled (medium/large)"
+          label="scrollFlagExitUntilCollapsed (medium/large)"
           value={config.exitUntilCollapsed}
           onValueChange={v => updateConfig('exitUntilCollapsed', v)}
         />

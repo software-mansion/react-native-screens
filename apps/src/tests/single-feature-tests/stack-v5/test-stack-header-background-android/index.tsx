@@ -121,7 +121,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps {
 
       // Collapsing headers re-expand as soon as the user scrolls up, so the
       // tester can compare expanded/collapsed appearance from any scroll offset.
-      scrollFlagEnterAlwaysEnabled: config.type === 'small' ? undefined : true,
+      scrollFlagEnterAlways: config.type === 'small' ? undefined : true,
 
       backgroundColor: resolveBackgroundColor(config.backgroundColor),
       scrolledBackgroundColor: resolveScrolledBackgroundColor(
