@@ -38,4 +38,25 @@
   return nil;
 }
 
+- (void)rnscreens_clearAccessibilityContainerRecursively
+{
+  if ([self respondsToSelector:@selector(setAccessibilityContainer:)]) {
+    [(id)self setAccessibilityContainer:nil];
+  }
+  for (UIView *subview in self.subviews) {
+    [subview rnscreens_clearAccessibilityContainerRecursively];
+  }
+}
+
+- (void)rnscreens_clearAccessibilityContainerForTags:(NSSet<NSNumber *> *)tags
+{
+  if (self.tag != 0 && [tags containsObject:@(self.tag)]) {
+    [self rnscreens_clearAccessibilityContainerRecursively];
+    return;
+  }
+  for (UIView *subview in self.subviews) {
+    [subview rnscreens_clearAccessibilityContainerForTags:tags];
+  }
+}
+
 @end
