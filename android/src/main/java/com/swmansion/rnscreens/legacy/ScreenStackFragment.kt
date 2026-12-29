@@ -2,6 +2,7 @@ package com.swmansion.rnscreens.legacy
 
 import android.animation.Animator
 import android.annotation.SuppressLint
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -436,6 +437,11 @@ class ScreenStackFragment :
         val backgroundColor = resolveBackgroundColor(screen)
         shape.setTint(backgroundColor ?: Color.TRANSPARENT)
         screen.background = shape
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        searchView?.checkUiNightMode()
     }
 
     override fun onStart() {

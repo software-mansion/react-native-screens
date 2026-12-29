@@ -72,16 +72,37 @@ class SearchBarView(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
 
-        screenStackFragment?.onSearchViewCreate = { newSearchView ->
-            if (searchViewFormatter == null) {
-                searchViewFormatter =
-                    SearchViewFormatter(newSearchView)
-            }
+        val fragment = screenStackFragment ?: return
+        fragment.onSearchViewCreate = { newSearchView ->
+            bindSearchView(newSearchView)
             setSearchViewProps()
             if (autoFocus) {
-                screenStackFragment?.searchView?.focus()
+                fragment.searchView?.focus()
             }
         }
+        // The fragment keeps its search view when the search bar is removed, and does not create it
+        // again for the search bar that replaces it: take it over here.
+        fragment.searchView?.let { searchView ->
+            if (bindSearchView(searchView)) {
+                // Drop the explicit colors the previous search bar set on it.
+                searchViewFormatter?.applyThemeDefaults()
+            }
+            setSearchViewProps()
+        }
+    }
+
+    /** Returns whether [searchView] was bound to a different formatter before. */
+    private fun bindSearchView(searchView: CustomSearchView): Boolean {
+        val isNewBinding = searchViewFormatter?.searchView !== searchView
+        if (isNewBinding) {
+            searchViewFormatter = SearchViewFormatter(searchView)
+        }
+        searchView.onUiNightModeChange = {
+            searchViewFormatter?.applyThemeDefaults()
+            // Explicit colors win over the theme's.
+            setSearchViewProps()
+        }
+        return isNewBinding
     }
 
     private fun setSearchViewListeners(searchView: SearchView) {
