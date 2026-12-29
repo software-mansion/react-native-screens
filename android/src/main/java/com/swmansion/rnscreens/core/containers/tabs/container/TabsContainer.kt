@@ -151,6 +151,7 @@ class TabsContainer internal constructor(
 
     internal var colorScheme: ColorScheme by colorSchemeCoordinator::colorScheme
     internal var tabBarRespectsIMEInsets: Boolean = false
+    internal var tabBarHiddenAnimationEnabled: Boolean = true
 
     private val contentView: FrameLayout =
         FrameLayout(context).apply {
@@ -838,7 +839,13 @@ class TabsContainer internal constructor(
      */
     private fun updateTabBarAppearance() {
         val appearance = selectedTab.item.appearance
-        val iconBoxDp = appearanceCoordinator.updateBarAppearance(themedContext, appearance, tabBarHidden)
+        val iconBoxDp =
+            appearanceCoordinator.updateBarAppearance(
+                themedContext,
+                appearance,
+                tabBarHidden,
+                tabBarHiddenAnimationEnabled,
+            )
         // Badge colours come from the selected tab's appearance.
         bottomNavigationView.invalidateAllMenuItems(TabsItemInvalidationFlags.BADGE)
         tabsModel.forEach { fragment ->

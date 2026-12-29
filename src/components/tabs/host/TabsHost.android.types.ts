@@ -17,4 +17,20 @@ export interface TabsHostPropsAndroid {
    * @platform android >= 30
    */
   tabBarRespectsIMEInsets?: boolean | undefined;
+  /**
+   * Whether changes of {@link TabsHostPropsBase.tabBarHidden | tabBarHidden}
+   * are animated.
+   *
+   * @remarks
+   * When `true`, the tab bar slides out below the bottom edge when hidden and
+   * slides back in when shown. When `false`, the tab bar disappears and
+   * reappears immediately.
+   *
+   * The tab bar is drawn over the content, so the slide doesn't change the
+   * layout of the tab's content.
+   *
+   * @defaultValue `true`
+   * @platform android
+   */
+  tabBarHiddenAnimationEnabled?: boolean | undefined;
 }

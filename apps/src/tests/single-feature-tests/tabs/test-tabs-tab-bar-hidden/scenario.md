@@ -21,7 +21,7 @@
 ## Description
 
 This test scenario focuses on the visibility management of the tab bar. It validates the tabBarHidden property, ensuring that the UI responds dynamically to state changes without layout shifts or persistence errors.
-On iOS, it also validates the `ios.tabBarHiddenAnimationEnabled` property, which controls whether the transition is animated (iOS 18+).
+It also validates the `ios.tabBarHiddenAnimationEnabled` (iOS 18+) and `android.tabBarHiddenAnimationEnabled` properties, which control whether the transition is animated.
 
 ## Steps
 
@@ -33,7 +33,7 @@ On iOS, it also validates the `ios.tabBarHiddenAnimationEnabled` property, which
 
 2. Toggle `tabBarHidden` to `true`.
 
-   - [ ] Tab bar should disappear. On iOS 18+, the transition should be animated (`ios.tabBarHiddenAnimationEnabled` defaults to `true`); on Android and iOS < 18 the tab bar disappears immediately.
+   - [ ] Tab bar should disappear. On iOS 18+, the transition should be animated (`ios.tabBarHiddenAnimationEnabled` defaults to `true`); on Android, the tab bar should slide out below the bottom edge (`android.tabBarHiddenAnimationEnabled` defaults to `true`); on iOS < 18 the tab bar disappears immediately.
 
 3. Toggle `tabBarHidden` back to `false`.
 
@@ -41,12 +41,12 @@ On iOS, it also validates the `ios.tabBarHiddenAnimationEnabled` property, which
 
 ---
 
-### (iOS only) Hiding animation can be enabled and disabled dynamically
+### Hiding animation can be enabled and disabled dynamically
 
-1. (iOS only) Toggle `ios.tabBarHiddenAnimationEnabled` to `false`, then repeat steps 2-3 of **Basic functionality**.
+1. Toggle `ios.tabBarHiddenAnimationEnabled` (iOS) or `android.tabBarHiddenAnimationEnabled` (Android) to `false`, then repeat steps 2-3 of **Basic functionality**.
 
    - [ ] Tab bar should disappear and reappear immediately, without animation.
 
-2. (iOS only) Toggle `ios.tabBarHiddenAnimationEnabled` back to `true`, then repeat steps 2-3 of **Basic functionality**.
+2. Toggle the same prop back to `true`, then repeat steps 2-3 of **Basic functionality**.
 
    - [ ] Tab bar should disappear and reappear with animation again.
