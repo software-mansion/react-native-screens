@@ -6,7 +6,6 @@ import android.content.res.XmlResourceParser
 import android.graphics.drawable.Drawable
 import android.text.Spanned
 import android.text.style.ImageSpan
-import android.util.AttributeSet
 import android.util.Xml
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -98,16 +97,18 @@ class SearchViewFormatter(
      * the text appearance they point to.
      */
     private fun resolveQueryTextColors(
-        context: Context,
+        searchViewContext: Context,
         layoutResId: Int,
     ): Pair<ColorStateList?, ColorStateList?> {
         val colorAttrs = intArrayOf(android.R.attr.textColor, android.R.attr.textColorHint)
         // The attributes must stay in ascending order.
         val styleAttrs = intArrayOf(android.R.attr.textAppearance, *colorAttrs)
-        val layoutParser = if (layoutResId != 0) context.resources.getLayout(layoutResId) else null
+        val layoutParser = if (layoutResId != 0) searchViewContext.resources.getLayout(layoutResId) else null
         try {
             // AppCompat's default layout sets no colors on the field; a custom one may.
-            val queryFieldAttrs = layoutParser?.let { findQueryFieldAttrs(it) }
+            val queryFieldContext = layoutParser?.let { findQueryField(it, searchViewContext) }
+            val queryFieldAttrs = queryFieldContext?.let { Xml.asAttributeSet(layoutParser) }
+            val context = queryFieldContext ?: searchViewContext
             return context
                 .obtainStyledAttributes(queryFieldAttrs, styleAttrs, R.attr.autoCompleteTextViewStyle, 0)
                 .use { attrs ->
@@ -128,14 +129,34 @@ class SearchViewFormatter(
         }
     }
 
-    /** Moves [parser] to the query field's tag and returns its attributes, or null if there is none. */
-    private fun findQueryFieldAttrs(parser: XmlResourceParser): AttributeSet? {
+    /**
+     * Moves [parser] to the query field's tag and returns the Context the field is inflated with, or
+     * null if there is none. A custom layout may put theme overlays (`android:theme`) on the field or
+     * its parents. They are applied anew on top of [searchViewContext], because the Context the field
+     * holds has a copy of the theme, which AppCompat does not update when it changes the night mode.
+     */
+    private fun findQueryField(
+        parser: XmlResourceParser,
+        searchViewContext: Context,
+    ): Context? {
+        // The Context of each tag that is open, after the one of SearchView.
+        val contexts = ArrayDeque(listOf(searchViewContext))
         var event = parser.next()
         while (event != XmlPullParser.END_DOCUMENT) {
-            if (event == XmlPullParser.START_TAG &&
-                parser.getAttributeResourceValue(ANDROID_NAMESPACE, "id", 0) == R.id.search_src_text
-            ) {
-                return Xml.asAttributeSet(parser)
+            if (event == XmlPullParser.START_TAG) {
+                val parentContext = contexts.last()
+                val overlayResId =
+                    parentContext
+                        .obtainStyledAttributes(Xml.asAttributeSet(parser), intArrayOf(android.R.attr.theme))
+                        .use { it.getResourceId(0, 0) }
+                contexts.addLast(
+                    if (overlayResId != 0) ContextThemeWrapper(parentContext, overlayResId) else parentContext,
+                )
+                if (parser.getAttributeResourceValue(ANDROID_NAMESPACE, "id", 0) == R.id.search_src_text) {
+                    return contexts.last()
+                }
+            } else if (event == XmlPullParser.END_TAG) {
+                contexts.removeLast()
             }
             event = parser.next()
         }
