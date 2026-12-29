@@ -85,7 +85,7 @@ function TestFormSheetScrollStopsAtTop() {
         isOpen={isTwoDetentsOpen}
         onNativeDismiss={closeTwoDetents}
         detents={[0.5, 1]}
-        initialDetentIndex="last">
+        defaultDetentIndex="last">
         <SheetContent onClose={closeTwoDetents} />
       </FormSheet>
     </View>

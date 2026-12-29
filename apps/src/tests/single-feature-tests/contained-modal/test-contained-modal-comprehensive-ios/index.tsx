@@ -116,7 +116,7 @@ function ContainedModalScreen() {
           targets it by id. The inner modal targets the inner provider, so the
           explicit pairing keeps them apart. */}
       <ContainedModalProvider
-        containerId="full-screen"
+        containerID="full-screen"
         style={styles.fullScreenProvider}>
         <View style={styles.container}>
           {/* Controls outside the inner provider — must stay interactive while
@@ -173,7 +173,7 @@ function ContainedModalScreen() {
             testID="contained-modal-scroll-view">
             <View style={styles.spacerTop} />
             <ContainedModalProvider
-              containerId="pane"
+              containerID="pane"
               style={[styles.provider, isLarge && styles.providerLarge]}>
               <View style={styles.providerContent}>
                 <Text
@@ -188,7 +188,7 @@ function ContainedModalScreen() {
                   testID="open-contained-modal-button"
                 />
               </View>
-              <ContainedModal isOpen={isOpen} targetContainerId="pane">
+              <ContainedModal isOpen={isOpen} targetContainerID="pane">
                 <View style={styles.modalContent}>
                   <Text
                     style={styles.modalCounter}
@@ -229,7 +229,7 @@ function ContainedModalScreen() {
         </View>
         <ContainedModal
           isOpen={isFullScreenOpen}
-          targetContainerId="full-screen">
+          targetContainerID="full-screen">
           <View style={styles.fullScreenModalContent}>
             <Text style={styles.modalCounter} testID="fullscreen-modal-counter">
               Full-screen modal counter: {seconds}
@@ -260,11 +260,11 @@ function ContainedModalScreen() {
             onPress={() => setIsSheetModalOpen(true)}
             testID="open-sheet-contained-modal-button"
           />
-          <ContainedModalProvider containerId="sheet" style={styles.provider}>
+          <ContainedModalProvider containerID="sheet" style={styles.provider}>
             <View style={styles.providerContent}>
               <Text style={styles.counter}>Provider in sheet</Text>
             </View>
-            <ContainedModal isOpen={isSheetModalOpen} targetContainerId="sheet">
+            <ContainedModal isOpen={isSheetModalOpen} targetContainerID="sheet">
               <View style={styles.modalContent}>
                 <PressableWithFeedback
                   onPress={() => setSheetPressCount(count => count + 1)}

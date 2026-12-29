@@ -11,7 +11,7 @@ import type { FormSheetProps } from './FormSheet.types';
  * when it becomes `false`. It rests at the heights given by
  * {@link FormSheetPropsBase.detents | detents}; the user can drag it between
  * them, and dismiss it natively unless
- * {@link FormSheetPropsBase.preventNativeDismiss | preventNativeDismiss} is
+ * {@link FormSheetPropsBase.preventsNativeDismiss | preventsNativeDismiss} is
  * set.
  *
  * On iPhone in portrait, the sheet spans the full width of the screen and is

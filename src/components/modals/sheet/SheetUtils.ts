@@ -1,6 +1,6 @@
 import type {
-  SheetBackgroundEffect,
-  SheetBackgroundEffectBlurStyle,
+  SheetBackgroundEffectIOS,
+  SheetBackgroundEffectBlurStyleIOS,
   SheetDetents,
   SheetPreferredCornerRadius,
   SheetProps,
@@ -9,7 +9,7 @@ import type { ColorValue } from 'react-native';
 
 // Predefined value for `fitToContents`. Keep in sync with native counterpart.
 const SHEET_NATIVE_FIT_TO_CONTENTS = -1.0;
-// Predefined values for `initialDetentIndex`. Keep in sync with native counterpart.
+// Predefined values for `defaultDetentIndex`. Keep in sync with native counterpart.
 const SHEET_LAST_DETENT = -1;
 // Predefined values for `largestUndimmedDetentIndex`. Keep in sync with native counterpart.
 const SHEET_ALWAYS_DIMMED = -1;
@@ -29,33 +29,33 @@ export function resolveNativeDetents(
   return detents;
 }
 
-export function resolveInitialDetentIndex(
-  initialDetentIndex: SheetProps['initialDetentIndex'],
+export function resolveDefaultDetentIndex(
+  defaultDetentIndex: SheetProps['defaultDetentIndex'],
   detentsCount: number = 0,
 ): number {
-  if (initialDetentIndex === undefined) {
+  if (defaultDetentIndex === undefined) {
     return 0;
   }
 
-  if (initialDetentIndex === 'last') {
+  if (defaultDetentIndex === 'last') {
     return SHEET_LAST_DETENT;
   }
 
-  if (typeof initialDetentIndex === 'number') {
+  if (typeof defaultDetentIndex === 'number') {
     const lastDetentIndex = Math.max(detentsCount - 1, 0);
 
-    if (!isIndexInClosedRange(initialDetentIndex, 0, lastDetentIndex)) {
+    if (!isIndexInClosedRange(defaultDetentIndex, 0, lastDetentIndex)) {
       console.error(
-        `[RNScreens] Invalid value provided for 'initialDetentIndex' (${initialDetentIndex}). Expected an integer between 0 and ${lastDetentIndex}. Falling back to 0.`,
+        `[RNScreens] Invalid value provided for 'defaultDetentIndex' (${defaultDetentIndex}). Expected an integer between 0 and ${lastDetentIndex}. Falling back to 0.`,
       );
       return 0;
     }
 
-    return initialDetentIndex;
+    return defaultDetentIndex;
   }
 
   console.error(
-    "[RNScreens] Invalid value provided for 'initialDetentIndex'. Expected a number or 'last'. Falling back to 0.",
+    "[RNScreens] Invalid value provided for 'defaultDetentIndex'. Expected a number or 'last'. Falling back to 0.",
   );
   return 0;
 }
@@ -63,7 +63,7 @@ export function resolveInitialDetentIndex(
 export function resolveNativeCornerRadius(
   radius?: SheetPreferredCornerRadius,
 ): number | undefined {
-  if (radius === 'systemDefault') {
+  if (radius === 'default') {
     return -1.0;
   }
   if (typeof radius === 'number' && radius < 0) {
@@ -125,11 +125,11 @@ function isIndexInClosedRange(
 export type NativeBackgroundEffectProps = {
   backgroundEffect: 'automatic' | 'none' | 'color' | 'blur';
   backgroundEffectColor?: ColorValue;
-  backgroundEffectBlurStyle?: SheetBackgroundEffectBlurStyle;
+  backgroundEffectBlurStyle?: SheetBackgroundEffectBlurStyleIOS;
 };
 
 export function resolveNativeBackgroundEffect(
-  effect?: SheetBackgroundEffect,
+  effect?: SheetBackgroundEffectIOS,
 ): NativeBackgroundEffectProps | undefined {
   if (effect === undefined) {
     return undefined;

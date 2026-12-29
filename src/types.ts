@@ -23,15 +23,15 @@ export type {
 // Compound types shared by the sheet components; `SheetBase` and its props
 // stay internal.
 export type {
-  SheetDetentChangedEvent,
+  SheetDetentChangeEvent,
   SheetDetents,
   SheetPreferredCornerRadius,
   SheetLargestUndimmedDetentIndex,
-  SheetInitialDetentIndex,
-  SheetBackgroundEffect,
-  SheetBackgroundEffectBlur,
-  SheetBackgroundEffectBlurStyle,
-  SheetBackgroundEffectColor,
+  SheetDefaultDetentIndex,
+  SheetBackgroundEffectIOS,
+  SheetBackgroundEffectBlurIOS,
+  SheetBackgroundEffectBlurStyleIOS,
+  SheetBackgroundEffectColorIOS,
   SheetNativeContainerStyleProps,
-  SheetPreferredPlacement,
+  SheetPreferredPlacementIOS,
 } from './components/modals/sheet';

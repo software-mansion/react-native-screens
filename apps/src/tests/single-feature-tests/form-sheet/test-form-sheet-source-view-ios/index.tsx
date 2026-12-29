@@ -91,7 +91,7 @@ function TestFormSheetSourceView() {
         isOpen={isOpen}
         onNativeDismiss={() => setIsOpen(false)}
         ios={{
-          sourceViewId: anchor,
+          sourceViewID: anchor,
           preferredContentSize: SHEET_SIZE,
         }}>
         <View style={styles.sheetContent}>
@@ -116,7 +116,7 @@ function TestFormSheetSourceView() {
             isOpen={isSecondOpen}
             onNativeDismiss={() => setIsSecondOpen(false)}
             ios={{
-              sourceViewId: secondAnchor,
+              sourceViewID: secondAnchor,
               preferredContentSize: SECOND_SHEET_SIZE,
             }}>
             <View style={styles.sheetContent}>

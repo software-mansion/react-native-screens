@@ -7,7 +7,7 @@ import type { FullScreenModalReplacingContentProps } from './FullScreenModalRepl
  *
  * @remarks
  * The modal is presented from the top-most presented view controller of the
- * window when {@link FullScreenModalReplacingContentProps.isOpen | isOpen}
+ * window when {@link FullScreenModalReplacingContentPropsBase.isOpen | isOpen}
  * becomes `true`, and dismissed when it becomes `false`. On iOS, the user
  * cannot dismiss it.
  *

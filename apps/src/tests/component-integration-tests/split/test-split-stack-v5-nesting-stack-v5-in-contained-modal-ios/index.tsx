@@ -32,12 +32,12 @@ function ColumnWithModal() {
   const [isOpen, setIsOpen] = React.useState(false);
 
   return (
-    <ContainedModalProvider containerId="column" style={styles.fill}>
+    <ContainedModalProvider containerID="column" style={styles.fill}>
       <View style={styles.plainColumn}>
         <Text style={styles.title}>Plain column</Text>
         <Button title="Open modal" onPress={() => setIsOpen(true)} />
       </View>
-      <ContainedModalOverContent isOpen={isOpen} targetContainerId="column">
+      <ContainedModalOverContent isOpen={isOpen} targetContainerID="column">
         <View style={styles.fill}>
           <NestedStack onClose={() => setIsOpen(false)} />
         </View>

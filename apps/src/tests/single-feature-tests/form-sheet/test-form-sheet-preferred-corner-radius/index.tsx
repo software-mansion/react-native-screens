@@ -11,8 +11,7 @@ type FormSheetCornerRadiusProp = NonNullable<
 
 function TestFormSheetPreferredCornerRadius() {
   const [isOpen, setIsOpen] = useState(false);
-  const [radius, setRadius] =
-    useState<FormSheetCornerRadiusProp>('systemDefault');
+  const [radius, setRadius] = useState<FormSheetCornerRadiusProp>('default');
 
   return (
     <View style={styles.container}>
@@ -36,7 +35,7 @@ function TestFormSheetPreferredCornerRadius() {
           <View style={styles.buttonGroup}>
             <Button
               title="System default"
-              onPress={() => setRadius('systemDefault')}
+              onPress={() => setRadius('default')}
             />
             <Button title="Sharp (0)" onPress={() => setRadius(0)} />
             <Button title="Small (10)" onPress={() => setRadius(10)} />

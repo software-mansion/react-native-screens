@@ -21,7 +21,7 @@
 
 ## Description
 
-Verify the `preventNativeDismiss` property and the `onNativeDismissPrevented` event of the `FormSheet` component with detents `[0.5, 1.0]`, `[1.0]` and `fitToContents`. When the property is `true`, the sheet cannot be dismissed natively (swipe down, backdrop tap, and on Android the system back gesture); each attempt fires `onNativeDismissPrevented`, which the scenario surfaces as a "Dismissal Prevented" alert and counts in the sheet. Dragging between detents and dismissing from JS still work. When the property is `false`, native dismissal works and no event is fired.
+Verify the `preventsNativeDismiss` property and the `onNativeDismissPrevented` event of the `FormSheet` component with detents `[0.5, 1.0]`, `[1.0]` and `fitToContents`. When the property is `true`, the sheet cannot be dismissed natively (swipe down, backdrop tap, and on Android the system back gesture); each attempt fires `onNativeDismissPrevented`, which the scenario surfaces as a "Dismissal Prevented" alert and counts in the sheet. Dragging between detents and dismissing from JS still work. When the property is `false`, native dismissal works and no event is fired.
 
 ## Note
 

@@ -1,9 +1,9 @@
 import type { StyleProp, ViewProps } from 'react-native';
 import type { EmptyEventPayload, NativeEventHandler } from '../../shared/types';
 import type {
-  SheetDetentChangedEvent,
+  SheetDetentChangeEvent,
   SheetDetents,
-  SheetInitialDetentIndex,
+  SheetDefaultDetentIndex,
   SheetLargestUndimmedDetentIndex,
   SheetNativeContainerStyleProps,
   SheetPreferredCornerRadius,
@@ -11,12 +11,12 @@ import type {
 import type { PageSheetPropsIOS } from './PageSheet.ios.types';
 
 /**
- * Payload of the page sheet's `onDetentChanged` event.
+ * Payload of the page sheet's `onDetentChange` event.
  *
  * @remarks
- * See {@link SheetDetentChangedEvent} for its fields.
+ * See {@link SheetDetentChangeEvent} for its fields.
  */
-export type PageSheetDetentChangedEvent = SheetDetentChangedEvent;
+export type PageSheetDetentChangeEvent = SheetDetentChangeEvent;
 
 /**
  * Resting positions of a page sheet.
@@ -48,9 +48,9 @@ export type PageSheetLargestUndimmedDetentIndex =
  * Detent a page sheet opens at.
  *
  * @remarks
- * Accepts any {@link SheetInitialDetentIndex} value.
+ * Accepts any {@link SheetDefaultDetentIndex} value.
  */
-export type PageSheetInitialDetentIndex = SheetInitialDetentIndex;
+export type PageSheetDefaultDetentIndex = SheetDefaultDetentIndex;
 
 /**
  * Style of the native container hosting a page sheet's content.
@@ -118,10 +118,10 @@ export interface PageSheetPropsBase {
    * The corner radius that the sheet will attempt to present with.
    *
    * @remarks
-   * If set to `'systemDefault'` or a negative number, the system's default
+   * If set to `'default'` or a negative number, the system's default
    * corner radius is used.
    *
-   * @defaultValue `'systemDefault'`
+   * @defaultValue `'default'`
    * @platform android >= 33, ios
    */
   preferredCornerRadius?: PageSheetPreferredCornerRadius | undefined;
@@ -143,7 +143,7 @@ export interface PageSheetPropsBase {
    * @defaultValue `0`
    * @platform android, ios
    */
-  initialDetentIndex?: PageSheetInitialDetentIndex | undefined;
+  defaultDetentIndex?: PageSheetDefaultDetentIndex | undefined;
 
   /**
    * Determines whether scrolling expands the sheet to a larger detent.
@@ -174,7 +174,7 @@ export interface PageSheetPropsBase {
    * @defaultValue `false`
    * @platform android, ios
    */
-  preventNativeDismiss?: boolean | undefined;
+  preventsNativeDismiss?: boolean | undefined;
 
   /**
    * Style applied to the native container hosting the sheet content.
@@ -257,14 +257,14 @@ export interface PageSheetPropsBase {
    *
    * @platform android, ios
    */
-  onDetentChanged?: NativeEventHandler<PageSheetDetentChangedEvent> | undefined;
+  onDetentChange?: NativeEventHandler<PageSheetDetentChangeEvent> | undefined;
 
   /**
    * Called when the user attempts to dismiss the sheet by swiping down or
    * tapping the backdrop, but the dismissal is prevented.
    *
    * @remarks
-   * This event is only fired if `preventNativeDismiss` is set to `true`. It is
+   * This event is only fired if `preventsNativeDismiss` is set to `true`. It is
    * useful for triggering custom feedback, such as an alert to inform the user
    * why the sheet cannot be closed.
    *

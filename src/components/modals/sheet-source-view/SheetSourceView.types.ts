@@ -5,7 +5,7 @@ import type { ViewProps } from 'react-native';
  */
 export interface SheetSourceViewProps extends ViewProps {
   /**
-   * Identifier a sheet refers to in its `ios.sourceViewId` to anchor to this
+   * Identifier a sheet refers to in its `ios.sourceViewID` to anchor to this
    * view.
    *
    * @remarks

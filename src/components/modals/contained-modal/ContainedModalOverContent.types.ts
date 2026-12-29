@@ -36,7 +36,7 @@ export interface ContainedModalOverContentProps {
   isOpen: boolean;
 
   /**
-   * The `containerId` of the {@link ContainedModalProvider} this modal is
+   * The `containerID` of the {@link ContainedModalProvider} this modal is
    * presented in.
    *
    * @remarks
@@ -53,7 +53,7 @@ export interface ContainedModalOverContentProps {
    *
    * @platform ios
    */
-  targetContainerId: string;
+  targetContainerID: string;
 
   /**
    * Called when {@link ContainedModalOverContentProps.isOpen | isOpen} flipped

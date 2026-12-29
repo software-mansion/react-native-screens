@@ -7,7 +7,7 @@ import type { SheetSourceViewProps } from './SheetSourceView.types';
  *
  * @remarks
  * A {@link FormSheet}, {@link PageSheet} or {@link Modal} whose
- * `ios.sourceViewId` equals this view's `id` moves over it, such as on iPad. The sheet follows the view
+ * `ios.sourceViewID` equals this view's `id` moves over it, such as on iPad. The sheet follows the view
  * when it mounts or unmounts, also while the sheet is open.
  *
  * Falls back to a plain `View` on platforms other than iOS.

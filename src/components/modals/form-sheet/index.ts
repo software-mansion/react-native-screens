@@ -1,9 +1,9 @@
 export type {
-  FormSheetDetentChangedEvent,
+  FormSheetDetentChangeEvent,
   FormSheetDetents,
   FormSheetPreferredCornerRadius,
   FormSheetLargestUndimmedDetentIndex,
-  FormSheetInitialDetentIndex,
+  FormSheetDefaultDetentIndex,
   FormSheetNativeContainerStyleProps,
   FormSheetPropsBase,
   FormSheetProps,
@@ -11,8 +11,8 @@ export type {
 
 export type {
   // iOS
-  FormSheetBackgroundEffect,
-  FormSheetPreferredPlacement,
+  FormSheetBackgroundEffectIOS,
+  FormSheetPreferredPlacementIOS,
   FormSheetPreferredContentSizeIOS,
   FormSheetPropsIOS,
 } from './FormSheet.ios.types';

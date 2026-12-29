@@ -6,8 +6,8 @@ import type { ContainedModalReplacingContentProps } from './ContainedModalReplac
  * A modal presented in place of the content of a `ContainedModalProvider`.
  *
  * @remarks
- * The modal is paired with the provider whose `containerId` equals its
- * `targetContainerId`; that provider must be an ancestor of the modal in the
+ * The modal is paired with the provider whose `containerID` equals its
+ * `targetContainerID`; that provider must be an ancestor of the modal in the
  * React tree. The modal fills the targeted provider's bounds. While it is
  * open, the provider's children are removed from the screen, but they stay mounted,
  * keep their React state and keep receiving updates, and come back exactly

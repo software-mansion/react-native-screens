@@ -21,7 +21,7 @@
 
 ## Description
 
-Verify the `preferredCornerRadius` property of the `FormSheet` component with detents `[0.6, 1.0]`. This test ensures that `'systemDefault'` maps to the system's automatic corner radius, that explicit values (`0`, `10`, `50`) change the rounding, and that the radius updates while the sheet is presented.
+Verify the `preferredCornerRadius` property of the `FormSheet` component with detents `[0.6, 1.0]`. This test ensures that `'default'` maps to the system's automatic corner radius, that explicit values (`0`, `10`, `50`) change the rounding, and that the radius updates while the sheet is presented.
 
 ## Note
 
@@ -35,7 +35,7 @@ Verify the `preferredCornerRadius` property of the `FormSheet` component with de
 
 1. Launch the app and navigate to the **Corner Radius** screen.
 
-   - [ ] The host screen shows "Current Radius: systemDefault" and the "Open FormSheet" button.
+   - [ ] The host screen shows "Current Radius: default" and the "Open FormSheet" button.
 
 ---
 
@@ -43,7 +43,7 @@ Verify the `preferredCornerRadius` property of the `FormSheet` component with de
 
 1. Tap "Open FormSheet".
 
-   - [ ] The sheet presents at the lower detent (0.6). The affected corners (see Note: top corners on iOS 18 and Android, all corners on iOS 26 and iPad) have the platform-default rounding. The title inside reads "Current Radius: systemDefault".
+   - [ ] The sheet presents at the lower detent (0.6). The affected corners (see Note: top corners on iOS 18 and Android, all corners on iOS 26 and iPad) have the platform-default rounding. The title inside reads "Current Radius: default".
 
 ---
 
@@ -63,7 +63,7 @@ Verify the `preferredCornerRadius` property of the `FormSheet` component with de
 
 4. Tap "System default".
 
-   - [ ] The corners return to the system-default rounding; the title reads "Current Radius: systemDefault".
+   - [ ] The corners return to the system-default rounding; the title reads "Current Radius: default".
 
 ---
 

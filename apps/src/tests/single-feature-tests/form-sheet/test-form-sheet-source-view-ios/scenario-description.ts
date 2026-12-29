@@ -4,7 +4,7 @@ export const scenarioDescription: ScenarioDescription = {
   name: 'Source View (iOS)',
   key: 'test-form-sheet-source-view-ios',
   details:
-    'ios.sourceViewId centers the floating FormSheet panel (iPad, unfolded iPhone Duo) over the SheetSourceView with that id, before and during presentation, and falls back to the default placement while cleared or while the source view is unmounted, also when it mounts or unmounts while the sheet is open; a stacked sheet anchored inside the sheet below follows it.',
+    'ios.sourceViewID centers the floating FormSheet panel (iPad, unfolded iPhone Duo) over the SheetSourceView with that id, before and during presentation, and falls back to the default placement while cleared or while the source view is unmounted, also when it mounts or unmounts while the sheet is open; a stacked sheet anchored inside the sheet below follows it.',
   platforms: ['ios'],
   devices: ['ipad', 'iphone-duo'],
   osVersions: {

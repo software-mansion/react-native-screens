@@ -18,7 +18,7 @@
 
 ## Description
 
-Verify `SheetSourceView` and the `ios.sourceViewId` prop of `FormSheet`
+Verify `SheetSourceView` and the `ios.sourceViewID` prop of `FormSheet`
 where the sheet floats (iPad, unfolded iPhone Duo). The sheet sits over the
 anchored box when the anchor is set before opening or changes while it is open,
 and is centered while the anchor is cleared or its box is not on screen, also
