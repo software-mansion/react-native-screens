@@ -124,7 +124,9 @@
     }
   } else {
     if (_container != nil) {
-      UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _container);
+      // Pass nil so VoiceOver refreshes the layout tree without forcibly moving
+      // focus into the overlay on every mount.
+      UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
     }
     if (_touchHandler == nil) {
       _touchHandler = [RCTSurfaceTouchHandler new];
