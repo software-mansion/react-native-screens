@@ -2,7 +2,7 @@ import type {
   PlatformIconDrawableResourceAndroid,
   PlatformIconImageRenderingModeIOS,
   PlatformIconSFSymbolIOS,
-  PlatformIconShared,
+  PlatformIconImageSource,
   PlatformIconSymbolRenderingModeIOS,
   PlatformIconTintingAndroid,
 } from '../../shared/types';
@@ -14,8 +14,8 @@ import type {
  * @remarks
  * The following values are supported:
  * - `'automatic'` — the system behavior (UIKit's automatic mode), also used
- *   when {@link TabsPlatformIconSharedIOS.renderingMode | renderingMode} is
- *   unset: the tab bar decides how to draw the image.
+ *   when {@link TabsPlatformIconImageSourceIOS.renderingMode | renderingMode}
+ *   is unset: the tab bar decides how to draw the image.
  * - `'template'` — the image is used as a template image: its shape is drawn
  *   in the state-dependent item icon color
  *   ({@link TabsScreenItemStateAppearanceIOS.tabBarItemIconColor | tabBarItemIconColor},
@@ -51,7 +51,8 @@ export type TabsPlatformIconSymbolRenderingModeIOS =
 /**
  * Tab bar item icon on iOS, loaded from an image source.
  */
-export interface TabsPlatformIconSharedIOS extends PlatformIconShared {
+export interface TabsPlatformIconImageSourceIOS
+  extends PlatformIconImageSource {
   /**
    * How the tab bar renders this image.
    *
@@ -124,7 +125,8 @@ export interface TabsPlatformIconDrawableResourceAndroid
 /**
  * Tab bar item icon on Android, loaded from an image source.
  */
-export interface TabsPlatformIconSharedAndroid extends PlatformIconShared {
+export interface TabsPlatformIconImageSourceAndroid
+  extends PlatformIconImageSource {
   /**
    * How the tab bar tints this icon.
    *
@@ -146,11 +148,11 @@ export interface TabsPlatformIconSharedAndroid extends PlatformIconShared {
  * The `type` field selects the kind of the icon. The following kinds are
  * supported:
  * - {@link TabsPlatformIconSFSymbolIOS} — an SF Symbol.
- * - {@link TabsPlatformIconSharedIOS} — an image source.
+ * - {@link TabsPlatformIconImageSourceIOS} — an image source.
  */
 export type TabsPlatformIconIOS =
   | TabsPlatformIconSFSymbolIOS
-  | TabsPlatformIconSharedIOS;
+  | TabsPlatformIconImageSourceIOS;
 
 /**
  * Icon of a tab bar item on Android.
@@ -159,8 +161,8 @@ export type TabsPlatformIconIOS =
  * The `type` field selects the kind of the icon. The following kinds are
  * supported:
  * - {@link TabsPlatformIconDrawableResourceAndroid} — a drawable resource.
- * - {@link TabsPlatformIconSharedAndroid} — an image source.
+ * - {@link TabsPlatformIconImageSourceAndroid} — an image source.
  */
 export type TabsPlatformIconAndroid =
   | TabsPlatformIconDrawableResourceAndroid
-  | TabsPlatformIconSharedAndroid;
+  | TabsPlatformIconImageSourceAndroid;
