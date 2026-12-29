@@ -548,6 +548,12 @@ class Screen(
         sheetDelegate.selectDetent(index)
     }
 
+    // Reconfigures the live sheet behaviour after `sheetAllowedDetents` changed.
+    // No-op until the sheet is presented.
+    internal fun onSheetDetentsChanged() {
+        fragment?.asScreenStackFragment()?.sheetDelegate?.onDetentsChanged()
+    }
+
     internal fun onSheetDetentChanged(
         detentIndex: Int,
         isStable: Boolean,

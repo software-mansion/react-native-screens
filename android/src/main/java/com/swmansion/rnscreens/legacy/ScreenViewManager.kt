@@ -351,7 +351,14 @@ open class ScreenViewManager :
                 listOf(1.0)
             }
 
+        // Fabric can re-dispatch array props on unrelated commits. Reconfiguring the
+        // live behaviour then would snap the sheet back to its last stable detent.
+        if (view.sheetDetents.hasSameValues(parsedDetents)) {
+            return
+        }
+
         view.sheetDetents = SheetDetents(parsedDetents)
+        view.onSheetDetentsChanged()
     }
 
     override fun setSheetLargestUndimmedDetent(
