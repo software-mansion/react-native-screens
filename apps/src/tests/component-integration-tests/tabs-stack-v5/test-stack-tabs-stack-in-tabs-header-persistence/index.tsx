@@ -122,8 +122,8 @@ function HomeScreen() {
         isVisible: !headerHidden,
         android: {
           type: headerType,
-          scrollFlagScrollEnabled: true,
-          scrollFlagExitUntilCollapsedEnabled: true,
+          scrollFlagScroll: true,
+          scrollFlagExitUntilCollapsed: true,
           toolbarMenu,
         },
       },

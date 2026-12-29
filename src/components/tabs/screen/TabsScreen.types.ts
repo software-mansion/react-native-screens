@@ -23,6 +23,7 @@ import type {
  */
 export type TabsInterfaceOrientation = InterfaceOrientation | 'inherit';
 
+// Currently iOS-only, but we plan to support it on Android
 /**
  * Transition played when switching to a tab screen.
  *
@@ -31,7 +32,7 @@ export type TabsInterfaceOrientation = InterfaceOrientation | 'inherit';
  * - `'default'` — the system transition (e.g. a cross-fade on iOS 18 and 26).
  * - `'none'` — the tab screen is shown immediately, without any animation.
  */
-export type TabsScreenAnimationIOS = 'default' | 'none';
+export type TabsScreenAnimation = 'default' | 'none';
 
 /**
  * Style of a {@link Tabs.Screen}.
@@ -193,7 +194,7 @@ export interface TabsScreenPropsBase {
    * @defaultValue `'default'`
    * @platform ios
    */
-  animation?: TabsScreenAnimationIOS | undefined;
+  animation?: TabsScreenAnimation | undefined;
   // Accessibility
   /**
    * testID for the {@link Tabs.Screen}

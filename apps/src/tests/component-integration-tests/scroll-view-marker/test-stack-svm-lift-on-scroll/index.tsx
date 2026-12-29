@@ -25,8 +25,8 @@ const ROUTE_CONFIGS: StackRouteConfig[] = [
         title: 'Lift on scroll',
         android: {
           type: 'small',
-          scrollFlagScrollEnabled: true,
-          scrollFlagEnterAlwaysEnabled: true,
+          scrollFlagScroll: true,
+          scrollFlagEnterAlways: true,
           liftOnScroll: true,
         },
       },

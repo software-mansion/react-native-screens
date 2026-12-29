@@ -171,8 +171,8 @@ function ConfigScreen() {
         isVisible: !headerHidden,
         android: {
           type: headerType,
-          scrollFlagScrollEnabled: true,
-          scrollFlagExitUntilCollapsedEnabled: true,
+          scrollFlagScroll: true,
+          scrollFlagExitUntilCollapsed: true,
           toolbarMenu: buildToolbarMenu(
             handleGroupChange,
             menuPropVersion === 1 ? 'Text' : `Text v${menuPropVersion}`,

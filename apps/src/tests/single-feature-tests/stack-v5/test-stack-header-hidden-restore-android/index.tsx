@@ -27,20 +27,20 @@ const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
 type ScrollFlags = Required<
   Pick<
     StackHeaderConfigPropsAndroid,
-    | 'scrollFlagScrollEnabled'
-    | 'scrollFlagEnterAlwaysEnabled'
-    | 'scrollFlagEnterAlwaysCollapsedEnabled'
-    | 'scrollFlagExitUntilCollapsedEnabled'
-    | 'scrollFlagSnapEnabled'
+    | 'scrollFlagScroll'
+    | 'scrollFlagEnterAlways'
+    | 'scrollFlagEnterAlwaysCollapsed'
+    | 'scrollFlagExitUntilCollapsed'
+    | 'scrollFlagSnap'
   >
 >;
 
 const ALL_FLAGS_OFF: ScrollFlags = {
-  scrollFlagScrollEnabled: false,
-  scrollFlagEnterAlwaysEnabled: false,
-  scrollFlagEnterAlwaysCollapsedEnabled: false,
-  scrollFlagExitUntilCollapsedEnabled: false,
-  scrollFlagSnapEnabled: false,
+  scrollFlagScroll: false,
+  scrollFlagEnterAlways: false,
+  scrollFlagEnterAlwaysCollapsed: false,
+  scrollFlagExitUntilCollapsed: false,
+  scrollFlagSnap: false,
 };
 
 // Only valid flag combinations: `enterAlwaysCollapsed` requires `enterAlways`,
@@ -48,26 +48,26 @@ const ALL_FLAGS_OFF: ScrollFlags = {
 const SCROLL_FLAG_PRESETS = {
   default: {
     ...ALL_FLAGS_OFF,
-    scrollFlagScrollEnabled: true,
-    scrollFlagExitUntilCollapsedEnabled: true,
-    scrollFlagSnapEnabled: true,
+    scrollFlagScroll: true,
+    scrollFlagExitUntilCollapsed: true,
+    scrollFlagSnap: true,
   },
   'no snap': {
     ...ALL_FLAGS_OFF,
-    scrollFlagScrollEnabled: true,
-    scrollFlagExitUntilCollapsedEnabled: true,
+    scrollFlagScroll: true,
+    scrollFlagExitUntilCollapsed: true,
   },
-  'scroll only': { ...ALL_FLAGS_OFF, scrollFlagScrollEnabled: true },
+  'scroll only': { ...ALL_FLAGS_OFF, scrollFlagScroll: true },
   enterAlways: {
     ...ALL_FLAGS_OFF,
-    scrollFlagScrollEnabled: true,
-    scrollFlagEnterAlwaysEnabled: true,
+    scrollFlagScroll: true,
+    scrollFlagEnterAlways: true,
   },
   enterAlwaysCollapsed: {
     ...ALL_FLAGS_OFF,
-    scrollFlagScrollEnabled: true,
-    scrollFlagEnterAlwaysEnabled: true,
-    scrollFlagEnterAlwaysCollapsedEnabled: true,
+    scrollFlagScroll: true,
+    scrollFlagEnterAlways: true,
+    scrollFlagEnterAlwaysCollapsed: true,
   },
   none: ALL_FLAGS_OFF,
 } satisfies Record<string, ScrollFlags>;

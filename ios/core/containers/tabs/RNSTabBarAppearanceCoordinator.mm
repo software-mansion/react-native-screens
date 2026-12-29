@@ -114,7 +114,8 @@ static UIImage *_Nullable RNSImageWithImageRenderingMode(UIImage *_Nullable imag
       // Restore default system item icon
       UITabBarItem *systemTabBarItem = [RNSTabBarItemCoordinator tabBarItemWithSystemItem:screenView.systemItem];
       if (systemTabBarItem == nil) {
-        RNSLogE(@"[RNScreens] No system tab bar item for tabs screen systemItem [%ld]", (long)screenView.systemItem);
+        RNSLogE(@"[RNScreens] No system tab bar item for tabs screen tabBarItemSystemItem [%ld]",
+                (long)screenView.systemItem);
         return;
       }
       UIImage *_Nullable systemItemImage = systemTabBarItem.image;
@@ -135,7 +136,8 @@ static UIImage *_Nullable RNSImageWithImageRenderingMode(UIImage *_Nullable imag
       // Restore default system item icon
       UITabBarItem *systemTabBarItem = [RNSTabBarItemCoordinator tabBarItemWithSystemItem:screenView.systemItem];
       if (systemTabBarItem == nil) {
-        RNSLogE(@"[RNScreens] No system tab bar item for tabs screen systemItem [%ld]", (long)screenView.systemItem);
+        RNSLogE(@"[RNScreens] No system tab bar item for tabs screen tabBarItemSystemItem [%ld]",
+                (long)screenView.systemItem);
         return;
       }
       tabBarItem.selectedImage = systemTabBarItem.selectedImage;

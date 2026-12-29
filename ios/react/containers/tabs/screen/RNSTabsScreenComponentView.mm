@@ -360,7 +360,7 @@ RNS_IGNORE_SUPER_CALL_END
 
     if (_isOverrideScrollViewContentInsetAdjustmentBehaviorSet) {
       RCTLogWarn(
-          @"[RNScreens] changing overrideScrollViewContentInsetAdjustmentBehavior dynamically is currently unsupported");
+          @"[RNScreens] changing overridesScrollViewContentInsetAdjustmentBehavior dynamically is currently unsupported");
     }
   }
 
