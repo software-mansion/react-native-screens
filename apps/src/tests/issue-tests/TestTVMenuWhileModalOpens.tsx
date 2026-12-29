@@ -82,6 +82,10 @@ export default function TestTVMenuWhileModalOpens() {
   const [closedByBackHandler, setClosedByBackHandler] = React.useState(0);
 
   React.useEffect(() => {
+    // The other example apps list this screen too, and have no TVEventControl.
+    if (!Platform.isTV) {
+      return;
+    }
     TVEventControl.enableTVMenuKey();
     return () => TVEventControl.disableTVMenuKey();
   }, []);
