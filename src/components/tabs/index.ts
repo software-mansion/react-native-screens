@@ -26,7 +26,7 @@ export type {
 
 export type {
   TabsInterfaceOrientation,
-  TabsScreenAnimationIOS,
+  TabsScreenAnimation,
   TabsScreenStyleProps,
   TabsScreenSpecialEffects,
   TabsScreenRepeatedTabSelectionEffects,
