@@ -87,6 +87,7 @@ function mapAppearanceToNativeProps(
     tabBarItemTitleFontWeight,
     tabBarItemBadgeBackgroundColor,
     tabBarItemBadgeTextColor,
+    tabBarItemBadgeFontWeight,
     ...rest
   } = appearance;
 
@@ -108,6 +109,10 @@ function mapAppearanceToNativeProps(
       tabBarItemBadgeBackgroundColor,
     ),
     tabBarItemBadgeTextColor: processColor(tabBarItemBadgeTextColor),
+    tabBarItemBadgeFontWeight:
+      tabBarItemBadgeFontWeight !== undefined
+        ? String(tabBarItemBadgeFontWeight)
+        : undefined,
   };
 }
 

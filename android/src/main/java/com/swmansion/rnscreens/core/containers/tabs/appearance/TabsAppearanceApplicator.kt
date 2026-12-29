@@ -13,7 +13,9 @@ import android.widget.TextView
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.google.android.material.R
+import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.internal.TextDrawableHelper
 import com.google.android.material.navigation.NavigationBarItemView
 import com.google.android.material.navigation.NavigationBarView
 import com.swmansion.rnscreens.core.common.text.FontResolver
@@ -306,6 +308,37 @@ internal class TabsAppearanceApplicator(
         badge.backgroundColor =
             appearance?.tabBarItemBadgeBackgroundColor
                 ?: resolveColorAttr(context, androidx.appcompat.R.attr.colorError)
+
+        applyBadgeFont(badge, appearance)
+    }
+
+    // BadgeDrawable has no public API for its text font, so the font is set on the text paint of
+    // its private TextDrawableHelper. The field is looked up by type because R8 may rename it.
+    private val badgeTextHelperField =
+        BadgeDrawable::class.java.declaredFields
+            .firstOrNull { it.type == TextDrawableHelper::class.java }
+            ?.apply { isAccessible = true }
+
+    private fun applyBadgeFont(
+        badge: BadgeDrawable,
+        appearance: TabsAppearance?,
+    ) {
+        val fontFamily = appearance?.tabBarItemBadgeFontFamily
+        val fontSize = appearance?.tabBarItemBadgeFontSize?.takeIf { it > 0 }
+        val fontWeight = appearance?.tabBarItemBadgeFontWeight
+        if (fontFamily == null && fontSize == null && fontWeight == null) return
+
+        val textHelper = badgeTextHelperField?.get(badge) as? TextDrawableHelper ?: return
+
+        if (fontFamily != null || fontWeight != null) {
+            textHelper.textPaint.typeface = titleFontResolver.resolveTypeface(fontFamily, fontWeight, null)
+        }
+        if (fontSize != null) {
+            textHelper.textPaint.textSize = titleFontResolver.resolveTextSizePx(fontSize)
+        }
+        textHelper.isTextWidthDirty = true
+        textHelper.setTextSizeDirty(true)
+        badge.onTextSizeChange()
     }
 
     companion object {

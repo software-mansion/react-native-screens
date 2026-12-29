@@ -202,6 +202,9 @@ class TabsScreenViewManager :
             tabBarItemTitleFontItalic = appearance.readOptionalString("tabBarItemTitleFontStyle")?.let { it == "italic" },
             tabBarItemBadgeBackgroundColor = appearance.readOptionalColor(context, "tabBarItemBadgeBackgroundColor"),
             tabBarItemBadgeTextColor = appearance.readOptionalColor(context, "tabBarItemBadgeTextColor"),
+            tabBarItemBadgeFontFamily = appearance.readOptionalString("tabBarItemBadgeFontFamily"),
+            tabBarItemBadgeFontSize = appearance.readOptionalFloat("tabBarItemBadgeFontSize"),
+            tabBarItemBadgeFontWeight = appearance.readOptionalString("tabBarItemBadgeFontWeight")?.let(::parseFontWeight),
         )
 
     // Bold is 700 -> https://github.com/facebook/react-native/blob/e0efd3eb5b637bd00fb7528ab4d129f6b3e13d03/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/common/assets/ReactFontManager.kt#L150

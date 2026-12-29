@@ -107,6 +107,12 @@ function Tab2Screen() {
   );
 }
 
+const BADGE_FONT_IOS = {
+  tabBarItemBadgeFontFamily: 'Georgia',
+  tabBarItemBadgeFontSize: 14,
+  tabBarItemBadgeFontWeight: '700',
+} as const;
+
 function Tab3Screen() {
   return (
     <View style={styles.screen}>
@@ -127,6 +133,10 @@ function Tab3Screen() {
           </Text>
           {'\n'}
           {'\n'}
+          selected & normal:{'\n'}
+          `tabBarItemBadgeFontFamily`: "Georgia"{'\n'}
+          `tabBarItemBadgeFontSize`: 14{'\n'}
+          `tabBarItemBadgeFontWeight`: "700"
         </Text>
       ) : (
         <Text style={styles.hint}>
@@ -141,6 +151,10 @@ function Tab3Screen() {
           <Text style={{ color: Colors.NavyLight100, fontWeight: 'bold' }}>
             NAVY
           </Text>
+          {'\n'}
+          `tabBarItemBadgeFontFamily`: "monospace"{'\n'}
+          `tabBarItemBadgeFontSize`: 14{'\n'}
+          `tabBarItemBadgeFontWeight`: "700"
         </Text>
       )}
     </View>
@@ -242,8 +256,14 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
         standardAppearance: {
           stacked: {
-            normal: { tabBarItemBadgeBackgroundColor: Colors.PurpleDark100 },
-            selected: { tabBarItemBadgeBackgroundColor: Colors.BlueDark100 },
+            normal: {
+              tabBarItemBadgeBackgroundColor: Colors.PurpleDark100,
+              ...BADGE_FONT_IOS,
+            },
+            selected: {
+              tabBarItemBadgeBackgroundColor: Colors.BlueDark100,
+              ...BADGE_FONT_IOS,
+            },
           },
         },
       },
@@ -253,6 +273,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
           tabBarItemLabelVisibilityMode: 'labeled',
           tabBarItemBadgeBackgroundColor: Colors.PurpleDark100,
           tabBarItemBadgeTextColor: Colors.NavyLight100,
+          tabBarItemBadgeFontFamily: 'monospace',
+          tabBarItemBadgeFontSize: 14,
+          tabBarItemBadgeFontWeight: '700',
         },
       },
     },

@@ -68,6 +68,9 @@ export type Appearance = {
   // TabBarItem - Badge
   tabBarItemBadgeBackgroundColor?: ProcessedColorValue | null | undefined;
   tabBarItemBadgeTextColor?: ProcessedColorValue | null | undefined;
+  tabBarItemBadgeFontFamily?: string | undefined;
+  tabBarItemBadgeFontSize?: CT.Float | undefined;
+  tabBarItemBadgeFontWeight?: string | undefined;
 };
 
 // #endregion Android-specific helpers

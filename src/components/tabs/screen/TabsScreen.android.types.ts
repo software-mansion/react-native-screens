@@ -206,6 +206,30 @@ export interface TabsScreenAppearanceAndroid {
    * @platform android
    */
   tabBarItemBadgeTextColor?: ColorValue | undefined;
+  /**
+   * Specifies the font family used for the text of the badge.
+   *
+   * @defaultValue Material's default badge font is used.
+   * @platform android
+   */
+  tabBarItemBadgeFontFamily?: TextStyle['fontFamily'] | undefined;
+  /**
+   * Specifies the font size used for the text of the badge.
+   *
+   * @remarks
+   * The size is represented in scale-independent pixels (sp).
+   *
+   * @defaultValue Material's default badge text size is used.
+   * @platform android
+   */
+  tabBarItemBadgeFontSize?: TextStyle['fontSize'] | undefined;
+  /**
+   * Specifies the font weight used for the text of the badge.
+   *
+   * @defaultValue Material's default badge font is used.
+   * @platform android
+   */
+  tabBarItemBadgeFontWeight?: TextStyle['fontWeight'] | undefined;
 }
 
 /**
