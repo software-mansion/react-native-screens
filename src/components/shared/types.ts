@@ -145,7 +145,7 @@ export type NativeEventHandler<T> = (event: NativeSyntheticEvent<T>) => void;
  * images are not supported on Android either; use a
  * {@link PlatformIconDrawableResourceAndroid | drawable resource} instead.
  */
-export interface PlatformIconShared {
+export interface PlatformIconImageSource {
   /**
    * Kind of the icon.
    *
@@ -265,13 +265,13 @@ export interface PlatformIconXcassetIOS {
  * - {@link PlatformIconXcassetIOS} — an image from the app's asset catalog.
  * - {@link PlatformIconTemplateIOS} — an image source rendered as a template
  *   image.
- * - {@link PlatformIconShared} — an image source.
+ * - {@link PlatformIconImageSource} — an image source.
  */
 export type PlatformIconIOS =
   | PlatformIconSFSymbolIOS
   | PlatformIconXcassetIOS
   | PlatformIconTemplateIOS
-  | PlatformIconShared;
+  | PlatformIconImageSource;
 
 /**
  * Icon of a native element on Android, such as a header item.
@@ -280,11 +280,11 @@ export type PlatformIconIOS =
  * The `type` field selects the kind of the icon. The following kinds are
  * supported:
  * - {@link PlatformIconDrawableResourceAndroid} — a drawable resource.
- * - {@link PlatformIconShared} — an image source.
+ * - {@link PlatformIconImageSource} — an image source.
  */
 export type PlatformIconAndroid =
   | PlatformIconDrawableResourceAndroid
-  | PlatformIconShared;
+  | PlatformIconImageSource;
 
 /**
  * How an image icon is rendered on iOS.

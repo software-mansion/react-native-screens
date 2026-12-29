@@ -35,7 +35,7 @@ export type {
   // Android
   TabsPlatformIconAndroid,
   TabsPlatformIconDrawableResourceAndroid,
-  TabsPlatformIconSharedAndroid,
+  TabsPlatformIconImageSourceAndroid,
   TabsPlatformIconTintingAndroid,
   TabsScreenTabBarItemLabelVisibilityModeAndroid,
   TabsScreenItemStateAppearanceAndroid,
@@ -44,7 +44,7 @@ export type {
   // iOS
   TabsPlatformIconIOS,
   TabsPlatformIconSFSymbolIOS,
-  TabsPlatformIconSharedIOS,
+  TabsPlatformIconImageSourceIOS,
   TabsPlatformIconImageRenderingModeIOS,
   TabsPlatformIconSymbolRenderingModeIOS,
   TabsBlurEffectIOS,

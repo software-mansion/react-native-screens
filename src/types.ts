@@ -8,7 +8,7 @@ export type {
   UserInterfaceStyleIOS,
   EmptyEventPayload,
   NativeEventHandler,
-  PlatformIconShared,
+  PlatformIconImageSource,
   PlatformIconDrawableResourceAndroid,
   PlatformIconTemplateIOS,
   PlatformIconSFSymbolIOS,
