@@ -1,12 +1,12 @@
 import {
-  StackHeaderMenuElementIOS,
-  StackHeaderMenuIOS,
+  StackHeaderConfigMenuElementIOS,
+  StackHeaderConfigMenuIOS,
 } from './ios/StackHeaderMenu.ios.types';
 
 export function findMenuElementByIdInMenus(
-  menus: StackHeaderMenuIOS[],
+  menus: StackHeaderConfigMenuIOS[],
   id: string,
-): StackHeaderMenuElementIOS | null {
+): StackHeaderConfigMenuElementIOS | null {
   for (const menu of menus) {
     const element = findMenuElementById(menu, id);
     if (element !== null) {
@@ -18,9 +18,9 @@ export function findMenuElementByIdInMenus(
 }
 
 export function findMenuElementById(
-  menu: StackHeaderMenuElementIOS,
+  menu: StackHeaderConfigMenuElementIOS,
   id: string,
-): StackHeaderMenuElementIOS | null {
+): StackHeaderConfigMenuElementIOS | null {
   if (menu.id === id) {
     return menu;
   }
@@ -37,15 +37,15 @@ export function findMenuElementById(
   return null;
 }
 
-export function validateMenuCallbacks(menu: StackHeaderMenuIOS): void {
+export function validateMenuCallbacks(menu: StackHeaderConfigMenuIOS): void {
   walkMenuTreeAndValidateCallbacks(menu, false);
 }
 
 function walkMenuTreeAndValidateCallbacks(
-  menu: StackHeaderMenuIOS,
+  menu: StackHeaderConfigMenuIOS,
   insideSingleSelection: boolean,
 ): void {
-  // If this menu starts a singleSelection hierarchy, mark it.
+  // If this menu starts a `singleSelection` hierarchy, mark it.
   // If already inside one, stay inside.
   const isInsideSingleSelection =
     insideSingleSelection || !!menu.singleSelection;

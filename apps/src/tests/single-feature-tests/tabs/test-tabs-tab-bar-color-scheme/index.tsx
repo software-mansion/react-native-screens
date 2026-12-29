@@ -86,7 +86,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ConfigScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Config',
+      tabBarItemTitle: 'Config',
       safeAreaConfiguration: {
         edges: {
           bottom: 'additive',
@@ -99,7 +99,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <TestScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Keyboard',
+      tabBarItemTitle: 'Keyboard',
     },
   },
 ];

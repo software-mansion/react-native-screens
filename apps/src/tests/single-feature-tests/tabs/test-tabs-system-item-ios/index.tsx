@@ -20,8 +20,8 @@ function StaticSystemItemScreen() {
     <View style={styles.screen}>
       <Text style={styles.label}>Static System Item</Text>
       <Text style={styles.hint}>
-        This tab uses a systemItem: `bookmarks`{'\n'}with no custom title or
-        icon override.
+        This tab uses a tabBarItemSystemItem: `bookmarks`{'\n'}with no custom
+        title or icon override.
         {'\n'}
         {'\n'}
         The system-provided icon (open book) and localized title (`Bookmarks`)
@@ -36,13 +36,13 @@ type TitleOption = 'system' | 'custom' | 'hidden';
 type IconOption = 'system' | 'house' | 'heart';
 
 type RuntimeConfig = {
-  systemItem: SystemItemOption;
+  tabBarItemSystemItem: SystemItemOption;
   title: TitleOption;
   icon: IconOption;
 };
 
 const INITIAL_CONFIG: RuntimeConfig = {
-  systemItem: 'favorites',
+  tabBarItemSystemItem: 'favorites',
   title: 'system',
   icon: 'system',
 };
@@ -91,21 +91,21 @@ function RuntimeConfigScreen() {
   const apply = (next: RuntimeConfig) => {
     setConfig(next);
     setRouteOptions(routeKey, {
-      title:
+      tabBarItemTitle:
         next.title === 'custom'
           ? 'Custom'
           : next.title === 'hidden'
           ? ''
           : undefined,
       ios: {
-        systemItem: next.systemItem,
-        icon:
+        tabBarItemSystemItem: next.tabBarItemSystemItem,
+        tabBarItemIcon:
           next.icon === 'house'
             ? { type: 'sfSymbol', name: 'house' }
             : next.icon === 'heart'
             ? { type: 'sfSymbol', name: 'heart' }
             : undefined,
-        selectedIcon:
+        tabBarItemSelectedIcon:
           next.icon === 'house'
             ? { type: 'sfSymbol', name: 'house.fill' }
             : next.icon === 'heart'
@@ -115,8 +115,8 @@ function RuntimeConfigScreen() {
     });
   };
 
-  const setSystemItem = (systemItem: SystemItemOption) =>
-    apply({ ...config, systemItem });
+  const setSystemItem = (tabBarItemSystemItem: SystemItemOption) =>
+    apply({ ...config, tabBarItemSystemItem });
   const setTitle = (title: TitleOption) => apply({ ...config, title });
   const setIcon = (icon: IconOption) => apply({ ...config, icon });
 
@@ -128,7 +128,7 @@ function RuntimeConfigScreen() {
       : 'undefined (system)';
   const iconDisplay =
     config.icon === 'system'
-      ? 'system (from systemItem)'
+      ? 'system (from tabBarItemSystemItem)'
       : `custom '${config.icon}'`;
 
   return (
@@ -136,11 +136,11 @@ function RuntimeConfigScreen() {
       <View style={styles.screen}>
         <Text style={styles.label}>Runtime Config</Text>
         <Text style={styles.hint}>
-          Configure systemItem, title and icon at runtime{'\n'}in different
-          combinations.
+          Configure tabBarItemSystemItem, title and icon at runtime{'\n'}in
+          different combinations.
         </Text>
         <Text style={styles.hint} testID="config-systemitem">
-          systemItem: {`'${config.systemItem}'`}
+          tabBarItemSystemItem: {`'${config.tabBarItemSystemItem}'`}
         </Text>
         <Text style={styles.hint} testID="config-title">
           title: {titleDisplay}
@@ -150,11 +150,11 @@ function RuntimeConfigScreen() {
         </Text>
 
         <Text style={styles.groupLabel} testID="system-item-selector">
-          systemItem
+          tabBarItemSystemItem
         </Text>
         <OptionRow
           options={SYSTEM_ITEM_OPTIONS}
-          value={config.systemItem}
+          value={config.tabBarItemSystemItem}
           onSelect={setSystemItem}
         />
 
@@ -177,9 +177,9 @@ function RuntimeConfigScreen() {
         />
 
         <Text style={styles.instructions}>
-          Mix systemItem, title and icon freely. A custom icon{'\n'}overrides
-          the systemItem icon; `system` icon falls back{'\n'}to the systemItem
-          default (no stale image).
+          Mix tabBarItemSystemItem, title and icon freely. A custom icon{'\n'}
+          overrides the tabBarItemSystemItem icon; `system` icon falls back
+          {'\n'}to the tabBarItemSystemItem default (no stale image).
         </Text>
       </View>
     </ScrollView>
@@ -193,7 +193,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     options: {
       tabBarItemTestID: 'bookmark-tab-item',
       ios: {
-        systemItem: 'bookmarks',
+        tabBarItemSystemItem: 'bookmarks',
       },
     },
   },
@@ -203,7 +203,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     options: {
       tabBarItemTestID: 'custom-tab-item',
       ios: {
-        systemItem: INITIAL_CONFIG.systemItem,
+        tabBarItemSystemItem: INITIAL_CONFIG.tabBarItemSystemItem,
       },
     },
   },

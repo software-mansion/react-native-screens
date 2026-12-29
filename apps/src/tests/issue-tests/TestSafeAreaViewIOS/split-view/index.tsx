@@ -35,10 +35,10 @@ export default function SplitViewSAVExample({
   const renderColumnContent = (columnConfig: ColumnConfig) => (
     <SafeAreaView
       edges={{
-        top: columnConfig.safeAreaTopEdge ? 'additive' : 'off',
-        bottom: columnConfig.safeAreaBottomEdge ? 'additive' : 'off',
-        start: columnConfig.safeAreaStartEdge ? 'additive' : 'off',
-        end: columnConfig.safeAreaEndEdge ? 'additive' : 'off',
+        top: columnConfig.safeAreaTopEdge ? 'additive' : 'none',
+        bottom: columnConfig.safeAreaBottomEdge ? 'additive' : 'none',
+        start: columnConfig.safeAreaStartEdge ? 'additive' : 'none',
+        end: columnConfig.safeAreaEndEdge ? 'additive' : 'none',
       }}>
       {mapContentStringToComponent(columnConfig.content)}
     </SafeAreaView>
@@ -53,9 +53,11 @@ export default function SplitViewSAVExample({
       <NavigationIndependentTree>
         <NavigationContainer>
           <Split.Host
-            preferredDisplayMode="twoBesideSecondary"
-            preferredSplitBehavior="tile"
-            showInspector={config.showInspector}>
+            ios={{
+              preferredDisplayMode: 'twoBesideSecondary',
+              preferredSplitBehavior: 'tile',
+              inspectorVisible: config.showInspector,
+            }}>
             <Split.Column>
               {configColumnIndex !== 1 ? (
                 renderColumnContent(config.column1)

@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 import StackHeaderSubviewAndroidNativeComponent from '../../../../fabric/stack/StackHeaderSubviewAndroidNativeComponent';
 
 function StackHeaderSubview(props: StackHeaderSubviewProps) {
-  const { children, ...filteredProps } = props;
+  const { children, collapseMode, ...filteredProps } = props;
   return (
     <StackHeaderSubviewAndroidNativeComponent
       collapsable={false}
@@ -13,7 +13,8 @@ function StackHeaderSubview(props: StackHeaderSubviewProps) {
           ? StyleSheet.absoluteFill
           : styles.absoluteStartTop
       }
-      {...filteredProps}>
+      {...filteredProps}
+      collapseMode={collapseMode === 'none' ? 'off' : collapseMode}>
       {children}
     </StackHeaderSubviewAndroidNativeComponent>
   );

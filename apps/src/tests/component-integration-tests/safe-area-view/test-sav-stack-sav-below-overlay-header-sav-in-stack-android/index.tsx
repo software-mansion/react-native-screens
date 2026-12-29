@@ -37,7 +37,7 @@ function OverlayHeaderScreen() {
     setRouteOptions(routeKey, {
       headerConfig: {
         title: 'Overlay header',
-        hidden: header === 'hidden',
+        isVisible: header !== 'hidden',
         android: {
           layoutMode: 'overlay',
           type: header === 'large' ? 'large' : 'small',

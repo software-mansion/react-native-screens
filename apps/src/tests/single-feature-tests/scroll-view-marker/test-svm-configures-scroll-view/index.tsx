@@ -2,17 +2,20 @@ import React, { useState } from 'react';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { type ScrollEdgeEffect, ScrollViewMarker } from 'react-native-screens';
+import {
+  type ScrollEdgeEffectIOS,
+  ScrollViewMarker,
+} from 'react-native-screens';
 import { StackContainer } from '@apps/shared/containers/stack';
 import { Rectangle } from '@apps/shared/Rectangle';
 import { Colors } from '@apps/shared/styling';
 import { generateNextColor } from '@apps/shared/utils/color-generator';
 
-const TOP_EDGE_EFFECTS: ScrollEdgeEffect[] = [
+const TOP_EDGE_EFFECTS: ScrollEdgeEffectIOS[] = [
   'automatic',
   'hard',
   'soft',
-  'hidden',
+  'none',
 ];
 
 // Taken once at module scope so the colors stay stable across re-renders
@@ -33,7 +36,8 @@ function TestSvmConfiguresScrollView() {
 }
 
 function ContentScreen() {
-  const [topEdgeEffect, setTopEdgeEffect] = useState<ScrollEdgeEffect>('hard');
+  const [topEdgeEffect, setTopEdgeEffect] =
+    useState<ScrollEdgeEffectIOS>('hard');
 
   return (
     <View
@@ -68,8 +72,8 @@ function TopEdgeEffectSelector({
   value,
   onValueChange,
 }: {
-  value: ScrollEdgeEffect;
-  onValueChange: (value: ScrollEdgeEffect) => void;
+  value: ScrollEdgeEffectIOS;
+  onValueChange: (value: ScrollEdgeEffectIOS) => void;
 }) {
   return (
     <View style={styles.selectorBar}>

@@ -28,7 +28,7 @@ function StackHost(props: StackHostProps) {
       !isDirectAndOnlyChildOfSplitColumn(nativeRef.current)
     ) {
       console.error(
-        '[RNScreens] Stack.Host is rendered in a Split.Column, but it is not the direct and only child of the column, so it is not integrated with the column. Set disableStackIntegration on the Split.Column to nest the stack as plain content.',
+        '[RNScreens] Stack.Host is rendered in a Split.Column, but it is not the direct and only child of the column, so it is not integrated with the column. Set ios.disablesStackIntegration on the Split.Column to nest the stack as plain content.',
       );
       setIsMisplacedInSplitColumn(true);
     }

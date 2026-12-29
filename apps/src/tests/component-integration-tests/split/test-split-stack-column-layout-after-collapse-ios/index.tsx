@@ -9,7 +9,7 @@ import { Colors } from '@apps/shared/styling';
 
 function TestSplitStackColumnLayoutAfterCollapse() {
   return (
-    <Split.Host preferredDisplayMode="twoBesideSecondary">
+    <Split.Host ios={{ preferredDisplayMode: 'twoBesideSecondary' }}>
       <Split.Column>
         <SizeProbe name="Primary" color={Colors.NavyLight20} />
       </Split.Column>

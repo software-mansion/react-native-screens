@@ -11,6 +11,7 @@ import TabsBottomAccessory from '../bottom-accessory/TabsBottomAccessory';
 import TabsBottomAccessoryContent from '../bottom-accessory/TabsBottomAccessoryContent';
 import { isIOS26OrHigher } from '../../helpers/PlatformUtils';
 import SplitColumnMarkerContext from '../../split/SplitColumnMarkerContext';
+import { negate } from '../../helpers/negate';
 import { useTabsHost } from './useTabsHost';
 
 function TabsHost(props: TabsHostProps) {
@@ -24,7 +25,10 @@ function TabsHost(props: TabsHostProps) {
     children,
     direction,
     nativeContainerStyle,
-    onTabSelected,
+    rejectsStaleNavStateUpdates,
+    tabBarVisible,
+    tabBarVisibilityAnimated,
+    onTabSelect: onTabSelected,
     navStateRequest,
     ...filteredBaseProps
   } = baseProps;
@@ -49,16 +53,18 @@ function TabsHost(props: TabsHostProps) {
       // @ts-ignore suppress ref - debug only
       ref={componentNodeRef}
       {...filteredBaseProps}
+      rejectStaleNavStateUpdates={rejectsStaleNavStateUpdates}
+      tabBarHidden={negate(tabBarVisible)}
+      tabBarHiddenAnimationEnabled={tabBarVisibilityAnimated}
       // iOS-specific
       layoutDirection={direction}
-      tabBarHiddenAnimationEnabled={ios?.tabBarHiddenAnimationEnabled}
       tabBarControllerMode={ios?.tabBarControllerMode}
       tabBarSidebarPreferredPlacement={ios?.tabBarSidebarPreferredPlacement}
       tabBarMinimizeBehavior={ios?.tabBarMinimizeBehavior}
       tabBarTintColor={ios?.tabBarTintColor}
-      bottomAccessoryHidden={ios?.bottomAccessoryHidden}
+      bottomAccessoryHidden={negate(ios?.bottomAccessoryVisible)}
       prominentScreenKey={ios?.prominentScreenKey}
-      onMoreTabSelected={ios?.onMoreTabSelected}>
+      onMoreTabSelected={ios?.onMoreTabSelect}>
       <SplitColumnMarkerContext.Provider value={false}>
         {children}
         {ios?.bottomAccessory && isIOS26OrHigher && (

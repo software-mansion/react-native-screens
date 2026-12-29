@@ -7,13 +7,13 @@ import {
 } from '@apps/shared/containers/stack';
 import type {
   StackHeaderConfigProps,
-  StackHeaderItemVisibilityPriorityIOS,
+  StackHeaderConfigItemVisibilityPriorityIOS,
 } from 'react-native-screens/components/stack/header';
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import { Button } from '@apps/shared';
 import { scenarioDescription } from './scenario-description';
 
-const PRIORITIES: StackHeaderItemVisibilityPriorityIOS[] = [
+const PRIORITIES: StackHeaderConfigItemVisibilityPriorityIOS[] = [
   'standard',
   'high',
   'low',
@@ -32,9 +32,9 @@ function SquareItem() {
 }
 
 function buildHeaderConfig(
-  squareVisibilityPriority: StackHeaderItemVisibilityPriorityIOS,
-  videoVisibilityPriority: StackHeaderItemVisibilityPriorityIOS,
-  searchVisibilityPriority: StackHeaderItemVisibilityPriorityIOS,
+  squareVisibilityPriority: StackHeaderConfigItemVisibilityPriorityIOS,
+  videoVisibilityPriority: StackHeaderConfigItemVisibilityPriorityIOS,
+  searchVisibilityPriority: StackHeaderConfigItemVisibilityPriorityIOS,
 ): StackHeaderConfigProps {
   return {
     title: 'Visibility priority',

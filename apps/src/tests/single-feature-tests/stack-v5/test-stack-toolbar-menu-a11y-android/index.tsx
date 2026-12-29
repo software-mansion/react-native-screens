@@ -8,9 +8,9 @@ import {
 import { SettingsPicker } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
-  type StackHeaderConfigRef,
-  type StackHeaderToolbarMenuElementAndroid,
-  type StackHeaderToolbarMenuElementOptionsAndroid,
+  type StackHeaderConfigCommands,
+  type StackHeaderConfigToolbarMenuElementAndroid,
+  type StackHeaderConfigToolbarMenuElementOptionsAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
@@ -32,7 +32,7 @@ const LABEL_OPTIONS: LabelOption[] = [
 
 function buildMenu(
   onPress: (id: string) => void,
-): StackHeaderToolbarMenuElementAndroid[] {
+): StackHeaderConfigToolbarMenuElementAndroid[] {
   return [
     {
       type: 'menuItem',
@@ -102,7 +102,7 @@ function MainScreen() {
   const [cmdTargetId, setCmdTargetId] = useState<AllIds>('action-item');
   const [cmdLabel, setCmdLabel] = useState<LabelOption>('no change');
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
 
   useLayoutEffect(() => {
@@ -120,7 +120,7 @@ function MainScreen() {
   }, [setRouteOptions, routeKey]);
 
   const sendCommand = useCallback(() => {
-    const options: StackHeaderToolbarMenuElementOptionsAndroid = {
+    const options: StackHeaderConfigToolbarMenuElementOptionsAndroid = {
       ...(cmdLabel !== 'no change' && {
         accessibilityLabel: cmdLabel === 'undefined' ? undefined : cmdLabel,
       }),

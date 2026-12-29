@@ -10,7 +10,7 @@ import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
   type StackHeaderConfigProps,
-  type StackHeaderLayoutModeAndroid,
+  type StackHeaderConfigLayoutModeAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import LongText from '@apps/shared/LongText';
@@ -19,12 +19,15 @@ export type TriState = 'undefined' | 'true' | 'false';
 
 const TRI_STATE_VALUES: TriState[] = ['undefined', 'true', 'false'];
 
-const LAYOUT_MODES: StackHeaderLayoutModeAndroid[] = ['inline', 'overlay'];
+const LAYOUT_MODES: StackHeaderConfigLayoutModeAndroid[] = [
+  'inline',
+  'overlay',
+];
 
 interface Config {
   enabled: boolean;
   liftOnScroll: TriState;
-  layoutMode: StackHeaderLayoutModeAndroid;
+  layoutMode: StackHeaderConfigLayoutModeAndroid;
   hidden: boolean;
 }
 
@@ -46,7 +49,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
 
   return {
     title: 'Lift on scroll',
-    hidden: config.hidden,
+    isVisible: !config.hidden,
     android: {
       type: 'small',
       layoutMode: config.layoutMode,
@@ -106,7 +109,7 @@ function ConfigScreen() {
           onValueChange={v => updateConfig('liftOnScroll', v)}
           items={TRI_STATE_VALUES}
         />
-        <SettingsPicker<StackHeaderLayoutModeAndroid>
+        <SettingsPicker<StackHeaderConfigLayoutModeAndroid>
           testID="layout-mode-picker"
           label="layoutMode"
           value={config.layoutMode}

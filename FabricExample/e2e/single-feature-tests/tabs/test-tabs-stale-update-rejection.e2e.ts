@@ -16,7 +16,7 @@ import { dismissNextToast } from '@e2e/app/toast';
 // separate runs with a full JS reload in between. No further effort was made
 // to fix these runtime state transitions in Detox.
 
-describe('@smoke Stale update rejection - rejectStaleNavStateUpdates:true', () => {
+describe('@smoke Stale update rejection - rejectsStaleNavStateUpdates:true', () => {
   beforeAll(async () => {
     await device.reloadReactNative();
     await selectSingleFeatureTestsScreen(
@@ -31,7 +31,7 @@ describe('@smoke Stale update rejection - rejectStaleNavStateUpdates:true', () =
       'heavyRender: false',
     );
     await expect(element(by.id('First-reject-stale-label'))).toHaveText(
-      'rejectStaleNavStateUpdates: true',
+      'rejectsStaleNavStateUpdates: true',
     );
   });
 
@@ -55,7 +55,7 @@ describe('@smoke Stale update rejection - rejectStaleNavStateUpdates:true', () =
 
   it('should fire onTabSelectionRejected toast', async () => {
     await waitFor(element(by.id('Third-reject-stale-label')))
-      .toHaveText('rejectStaleNavStateUpdates: true')
+      .toHaveText('rejectsStaleNavStateUpdates: true')
       .withTimeout(3000);
 
     await element(by.label('stale-rejection-tab-first-label')).tap();
@@ -81,7 +81,7 @@ describe('@smoke Stale update rejection - rejectStaleNavStateUpdates:true', () =
   });
 });
 
-describe('@smoke Stale update rejection - rejectStaleNavStateUpdates:false', () => {
+describe('@smoke Stale update rejection - rejectsStaleNavStateUpdates:false', () => {
   beforeAll(async () => {
     await device.reloadReactNative();
     await selectSingleFeatureTestsScreen(
@@ -90,7 +90,7 @@ describe('@smoke Stale update rejection - rejectStaleNavStateUpdates:false', () 
     );
   });
 
-  it('should navigate to Third tab, enable heavyRender and disable rejectStaleNavStateUpdates', async () => {
+  it('should navigate to Third tab, enable heavyRender and disable rejectsStaleNavStateUpdates', async () => {
     await element(by.label('stale-rejection-tab-third-label')).tap();
 
     await waitFor(element(by.id('Third-route-key-label')))
@@ -108,18 +108,18 @@ describe('@smoke Stale update rejection - rejectStaleNavStateUpdates:false', () 
       .withTimeout(6000);
 
     await expect(element(by.id('Third-reject-stale-label'))).toHaveText(
-      'rejectStaleNavStateUpdates: true',
+      'rejectsStaleNavStateUpdates: true',
     );
     await element(by.id('Third-toggle-reject-stale')).tap();
 
     await waitFor(element(by.id('Third-reject-stale-label')))
-      .toHaveText('rejectStaleNavStateUpdates: false')
+      .toHaveText('rejectsStaleNavStateUpdates: false')
       .withTimeout(6000);
   });
 
   it('should NOT fire onTabSelectionRejected', async () => {
     await waitFor(element(by.id('Third-reject-stale-label')))
-      .toHaveText('rejectStaleNavStateUpdates: false')
+      .toHaveText('rejectsStaleNavStateUpdates: false')
       .withTimeout(3000);
 
     await element(by.label('stale-rejection-tab-first-label')).tap();

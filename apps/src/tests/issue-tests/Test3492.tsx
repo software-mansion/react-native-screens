@@ -491,9 +491,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab1',
     element: <ConfigScreen />,
     options: {
-      title: 'Config',
+      tabBarItemTitle: 'Config',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'sfSymbol',
           name: 'gear',
         },
@@ -505,9 +505,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab2',
     element: <ScreenTab2 />,
     options: {
-      title: 'Tab 2',
+      tabBarItemTitle: 'Tab 2',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'sfSymbol',
           name: 'square',
         },
@@ -519,8 +519,8 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab3',
     element: <ScreenTab3 />,
     options: {
-      title: 'Tab 3',
-      ios: { icon: { type: 'sfSymbol', name: 'triangle' } },
+      tabBarItemTitle: 'Tab 3',
+      ios: { tabBarItemIcon: { type: 'sfSymbol', name: 'triangle' } },
       style: { backgroundColor: INITIAL_CONFIG.tabs.Tab3.navBackground },
     },
   },
@@ -528,9 +528,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Tab4',
     element: <ScreenTab4 />,
     options: {
-      title: 'Tab 4',
+      tabBarItemTitle: 'Tab 4',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'sfSymbol',
           name: 'circle',
         },

@@ -20,13 +20,13 @@ import { Colors } from '@apps/shared/styling';
 import LongText from '@apps/shared/LongText';
 import {
   type StackHeaderConfigProps,
-  type StackHeaderTypeAndroid,
-  type StackHeaderLayoutModeAndroid,
-  type StackHeaderTitleHorizontalGravityAndroid,
-  type StackHeaderTitleVerticalGravityAndroid,
-  type StackHeaderCollapsedTitleGravityModeAndroid,
-  type StackHeaderBackgroundSubviewCollapseModeAndroid,
-  type StackHeaderToolbarMenuElementAndroid,
+  type StackHeaderConfigTypeAndroid,
+  type StackHeaderConfigLayoutModeAndroid,
+  type StackHeaderConfigTitleHorizontalGravityAndroid,
+  type StackHeaderConfigTitleVerticalGravityAndroid,
+  type StackHeaderConfigCollapsedTitleGravityModeAndroid,
+  type StackHeaderConfigBackgroundSubviewCollapseModeAndroid,
+  type StackHeaderConfigToolbarMenuElementAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 
@@ -51,19 +51,19 @@ type DpValue = 'default' | '0' | '8' | '16' | '32';
 
 interface Config {
   enabled: boolean;
-  type: StackHeaderTypeAndroid;
-  layoutMode: StackHeaderLayoutModeAndroid;
+  type: StackHeaderConfigTypeAndroid;
+  layoutMode: StackHeaderConfigLayoutModeAndroid;
   hidden: boolean;
   title: TextOption;
   subtitle: TextOption;
   maxLines: MaxLinesValue;
   titleCentered: boolean;
   subtitleCentered: boolean;
-  expandedTitleHorizontalGravity: StackHeaderTitleHorizontalGravityAndroid;
-  expandedTitleVerticalGravity: StackHeaderTitleVerticalGravityAndroid;
-  collapsedTitleHorizontalGravity: StackHeaderTitleHorizontalGravityAndroid;
-  collapsedTitleVerticalGravity: StackHeaderTitleVerticalGravityAndroid;
-  collapsedTitleGravityMode: StackHeaderCollapsedTitleGravityModeAndroid;
+  expandedTitleHorizontalGravity: StackHeaderConfigTitleHorizontalGravityAndroid;
+  expandedTitleVerticalGravity: StackHeaderConfigTitleVerticalGravityAndroid;
+  collapsedTitleHorizontalGravity: StackHeaderConfigTitleHorizontalGravityAndroid;
+  collapsedTitleVerticalGravity: StackHeaderConfigTitleVerticalGravityAndroid;
+  collapsedTitleGravityMode: StackHeaderConfigCollapsedTitleGravityModeAndroid;
   contentInsetStart: DpValue;
   contentInsetEnd: DpValue;
   menuItems: MenuItemsValue;
@@ -71,7 +71,7 @@ interface Config {
   centerSize: SubviewSize;
   trailingSize: SubviewSize;
   backgroundEnabled: boolean;
-  backgroundCollapseMode: StackHeaderBackgroundSubviewCollapseModeAndroid;
+  backgroundCollapseMode: StackHeaderConfigBackgroundSubviewCollapseModeAndroid;
   hitSlop: HitSlopValue;
   pressRetentionOffset: PressRetentionValue;
   scrollFlagScroll: ScrollFlagValue;
@@ -114,34 +114,28 @@ const DEFAULT_CONFIG: Config = {
 };
 
 const SUBVIEW_SIZES: SubviewSize[] = ['none', 'sm', 'md', 'lg', 'xl'];
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
-const HEADER_LAYOUT_MODES: StackHeaderLayoutModeAndroid[] = [
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
+  'small',
+  'medium',
+  'large',
+];
+const HEADER_LAYOUT_MODES: StackHeaderConfigLayoutModeAndroid[] = [
   'inline',
   'overlay',
 ];
-const COLLAPSE_MODES: StackHeaderBackgroundSubviewCollapseModeAndroid[] = [
-  'off',
-  'parallax',
-];
+const COLLAPSE_MODES: StackHeaderConfigBackgroundSubviewCollapseModeAndroid[] =
+  ['none', 'parallax'];
 const HIT_SLOP_VALUES: HitSlopValue[] = ['0', '10', '30'];
 const PRESS_RETENTION_VALUES: PressRetentionValue[] = ['0', '20', '50'];
 const TEXT_OPTIONS: TextOption[] = ['undefined', 'short', 'long'];
 const SCROLL_FLAG_VALUES: ScrollFlagValue[] = ['undefined', 'true', 'false'];
 const MAX_LINES_OPTIONS: MaxLinesValue[] = ['1', '2', '3'];
-const HORIZONTAL_GRAVITY_OPTIONS: StackHeaderTitleHorizontalGravityAndroid[] = [
-  'start',
-  'center',
-  'end',
-];
-const VERTICAL_GRAVITY_OPTIONS: StackHeaderTitleVerticalGravityAndroid[] = [
-  'top',
-  'center',
-  'bottom',
-];
-const GRAVITY_MODE_OPTIONS: StackHeaderCollapsedTitleGravityModeAndroid[] = [
-  'availableSpace',
-  'entireSpace',
-];
+const HORIZONTAL_GRAVITY_OPTIONS: StackHeaderConfigTitleHorizontalGravityAndroid[] =
+  ['start', 'center', 'end'];
+const VERTICAL_GRAVITY_OPTIONS: StackHeaderConfigTitleVerticalGravityAndroid[] =
+  ['top', 'center', 'bottom'];
+const GRAVITY_MODE_OPTIONS: StackHeaderConfigCollapsedTitleGravityModeAndroid[] =
+  ['availableSpace', 'entireSpace'];
 const MENU_ITEMS_OPTIONS: MenuItemsValue[] = ['0', '1', '2'];
 const DP_OPTIONS: DpValue[] = ['default', '0', '8', '16', '32'];
 
@@ -162,7 +156,7 @@ function resolveDp(value: DpValue): number | undefined {
 
 function buildMenuItems(
   count: MenuItemsValue,
-): StackHeaderToolbarMenuElementAndroid[] {
+): StackHeaderConfigToolbarMenuElementAndroid[] {
   return Array.from({ length: Number(count) }, (_, i) => ({
     type: 'menuItem',
     id: `menu-item-${i}`,
@@ -254,7 +248,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
   return {
     title: resolveText(config.title, SHORT_TITLE, LONG_TITLE),
     subtitle: resolveText(config.subtitle, SHORT_SUBTITLE, LONG_SUBTITLE),
-    hidden: config.hidden,
+    isVisible: !config.hidden,
     android: {
       type: config.type,
       layoutMode: config.layoutMode,
@@ -338,13 +332,13 @@ function ConfigScreen() {
           value={config.enabled}
           onValueChange={v => updateConfig('enabled', v)}
         />
-        <SettingsPicker<StackHeaderTypeAndroid>
+        <SettingsPicker<StackHeaderConfigTypeAndroid>
           label="type"
           value={config.type}
           onValueChange={v => updateConfig('type', v)}
           items={HEADER_TYPES}
         />
-        <SettingsPicker<StackHeaderLayoutModeAndroid>
+        <SettingsPicker<StackHeaderConfigLayoutModeAndroid>
           label="layoutMode"
           value={config.layoutMode}
           onValueChange={v => updateConfig('layoutMode', v)}
@@ -385,7 +379,7 @@ function ConfigScreen() {
           <>
             <View style={styles.row}>
               <View style={styles.rowItem}>
-                <SettingsPicker<StackHeaderTitleHorizontalGravityAndroid>
+                <SettingsPicker<StackHeaderConfigTitleHorizontalGravityAndroid>
                   label="expanded H"
                   value={config.expandedTitleHorizontalGravity}
                   onValueChange={v =>
@@ -395,7 +389,7 @@ function ConfigScreen() {
                 />
               </View>
               <View style={styles.rowItem}>
-                <SettingsPicker<StackHeaderTitleVerticalGravityAndroid>
+                <SettingsPicker<StackHeaderConfigTitleVerticalGravityAndroid>
                   label="expanded V"
                   value={config.expandedTitleVerticalGravity}
                   onValueChange={v =>
@@ -407,7 +401,7 @@ function ConfigScreen() {
             </View>
             <View style={styles.row}>
               <View style={styles.rowItem}>
-                <SettingsPicker<StackHeaderTitleHorizontalGravityAndroid>
+                <SettingsPicker<StackHeaderConfigTitleHorizontalGravityAndroid>
                   label="collapsed H"
                   value={config.collapsedTitleHorizontalGravity}
                   onValueChange={v =>
@@ -417,7 +411,7 @@ function ConfigScreen() {
                 />
               </View>
               <View style={styles.rowItem}>
-                <SettingsPicker<StackHeaderTitleVerticalGravityAndroid>
+                <SettingsPicker<StackHeaderConfigTitleVerticalGravityAndroid>
                   label="collapsed V"
                   value={config.collapsedTitleVerticalGravity}
                   onValueChange={v =>
@@ -427,7 +421,7 @@ function ConfigScreen() {
                 />
               </View>
             </View>
-            <SettingsPicker<StackHeaderCollapsedTitleGravityModeAndroid>
+            <SettingsPicker<StackHeaderConfigCollapsedTitleGravityModeAndroid>
               label="collapsedTitleGravityMode"
               value={config.collapsedTitleGravityMode}
               onValueChange={v => updateConfig('collapsedTitleGravityMode', v)}
@@ -491,7 +485,7 @@ function ConfigScreen() {
           value={config.backgroundEnabled}
           onValueChange={v => updateConfig('backgroundEnabled', v)}
         />
-        <SettingsPicker<StackHeaderBackgroundSubviewCollapseModeAndroid>
+        <SettingsPicker<StackHeaderConfigBackgroundSubviewCollapseModeAndroid>
           label="collapseMode"
           value={config.backgroundCollapseMode}
           onValueChange={v => updateConfig('backgroundCollapseMode', v)}

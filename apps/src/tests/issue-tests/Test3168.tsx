@@ -201,9 +201,9 @@ function TabsStackComponent() {
       name: 'main',
       element: <Menu tabsMode={true} />,
       options: {
-        title: 'Main',
+        tabBarItemTitle: 'Main',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'house',
           },
@@ -214,9 +214,9 @@ function TabsStackComponent() {
       name: 'another',
       element: <AnotherTab />,
       options: {
-        title: 'Another',
+        tabBarItemTitle: 'Another',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'ellipsis',
           },
@@ -227,13 +227,15 @@ function TabsStackComponent() {
       name: 'examples',
       element: <ExamplesStackComponent showMenu={false} />,
       options: {
-        title: 'Search',
+        tabBarItemTitle: 'Search',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'magnifyingglass',
           },
-          systemItem: searchBarConfig.useSystemItem ? 'search' : undefined,
+          tabBarItemSystemItem: searchBarConfig.useSystemItem
+            ? 'search'
+            : undefined,
         },
       },
     },
@@ -294,7 +296,7 @@ function Menu({ tabsMode = false }: { tabsMode?: boolean }) {
       />
       {tabsMode && (
         <SettingsSwitch
-          label="use systemItem"
+          label="use tabBarItemSystemItem"
           value={searchBarConfig.useSystemItem}
           onValueChange={value =>
             setSearchBarConfig({

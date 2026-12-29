@@ -24,12 +24,12 @@ Validates custom tab bar item icons. On iOS, the
 `renderingMode` icon property decides whether the tab bar renders an icon in a
 single color, tinted with its state-dependent icon color (`template` for
 `imageSource`, `monochrome` for `sfSymbol`), or in its `original` colors. The
-`default` value, also used when the property is unset, is UIKit's automatic
+`automatic` value, also used when the property is unset, is UIKit's automatic
 mode: the tab bar tints an `imageSource` icon, as with `template`, and an
 `sfSymbol` icon follows the system. On Android,
 the `tinting` icon property decides the same: `tinted` tints the icon,
 `original` keeps its own colors, and `default` (also used when unset) tints it,
-as in previous versions. `icon` and `selectedIcon` may use different
+as in previous versions. `tabBarItemIcon` and `tabBarItemSelectedIcon` may use different
 values. On Android,
 `tabBarItemIconSize` in a tab's `standardAppearance` sets its icon size: the
 icon box of the whole bar fits the largest icon and the tallest active indicator
@@ -255,12 +255,12 @@ Android specific notes:
 
 ### Unrelated item update keeps icons
 
-1. Tap the **badgeValue** switch so it reads `badgeValue: true`.
+1. Tap the **tabBarItemBadgeValue** switch so it reads `tabBarItemBadgeValue: true`.
 
    - [ ] A badge with "1" appears on the **Controls** tab.
    - [ ] All tab icons stay unchanged: same images, colors and sizes.
 
-2. Tap the **badgeValue** switch again so it reads `badgeValue: false`.
+2. Tap the **tabBarItemBadgeValue** switch again so it reads `tabBarItemBadgeValue: false`.
 
    - [ ] The badge disappears. All tab icons stay unchanged.
 

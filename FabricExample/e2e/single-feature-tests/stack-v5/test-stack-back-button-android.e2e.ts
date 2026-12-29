@@ -66,7 +66,7 @@ describeIfAndroid('Stack v5: back button', () => {
     await expectSingleVisibleBackButton();
   });
 
-  it('should remove and restore the back button with backButtonHidden', async () => {
+  it('should remove and restore the back button with backButtonVisible', async () => {
     await tapTopmost(by.id(BACK_BUTTON_HIDDEN_SWITCH));
     await expectNoBackButton();
 

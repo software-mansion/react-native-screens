@@ -4,7 +4,7 @@ import { selectSingleFeatureTestsScreen } from '@e2e/app/test-screen-navigation'
 import { describeIfAndroid } from '@e2e/framework/platform';
 
 const selectLabelVisibilityMode = (
-  mode: 'auto' | 'selected' | 'labeled' | 'unlabeled',
+  mode: 'automatic' | 'selected' | 'labeled' | 'unlabeled',
 ) =>
   selectPickerOption({
     pickerId: 'general-appearance-android-label-visibility-picker',
@@ -27,7 +27,7 @@ describeIfAndroid(
     it('auto mode shows label only on the selected tab', async () => {
       await expect(
         element(by.id('general-appearance-android-label-visibility-picker')),
-      ).toHaveLabel('tabBarItemLabelVisibilityMode: auto');
+      ).toHaveLabel('tabBarItemLabelVisibilityMode: automatic');
 
       await expect(
         element(

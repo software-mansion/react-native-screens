@@ -3,21 +3,58 @@
 import { ViewProps } from 'react-native';
 
 /**
- * Edge of a view. `start` and `end` follow the layout direction of the view.
- */
-export type SafeAreaViewEdge = 'top' | 'bottom' | 'start' | 'end';
-
-/**
  * How a {@link SafeAreaView} combines the inset of an edge with the view's own
  * padding on that edge.
  *
  * @remarks
  * The following values are supported:
- * - `'off'` — the edge is not inset.
+ * - `'none'` — the edge is not inset.
  * - `'additive'` — the inset is added to the own value.
  * - `'maximum'` — the larger of the inset and the own value is used.
+ *
+ * @experimental
  */
-export type SafeAreaViewEdgeMode = 'off' | 'additive' | 'maximum';
+export type SafeAreaViewEdgeMode = 'none' | 'additive' | 'maximum';
+
+/**
+ * Edges of a {@link SafeAreaView} that are inset by the safe area.
+ *
+ * @remarks
+ * An edge that is not listed is `'none'`. `start` and `end` follow the layout
+ * direction of the view.
+ *
+ * @experimental
+ */
+export type SafeAreaViewEdges = {
+  /**
+   * Mode of the top edge.
+   *
+   * @defaultValue `'none'`
+   * @platform android, ios
+   */
+  top?: SafeAreaViewEdgeMode | undefined;
+  /**
+   * Mode of the bottom edge.
+   *
+   * @defaultValue `'none'`
+   * @platform android, ios
+   */
+  bottom?: SafeAreaViewEdgeMode | undefined;
+  /**
+   * Mode of the start edge.
+   *
+   * @defaultValue `'none'`
+   * @platform android, ios
+   */
+  start?: SafeAreaViewEdgeMode | undefined;
+  /**
+   * Mode of the end edge.
+   *
+   * @defaultValue `'none'`
+   * @platform android, ios
+   */
+  end?: SafeAreaViewEdgeMode | undefined;
+};
 
 /**
  * Props for {@link SafeAreaView}.
@@ -30,9 +67,6 @@ export interface SafeAreaViewProps extends ViewProps {
    * each is combined with the view's own padding.
    *
    * @remarks
-   * An edge that is not listed is `'off'`. `start` and `end` follow the
-   * layout direction of the view.
-   *
    * On an edge that has an inset, an own value that is not a number (a
    * percentage, `'auto'`) counts as 0, because it is resolved only during
    * layout and cannot be combined with the inset before that.
@@ -40,7 +74,5 @@ export interface SafeAreaViewProps extends ViewProps {
    * @defaultValue No edge is inset.
    * @platform android, ios
    */
-  edges?:
-    | Readonly<Partial<Record<SafeAreaViewEdge, SafeAreaViewEdgeMode>>>
-    | undefined;
+  edges?: SafeAreaViewEdges | undefined;
 }

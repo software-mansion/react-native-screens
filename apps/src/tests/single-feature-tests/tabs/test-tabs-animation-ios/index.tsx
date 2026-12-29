@@ -62,7 +62,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = TAB_NAMES.map((name, index) => ({
   element: <ContentView index={index} />,
   options: {
     ...DEFAULT_TAB_ROUTE_OPTIONS,
-    title: name,
+    tabBarItemTitle: name,
     animation: name === 'Third' ? 'default' : 'none',
     style: { backgroundColor: 'transparent' },
   },

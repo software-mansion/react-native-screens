@@ -40,7 +40,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ContentView />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'First',
+      tabBarItemTitle: 'First',
     },
   },
   {
@@ -48,7 +48,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ContentView />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Second',
+      tabBarItemTitle: 'Second',
     },
   },
   {
@@ -56,7 +56,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ContentView />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Third',
+      tabBarItemTitle: 'Third',
     },
   },
 ];

@@ -75,7 +75,7 @@ function buildHeaderConfig(
                     type: 'menuItem',
                     title: 'Name',
                     icon: { type: 'sfSymbol', name: 'textformat.abc' },
-                    initialToggleState: true,
+                    defaultToggled: true,
                   },
                   {
                     id: 'sort-date',

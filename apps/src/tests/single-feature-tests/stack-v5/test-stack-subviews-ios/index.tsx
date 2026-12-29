@@ -14,7 +14,7 @@ import {
 } from '@apps/shared/containers/stack';
 import type {
   StackHeaderConfigProps,
-  StackHeaderCustomItemIOS,
+  StackHeaderConfigCustomItemIOS,
 } from 'react-native-screens/components/stack/header';
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import { Button, ScrollView, StyleSheet } from 'react-native';
@@ -180,7 +180,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
     Array.from({
       length: config.leadingItemsCount,
     }).map(
-      (_, i): StackHeaderCustomItemIOS => ({
+      (_, i): StackHeaderConfigCustomItemIOS => ({
         type: 'custom',
         id: `leading-${i}`,
         hidesSharedBackground: config.hidesSharedBackground,
@@ -200,7 +200,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
   let trailingItems: NonNullable<
     StackHeaderConfigProps['ios']
   >['trailingItems'] = Array.from({ length: config.trailingItemsCount }).map(
-    (_, i): StackHeaderCustomItemIOS => ({
+    (_, i): StackHeaderConfigCustomItemIOS => ({
       type: 'custom',
       id: `trailing-${i}`,
       hidesSharedBackground: config.hidesSharedBackground,
@@ -219,7 +219,7 @@ function buildHeaderConfig(config: Config): StackHeaderConfigProps | undefined {
   return {
     title: resolveTitle(config.title),
     subtitle: resolveTitle(config.subtitle),
-    hidden: config.hidden,
+    isVisible: !config.hidden,
     ios: {
       prompt: config.promptEnabled ? 'Header prompt' : undefined,
       largeTitleEnabled: config.largeTitleEnabled,

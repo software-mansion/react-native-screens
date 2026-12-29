@@ -108,7 +108,7 @@ private fun collectGroupMetadata(
         element.item.groupId?.let { gid ->
             require(element is StackHeaderToolbarMenuElementConfig.MenuItem) {
                 "[RNScreens] Submenu '${element.item.id}' cannot belong to a group. " +
-                    "Only elements of type 'menuItem' can have a groupId."
+                    "Only elements of type 'menuItem' can have a groupID."
             }
             require(gid in localGroupIds) {
                 "[RNScreens] Menu item '${element.item.id}' references group '$gid' " +
@@ -135,7 +135,7 @@ private fun validateRadioInitialSelection(menuConfig: StackHeaderToolbarMenuConf
         }
         require(count <= 1) {
             "[RNScreens] Radio group '${group.groupId}' has $count items with " +
-                "initialToggleState=true. At most 1 is allowed for single-selection groups."
+                "defaultToggled=true. At most 1 is allowed for single-selection groups."
         }
     }
     for (element in menuConfig.children) {
@@ -151,7 +151,7 @@ private fun validateItemTypes(menuConfig: StackHeaderToolbarMenuConfig) {
         when (item.itemType) {
             StackHeaderToolbarMenuItemType.TOGGLE ->
                 require(item.groupId != null) {
-                    "[RNScreens] Menu item '${item.id}' has itemType=TOGGLE but no groupId. " +
+                    "[RNScreens] Menu item '${item.id}' has itemType=TOGGLE but no groupID. " +
                         "Toggle items must belong to a group."
                 }
             StackHeaderToolbarMenuItemType.ACTION ->

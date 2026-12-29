@@ -1,6 +1,6 @@
 import type { ColorValue, StyleProp, ViewProps, ViewStyle } from 'react-native';
 import type {
-  BlurEffectStyle,
+  BlurEffectStyleIOS,
   EmptyEventPayload,
   NativeEventHandler,
 } from '../../shared/types';
@@ -65,11 +65,11 @@ export type SheetInitialDetentIndex = number | 'last';
  * Blur style of a {@link SheetBackgroundEffectBlur}.
  *
  * @remarks
- * Accepts any {@link BlurEffectStyle} value.
+ * Accepts any {@link BlurEffectStyleIOS} value.
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiblureffect/style | UIBlurEffect.Style}
  */
-export type SheetBackgroundEffectBlurStyle = BlurEffectStyle;
+export type SheetBackgroundEffectBlurStyle = BlurEffectStyleIOS;
 
 /**
  * Flat fill rendered behind the sheet's content.

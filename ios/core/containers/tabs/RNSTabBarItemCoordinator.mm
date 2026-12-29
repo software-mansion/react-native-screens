@@ -66,7 +66,8 @@ static std::optional<UITabBarSystemItem> RNSUITabBarSystemItemFromTabsScreenSyst
   if (screenView.systemItem != RNSTabsScreenSystemItemNone) {
     tabBarItem = [RNSTabBarItemCoordinator tabBarItemWithSystemItem:screenView.systemItem];
     if (tabBarItem == nil) {
-      RNSLogE(@"[RNScreens] No system tab bar item for tabs screen systemItem [%ld]", (long)screenView.systemItem);
+      RNSLogE(@"[RNScreens] No system tab bar item for tabs screen tabBarItemSystemItem [%ld]",
+              (long)screenView.systemItem);
       return;
     }
   } else {
@@ -102,7 +103,8 @@ static std::optional<UITabBarSystemItem> RNSUITabBarSystemItemFromTabsScreenSyst
     // Restore default system item title
     UITabBarItem *systemTabBarItem = [RNSTabBarItemCoordinator tabBarItemWithSystemItem:screenView.systemItem];
     if (systemTabBarItem == nil) {
-      RNSLogE(@"[RNScreens] No system tab bar item for tabs screen systemItem [%ld]", (long)screenView.systemItem);
+      RNSLogE(@"[RNScreens] No system tab bar item for tabs screen tabBarItemSystemItem [%ld]",
+              (long)screenView.systemItem);
       return;
     }
     evaluatedTitle = systemTabBarItem.title;

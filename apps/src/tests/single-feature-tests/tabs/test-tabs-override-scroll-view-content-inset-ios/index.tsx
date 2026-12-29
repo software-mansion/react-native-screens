@@ -15,7 +15,7 @@ function ScrollContent({ label, testID }: { label: string; testID: string }) {
     <ScrollView style={styles.scrollView} testID={`${testID}-scrollview`}>
       <View style={styles.header}>
         <Text style={styles.headerText} testID={`${testID}-header`}>
-          overrideScrollViewContentInsetAdjustmentBehavior: {label}
+          overridesScrollViewContentInsetAdjustmentBehavior: {label}
         </Text>
       </View>
       {Array.from({ length: ITEM_COUNT }, (_, i) => (
@@ -54,11 +54,11 @@ function TestTabsOverrideScrollViewContentInset() {
               name: 'False',
               element: <FalseTab />,
               options: {
-                title: 'False',
+                tabBarItemTitle: 'False',
                 tabBarItemAccessibilityLabel: 'override-inset-tab-false',
                 ios: {
-                  overrideScrollViewContentInsetAdjustmentBehavior: false,
-                  icon: { type: 'sfSymbol', name: 'xmark.circle' },
+                  overridesScrollViewContentInsetAdjustmentBehavior: false,
+                  tabBarItemIcon: { type: 'sfSymbol', name: 'xmark.circle' },
                 },
               },
             },
@@ -66,11 +66,14 @@ function TestTabsOverrideScrollViewContentInset() {
               name: 'True',
               element: <TrueTab />,
               options: {
-                title: 'True',
+                tabBarItemTitle: 'True',
                 tabBarItemAccessibilityLabel: 'override-inset-tab-true',
                 ios: {
-                  overrideScrollViewContentInsetAdjustmentBehavior: true,
-                  icon: { type: 'sfSymbol', name: 'checkmark.circle' },
+                  overridesScrollViewContentInsetAdjustmentBehavior: true,
+                  tabBarItemIcon: {
+                    type: 'sfSymbol',
+                    name: 'checkmark.circle',
+                  },
                 },
               },
             },
@@ -78,9 +81,11 @@ function TestTabsOverrideScrollViewContentInset() {
               name: 'Default',
               element: <DefaultTab />,
               options: {
-                title: 'Default',
+                tabBarItemTitle: 'Default',
                 tabBarItemAccessibilityLabel: 'override-inset-tab-default',
-                ios: { icon: { type: 'sfSymbol', name: 'circle.dashed' } },
+                ios: {
+                  tabBarItemIcon: { type: 'sfSymbol', name: 'circle.dashed' },
+                },
               },
             },
           ]}

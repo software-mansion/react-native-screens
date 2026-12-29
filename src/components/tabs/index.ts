@@ -3,11 +3,11 @@ import { TabsScreen } from './screen';
 
 export type {
   TabsHostNavStateRequest,
-  TabSelectedEvent,
-  TabSelectionActionOrigin,
-  TabSelectionRejectedEvent,
-  TabSelectionRejectionReason,
-  TabSelectionPreventedEvent,
+  TabsHostTabSelectEvent,
+  TabsHostTabSelectionActionOrigin,
+  TabsHostTabSelectionRejectedEvent,
+  TabsHostTabSelectionRejectionReason,
+  TabsHostTabSelectionPreventedEvent,
   TabsColorScheme,
   TabsDirection,
   TabsHostNativeContainerStyleProps,
@@ -16,16 +16,16 @@ export type {
   // Android
   TabsHostPropsAndroid,
   // iOS
-  MoreTabSelectedEvent,
-  TabsBottomAccessoryComponentFactory,
-  TabBarMinimizeBehavior,
-  TabBarControllerMode,
-  TabBarSidebarPreferredPlacement,
+  TabsHostMoreTabSelectEventIOS,
+  TabsHostBottomAccessoryComponentFactoryIOS,
+  TabsHostTabBarMinimizeBehaviorIOS,
+  TabsHostTabBarControllerModeIOS,
+  TabsHostTabBarSidebarPreferredPlacementIOS,
   TabsHostPropsIOS,
 } from './host';
 
 export type {
-  TabsOrientation,
+  TabsInterfaceOrientation,
   TabsScreenAnimation,
   TabsScreenStyleProps,
   TabsScreenSpecialEffects,
@@ -33,24 +33,24 @@ export type {
   TabsScreenPropsBase,
   TabsScreenProps,
   // Android
-  TabsScreenIconAndroid,
-  TabsScreenIconDrawableResourceAndroid,
-  TabsScreenIconImageSourceAndroid,
+  TabsPlatformIconAndroid,
+  TabsPlatformIconDrawableResourceAndroid,
+  TabsPlatformIconImageSourceAndroid,
   TabsPlatformIconTintingAndroid,
-  TabBarItemLabelVisibilityMode,
+  TabsScreenTabBarItemLabelVisibilityModeAndroid,
   TabsScreenItemStateAppearanceAndroid,
   TabsScreenAppearanceAndroid,
   TabsScreenPropsAndroid,
   // iOS
-  TabsScreenIconIOS,
-  TabsScreenIconSfSymbolIOS,
-  TabsScreenIconImageSourceIOS,
+  TabsPlatformIconIOS,
+  TabsPlatformIconSFSymbolIOS,
+  TabsPlatformIconImageSourceIOS,
   TabsPlatformIconImageRenderingModeIOS,
   TabsPlatformIconSymbolRenderingModeIOS,
-  TabsBlurEffect,
-  TabsUserInterfaceStyle,
-  TabsScreenRole,
-  TabsScreenSystemItem,
+  TabsBlurEffectIOS,
+  TabsUserInterfaceStyleIOS,
+  TabsScreenRoleIOS,
+  TabsScreenSystemItemIOS,
   TabsScreenAppearanceIOS,
   TabsScreenItemAppearanceIOS,
   TabsScreenItemTitlePositionAdjustmentIOS,
@@ -58,7 +58,7 @@ export type {
   TabsScreenPropsIOS,
 } from './screen';
 
-export type { TabsBottomAccessoryEnvironment } from './bottom-accessory';
+export type { TabsHostBottomAccessoryEnvironmentIOS } from './bottom-accessory';
 
 /**
  * Native tab navigation, with a platform tab bar that switches between

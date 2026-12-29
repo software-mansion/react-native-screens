@@ -19,7 +19,7 @@ import { Spacer } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
   SafeAreaView,
-  SafeAreaViewEdge,
+  SafeAreaViewEdges,
 } from 'react-native-screens/experimental';
 
 /**
@@ -60,7 +60,7 @@ type MainProps = {
   navigation: NativeStackNavigationProp<StackParamList, 'Main'>;
   useSafeArea: boolean;
   shouldOverflowTopInset: boolean;
-  edges: Partial<Record<SafeAreaViewEdge, boolean>>;
+  edges: Partial<Record<keyof SafeAreaViewEdges, boolean>>;
   toggleSafeArea: () => void;
   toggleTopEdge: () => void;
   toggleBottomEdge: () => void;
@@ -250,7 +250,7 @@ const withOptionalSafeArea =
   (
     Component: React.ComponentType,
     useSafeArea: boolean,
-    safeAreaEdges?: Partial<Record<SafeAreaViewEdge, boolean>>,
+    safeAreaEdges?: Partial<Record<keyof SafeAreaViewEdges, boolean>>,
     safeAreaStyle?: ViewStyle,
   ) =>
   () => {
@@ -258,8 +258,8 @@ const withOptionalSafeArea =
       return (
         <SafeAreaView
           edges={{
-            top: safeAreaEdges?.top ? 'additive' : 'off',
-            bottom: safeAreaEdges?.bottom ? 'additive' : 'off',
+            top: safeAreaEdges?.top ? 'additive' : 'none',
+            bottom: safeAreaEdges?.bottom ? 'additive' : 'none',
           }}
           style={safeAreaStyle}>
           <Component />

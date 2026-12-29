@@ -132,8 +132,8 @@ export type StackScreenProps = {
   onNativeDismiss?: StackScreenDismissHandler | undefined;
   /**
    * Called when the user tries to dismiss the screen natively, but
-   * {@link StackScreenProps.preventNativeDismiss | preventNativeDismiss} stops
-   * it.
+   * {@link StackScreenProps.preventsNativeDismiss | preventsNativeDismiss}
+   * stops it.
    *
    * @platform android
    */
@@ -147,7 +147,7 @@ export type StackScreenProps = {
    * @defaultValue `false`
    * @platform android
    */
-  preventNativeDismiss?: boolean | undefined;
+  preventsNativeDismiss?: boolean | undefined;
   /**
    * Transition played when this screen is pushed onto the stack and when it is
    * popped.

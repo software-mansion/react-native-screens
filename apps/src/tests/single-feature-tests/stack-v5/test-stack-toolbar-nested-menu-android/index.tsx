@@ -8,9 +8,9 @@ import {
 import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
-  type StackHeaderConfigRef,
-  type StackHeaderToolbarMenuElementAndroid,
-  type StackHeaderToolbarMenuElementOptionsAndroid,
+  type StackHeaderConfigCommands,
+  type StackHeaderConfigToolbarMenuElementAndroid,
+  type StackHeaderConfigToolbarMenuElementOptionsAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
@@ -72,8 +72,8 @@ function resolveTitle(
   return t === 'undefined' ? undefined : t;
 }
 
-function resolveHidden(h: HiddenOption): boolean | undefined {
-  return h === 'undefined' ? undefined : h === 'true';
+function resolveIsVisible(h: HiddenOption): boolean | undefined {
+  return h === 'undefined' ? undefined : h === 'false';
 }
 
 function resolveMenuTitle(
@@ -101,8 +101,8 @@ const DEFAULT_CONFIG: MenuConfig = {
 function buildMenu(
   config: MenuConfig,
   onPress: (id: string) => void,
-): StackHeaderToolbarMenuElementAndroid[] {
-  const children: StackHeaderToolbarMenuElementAndroid[] = [];
+): StackHeaderConfigToolbarMenuElementAndroid[] {
+  const children: StackHeaderConfigToolbarMenuElementAndroid[] = [];
 
   children.push({
     type: 'menuItem',
@@ -112,7 +112,7 @@ function buildMenu(
   });
 
   if (config.includeSubmenu1) {
-    const sub1Children: StackHeaderToolbarMenuElementAndroid[] = [
+    const sub1Children: StackHeaderConfigToolbarMenuElementAndroid[] = [
       {
         type: 'menuItem',
         id: 'sub-1-1',
@@ -210,7 +210,7 @@ function MainScreen() {
   const [cmdMenuTitle, setCmdMenuTitle] =
     useState<CmdMenuTitleOption>('no change');
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
 
   useLayoutEffect(() => {
@@ -245,10 +245,10 @@ function MainScreen() {
   );
 
   const sendCommand = useCallback(() => {
-    const options: StackHeaderToolbarMenuElementOptionsAndroid = {
+    const options: StackHeaderConfigToolbarMenuElementOptionsAndroid = {
       ...(cmdTitle !== 'no change' && { title: resolveTitle(cmdTitle) }),
       ...(cmdHidden !== 'no change' && {
-        hidden: resolveHidden(cmdHidden),
+        isVisible: resolveIsVisible(cmdHidden),
       }),
       ...(cmdMenuTitle !== 'no change' && {
         menuTitle: resolveMenuTitle(cmdMenuTitle),

@@ -13,13 +13,13 @@
 | ------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | Android phone | API Level 36 | Gesture navigation enabled (Settings → Navigation mode → Gesture navigation), needed for the system gesture-back steps. |
 
-**E2E coverage details:** Where a manual step's trigger cannot be driven by Detox, the e2e asserts the same behavior with the Pop button instead. Covered: push navigation, the buttons each screen offers, and the per-route flag labels in both stacks, including the default flag restored on a fresh nested root; the header back chevron intercepted while preventNativeDismiss is Enabled, on B and on NestedB, including repeated presses firing one toast each; runtime toggling of the flag, with a chevron press honoring the latest value; pop actions triggered by the Pop button, including out of the nested stack and back onto B rather than A; only the topmost screen intercepting while B and NestedHome below it also prevent. Manual only: pop actions triggered by the system back gesture (edge swipe); pop actions triggered by the header back chevron when preventNativeDismiss is Disabled; interception after the app is backgrounded and foregrounded (issue #1775); screen and toast colors, and that NestedHome shows no header at all.
+**E2E coverage details:** Where a manual step's trigger cannot be driven by Detox, the e2e asserts the same behavior with the Pop button instead. Covered: push navigation, the buttons each screen offers, and the per-route flag labels in both stacks, including the default flag restored on a fresh nested root; the header back chevron intercepted while preventsNativeDismiss is Enabled, on B and on NestedB, including repeated presses firing one toast each; runtime toggling of the flag, with a chevron press honoring the latest value; pop actions triggered by the Pop button, including out of the nested stack and back onto B rather than A; only the topmost screen intercepting while B and NestedHome below it also prevent. Manual only: pop actions triggered by the system back gesture (edge swipe); pop actions triggered by the header back chevron when preventsNativeDismiss is Disabled; interception after the app is backgrounded and foregrounded (issue #1775); screen and toast colors, and that NestedHome shows no header at all.
 
 <!-- scenario-metadata:end -->
 
 ## Description
 
-Verify how `preventNativeDismiss` behaves across a v5
+Verify how `preventsNativeDismiss` behaves across a v5
 Stack nested inside another Stack. When a screen has the flag **Enabled**,
 native dismissal (the native header back-button chevron and the system
 gesture-back / edge swipe) is intercepted, `onNativeDismissPrevented` fires
@@ -52,8 +52,8 @@ behavior and how Android is launched directly to work around issue #1459.
   [#1459](https://github.com/software-mansion/react-native-screens-labs/issues/1459)),
   which is why Android is tested via the direct launch.
 
-- iOS does not yet support `preventNativeDismiss` for stack v5 - it is unimplemented.
-- Each `preventNativeDismiss` screen fires its **own** toast text, so you can
+- iOS does not yet support `preventsNativeDismiss` for stack v5 - it is unimplemented.
+- Each `preventsNativeDismiss` screen fires its **own** toast text, so you can
   tell which screen intercepted: `Native dismiss prevented - B`, `Native
 dismiss prevented - NestedHome`, `Native dismiss prevented - NestedB`.
 - **NestedHome** is the nested stack's **root** and has **no header**, so it
@@ -67,7 +67,7 @@ dismiss prevented - NestedHome`, `Native dismiss prevented - NestedB`.
 - `Key` values use a session-global counter that never
   resets — only verify relationships: a push yields a new, higher key;
   popping back to a preserved instance keeps its key.
-- When more than one ancestor screen has `preventNativeDismiss` enabled at
+- When more than one ancestor screen has `preventsNativeDismiss` enabled at
   once (e.g. **B**, then **NestedStack** → **NestedHome**), only the current
   top screen intercepts native dismissal; ancestors further down are not
   reached until the current screen stops intercepting.
@@ -260,7 +260,7 @@ dismiss prevented - NestedHome`, `Native dismiss prevented - NestedB`.
    - [ ] Since NestedHome is the only attached route left in the nested stack,
          Pop bubbles up and pops the whole **NestedStack** route from the outer
          stack: the app returns to screen **A**. No toast is shown — Pop bypasses
-         `preventNativeDismiss` even when it triggers this container-level
+         `preventsNativeDismiss` even when it triggers this container-level
          bubbling.
 
 ---

@@ -5,7 +5,7 @@ import { CLASS_NAME_UI_TAB_BAR } from '@e2e/framework/native-classes-ios';
 import { describeIfAndroid } from '@e2e/framework/platform';
 import { forceSelectTabByLabel } from '@e2e/framework/tab-bar';
 
-describe('SVM in Stack & Tabs - tabs special effects — scrollToTop: no nesting', () => {
+describe('SVM in Stack & Tabs - tabs special effects — scrollsToTop: no nesting', () => {
   beforeAll(async () => {
     await device.reloadReactNative();
     await selectComponentIntegrationTestsScreen(
@@ -37,7 +37,7 @@ describe('SVM in Stack & Tabs - tabs special effects — scrollToTop: no nesting
 });
 
 describeIfAndroid(
-  'SVM in Stack & Tabs - tabs special effects — scrollToTop: nested stack',
+  'SVM in Stack & Tabs - tabs special effects — scrollsToTop: nested stack',
   () => {
     beforeAll(async () => {
       await device.reloadReactNative();

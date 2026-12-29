@@ -159,7 +159,7 @@
       if (insideSingleSelection && itemData.initialToggleState) {
         RNSAssert(
             !*initialSingleSelectionStateClaimed,
-            @"[RNScreens] Multiple items with initialToggleState=YES in singleSelection menu hierarchy starting from \"%@\".",
+            @"[RNScreens] Multiple items with defaultToggled=true in singleSelection menu hierarchy starting from \"%@\".",
             singleSelectionRoot.menuElementId);
         *initialSingleSelectionStateClaimed = YES;
       }

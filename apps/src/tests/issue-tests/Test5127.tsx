@@ -74,9 +74,9 @@ export default function Test5127() {
 
   return (
     <Tabs.Host
-      tabBarHidden={tabBarHidden}
+      tabBarVisible={!tabBarHidden}
       navStateRequest={nav}
-      onTabSelected={e =>
+      onTabSelect={e =>
         setNav({
           selectedScreenKey: e.nativeEvent.selectedScreenKey,
           baseProvenance: e.nativeEvent.provenance,
@@ -84,14 +84,14 @@ export default function Test5127() {
       }>
       <Tabs.Screen
         screenKey="probes"
-        title="Probes"
-        ios={{ icon: { type: 'sfSymbol', name: 'ruler' } }}>
+        tabBarItemTitle="Probes"
+        ios={{ tabBarItemIcon: { type: 'sfSymbol', name: 'ruler' } }}>
         <Screen tabBarHidden={tabBarHidden} toggleTabBar={toggleTabBar} />
       </Tabs.Screen>
       <Tabs.Screen
         screenKey="other"
-        title="Other"
-        ios={{ icon: { type: 'sfSymbol', name: 'square' } }}>
+        tabBarItemTitle="Other"
+        ios={{ tabBarItemIcon: { type: 'sfSymbol', name: 'square' } }}>
         <View style={styles.screen} />
       </Tabs.Screen>
     </Tabs.Host>

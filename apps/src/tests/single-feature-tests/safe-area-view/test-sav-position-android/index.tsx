@@ -114,9 +114,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <PositionScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Position',
+      tabBarItemTitle: 'Position',
       // The scenario brings its own SafeAreaView.
-      safeAreaConfiguration: { edges: { bottom: 'off' } },
+      safeAreaConfiguration: { edges: { bottom: 'none' } },
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: { tabBarBackgroundColor: 'transparent' },
@@ -126,7 +126,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
   {
     name: 'Other',
     element: <DummyScreen />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'Other' },
+    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, tabBarItemTitle: 'Other' },
   },
 ];
 

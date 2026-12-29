@@ -9,7 +9,7 @@ import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { SettingsPicker } from '@apps/shared';
-import { TabBarMinimizeBehavior } from 'react-native-screens';
+import { TabsHostTabBarMinimizeBehaviorIOS } from 'react-native-screens';
 
 function ConfigScreen() {
   const { hostConfig, updateHostConfig } = useTabsHostConfig();
@@ -20,7 +20,7 @@ function ConfigScreen() {
           Controls when the tab bar minimizes. Switch to Tab2 and scroll up/down
           to observe the behaviour. Requires iOS 26+.
         </Text>
-        <SettingsPicker<TabBarMinimizeBehavior>
+        <SettingsPicker<TabsHostTabBarMinimizeBehaviorIOS>
           label="tabBarMinimizeBehavior"
           value={hostConfig.ios?.tabBarMinimizeBehavior ?? 'automatic'}
           onValueChange={value =>
@@ -54,7 +54,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ConfigScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
     },
   },
   {
@@ -62,7 +62,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <TestScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab2',
+      tabBarItemTitle: 'Tab2',
     },
   },
 ];

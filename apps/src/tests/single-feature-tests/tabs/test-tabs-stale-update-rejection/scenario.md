@@ -14,19 +14,19 @@
 | iPhone        | iOS 18.6, iOS 26.4 |
 | Android phone | API Level 36       |
 
-**E2E coverage details:** All steps of Baseline and Stale rejection triggered by heavy render (rejectStaleNavStateUpdates: true) and steps 1-2 of Disabling rejectStaleNavStateUpdates at runtime (rejectStaleNavStateUpdates: false) are covered as separate test suites, each preceded by a reloadReactNative to guarantee a clean baseline. Not covered: testing changes to rejectStaleNavStateUpdates within the same session - including switching from false back to true - is not automated. Due to inconsistent behavior in Detox when toggling this setting at runtime, the only reliable way to verify the logic for both states is to restart the app between tests.
+**E2E coverage details:** All steps of Baseline and Stale rejection triggered by heavy render (rejectsStaleNavStateUpdates: true) and steps 1-2 of Disabling rejectsStaleNavStateUpdates at runtime (rejectsStaleNavStateUpdates: false) are covered as separate test suites, each preceded by a reloadReactNative to guarantee a clean baseline. Not covered: testing changes to rejectsStaleNavStateUpdates within the same session - including switching from false back to true - is not automated. Due to inconsistent behavior in Detox when toggling this setting at runtime, the only reliable way to verify the logic for both states is to restart the app between tests.
 
 <!-- scenario-metadata:end -->
 
 ## Description
 
-Verifies the `rejectStaleNavStateUpdates` prop on `TabsHost`
+Verifies the `rejectsStaleNavStateUpdates` prop on `TabsHost`
 and the `onTabSelectionRejected` callback that fires when the native container
-rejects a navigation state update. When `rejectStaleNavStateUpdates` is `true`,
+rejects a navigation state update. When `rejectsStaleNavStateUpdates` is `true`,
 the native side rejects any state update whose provenance baseline has been
 superseded - meaning a newer state of a different origin
 was committed before the JS update reached the UI thread. Each rejection fires
-`onTabSelectionRejected` with a `TabSelectionRejectedEvent` payload.
+`onTabSelectionRejected` with a `TabsHostTabSelectionRejectedEvent` payload.
 
 ## Note
 
@@ -36,10 +36,10 @@ was committed before the JS update reached the UI thread. Each rejection fires
   JS thread for 3 000 ms on every render of that tab, simulating a slow
   update that can arrive after the user has already acted.
 - Runtime State Changes (Steps 2–4 of
-  **Disabling rejectStaleNavStateUpdates at runtime**): Automated coverage is
+  **Disabling rejectsStaleNavStateUpdates at runtime**): Automated coverage is
   limited to fresh app launches. Testing the transition from true to false and
   back to true mid-session (starting at Step 2 of
-  **Disabling rejectStaleNavStateUpdates at runtime**) must be done manually.
+  **Disabling rejectsStaleNavStateUpdates at runtime**) must be done manually.
   Attention: Because of the 3000ms "heavy render" window, these steps are highly
   sensitive to timing. If the interaction is too slow, you will get a false pass.
   Ensure the app's behavior strictly matches the expected results at each transition.
@@ -51,7 +51,7 @@ was committed before the JS update reached the UI thread. Each rejection fires
 1. Launch the app and navigate to **Stale update rejection**.
 
    - [ ] The **First** tab is selected. The content area shows
-         `heavyRender: false` and `rejectStaleNavStateUpdates: true`.
+         `heavyRender: false` and `rejectsStaleNavStateUpdates: true`.
          No toast is visible.
 
 ---
@@ -75,12 +75,12 @@ was committed before the JS update reached the UI thread. Each rejection fires
 
 ---
 
-### Disabling rejectStaleNavStateUpdates at runtime
+### Disabling rejectsStaleNavStateUpdates at runtime
 
 1. Navigate to the **Third** tab (heavy render still enabled). Tap
-   **Toggle rejectStaleNavStateUpdates** to disable it.
+   **Toggle rejectsStaleNavStateUpdates** to disable it.
 
-   - [ ] The label updates to `rejectStaleNavStateUpdates:
+   - [ ] The label updates to `rejectsStaleNavStateUpdates:
 false`. No toast fires from this action.
 
 2. Navigate back to **First**. Tap **Select Third**, then immediately
@@ -90,9 +90,9 @@ false`. No toast fires from this action.
          immediately but after the 3 000 ms block, the final active tab is
          **Third**.
 
-3. Tap **Toggle rejectStaleNavStateUpdates** to re-enable it.
+3. Tap **Toggle rejectsStaleNavStateUpdates** to re-enable it.
 
-   - [ ] Label updates to `rejectStaleNavStateUpdates: true`.
+   - [ ] Label updates to `rejectsStaleNavStateUpdates: true`.
 
 4. Repeat the actions from step 2.
 

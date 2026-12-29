@@ -142,7 +142,7 @@ The title is the measure here; the probe follows it.
    - [ ] The title finally moves further in, past the back button, and the probe
          follows.
 
-4. Turn `backButtonHidden` on and set `contentInsetStart` to `0`.
+4. Turn `backButtonVisible` off and set `contentInsetStart` to `0`.
 
    - [ ] The back button disappears and the title jumps to the toolbar's leading
          edge.
@@ -151,7 +151,7 @@ The title is the measure here; the probe follows it.
 
 ### Toolbar menu — end-side inertness
 
-1. Turn `backButtonHidden` off, go back to `Root`, tap `Reset`, set
+1. Turn `backButtonVisible` on, go back to `Root`, tap `Reset`, set
    `menuItems` to `1`.
 
    - [ ] One action item `M0` appears at the trailing edge, and the `T·40` probe

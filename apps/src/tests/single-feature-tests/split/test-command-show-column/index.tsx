@@ -31,23 +31,23 @@ function ColumnContent(props: {
       <Text style={styles.columnTitle}>{props.columnTitle}</Text>
       <Button
         title="Show primary"
-        onPress={() => props.hostRef.current?.show('primary')}
+        onPress={() => props.hostRef.current?.ios?.show('primary')}
       />
       <Button
         title="Show secondary"
-        onPress={() => props.hostRef.current?.show('secondary')}
+        onPress={() => props.hostRef.current?.ios?.show('secondary')}
       />
       <Button
         title="Show supplementary"
-        onPress={() => props.hostRef.current?.show('supplementary')}
+        onPress={() => props.hostRef.current?.ios?.show('supplementary')}
       />
       <Button
         title="Hide primary"
-        onPress={() => props.hostRef.current?.hide('primary')}
+        onPress={() => props.hostRef.current?.ios?.hide('primary')}
       />
       <Button
         title="Hide supplementary"
-        onPress={() => props.hostRef.current?.hide('supplementary')}
+        onPress={() => props.hostRef.current?.ios?.hide('supplementary')}
       />
     </View>
   );

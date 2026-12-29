@@ -9,7 +9,7 @@ import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { SettingsPicker } from '@apps/shared';
-import { TabBarControllerMode } from 'react-native-screens';
+import { TabsHostTabBarControllerModeIOS } from 'react-native-screens';
 
 function ConfigScreen() {
   const { hostConfig, updateHostConfig } = useTabsHostConfig();
@@ -21,7 +21,7 @@ function ConfigScreen() {
           Test tabSidebar on iPad — on iPhone it collapses back to a tab bar
           automatically.
         </Text>
-        <SettingsPicker<TabBarControllerMode>
+        <SettingsPicker<TabsHostTabBarControllerModeIOS>
           testID="tab-bar-controller-mode-picker"
           label="tabBarControllerMode"
           value={hostConfig.ios?.tabBarControllerMode ?? 'automatic'}
@@ -56,7 +56,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ConfigScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
     },
   },
   {
@@ -64,7 +64,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <TestScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab2',
+      tabBarItemTitle: 'Tab2',
     },
   },
 ];

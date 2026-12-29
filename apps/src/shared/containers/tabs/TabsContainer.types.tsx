@@ -1,6 +1,6 @@
 import React from 'react';
 import type {
-  TabSelectedEvent,
+  TabsHostTabSelectEvent,
   TabsHostProps,
   TabsScreenProps,
 } from 'react-native-screens';
@@ -62,7 +62,7 @@ export type TabsNavigationActionSelectTab = {
 export type TabsNavigationActionNativeSelectTab = {
   type: 'native-tab-select';
   routeKey: string;
-  nativeEvent: TabSelectedEvent;
+  nativeEvent: TabsHostTabSelectEvent;
 };
 
 export type TabsNavigationActionSetOptions = {

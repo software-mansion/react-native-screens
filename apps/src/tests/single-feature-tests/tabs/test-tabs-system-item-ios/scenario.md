@@ -13,17 +13,17 @@
 | ------ | ------------------ | --------------------------------------------------------- |
 | iPhone | iOS 18.6, iOS 26.5 | Portrait orientation is the primary verification surface. |
 
-**E2E coverage details:** Automation covers all steps except Orientation smoke test, but not in full scope. A single suite runs on all iOS versions, with version-specific conditions where behavior diverges: the tab bar button class name resolves dynamically (UITabBarButton on iOS 18 and lower vs. \_UITabButton on iOS 26 and newer), and the search item is asserted differently because it renders differently (visible label on iOS 18 and iOS 27 vs. detached/no-label on iOS 26). The search item's position is asserted as detached on iOS 26 only; on iOS 18 and iOS 27 it keeps its position. Not automated: validating the differences between icon and selectedIcon; checking visual icon and label changes; the "hidden title" option is validated, but indirectly, so it should be verified manually; all steps of Orientation smoke test (orientation changes).
+**E2E coverage details:** Automation covers all steps except Orientation smoke test, but not in full scope. A single suite runs on all iOS versions, with version-specific conditions where behavior diverges: the tab bar button class name resolves dynamically (UITabBarButton on iOS 18 and lower vs. \_UITabButton on iOS 26 and newer), and the search item is asserted differently because it renders differently (visible label on iOS 18 and iOS 27 vs. detached/no-label on iOS 26). The search item's position is asserted as detached on iOS 26 only; on iOS 18 and iOS 27 it keeps its position. Not automated: validating the differences between icon and tabBarItemSelectedIcon; checking visual icon and label changes; the "hidden title" option is validated, but indirectly, so it should be verified manually; all steps of Orientation smoke test (orientation changes).
 
 <!-- scenario-metadata:end -->
 
 ## Description
 
-Validates the iOS `systemItem` property across two
-tabs. Verifies that a static `systemItem: 'bookmarks'` tab renders
+Validates the iOS `tabBarItemSystemItem` property across two
+tabs. Verifies that a static `tabBarItemSystemItem: 'bookmarks'` tab renders
 the correct UIKit-provided icon and localized title with no override.
 Exercises the Runtime Config tab, which combines three independent
-toggle groups (systemItem, title, icon) applied atomically via
+toggle groups (tabBarItemSystemItem, title, icon) applied atomically via
 `setRouteOptions`, and verifies that all combinations produce the
 correct tab bar item appearance - including that switching the icon
 back to `system` immediately removes any stale custom SF Symbol image.
@@ -33,23 +33,23 @@ smoke test.
 
 ## Note
 
-- Test is iOS-only; `systemItem` has no effect on Android.
+- Test is iOS-only; `tabBarItemSystemItem` has no effect on Android.
 - Compact inline orientation refers to the landscape device orientation for standard
   iPhone Pro models (for iOS 18 excluding Max).
 - On iOS 26 (Liquid Glass), the tab bar layout and icon rendering
-  differ visually from iOS 18, but `systemItem` semantics are the
+  differ visually from iOS 18, but `tabBarItemSystemItem` semantics are the
   same across versions.
 - "System icon" means the icon UIKit provides for a given system item
-  type. A custom `icon` / `selectedIcon` prop overrides that icon;
+  type. A custom `icon` / `tabBarItemSelectedIcon` prop overrides that icon;
   removing those props (passing `undefined`) must restore the system
   icon immediately with no stale image remaining.
 - `title: undefined` falls back to the UIKit-localized system title
   for the item type. `title: ''` (empty string) hides the label.
 - Active toggle buttons in the Runtime Config tab are highlighted
   dark blue.
-- iOS 26: The `systemItem 'search'` tab bar item is detached from the other items
+- iOS 26: The `tabBarItemSystemItem 'search'` tab bar item is detached from the other items
   and has no label.
-- iOS 27: The `systemItem 'search'` tab bar item is not detached; it keeps its
+- iOS 27: The `tabBarItemSystemItem 'search'` tab bar item is not detached; it keeps its
   position like any other item.
 - iOS 18 KI: SystemItem icon is not overridden for the compactInline
   (landscape orientation on iPhone Pro) tab bar appearance.
@@ -81,29 +81,29 @@ smoke test.
 
    - [ ] The Favorites tab becomes selected.
    - [ ] The Runtime Config title is displayed on the screen.
-   - [ ] The on-screen status reads: `systemItem: 'favorites'`,
-         `title: undefined (system)`, `icon: system (from systemItem)`.
+   - [ ] The on-screen status reads: `tabBarItemSystemItem: 'favorites'`,
+         `title: undefined (system)`, `icon: system (from tabBarItemSystemItem)`.
    - [ ] The tab bar item shows the UIKit favorites (star) icon with
          the iOS-localized title `Favorites`.
 
 ---
 
-### Runtime Config tab - systemItem cycling
+### Runtime Config tab - tabBarItemSystemItem cycling
 
-1. Tap **history** in the systemItem group.
+1. Tap **history** in the tabBarItemSystemItem group.
 
    - [ ] The tab bar item changes to the UIKit history (clock) icon and
          the `History` title.
-   - [ ] The on-screen status updates to `systemItem: 'history'`.
+   - [ ] The on-screen status updates to `tabBarItemSystemItem: 'history'`.
 
-2. Tap **search** in the systemItem group.
+2. Tap **search** in the tabBarItemSystemItem group.
 
    - [ ] The tab bar item changes to the UIKit magnifying glass icon.
    - [ ] iOS 18: The title label `Search` is visible beneath the icon.
    - [ ] iOS 26: No visible title label; the Search tab bar item is
          detached from the other items.
 
-3. Tap **favorites** to restore the initial systemItem.
+3. Tap **favorites** to restore the initial tabBarItemSystemItem.
 
    - [ ] The tab bar item reverts to the UIKit favorites icon and
          `Favorites` title.
@@ -153,7 +153,7 @@ smoke test.
 4. Tap **system** in the icon group.
 
    - [ ] The custom icon is removed. The tab bar item falls back to
-         the UIKit system icon for the current systemItem (`favorites`
+         the UIKit system icon for the current tabBarItemSystemItem (`favorites`
          star) immediately.
    - [ ] No stale `heart` or `heart.fill` image remains in the tab bar
          item.
@@ -162,7 +162,7 @@ smoke test.
 
 ### Runtime Config tab - combined overrides
 
-1. Set systemItem to **search**, title to **custom**, icon to
+1. Set tabBarItemSystemItem to **search**, title to **custom**, icon to
    **heart** (all three groups in a non-default state).
 
    - [ ] The tab bar item shows the `heart` SF Symbol icon (custom
@@ -176,13 +176,13 @@ smoke test.
    - [ ] While Bookmarks is selected, the second tab bar item shows the unselected `heart` SF Symbol.
    - [ ] iOS 26: The second tab bar item remains detached.
 
-3. Tap second tab again. Change systemItem to **history** while keeping title as
+3. Tap second tab again. Change tabBarItemSystemItem to **history** while keeping title as
    **custom** and icon as **heart**.
 
    - [ ] The icon remains `heart.fill`.
    - [ ] The label reads `Custom`.
 
-4. Change icon to **system** while keeping systemItem as
+4. Change icon to **system** while keeping tabBarItemSystemItem as
    **history** and title as **custom**.
 
    - [ ] The icon falls back to the UIKit system history (clock) icon
@@ -190,13 +190,13 @@ smoke test.
    - [ ] No stale `heart` image remains.
    - [ ] The label remains `Custom`.
 
-5. Change title to **hidden ('')** while keeping systemItem as
+5. Change title to **hidden ('')** while keeping tabBarItemSystemItem as
    **history** and icon as **system**.
 
    - [ ] The tab bar label disappears.
    - [ ] The UIKit history icon remains visible.
 
-6. Change title to **system** while keeping systemItem as
+6. Change title to **system** while keeping tabBarItemSystemItem as
    **history** and icon as **system**.
 
    - [ ] The tab bar label reads `History`.
@@ -220,7 +220,7 @@ smoke test.
    - [ ] iOS 18 KI: Custom SF Symbol overrides may revert to the system icon in compactInline appearance.
    - [ ] iOS 26: The icon changes to `house.fill`.
 
-3. Change systemItem to **search** and icon to **heart**. Keep title set to **custom**.
+3. Change tabBarItemSystemItem to **search** and icon to **heart**. Keep title set to **custom**.
 
    - [ ] The tab bar label remains `Custom`.
    - [ ] iOS 18 KI: Custom SF Symbol overrides may revert to the system icon in compactInline appearance.

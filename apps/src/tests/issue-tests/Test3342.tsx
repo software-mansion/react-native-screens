@@ -68,13 +68,13 @@ function Screen2(stackNavProp: StackNavigationProp) {
       name: 'Tab1',
       element: <TabScreen {...stackNavProp} />,
       options: {
-        title: 'Tab 1',
+        tabBarItemTitle: 'Tab 1',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'house',
           },
-          experimental_userInterfaceStyle: 'light',
+          experimental_tabBarUserInterfaceStyle: 'light',
         },
       },
     },
@@ -82,9 +82,9 @@ function Screen2(stackNavProp: StackNavigationProp) {
       name: 'Tab2',
       element: <TabScreen {...stackNavProp} />,
       options: {
-        title: 'Tab 2',
+        tabBarItemTitle: 'Tab 2',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'rectangle.stack',
           },

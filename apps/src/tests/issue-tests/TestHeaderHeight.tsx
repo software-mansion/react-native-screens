@@ -471,15 +471,15 @@ function HeaderHeightTabsWrapper() {
       name: 'Tab1',
       element: <HeaderHeightTest />,
       options: {
-        title: 'Tab 1',
+        tabBarItemTitle: 'Tab 1',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'sun.max',
           },
         },
         android: {
-          icon: {
+          tabBarItemIcon: {
             type: 'drawableResource',
             name: 'sunny',
           },
@@ -490,15 +490,15 @@ function HeaderHeightTabsWrapper() {
       name: 'Tab2',
       element: <HeaderHeightTest />,
       options: {
-        title: 'Tab 2',
+        tabBarItemTitle: 'Tab 2',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'snow',
           },
         },
         android: {
-          icon: {
+          tabBarItemIcon: {
             type: 'drawableResource',
             name: 'mode_cool',
           },

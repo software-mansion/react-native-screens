@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { TabsBottomAccessoryEnvironment } from '../bottom-accessory/TabsBottomAccessory.types';
+import type { TabsHostBottomAccessoryEnvironmentIOS } from '../bottom-accessory/TabsBottomAccessory.types';
 import type { ColorValue } from 'react-native';
 import type { NativeEventHandler } from '../../shared/types';
 
@@ -9,13 +9,13 @@ import type { NativeEventHandler } from '../../shared/types';
  * @remarks
  * This event fires when the user taps the system-generated "More" tab bar item.
  * It does NOT fire when a tab is selected from within the More list — that
- * triggers the normal {@link TabsHostPropsBase.onTabSelected | onTabSelected}
+ * triggers the normal {@link TabsHostPropsBase.onTabSelect | onTabSelect}
  * event instead.
  *
  * The payload carries the navigation state that was active at the moment the
  * "More" tab was tapped.
  */
-export type MoreTabSelectedEvent = {
+export type TabsHostMoreTabSelectEventIOS = {
   /**
    * Screen key of the tab that was active when "More" was tapped.
    *
@@ -36,16 +36,16 @@ export type MoreTabSelectedEvent = {
  * @param environment - Environment the content is rendered for.
  * @returns The element to render as the bottom accessory.
  */
-export type TabsBottomAccessoryComponentFactory = (
-  environment: TabsBottomAccessoryEnvironment,
+export type TabsHostBottomAccessoryComponentFactoryIOS = (
+  environment: TabsHostBottomAccessoryEnvironmentIOS,
 ) => ReactNode;
 
 /**
- * Minimize behavior of the tab bar.
+ * Minimization behavior of the tab bar.
  *
  * @remarks
  * The following values are currently supported:
- * - `'automatic'` — resolves to the system default minimize behavior
+ * - `'automatic'` — resolves to the system default minimization behavior
  * - `'never'` — the tab bar does not minimize
  * - `'onScrollDown'` — the tab bar minimizes when scrolling down and expands
  *   when scrolling back up
@@ -56,7 +56,7 @@ export type TabsBottomAccessoryComponentFactory = (
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uitabbarcontroller/minimizebehavior | UITabBarController.MinimizeBehavior}
  */
-export type TabBarMinimizeBehavior =
+export type TabsHostTabBarMinimizeBehaviorIOS =
   | 'automatic'
   | 'never'
   | 'onScrollDown'
@@ -78,7 +78,10 @@ export type TabBarMinimizeBehavior =
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uitabbarcontroller/mode-swift.enum | UITabBarController.Mode}
  */
-export type TabBarControllerMode = 'automatic' | 'tabBar' | 'tabSidebar';
+export type TabsHostTabBarControllerModeIOS =
+  | 'automatic'
+  | 'tabBar'
+  | 'tabSidebar';
 
 /**
  * Whether the sidebar or the tab bar is preferred when only one of them can be
@@ -92,7 +95,7 @@ export type TabBarControllerMode = 'automatic' | 'tabBar' | 'tabSidebar';
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uitabbarcontroller/sidebar-swift.class/placement | UITabBarController.Sidebar.Placement}
  */
-export type TabBarSidebarPreferredPlacement =
+export type TabsHostTabBarSidebarPreferredPlacementIOS =
   | 'automatic'
   | 'sidebar'
   | 'tabBar';
@@ -102,46 +105,31 @@ export type TabBarSidebarPreferredPlacement =
  */
 export interface TabsHostPropsIOS {
   /**
-   * Whether changes of {@link TabsHostPropsBase.tabBarHidden | tabBarHidden}
-   * are animated.
-   *
-   * @remarks
-   * When `true`, the tab bar is hidden and shown with the system transition
-   * (`UITabBarController.setTabBarHidden(_:animated:)`). When `false`, the
-   * tab bar disappears and reappears immediately.
-   *
-   * On versions earlier than iOS 18, the tab bar visibility is never animated,
-   * regardless of this prop.
-   *
-   * @defaultValue `true`
-   * @platform ios >= 18
-   */
-  tabBarHiddenAnimationEnabled?: boolean | undefined;
-  /**
    * Specifies the color used for selected tab's text and icon color.
    *
    * @remarks
    * {@link TabsScreenItemStateAppearanceIOS.tabBarItemTitleFontColor | tabBarItemTitleFontColor}
-   * and {@link TabsScreenItemStateAppearanceIOS.tabBarItemIconColor | tabBarItemIconColor}
+   * and
+   * {@link TabsScreenItemStateAppearanceIOS.tabBarItemIconColor | tabBarItemIconColor}
    * defined on {@link Tabs.Screen} component override this color.
    *
    * @platform ios
    */
   tabBarTintColor?: ColorValue | undefined;
   /**
-   * Specifies the minimize behavior for the tab bar.
+   * Specifies the minimization behavior for the tab bar.
    *
    * @defaultValue `'automatic'`
    * @platform ios >= 26
    */
-  tabBarMinimizeBehavior?: TabBarMinimizeBehavior | undefined;
+  tabBarMinimizeBehavior?: TabsHostTabBarMinimizeBehaviorIOS | undefined;
   /**
    * Specifies component used as bottom accessory.
    *
    * @remarks
    * This prop is a function that accepts
-   * {@link TabsBottomAccessoryEnvironment | environment} as a parameter and
-   * returns the component that will be rendered in the bottom accessory.
+   * {@link TabsHostBottomAccessoryEnvironmentIOS | environment} as a parameter
+   * and returns the component that will be rendered in the bottom accessory.
    *
    * If this prop is `undefined`, the bottom accessory will not be rendered.
    *
@@ -155,21 +143,21 @@ export interface TabsHostPropsIOS {
    * @see {@link https://developer.apple.com/documentation/uikit/uitabbarcontroller/bottomaccessory | UITabBarController.bottomAccessory}
    * @platform ios >= 26
    */
-  bottomAccessory?: TabsBottomAccessoryComponentFactory | undefined;
+  bottomAccessory?: TabsHostBottomAccessoryComponentFactoryIOS | undefined;
   /**
-   * Hides the bottom accessory with animation.
+   * Whether the bottom accessory is visible. Changes are animated.
    *
-   * @defaultValue `false`
+   * @defaultValue `true`
    * @platform ios >= 26
    */
-  bottomAccessoryHidden?: boolean | undefined;
+  bottomAccessoryVisible?: boolean | undefined;
   /**
    * Specifies the display mode for the tab bar.
    *
    * @defaultValue `'automatic'`
    * @platform ios >= 18
    */
-  tabBarControllerMode?: TabBarControllerMode | undefined;
+  tabBarControllerMode?: TabsHostTabBarControllerModeIOS | undefined;
   /**
    * Specifies whether the sidebar or the tab bar is preferred when only one of
    * them can be displayed.
@@ -197,7 +185,9 @@ export interface TabsHostPropsIOS {
    * @defaultValue `'automatic'`
    * @platform ios >= 27
    */
-  tabBarSidebarPreferredPlacement?: TabBarSidebarPreferredPlacement | undefined;
+  tabBarSidebarPreferredPlacement?:
+    | TabsHostTabBarSidebarPreferredPlacementIOS
+    | undefined;
   /**
    * `screenKey` of the tab screen that should receive the prominent treatment.
    *
@@ -224,10 +214,12 @@ export interface TabsHostPropsIOS {
    * This event fires when the user taps the system-generated "More" tab bar
    * item. It does NOT fire when a tab is selected from within the More list —
    * that triggers the normal
-   * {@link TabsHostPropsBase.onTabSelected | onTabSelected} event instead.
+   * {@link TabsHostPropsBase.onTabSelect | onTabSelect} event instead.
    *
-   * @see {@link MoreTabSelectedEvent}
+   * @see {@link TabsHostMoreTabSelectEventIOS}
    * @platform ios
    */
-  onMoreTabSelected?: NativeEventHandler<MoreTabSelectedEvent> | undefined;
+  onMoreTabSelect?:
+    | NativeEventHandler<TabsHostMoreTabSelectEventIOS>
+    | undefined;
 }

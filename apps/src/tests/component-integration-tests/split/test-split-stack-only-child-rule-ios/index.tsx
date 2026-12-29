@@ -13,7 +13,7 @@ import { Colors } from '@apps/shared/styling';
 // their stacks are nested in the columns.
 function TestSplitStackOnlyChildRule() {
   return (
-    <Split.Host preferredDisplayMode="oneBesideSecondary">
+    <Split.Host ios={{ preferredDisplayMode: 'oneBesideSecondary' }}>
       <Split.Column>
         <View style={styles.wrapper}>
           <ColumnStack name="Wrapped" color={Colors.RedLight60} />

@@ -17,9 +17,9 @@ export default function TabsComponent() {
       name: 'config',
       element: <ConfigTab />,
       options: {
-        title: 'Config',
+        tabBarItemTitle: 'Config',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'gear',
           },
@@ -30,23 +30,23 @@ export default function TabsComponent() {
       name: 'test',
       element: <TestTab />,
       options: {
-        title: 'Test',
+        tabBarItemTitle: 'Test',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'uiwindow.split.2x1',
           },
-          systemItem:
+          tabBarItemSystemItem:
             config.tabBarItemSystemItem !== 'disabled'
               ? config.tabBarItemSystemItem
               : undefined,
         },
         safeAreaConfiguration: {
           edges: {
-            top: config.safeAreaTopEdge ? 'additive' : 'off',
-            bottom: config.safeAreaBottomEdge ? 'additive' : 'off',
-            start: config.safeAreaStartEdge ? 'additive' : 'off',
-            end: config.safeAreaEndEdge ? 'additive' : 'off',
+            top: config.safeAreaTopEdge ? 'additive' : 'none',
+            bottom: config.safeAreaBottomEdge ? 'additive' : 'none',
+            start: config.safeAreaStartEdge ? 'additive' : 'none',
+            end: config.safeAreaEndEdge ? 'additive' : 'none',
           },
         },
       },

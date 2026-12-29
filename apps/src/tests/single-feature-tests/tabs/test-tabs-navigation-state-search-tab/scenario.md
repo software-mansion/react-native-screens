@@ -37,7 +37,7 @@ dropped user selection it led to on iOS 27 (#4855) - is not covered. See the
   - `Selected in JS: yes/no` - whether the JS tabs state has this tab
     selected,
   - `Last selection: <tab> (<origin>), provenance: <n>` - the payload of the
-    last `onTabSelected` event.
+    last `onTabSelect` event.
 - Every selection must advance the provenance by exactly one. A selection that
   never reached JS leaves the readout behind; a duplicated one skips a value.
 
@@ -49,7 +49,7 @@ dropped user selection it led to on iOS 27 (#4855) - is not covered. See the
    - [ ] Two tabs are visible: `Home` and the search tab (magnifier icon).
 
    - [ ] The Home tab shows `Selected in JS: yes` and
-         `Last selection: Home (programmaticJs), provenance: 0`.
+         `Last selection: Home (programmaticJS), provenance: 0`.
 
 2. Tap the search tab, then tap `Home`. Repeat 5 times.
 
@@ -65,11 +65,11 @@ dropped user selection it led to on iOS 27 (#4855) - is not covered. See the
    - [ ] Each button selects the other tab, which shows
          `Selected in JS: yes`.
 
-   - [ ] `Last selection` names the selected tab with the `programmaticJs`
+   - [ ] `Last selection` names the selected tab with the `programmaticJS`
          origin, and the provenance grows by one per selection.
 
 4. On Home, tap **Select Search (JS)**, then tap `Home` and the search tab in
    the tab bar.
 
    - [ ] Each selection advances the provenance by one, with the
-         `programmaticJs` origin for the button and `user` for the tab bar taps.
+         `programmaticJS` origin for the button and `user` for the tab bar taps.

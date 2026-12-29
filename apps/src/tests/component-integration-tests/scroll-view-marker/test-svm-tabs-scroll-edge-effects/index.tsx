@@ -11,7 +11,7 @@ import {
 import { Colors } from '@apps/shared/styling';
 import { Rectangle } from '@apps/shared/Rectangle';
 import { ScrollViewMarker } from 'react-native-screens';
-import { type ScrollEdgeEffect } from 'react-native-screens';
+import { type ScrollEdgeEffectIOS } from 'react-native-screens';
 
 export function TestSvmTabsScrollEdgeEffects() {
   return <TabsNavigation />;
@@ -23,7 +23,7 @@ const TABS_ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <TabContents />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Home',
+      tabBarItemTitle: 'Home',
     },
   },
   {
@@ -31,13 +31,13 @@ const TABS_ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <TabContents />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Second',
+      tabBarItemTitle: 'Second',
     },
   },
 ];
 
 function TabContents() {
-  const edgeEffectStyle: ScrollEdgeEffect =
+  const edgeEffectStyle: ScrollEdgeEffectIOS =
     useTabsNavigationContext().routeKey === 'Home' ? 'hard' : 'soft';
 
   return (
@@ -45,7 +45,7 @@ function TabContents() {
       <HeuristicBreakingView />
       <ScrollViewMarker
         style={styles.fillParent}
-        ios={{ scrollEdgeEffects: { top: 'hidden', bottom: edgeEffectStyle } }}>
+        ios={{ scrollEdgeEffects: { top: 'none', bottom: edgeEffectStyle } }}>
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
           style={styles.fillParent}>

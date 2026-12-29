@@ -108,7 +108,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ConfigScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Config',
+      tabBarItemTitle: 'Config',
       ios: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
         scrollEdgeAppearance: {
@@ -132,7 +132,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Transparent',
+      tabBarItemTitle: 'Transparent',
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {

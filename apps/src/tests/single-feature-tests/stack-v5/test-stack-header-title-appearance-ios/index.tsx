@@ -19,7 +19,7 @@ import {
 import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import type {
-  StackHeaderAppearanceIOS,
+  StackHeaderConfigAppearanceIOS,
   StackHeaderConfigProps,
 } from 'react-native-screens';
 
@@ -155,7 +155,7 @@ function resolveSlot(slot: SlotAppearance) {
 
 function buildAppearance(
   appearanceConfig: AppearanceConfig,
-): StackHeaderAppearanceIOS | undefined {
+): StackHeaderConfigAppearanceIOS | undefined {
   if (!appearanceConfig.enabled) {
     return undefined;
   }

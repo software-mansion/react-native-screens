@@ -2,17 +2,19 @@ import React, { useMemo, useState } from 'react';
 import { Button, StyleSheet, Text, View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-screens/experimental';
 import { Split } from 'react-native-screens';
-import type { SplitPrimaryBackgroundStyle } from 'react-native-screens';
+import type { SplitHostPrimaryBackgroundStyleIOS } from 'react-native-screens';
 import type { SplitBaseConfig } from './helpers/types';
 import { Colors } from '@apps/shared/styling';
 
 const ConfigPanel = ({
   setPrimaryBgStyle,
 }: {
-  setPrimaryBgStyle: (primaryBgStyle: SplitPrimaryBackgroundStyle) => void;
+  setPrimaryBgStyle: (
+    primaryBgStyle: SplitHostPrimaryBackgroundStyleIOS,
+  ) => void;
 }) => (
   <View style={styles.configPanel}>
-    <Button title="default" onPress={() => setPrimaryBgStyle('default')} />
+    <Button title="automatic" onPress={() => setPrimaryBgStyle('automatic')} />
     <Button title="none" onPress={() => setPrimaryBgStyle('none')} />
     <Button title="sidebar" onPress={() => setPrimaryBgStyle('sidebar')} />
   </View>
@@ -41,10 +43,15 @@ const SplitPrimaryBackgroundStyleApp = ({
   splitBaseConfig: SplitBaseConfig;
 }) => {
   const [primaryBgStyle, setPrimaryBgStyle] =
-    useState<SplitPrimaryBackgroundStyle>('default');
+    useState<SplitHostPrimaryBackgroundStyleIOS>('automatic');
 
   return (
-    <Split.Host {...splitBaseConfig} primaryBackgroundStyle={primaryBgStyle}>
+    <Split.Host
+      {...splitBaseConfig}
+      ios={{
+        ...splitBaseConfig.ios,
+        primaryBackgroundStyle: primaryBgStyle,
+      }}>
       <Split.Column>
         <View style={styles.leftColumn} />
       </Split.Column>

@@ -20,7 +20,7 @@
 
 ## Description
 
-Validates tab bar item icon properties (icon, selectedIcon) and
+Validates tab bar item icon properties (icon, tabBarItemSelectedIcon) and
 tinting behaviors for iOS and Android. Covers cross-platform icon types including
 sfSymbol, drawableResource, and imageSource (incl. asset catalog images).
 Verifies that per-tab appearance color configurations (selected, normal,
@@ -61,7 +61,7 @@ iOS specific notes:
 
 ---
 
-### `icon` vs `selectedIcon` swap
+### `icon` vs `tabBarItemSelectedIcon` swap
 
 1. Tap the **Override** tab.
 
@@ -89,12 +89,12 @@ iOS specific notes:
 
 ---
 
-### Asset catalog image uses host tint, no `selectedIcon`
+### Asset catalog image uses host tint, no `tabBarItemSelectedIcon`
 
 1. Tap the **Xcasset** tab.
 
    - [ ] The **Xcasset** tab's icon shows the `custom-icon-fill` asset catalog image
-         tinted **green**. Because no `selectedIcon` is configured for this
+         tinted **green**. Because no `tabBarItemSelectedIcon` is configured for this
          tab, the same icon asset is used in both selected and unselected states.
    - [ ] The previously selected **Override** tab reverts to the
          outline star in system theme color.
@@ -119,7 +119,7 @@ iOS specific notes:
 1. Cycle through all four tabs in order
    (Tint -> Override -> Xcasset -> Image), then in reverse.
 
-   - [ ] Each tab swaps between its `icon` and `selectedIcon`
+   - [ ] Each tab swaps between its `icon` and `tabBarItemSelectedIcon`
          (where configured) consistently on selection. The correct tint
          behavior is applied each time: green host tint for **Tint** and
          **Xcasset**, red override for **Override**'s selected state, and
@@ -160,6 +160,6 @@ iOS specific notes:
 
 1. Switch between two tabs few times.
 
-   - [ ] Each tab swaps between its `icon` and `selectedIcon` consistently on selection.
+   - [ ] Each tab swaps between its `icon` and `tabBarItemSelectedIcon` consistently on selection.
    - [ ] The correct colors are applied each time: red for **Image**'s selected state and green for
          **DrawableResource**'s unselected state.

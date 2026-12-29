@@ -43,7 +43,7 @@ const INDICATOR_HEIGHT_OPTIONS: IndicatorHeightOption[] = [
 ];
 
 const RENDERING_MODE_OPTIONS: TabsPlatformIconImageRenderingModeIOS[] = [
-  'default',
+  'automatic',
   'template',
   'original',
 ];
@@ -81,16 +81,16 @@ function controlsRouteOptions({
   hasBadge,
 }: ControlsConfig): Partial<TabRouteOptions> {
   return {
-    badgeValue: hasBadge ? '1' : undefined,
+    tabBarItemBadgeValue: hasBadge ? '1' : undefined,
     ios: {
-      icon: {
+      tabBarItemIcon: {
         type: 'imageSource',
         imageSource: require('@assets/variableIcons/icon.png'),
         renderingMode,
       },
     },
     android: {
-      icon: {
+      tabBarItemIcon: {
         type: 'drawableResource',
         name: 'person_walking',
         tinting,
@@ -112,7 +112,7 @@ function SizedTab() {
     <View style={styles.screen}>
       <Text style={styles.label}>Per-tab icon size</Text>
       <Text style={styles.hint}>
-        `icon`: drawableResource swm_logo (wide logo){'\n'}
+        `tabBarItemIcon`: drawableResource swm_logo (wide logo){'\n'}
         `tabBarItemIconSize`: 44{'\n'}
         {'\n'}
         The icon box of the whole bar fits the largest icon and the tallest
@@ -130,10 +130,11 @@ function MulticolorTab() {
     <View style={styles.screen}>
       <Text style={styles.label}>Original colors when selected</Text>
       <Text style={styles.hint}>
-        `icon`: drawableResource person_walking, `tinting` NOT set (default:
-        tinted)
+        `tabBarItemIcon`: drawableResource person_walking, `tinting` NOT set
+        (default: tinted)
         {'\n'}
-        `selectedIcon`: drawableResource person_walking, `tinting`: original
+        `tabBarItemSelectedIcon`: drawableResource person_walking, `tinting`:
+        original
         {'\n'}
         `tabBarItemIconSize`: 30{'\n'}
         {'\n'}
@@ -157,8 +158,8 @@ function ImageTab() {
       <Text style={styles.hint}>
         {Platform.OS === 'ios' ? (
           <>
-            `icon`: imageSource icon.png, `renderingMode` NOT set (default:
-            tinted)
+            `tabBarItemIcon`: imageSource icon.png, `renderingMode` NOT set
+            (default: tinted)
             {'\n'}
             {'\n'}
             Selected: tinted{' '}
@@ -167,9 +168,11 @@ function ImageTab() {
           </>
         ) : (
           <>
-            `icon`: imageSource icon.png, `tinting` NOT set (default: tinted)
+            `tabBarItemIcon`: imageSource icon.png, `tinting` NOT set (default:
+            tinted)
             {'\n'}
-            `selectedIcon`: imageSource icon.png, `tinting`: original{'\n'}
+            `tabBarItemSelectedIcon`: imageSource icon.png, `tinting`: original
+            {'\n'}
             {'\n'}
             Selected: the icon renders in its original black color.{'\n'}
             Unselected: the icon renders in the system theme color.
@@ -188,7 +191,7 @@ function ImageOriginalTab() {
         Host `tabBarTintColor`:{' '}
         <Text style={{ color: Colors.GreenDark100 }}>GreenDark100</Text>
         {'\n'}
-        `icon`: imageSource icon.png, `renderingMode`: original{'\n'}
+        `tabBarItemIcon`: imageSource icon.png, `renderingMode`: original{'\n'}
         {'\n'}
         The icon renders in its original black color in both states. The host{' '}
         <Text style={{ color: Colors.GreenDark100 }}>GREEN</Text> tint is
@@ -206,7 +209,8 @@ function SymbolTab() {
         Host `tabBarTintColor`:{' '}
         <Text style={{ color: Colors.GreenDark100 }}>GreenDark100</Text>
         {'\n'}
-        `icon`: sfSymbol nano.swm, `renderingMode` NOT set (default){'\n'}
+        `tabBarItemIcon`: sfSymbol nano.swm, `renderingMode` NOT set (default)
+        {'\n'}
         {'\n'}
         nano.swm is a custom symbol from the app asset catalog, not a system SF
         Symbol. It resolves via the asset catalog fallback.{'\n'}
@@ -223,8 +227,9 @@ function MixedTab() {
     <View style={styles.screen}>
       <Text style={styles.label}>Original colors when selected</Text>
       <Text style={styles.hint}>
-        `icon`: sfSymbol heart.fill, `renderingMode`: monochrome{'\n'}
-        `selectedIcon`: sfSymbol heart.fill, `renderingMode`: original{'\n'}
+        `tabBarItemIcon`: sfSymbol heart.fill, `renderingMode`: monochrome{'\n'}
+        `tabBarItemSelectedIcon`: sfSymbol heart.fill, `renderingMode`: original
+        {'\n'}
         {'\n'}
         Selected: the system multicolor heart, RED, not tinted.{'\n'}
         Unselected: a single-color heart in the system theme color.
@@ -238,8 +243,8 @@ function IndicatorTab() {
     <View style={styles.screen}>
       <Text style={styles.label}>Explicit active indicator size</Text>
       <Text style={styles.hint}>
-        `icon`: drawableResource star_big_off{'\n'}
-        `selectedIcon`: drawableResource star_big_on{'\n'}
+        `tabBarItemIcon`: drawableResource star_big_off{'\n'}
+        `tabBarItemSelectedIcon`: drawableResource star_big_on{'\n'}
         `tabBarItemIconSize` NOT set (system default){'\n'}
         `tabBarItemActiveIndicatorWidth`: 56{'\n'}
         `tabBarItemActiveIndicatorHeight`: 36{'\n'}
@@ -271,8 +276,8 @@ function ControlsTab() {
       <Text style={styles.label}>Runtime icon updates</Text>
       <Text style={styles.hint}>
         {Platform.OS === 'ios'
-          ? '`icon`: imageSource icon.png'
-          : '`icon`: drawableResource person_walking'}
+          ? '`tabBarItemIcon`: imageSource icon.png'
+          : '`tabBarItemIcon`: drawableResource person_walking'}
       </Text>
       {Platform.OS === 'ios' && (
         <SettingsPicker<TabsPlatformIconImageRenderingModeIOS>
@@ -315,7 +320,7 @@ function ControlsTab() {
           />
           <SettingsSwitch
             testID="icon-tint-and-size-badge-switch"
-            label="badgeValue"
+            label="tabBarItemBadgeValue"
             value={config.hasBadge}
             onValueChange={hasBadge => updateConfig({ hasBadge })}
           />
@@ -331,9 +336,9 @@ const IOS_ROUTES: TabRouteConfig[] = [
     element: <SymbolTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Symbol',
+      tabBarItemTitle: 'Symbol',
       ios: {
-        icon: { type: 'sfSymbol', name: 'nano.swm' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'nano.swm' },
       },
     },
   },
@@ -342,9 +347,9 @@ const IOS_ROUTES: TabRouteConfig[] = [
     element: <ImageTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Image',
+      tabBarItemTitle: 'Image',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
         },
@@ -356,9 +361,9 @@ const IOS_ROUTES: TabRouteConfig[] = [
     element: <ImageOriginalTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Original',
+      tabBarItemTitle: 'Original',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
           renderingMode: 'original',
@@ -371,14 +376,14 @@ const IOS_ROUTES: TabRouteConfig[] = [
     element: <MixedTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Mixed',
+      tabBarItemTitle: 'Mixed',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'sfSymbol',
           name: 'heart.fill',
           renderingMode: 'monochrome',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'sfSymbol',
           name: 'heart.fill',
           renderingMode: 'original',
@@ -392,7 +397,7 @@ const IOS_ROUTES: TabRouteConfig[] = [
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
       ...controlsRouteOptions(INITIAL_CONTROLS_CONFIG),
-      title: 'Controls',
+      tabBarItemTitle: 'Controls',
     },
   },
 ];
@@ -403,9 +408,9 @@ const ANDROID_ROUTES: TabRouteConfig[] = [
     element: <SizedTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Sized',
+      tabBarItemTitle: 'Sized',
       android: {
-        icon: { type: 'drawableResource', name: 'swm_logo' },
+        tabBarItemIcon: { type: 'drawableResource', name: 'swm_logo' },
         standardAppearance: { tabBarItemIconSize: 44 },
       },
     },
@@ -415,10 +420,10 @@ const ANDROID_ROUTES: TabRouteConfig[] = [
     element: <MulticolorTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Multicolor',
+      tabBarItemTitle: 'Multicolor',
       android: {
-        icon: { type: 'drawableResource', name: 'person_walking' },
-        selectedIcon: {
+        tabBarItemIcon: { type: 'drawableResource', name: 'person_walking' },
+        tabBarItemSelectedIcon: {
           type: 'drawableResource',
           name: 'person_walking',
           tinting: 'original',
@@ -432,13 +437,13 @@ const ANDROID_ROUTES: TabRouteConfig[] = [
     element: <ImageTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Image',
+      tabBarItemTitle: 'Image',
       android: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
           tinting: 'original',
@@ -451,10 +456,13 @@ const ANDROID_ROUTES: TabRouteConfig[] = [
     element: <IndicatorTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Indicator',
+      tabBarItemTitle: 'Indicator',
       android: {
-        icon: { type: 'drawableResource', name: 'star_big_off' },
-        selectedIcon: { type: 'drawableResource', name: 'star_big_on' },
+        tabBarItemIcon: { type: 'drawableResource', name: 'star_big_off' },
+        tabBarItemSelectedIcon: {
+          type: 'drawableResource',
+          name: 'star_big_on',
+        },
         standardAppearance: {
           tabBarItemActiveIndicatorWidth: 56,
           tabBarItemActiveIndicatorHeight: 36,
@@ -468,7 +476,7 @@ const ANDROID_ROUTES: TabRouteConfig[] = [
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
       ...controlsRouteOptions(INITIAL_CONTROLS_CONFIG),
-      title: 'Controls',
+      tabBarItemTitle: 'Controls',
     },
   },
 ];

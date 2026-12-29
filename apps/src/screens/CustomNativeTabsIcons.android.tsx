@@ -45,9 +45,9 @@ const ROUTES: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'OG SWM',
+      tabBarItemTitle: 'OG SWM',
       android: {
-        icon: { type: 'drawableResource', name: 'swm_logo' },
+        tabBarItemIcon: { type: 'drawableResource', name: 'swm_logo' },
       },
     },
   },
@@ -56,10 +56,10 @@ const ROUTES: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Sized SWM',
+      tabBarItemTitle: 'Sized SWM',
       android: {
         standardAppearance: { tabBarItemIconSize: 44 },
-        icon: { type: 'drawableResource', name: 'swm_logo' },
+        tabBarItemIcon: { type: 'drawableResource', name: 'swm_logo' },
       },
     },
   },
@@ -68,15 +68,15 @@ const ROUTES: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Multicolor Tint',
+      tabBarItemTitle: 'Multicolor Tint',
       android: {
         standardAppearance: { tabBarItemIconSize: 30 },
-        icon: {
+        tabBarItemIcon: {
           type: 'drawableResource',
           name: 'person_walking',
           tinting: 'tinted',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'drawableResource',
           name: 'person_walking',
           tinting: 'original',
@@ -89,10 +89,13 @@ const ROUTES: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Sys (unaltered)',
+      tabBarItemTitle: 'Sys (unaltered)',
       android: {
-        icon: { type: 'drawableResource', name: 'star_big_off' },
-        selectedIcon: { type: 'drawableResource', name: 'star_big_on' },
+        tabBarItemIcon: { type: 'drawableResource', name: 'star_big_off' },
+        tabBarItemSelectedIcon: {
+          type: 'drawableResource',
+          name: 'star_big_on',
+        },
       },
     },
   },
@@ -101,13 +104,13 @@ const ROUTES: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Image Tint',
+      tabBarItemTitle: 'Image Tint',
       android: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
           tinting: 'original',

@@ -3,7 +3,10 @@
 'use client';
 
 import React from 'react';
-import { SafeAreaViewProps } from './SafeAreaView.types';
+import type {
+  SafeAreaViewEdgeMode,
+  SafeAreaViewProps,
+} from './SafeAreaView.types';
 import SafeAreaViewNativeComponent, {
   NativeProps as SafeAreaViewNativeComponentProps,
 } from '../../fabric/safe-area/SafeAreaViewNativeComponent';
@@ -39,11 +42,15 @@ function getNativeEdgesProp(
   edges: SafeAreaViewProps['edges'],
 ): SafeAreaViewNativeComponentProps['edges'] {
   return {
-    top: edges?.top ?? 'off',
-    bottom: edges?.bottom ?? 'off',
-    start: edges?.start ?? 'off',
-    end: edges?.end ?? 'off',
+    top: mapEdgeModeToNative(edges?.top),
+    bottom: mapEdgeModeToNative(edges?.bottom),
+    start: mapEdgeModeToNative(edges?.start),
+    end: mapEdgeModeToNative(edges?.end),
   };
+}
+
+function mapEdgeModeToNative(mode: SafeAreaViewEdgeMode | undefined) {
+  return mode === undefined || mode === 'none' ? 'off' : mode;
 }
 
 const styles = StyleSheet.create({

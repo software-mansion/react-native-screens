@@ -11,7 +11,7 @@ import { Colors } from '@apps/shared/styling';
 import {
   type StackHeaderConfigProps,
   type StackHeaderConfigPropsAndroid,
-  type StackHeaderToolbarMenuElementAndroid,
+  type StackHeaderConfigToolbarMenuElementAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 
@@ -73,7 +73,7 @@ function resolveIcon(
 
 // All items use showAsAction 'never' so they land in the overflow popup, keeping
 // the overflow (three-dots) button visible.
-const MENU_ITEMS: StackHeaderToolbarMenuElementAndroid[] = [
+const MENU_ITEMS: StackHeaderConfigToolbarMenuElementAndroid[] = [
   { type: 'menuItem', id: 'item-1', title: 'First', showAsAction: 'never' },
   { type: 'menuItem', id: 'item-2', title: 'Second', showAsAction: 'never' },
   { type: 'menuItem', id: 'item-3', title: 'Third', showAsAction: 'never' },

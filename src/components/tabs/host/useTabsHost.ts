@@ -4,7 +4,7 @@ import type { NativeProps as TabsHostAndroidNativeComponentProps } from '../../.
 import type { NativeProps as TabsHostIOSNativeComponentProps } from '../../../fabric/tabs/TabsHostIOSNativeComponent';
 import { RNSLog } from '../../../private';
 import type { NativeEventHandler } from '../../shared/types';
-import type { TabSelectedEvent } from './TabsHost.types';
+import type { TabsHostTabSelectEvent } from './TabsHost.types';
 
 type TabsHostPlatformNativeComponentProps =
   | TabsHostAndroidNativeComponentProps
@@ -12,7 +12,7 @@ type TabsHostPlatformNativeComponentProps =
 
 interface TabsHostConfig<T> {
   componentNodeRef: React.RefObject<React.Component<T> | null>;
-  onTabSelected?: NativeEventHandler<TabSelectedEvent> | undefined;
+  onTabSelected?: NativeEventHandler<TabsHostTabSelectEvent> | undefined;
 }
 
 export function useTabsHost<T extends TabsHostPlatformNativeComponentProps>({
@@ -31,7 +31,7 @@ export function useTabsHost<T extends TabsHostPlatformNativeComponentProps>({
   }, []);
 
   const onTabSelectedCallback = React.useCallback(
-    (event: NativeSyntheticEvent<TabSelectedEvent>) => {
+    (event: NativeSyntheticEvent<TabsHostTabSelectEvent>) => {
       RNSLog.log(
         `TabsHost [${
           componentNodeHandle.current ?? -1

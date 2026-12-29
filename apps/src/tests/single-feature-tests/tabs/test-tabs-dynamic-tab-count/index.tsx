@@ -19,7 +19,10 @@ function TestTabsDynamicTabCount() {
   return (
     <Tabs.Host
       navStateRequest={{ selectedScreenKey: 'Tab1', baseProvenance: 0 }}>
-      <Tabs.Screen {...DEFAULT_TAB_ROUTE_OPTIONS} screenKey="Tab1" title="Tab1">
+      <Tabs.Screen
+        {...DEFAULT_TAB_ROUTE_OPTIONS}
+        screenKey="Tab1"
+        tabBarItemTitle="Tab1">
         <View
           style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <Text>Extra tabs: {showExtraTabs ? 'rendered' : 'removed'}</Text>
@@ -37,7 +40,7 @@ function TestTabsDynamicTabCount() {
             {...DEFAULT_TAB_ROUTE_OPTIONS}
             key={key}
             screenKey={key}
-            title={key}>
+            tabBarItemTitle={key}>
             <View
               style={{
                 flex: 1,

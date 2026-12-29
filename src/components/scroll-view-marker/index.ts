@@ -5,7 +5,7 @@ export type {
 
 export type {
   // iOS
-  ScrollViewMarkerScrollEdgeEffect,
+  ScrollViewMarkerScrollEdgeEffectIOS,
   ScrollViewMarkerScrollEdgeEffectsIOS,
   ScrollViewMarkerPropsIOS,
 } from './ScrollViewMarker.ios.types';

@@ -10,7 +10,7 @@ import {
   enableScreens,
   Stack,
   Tabs,
-  type TabSelectedEvent,
+  type TabsHostTabSelectEvent,
 } from 'react-native-screens';
 
 import { SafeAreaView } from 'react-native-screens/experimental';
@@ -40,21 +40,21 @@ export default function TabsAndStack() {
         selectedScreenKey: tabState.selectedScreenKey,
         baseProvenance: tabState.provenance,
       }}
-      onTabSelected={(e: NativeSyntheticEvent<TabSelectedEvent>) => {
+      onTabSelect={(e: NativeSyntheticEvent<TabsHostTabSelectEvent>) => {
         setTabState({
           selectedScreenKey: e.nativeEvent.selectedScreenKey,
           provenance: e.nativeEvent.provenance,
         });
       }}>
-      <Tabs.Screen screenKey="home" title="Home">
+      <Tabs.Screen screenKey="home" tabBarItemTitle="Home">
         <HomeTab />
       </Tabs.Screen>
 
-      <Tabs.Screen screenKey="profile" title="Profile">
+      <Tabs.Screen screenKey="profile" tabBarItemTitle="Profile">
         <Centered bg="#E8F5E9" label="Profile tab" />
       </Tabs.Screen>
 
-      <Tabs.Screen screenKey="stack" title="Stack">
+      <Tabs.Screen screenKey="stack" tabBarItemTitle="Stack">
         <StackTab />
       </Tabs.Screen>
     </Tabs.Host>

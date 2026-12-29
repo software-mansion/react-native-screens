@@ -4,10 +4,10 @@ import SplitHostNativeComponent, {
   Commands as SplitHostNativeCommands,
 } from '../../fabric/split/SplitHostNativeComponent';
 import type {
-  SplitDisplayMode,
-  SplitHostProps,
-  SplitBehavior,
-} from './SplitHost.types';
+  SplitHostDisplayModeIOS,
+  SplitHostSplitBehaviorIOS,
+} from './SplitHost.ios.types';
+import type { SplitHostProps } from './SplitHost.types';
 import SplitScreen from './SplitScreen';
 
 type NativeRef = React.ComponentRef<typeof SplitHostNativeComponent>;
@@ -18,8 +18,8 @@ type NativeProps = React.ComponentProps<typeof SplitHostNativeComponent>;
 // Therefore, we're adding check on the JS side to return a feedback to the client when that pairing isn't valid.
 // However, we're not blocking these props to be set on the native side, because it doesn't crash, just the result or transitions may not work as expected.
 const displayModeForSplitCompatibilityMap: Record<
-  SplitBehavior,
-  SplitDisplayMode[]
+  SplitHostSplitBehaviorIOS,
+  SplitHostDisplayModeIOS[]
 > = {
   tile: ['secondaryOnly', 'oneBesideSecondary', 'twoBesideSecondary'],
   overlay: ['secondaryOnly', 'oneOverSecondary', 'twoOverSecondary'],
@@ -28,8 +28,8 @@ const displayModeForSplitCompatibilityMap: Record<
 };
 
 const isValidDisplayModeForSplitBehavior = (
-  displayMode: SplitDisplayMode,
-  splitBehavior: SplitBehavior,
+  displayMode: SplitHostDisplayModeIOS,
+  splitBehavior: SplitHostSplitBehaviorIOS,
 ) => {
   if (splitBehavior === 'automatic') {
     // for automatic we cannot easily verify the compatibility, because it depends on the system preference for display mode, therefore we're assuming that 'automatic' has only valid combinations
@@ -40,30 +40,39 @@ const isValidDisplayModeForSplitBehavior = (
   );
 };
 
-function SplitHost({ ref, onDisplayModeWillChange, ...props }: SplitHostProps) {
-  const { preferredDisplayMode, preferredSplitBehavior } = props;
+function SplitHost({ ref, ios, ...props }: SplitHostProps) {
+  const {
+    onDisplayModeWillChange,
+    inspectorVisible,
+    showsSecondaryOnlyButton,
+    primaryBackgroundStyle,
+    ...iosProps
+  } = ios ?? {};
+  const { preferredDisplayMode, preferredSplitBehavior } = iosProps;
   const nativeRef = React.useRef<NativeRef>(null);
 
   React.useImperativeHandle(
     ref,
     () => ({
-      show: column => {
-        if (nativeRef.current) {
-          SplitHostNativeCommands.showColumn(nativeRef.current, column);
-        } else {
-          console.warn(
-            '[RNScreens] Reference to native SplitHost component has not been updated yet',
-          );
-        }
-      },
-      hide: column => {
-        if (nativeRef.current) {
-          SplitHostNativeCommands.hideColumn(nativeRef.current, column);
-        } else {
-          console.warn(
-            '[RNScreens] Reference to native SplitHost component has not been updated yet',
-          );
-        }
+      ios: {
+        show: column => {
+          if (nativeRef.current) {
+            SplitHostNativeCommands.showColumn(nativeRef.current, column);
+          } else {
+            console.warn(
+              '[RNScreens] Reference to native SplitHost component has not been updated yet',
+            );
+          }
+        },
+        hide: column => {
+          if (nativeRef.current) {
+            SplitHostNativeCommands.hideColumn(nativeRef.current, column);
+          } else {
+            console.warn(
+              '[RNScreens] Reference to native SplitHost component has not been updated yet',
+            );
+          }
+        },
       },
     }),
     [],
@@ -108,6 +117,14 @@ function SplitHost({ ref, onDisplayModeWillChange, ...props }: SplitHostProps) {
       // This enables us to fully recreate the Split when necessary, ensuring the correct column configuration is always applied.
       key={`columns-${columns.length}-inspectors-${inspectors.length}`}
       {...props}
+      {...iosProps}
+      showInspector={inspectorVisible}
+      showSecondaryToggleButton={showsSecondaryOnlyButton}
+      primaryBackgroundStyle={
+        primaryBackgroundStyle === 'automatic'
+          ? 'default'
+          : primaryBackgroundStyle
+      }
       // The native spec types the display modes as strings, see the TODO there.
       onDisplayModeWillChange={
         onDisplayModeWillChange as NativeProps['onDisplayModeWillChange']

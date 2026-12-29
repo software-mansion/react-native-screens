@@ -177,7 +177,7 @@ function ConfigTab() {
     // the full search tab config here.
     setRouteOptions('Search', {
       ios: {
-        systemItem: 'search',
+        tabBarItemSystemItem: 'search',
         role: 'search',
         automaticallyActivatesSearch: value,
       },
@@ -215,10 +215,10 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Config',
     element: <ConfigTab />,
     options: {
-      title: 'Config',
+      tabBarItemTitle: 'Config',
       tabBarItemTestID: 'config-tab-item',
       ios: {
-        icon: { type: 'sfSymbol', name: 'gear' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'gear' },
       },
     },
   },
@@ -228,7 +228,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     options: {
       tabBarItemTestID: 'search-tab-item',
       ios: {
-        systemItem: 'search',
+        tabBarItemSystemItem: 'search',
         role: 'search',
       },
     },

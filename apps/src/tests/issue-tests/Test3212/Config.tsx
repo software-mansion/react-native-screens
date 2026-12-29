@@ -3,18 +3,18 @@ import { Button, Text } from 'react-native';
 import { useScrollEdgeEffectsConfigContext } from './context';
 import { NavigationProp, useNavigation } from '@react-navigation/core';
 import { SettingsPicker } from '@apps/shared';
-import { ScrollEdgeEffect } from 'react-native-screens';
+import { ScrollEdgeEffectIOS } from 'react-native-screens';
 
 interface ConfigProps {
   title: string;
   navigation?: NavigationProp<{ Test: undefined }>;
 }
 
-const SCROLL_EDGE_EFFECT_OPTIONS: ScrollEdgeEffect[] = [
+const SCROLL_EDGE_EFFECT_OPTIONS: ScrollEdgeEffectIOS[] = [
   'automatic',
   'hard',
   'soft',
-  'hidden',
+  'none',
 ];
 
 function ConfigWithOptionalNavigation(props: ConfigProps) {
@@ -34,19 +34,19 @@ function ConfigWithOptionalNavigation(props: ConfigProps) {
       <SettingsPicker
         label="top"
         value={config.top}
-        items={['automatic', 'hard', 'soft', 'hidden']}
+        items={['automatic', 'hard', 'soft', 'none']}
         onValueChange={value => setConfig({ ...config, top: value })}
       />
       <SettingsPicker
         label="left"
         value={config.left}
-        items={['automatic', 'hard', 'soft', 'hidden']}
+        items={['automatic', 'hard', 'soft', 'none']}
         onValueChange={value => setConfig({ ...config, left: value })}
       />
       <SettingsPicker
         label="right"
         value={config.right}
-        items={['automatic', 'hard', 'soft', 'hidden']}
+        items={['automatic', 'hard', 'soft', 'none']}
         onValueChange={value => setConfig({ ...config, right: value })}
       />
       {navigation && (

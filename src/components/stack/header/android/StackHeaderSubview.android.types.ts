@@ -1,5 +1,5 @@
 import { ViewProps } from 'react-native';
-import type { StackHeaderBackgroundSubviewCollapseModeAndroid } from '../StackHeaderConfig.android.types';
+import type { StackHeaderConfigBackgroundSubviewCollapseModeAndroid } from '../StackHeaderConfig.android.types';
 
 export type StackHeaderSubviewTypeAndroid =
   | 'background'
@@ -11,5 +11,7 @@ export type StackHeaderSubviewProps = {
   children: NonNullable<ViewProps['children']>;
 
   type?: StackHeaderSubviewTypeAndroid | undefined;
-  collapseMode?: StackHeaderBackgroundSubviewCollapseModeAndroid | undefined;
+  collapseMode?:
+    | StackHeaderConfigBackgroundSubviewCollapseModeAndroid
+    | undefined;
 };

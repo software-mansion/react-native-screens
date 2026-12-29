@@ -1,13 +1,13 @@
-import type { ScrollEdgeEffect } from '../shared/types';
+import type { ScrollEdgeEffectIOS } from '../shared/types';
 
 /**
  * Effect applied to the scrolling content at an edge of the scroll view
  * marked by {@link ScrollViewMarker}.
  *
  * @remarks
- * Accepts any {@link ScrollEdgeEffect} value.
+ * Accepts any {@link ScrollEdgeEffectIOS} value.
  */
-export type ScrollViewMarkerScrollEdgeEffect = ScrollEdgeEffect;
+export type ScrollViewMarkerScrollEdgeEffectIOS = ScrollEdgeEffectIOS;
 
 /**
  * Scroll edge effects of a scroll view, set for each edge separately.
@@ -19,28 +19,28 @@ export interface ScrollViewMarkerScrollEdgeEffectsIOS {
    * @defaultValue `'automatic'`
    * @platform ios >= 26
    */
-  bottom?: ScrollViewMarkerScrollEdgeEffect | undefined;
+  bottom?: ScrollViewMarkerScrollEdgeEffectIOS | undefined;
   /**
    * Scroll edge effect at the left edge of the scroll view.
    *
    * @defaultValue `'automatic'`
    * @platform ios >= 26
    */
-  left?: ScrollViewMarkerScrollEdgeEffect | undefined;
+  left?: ScrollViewMarkerScrollEdgeEffectIOS | undefined;
   /**
    * Scroll edge effect at the right edge of the scroll view.
    *
    * @defaultValue `'automatic'`
    * @platform ios >= 26
    */
-  right?: ScrollViewMarkerScrollEdgeEffect | undefined;
+  right?: ScrollViewMarkerScrollEdgeEffectIOS | undefined;
   /**
    * Scroll edge effect at the top edge of the scroll view.
    *
    * @defaultValue `'automatic'`
    * @platform ios >= 26
    */
-  top?: ScrollViewMarkerScrollEdgeEffect | undefined;
+  top?: ScrollViewMarkerScrollEdgeEffectIOS | undefined;
 }
 
 /**

@@ -15,6 +15,6 @@ export const scenarioDescription: ScenarioDescription = {
   },
   e2eCoverage: 'incomplete',
   e2eCoverageDetails:
-    'All steps of Baseline and Stale rejection triggered by heavy render (rejectStaleNavStateUpdates: true) and steps 1-2 of Disabling rejectStaleNavStateUpdates at runtime (rejectStaleNavStateUpdates: false) are covered as separate test suites, each preceded by a reloadReactNative to guarantee a clean baseline. Not covered: testing changes to rejectStaleNavStateUpdates within the same session - including switching from false back to true - is not automated. Due to inconsistent behavior in Detox when toggling this setting at runtime, the only reliable way to verify the logic for both states is to restart the app between tests.',
+    'All steps of Baseline and Stale rejection triggered by heavy render (rejectsStaleNavStateUpdates: true) and steps 1-2 of Disabling rejectsStaleNavStateUpdates at runtime (rejectsStaleNavStateUpdates: false) are covered as separate test suites, each preceded by a reloadReactNative to guarantee a clean baseline. Not covered: testing changes to rejectsStaleNavStateUpdates within the same session - including switching from false back to true - is not automated. Due to inconsistent behavior in Detox when toggling this setting at runtime, the only reliable way to verify the logic for both states is to restart the app between tests.',
   smokeTest: true,
 };

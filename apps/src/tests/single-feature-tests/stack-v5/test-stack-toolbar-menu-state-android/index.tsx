@@ -16,10 +16,10 @@ import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
   type PlatformIconAndroid,
-  type StackHeaderConfigRef,
-  type StackHeaderToolbarMenuBaseAndroid,
-  type StackHeaderToolbarMenuElementOptionsAndroid,
-  type StackHeaderTypeAndroid,
+  type StackHeaderConfigCommands,
+  type StackHeaderConfigToolbarMenuBaseAndroid,
+  type StackHeaderConfigToolbarMenuElementOptionsAndroid,
+  type StackHeaderConfigTypeAndroid,
   type StackColorScheme,
   ScrollViewMarker,
 } from 'react-native-screens';
@@ -44,7 +44,11 @@ type AllIds = (typeof ALL_IDS)[number];
 
 // Annotated rather than `as const`: the union comes from the library, so the
 // annotation is what checks these are real values, not a duplicate of it.
-const HEADER_TYPES: StackHeaderTypeAndroid[] = ['small', 'medium', 'large'];
+const HEADER_TYPES: StackHeaderConfigTypeAndroid[] = [
+  'small',
+  'medium',
+  'large',
+];
 const HOST_COLOR_SCHEMES: StackColorScheme[] = ['inherit', 'light', 'dark'];
 
 const MAX_LINES = ['1', '2'] as const;
@@ -82,16 +86,16 @@ const HostColorSchemeContext = createContext<{
 function buildMenu(
   menuVersion: number,
   onItemPress: (id: string) => void,
-  onGroupChange: (groupId: string, selectedIds: string[]) => void,
-): StackHeaderToolbarMenuBaseAndroid {
+  onGroupChange: (groupID: string, selectedIds: string[]) => void,
+): StackHeaderConfigToolbarMenuBaseAndroid {
   return {
     groups: [
       {
-        groupId: 'filters',
+        groupID: 'filters',
         onSelectionChange: ids => onGroupChange('filters', ids),
       },
       {
-        groupId: 'sort',
+        groupID: 'sort',
         singleSelection: true,
         onSelectionChange: ids => onGroupChange('sort', ids),
       },
@@ -112,27 +116,27 @@ function buildMenu(
         type: 'menuItem',
         id: 'filterA',
         title: 'Filter A',
-        groupId: 'filters',
-        initialToggleState: true,
+        groupID: 'filters',
+        defaultToggled: true,
       },
       {
         type: 'menuItem',
         id: 'filterB',
         title: 'Filter B',
-        groupId: 'filters',
+        groupID: 'filters',
       },
       {
         type: 'menuItem',
         id: 'sortAsc',
         title: 'Sort ascending',
-        groupId: 'sort',
-        initialToggleState: true,
+        groupID: 'sort',
+        defaultToggled: true,
       },
       {
         type: 'menuItem',
         id: 'sortDesc',
         title: 'Sort descending',
-        groupId: 'sort',
+        groupID: 'sort',
       },
       {
         type: 'menuItem',
@@ -195,7 +199,8 @@ function MainScreen() {
     HostColorSchemeContext,
   );
 
-  const [headerType, setHeaderType] = useState<StackHeaderTypeAndroid>('small');
+  const [headerType, setHeaderType] =
+    useState<StackHeaderConfigTypeAndroid>('small');
   const [maxLines, setMaxLines] = useState<MaxLinesOption>('1');
   const [headerHidden, setHeaderHidden] = useState(false);
   const [menuVersion, setMenuVersion] = useState(1);
@@ -214,7 +219,7 @@ function MainScreen() {
   const [cmdMenuTitle, setCmdMenuTitle] =
     useState<CmdMenuTitleOption>('no change');
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
 
   const handleItemPress = useCallback((id: string) => {
@@ -223,8 +228,8 @@ function MainScreen() {
   }, []);
 
   const handleGroupChange = useCallback(
-    (groupId: string, selectedIds: string[]) => {
-      setLastEvent(`${groupId}: ${JSON.stringify(selectedIds)}`);
+    (groupID: string, selectedIds: string[]) => {
+      setLastEvent(`${groupID}: ${JSON.stringify(selectedIds)}`);
       setEventCount(count => count + 1);
     },
     [],
@@ -235,7 +240,7 @@ function MainScreen() {
       headerConfig: {
         title: HEADER_TITLE,
         subtitle: 'Menu state survives header rebuilds',
-        hidden: headerHidden,
+        isVisible: !headerHidden,
         android: {
           type: headerType,
           maxLines: Number(maxLines),
@@ -261,13 +266,14 @@ function MainScreen() {
   ]);
 
   const sendCommand = useCallback(() => {
-    const options: StackHeaderToolbarMenuElementOptionsAndroid = {
-      ...(cmdChecked !== 'no change' && { checked: cmdChecked === 'true' }),
+    const options: StackHeaderConfigToolbarMenuElementOptionsAndroid = {
+      ...(cmdChecked !== 'no change' && { isToggled: cmdChecked === 'true' }),
       ...(cmdTitle !== 'no change' && {
         title: cmdTitle === 'undefined' ? undefined : cmdTitle,
       }),
       ...(cmdHidden !== 'no change' && {
-        hidden: cmdHidden === 'undefined' ? undefined : cmdHidden === 'true',
+        isVisible:
+          cmdHidden === 'undefined' ? undefined : cmdHidden === 'false',
       }),
       ...(cmdIcon !== 'no change' && {
         icon: cmdIcon === 'undefined' ? undefined : COMMAND_ICON,
@@ -298,7 +304,7 @@ function MainScreen() {
         </Text>
 
         <Text style={styles.heading}>Header rebuilds (state must survive)</Text>
-        <SettingsPicker<StackHeaderTypeAndroid>
+        <SettingsPicker<StackHeaderConfigTypeAndroid>
           label="headerType"
           value={headerType}
           items={HEADER_TYPES}

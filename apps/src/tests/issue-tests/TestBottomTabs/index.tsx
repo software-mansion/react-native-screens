@@ -20,7 +20,7 @@ enableFreeze(true);
 const DEFAULT_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
   tabBarBackgroundColor: Colors.NavyLight100,
   tabBarItemRippleColor: Colors.WhiteTransparentDark,
-  tabBarItemLabelVisibilityMode: 'auto',
+  tabBarItemLabelVisibilityMode: 'automatic',
   normal: {
     tabBarItemIconColor: Colors.BlueLight100,
     tabBarItemTitleFontColor: Colors.BlueLight40,
@@ -51,11 +51,11 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     options: {
       android: {
         standardAppearance: DEFAULT_APPEARANCE_ANDROID,
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon_fill.png'),
         },
@@ -73,11 +73,11 @@ const TAB_CONFIGS: TabRouteConfig[] = [
             },
           },
         },
-        icon: {
+        tabBarItemIcon: {
           type: 'sfSymbol',
           name: 'house.fill',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'sfSymbol',
           name: 'house.fill',
         },
@@ -87,25 +87,25 @@ const TAB_CONFIGS: TabRouteConfig[] = [
       accessibilityLabel: 'First Tab Screen',
       tabBarItemTestID: 'tab-item-1-id',
       tabBarItemAccessibilityLabel: 'First Tab Item',
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
     },
   },
   {
     name: 'Tab2',
     element: <Tab2 />,
     options: {
-      badgeValue: 'NEW',
+      tabBarItemBadgeValue: 'NEW',
       testID: 'tab-screen-2-id',
       accessibilityLabel: 'Second Tab Screen',
       tabBarItemTestID: 'tab-item-2-id',
       tabBarItemAccessibilityLabel: 'Second Tab Item',
       android: {
         standardAppearance: DEFAULT_APPEARANCE_ANDROID,
-        icon: {
+        tabBarItemIcon: {
           type: 'drawableResource',
           name: 'sym_call_missed',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'drawableResource',
           name: 'sym_call_incoming',
         },
@@ -156,18 +156,18 @@ const TAB_CONFIGS: TabRouteConfig[] = [
             },
           },
         },
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
           renderingMode: 'template',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon_fill.png'),
           renderingMode: 'template',
         },
       },
-      title: 'Tab2',
+      tabBarItemTitle: 'Tab2',
       safeAreaConfiguration: {
         edges: {
           top: 'additive',
@@ -180,7 +180,7 @@ const TAB_CONFIGS: TabRouteConfig[] = [
     name: 'Tab3',
     element: <Tab3 />,
     options: {
-      badgeValue: '2137',
+      tabBarItemBadgeValue: '2137',
       testID: 'tab-screen-3-id',
       accessibilityLabel: 'Third Tab Screen',
       tabBarItemTestID: 'tab-item-3-id',
@@ -198,30 +198,30 @@ const TAB_CONFIGS: TabRouteConfig[] = [
           tabBarBackgroundColor: 'transparent',
           tabBarBlurEffect: 'none',
         },
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon_fill.png'),
         },
       },
       android: {
         standardAppearance: DEFAULT_APPEARANCE_ANDROID,
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon_fill.png'),
         },
       },
-      title: 'Tab3',
-      // systemItem: 'search', // iOS specific
-      // systemItem: 'contacts', // iOS specific
-      // systemItem: 'history', // iOS specific
+      tabBarItemTitle: 'Tab3',
+      // tabBarItemSystemItem: 'search', // iOS specific
+      // tabBarItemSystemItem: 'contacts', // iOS specific
+      // tabBarItemSystemItem: 'history', // iOS specific
     },
   },
   {
@@ -234,32 +234,32 @@ const TAB_CONFIGS: TabRouteConfig[] = [
       tabBarItemAccessibilityLabel: 'Fourth Tab Item',
       android: {
         standardAppearance: DEFAULT_APPEARANCE_ANDROID,
-        icon: {
+        tabBarItemIcon: {
           type: 'drawableResource',
           name: 'custom_home_icon',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'drawableResource',
           name: 'custom_home_icon',
         },
       },
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'sfSymbol',
           name: 'rectangle.stack',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'sfSymbol',
           name: 'rectangle.stack.fill',
         },
-        systemItem: 'search', // iOS specific
+        tabBarItemSystemItem: 'search', // iOS specific
       },
-      title: 'Tab4',
+      tabBarItemTitle: 'Tab4',
 
-      badgeValue: '123',
+      tabBarItemBadgeValue: '123',
       specialEffects: {
         repeatedTabSelection: {
-          popToRoot: false,
+          popsToRoot: false,
         },
       },
     },

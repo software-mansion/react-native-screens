@@ -58,7 +58,7 @@ export const memberOwner = (
   );
 
 // Returns the symbol of a property's type if it is a single named type, e.g.
-// `TabsScreenIconIOS | undefined`.
+// `TabsPlatformIconIOS | undefined`.
 export function namedTypeOf(
   checker: ts.TypeChecker,
   declaration: ts.Declaration,

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { TabBarControllerMode } from 'react-native-screens';
+import { TabsHostTabBarControllerModeIOS } from 'react-native-screens';
 import ConfigWrapperContext, {
   type Configuration,
   DEFAULT_GLOBAL_CONFIGURATION,
@@ -15,8 +15,8 @@ import { Button } from '@apps/shared';
 
 function makeTab(
   title: string,
-  controllerMode: TabBarControllerMode,
-  setControllerMode: (mode: TabBarControllerMode) => void,
+  controllerMode: TabsHostTabBarControllerModeIOS,
+  setControllerMode: (mode: TabsHostTabBarControllerModeIOS) => void,
 ) {
   return (
     <CenteredLayoutView>
@@ -47,22 +47,22 @@ function App() {
   );
 
   const [controllerMode, setControllerMode] =
-    useState<TabBarControllerMode>('automatic');
+    useState<TabsHostTabBarControllerModeIOS>('automatic');
 
   const TAB_CONFIGS: TabRouteConfig[] = [
     {
       name: 'Tab1',
       element: makeTab('Tab 1', controllerMode, setControllerMode),
       options: {
-        title: 'Tab 1',
+        tabBarItemTitle: 'Tab 1',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'sun.max',
           },
         },
         android: {
-          icon: {
+          tabBarItemIcon: {
             type: 'drawableResource',
             name: 'sunny',
           },
@@ -73,15 +73,15 @@ function App() {
       name: 'Tab2',
       element: makeTab('Tab 2', controllerMode, setControllerMode),
       options: {
-        title: 'Tab 2',
+        tabBarItemTitle: 'Tab 2',
         ios: {
-          icon: {
+          tabBarItemIcon: {
             type: 'sfSymbol',
             name: 'snow',
           },
         },
         android: {
-          icon: {
+          tabBarItemIcon: {
             type: 'drawableResource',
             name: 'mode_cool',
           },

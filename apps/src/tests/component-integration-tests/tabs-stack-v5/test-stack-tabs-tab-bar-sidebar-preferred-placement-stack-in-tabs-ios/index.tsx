@@ -15,8 +15,8 @@ import { scenarioDescription } from './scenario-description';
 import { createScenario } from '@apps/tests/shared/helpers';
 import { SettingsPicker } from '@apps/shared';
 import type {
-  TabBarControllerMode,
-  TabBarSidebarPreferredPlacement,
+  TabsHostTabBarControllerModeIOS,
+  TabsHostTabBarSidebarPreferredPlacementIOS,
 } from 'react-native-screens';
 import { SafeAreaView } from 'react-native-screens/experimental';
 import type { StackHeaderConfigProps } from 'react-native-screens/components/stack/header';
@@ -63,7 +63,7 @@ function ConfigScreen() {
       style={{ flex: 1 }}
       edges={{ start: 'additive', end: 'additive', bottom: 'additive' }}>
       <ScrollView contentInsetAdjustmentBehavior="automatic">
-        <SettingsPicker<TabBarSidebarPreferredPlacement>
+        <SettingsPicker<TabsHostTabBarSidebarPreferredPlacementIOS>
           testID="tab-bar-sidebar-preferred-placement-picker"
           label="tabBarSidebarPreferredPlacement"
           value={hostConfig.ios?.tabBarSidebarPreferredPlacement ?? 'automatic'}
@@ -74,7 +74,7 @@ function ConfigScreen() {
           }
           items={['automatic', 'sidebar', 'tabBar']}
         />
-        <SettingsPicker<TabBarControllerMode>
+        <SettingsPicker<TabsHostTabBarControllerModeIOS>
           testID="tab-bar-controller-mode-picker"
           value={hostConfig.ios?.tabBarControllerMode ?? 'automatic'}
           label="tabBarControllerMode"
@@ -124,7 +124,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = ['Tab1', 'Tab2', 'Tab3'].map(name => ({
   ),
   options: {
     ...DEFAULT_TAB_ROUTE_OPTIONS,
-    title: name,
+    tabBarItemTitle: name,
   },
 }));
 

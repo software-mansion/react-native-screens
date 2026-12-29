@@ -7,7 +7,7 @@ import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 
 function TestSplitPressables() {
   return (
-    <Split.Host preferredDisplayMode="oneBesideSecondary">
+    <Split.Host ios={{ preferredDisplayMode: 'oneBesideSecondary' }}>
       <Split.Column>
         <ColumnContent column="primary" columnTitle="Primary column" />
       </Split.Column>

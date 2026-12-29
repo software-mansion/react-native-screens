@@ -41,9 +41,9 @@ const ROUTES: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Symbol',
+      tabBarItemTitle: 'Symbol',
       ios: {
-        icon: { type: 'sfSymbol', name: 'nano.swm' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'nano.swm' },
       },
     },
   },
@@ -52,9 +52,9 @@ const ROUTES: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tinted',
+      tabBarItemTitle: 'Tinted',
       ios: {
-        icon: { type: 'sfSymbol', name: 'nano.swm' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'nano.swm' },
         standardAppearance: {
           stacked: {
             selected: {
@@ -70,9 +70,9 @@ const ROUTES: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Walker',
+      tabBarItemTitle: 'Walker',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: { uri: 'nanomc.walker.png' },
           renderingMode: 'original',
@@ -85,10 +85,10 @@ const ROUTES: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'System',
+      tabBarItemTitle: 'System',
       ios: {
-        icon: { type: 'sfSymbol', name: 'star' },
-        selectedIcon: { type: 'sfSymbol', name: 'star.fill' },
+        tabBarItemIcon: { type: 'sfSymbol', name: 'star' },
+        tabBarItemSelectedIcon: { type: 'sfSymbol', name: 'star.fill' },
       },
     },
   },
@@ -97,9 +97,9 @@ const ROUTES: TabRouteConfig[] = [
     element: <TabScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Image',
+      tabBarItemTitle: 'Image',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
           renderingMode: 'template',

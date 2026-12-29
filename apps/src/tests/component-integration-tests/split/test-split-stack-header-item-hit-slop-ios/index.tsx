@@ -13,8 +13,8 @@ const HIT_SLOP = { left: 80, bottom: 60 };
 
 function TestSplitStackHeaderItemHitSlop() {
   return (
-    <Split.Host preferredDisplayMode="oneBesideSecondary">
-      <Split.Column disableStackIntegration>
+    <Split.Host ios={{ preferredDisplayMode: 'oneBesideSecondary' }}>
+      <Split.Column ios={{ disablesStackIntegration: true }}>
         <ColumnStack name="Nested" color={Colors.RedLight40} />
       </Split.Column>
       <Split.Column>

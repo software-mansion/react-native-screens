@@ -30,7 +30,7 @@ export function RootScreen({
         style={{ padding: 40, backgroundColor: isDark ? 'black' : 'white' }}>
         <View>
           <Text style={styles.sectionHeader}>
-            experimental_userInterfaceStyle
+            experimental_tabBarUserInterfaceStyle
           </Text>
           {isDark ? (
             <Text style={styles.description}>
@@ -52,7 +52,7 @@ export function RootScreen({
 
 export function ThemedTabContent({ style }: { style: InterfaceStyle }) {
   const isDark = style === 'dark';
-  const label = `experimental_userInterfaceStyle: ${style}`;
+  const label = `experimental_tabBarUserInterfaceStyle: ${style}`;
   const description = `This screen forces ${style} interface style regardless of system setting. Observe the tab bar and navigation bar appearance.`;
 
   return (
@@ -89,10 +89,10 @@ export function InterfaceStyleScreen({ style }: { style: InterfaceStyle }) {
     name: `Tab${i + 1}`,
     element: <ThemedTabContent style={style} />,
     options: {
-      title: `Tab${i + 1}`,
+      tabBarItemTitle: `Tab${i + 1}`,
       ios: {
-        icon: { type: 'sfSymbol', name: icon },
-        experimental_userInterfaceStyle: style,
+        tabBarItemIcon: { type: 'sfSymbol', name: icon },
+        experimental_tabBarUserInterfaceStyle: style,
       },
       style: { backgroundColor },
     },

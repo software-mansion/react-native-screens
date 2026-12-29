@@ -4,7 +4,7 @@ import { scrollUntilVisible } from '@e2e/framework/gestures';
 import { CLASS_NAME_UI_TAB_BAR } from '@e2e/framework/native-classes-ios';
 import { forceSelectTabByLabel } from '@e2e/framework/tab-bar';
 
-describe('Tabs specialEffects — scrollToTop', () => {
+describe('Tabs specialEffects — scrollsToTop', () => {
   beforeAll(async () => {
     await device.reloadReactNative();
     await selectSingleFeatureTestsScreen(
@@ -25,7 +25,7 @@ describe('Tabs specialEffects — scrollToTop', () => {
     }
   });
 
-  it('Tab1 (scrollToTop: true) — re-tapping active tab scrolls list back to top', async () => {
+  it('Tab1 (scrollsToTop: true) — re-tapping active tab scrolls list back to top', async () => {
     await scrollUntilVisible('tab1-item-22', 'tab1-scrollview');
     await expect(element(by.id('tab1-item-1'))).not.toBeVisible();
 
@@ -36,7 +36,7 @@ describe('Tabs specialEffects — scrollToTop', () => {
       .withTimeout(3000);
   });
 
-  it('Tab2 (scrollToTop: false) — re-tapping active tab preserves scroll position', async () => {
+  it('Tab2 (scrollsToTop: false) — re-tapping active tab preserves scroll position', async () => {
     await element(by.id('tab2-tab-item')).tap();
     await expect(element(by.id('tab2-item-1'))).toBeVisible();
 
@@ -62,7 +62,7 @@ describe('Tabs specialEffects — scrollToTop', () => {
       .withTimeout(3000);
   });
 
-  it('Tab1 (scrollToTop: true) — switching away and back preserves scroll position', async () => {
+  it('Tab1 (scrollsToTop: true) — switching away and back preserves scroll position', async () => {
     await forceSelectTabByLabel('tab1-tab-item-label');
     await expect(element(by.id('tab1-item-1'))).toBeVisible();
 

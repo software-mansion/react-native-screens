@@ -141,9 +141,9 @@ async function expectLastEventUnchanged(action: () => Promise<void>) {
 
 // Payload order is an implementation detail of the native callback — compare
 // it as a set.
-async function expectLastSelection(groupId: string, ids: string[]) {
+async function expectLastSelection(groupID: string, ids: string[]) {
   const text = await readLastEvent();
-  const prefix = `${groupId}: `;
+  const prefix = `${groupID}: `;
 
   // Sliced rather than `startsWith`, so a mismatch reports the actual line.
   jestExpect(text.slice(0, prefix.length)).toBe(prefix);

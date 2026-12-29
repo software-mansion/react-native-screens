@@ -54,7 +54,7 @@ async function openMenuOne() {
  */
 async function dismissMenu() {
   await dismissContextMenu({
-    over: by.text('setMenuItemOptions (Menu 1)'),
+    over: by.text('updateMenuItemOptions (Menu 1)'),
     xFraction: 0.02,
   });
 }
@@ -198,7 +198,7 @@ describeIfIOS('@smoke Stack Header Menu (iOS)', () => {
 });
 
 describeIfIOS(
-  '@smoke Stack Header Menu (iOS): setMenuItemOptions view command',
+  '@smoke Stack Header Menu (iOS): updateMenuItemOptions view command',
   () => {
     beforeAll(async () => {
       await device.reloadReactNative();
@@ -232,7 +232,7 @@ describeIfIOS(
       await expect(menuRowIcon('star.fill', 'New Title')).toBeVisible();
     });
 
-    it('should check Toggle 1-1 and emit a selection toast when toggleState is set to true', async () => {
+    it('should check Toggle 1-1 and emit a selection toast when isToggled is set to true', async () => {
       await dismissMenu();
 
       await setPicker(
@@ -242,7 +242,7 @@ describeIfIOS(
       );
       await setPicker(
         'menu-item-options-toggle-state-picker',
-        'toggleState',
+        'isToggled',
         'true',
       );
       await tapSendButton('send-menu-item-options-button');
@@ -264,7 +264,7 @@ describeIfIOS(
       );
       await setPicker(
         'menu-item-options-toggle-state-picker',
-        'toggleState',
+        'isToggled',
         'false',
       );
       await tapSendButton('send-menu-item-options-button');
@@ -285,7 +285,7 @@ describeIfIOS(
       );
       await setPicker(
         'menu-item-options-toggle-state-picker',
-        'toggleState',
+        'isToggled',
         'true',
       );
       await tapSendButton('send-menu-item-options-button');
@@ -305,7 +305,7 @@ describeIfIOS(
 );
 
 describeIfIOS(
-  '@smoke Stack Header Menu (iOS): setMenuOptions view command',
+  '@smoke Stack Header Menu (iOS): updateMenuOptions view command',
   () => {
     beforeAll(async () => {
       await device.reloadReactNative();

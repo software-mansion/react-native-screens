@@ -24,9 +24,9 @@ export default function ConfigColumn({
           />
         ),
         options: {
-          title: 'Column ' + index,
+          tabBarItemTitle: 'Column ' + index,
           ios: {
-            icon: {
+            tabBarItemIcon: {
               type: 'sfSymbol',
               name: index + '.circle',
             },

@@ -21,8 +21,9 @@ import type {
  *
  * @see {@link https://developer.apple.com/documentation/uikit/uiinterfaceorientationmask | UIInterfaceOrientationMask}
  */
-export type TabsOrientation = InterfaceOrientation | 'inherit';
+export type TabsInterfaceOrientation = InterfaceOrientation | 'inherit';
 
+// Currently iOS-only, but we plan to support it on Android
 /**
  * Transition played when switching to a tab screen.
  *
@@ -50,9 +51,9 @@ export type TabsScreenStyleProps = {
  * bar item).
  *
  * @remarks
- * {@link TabsScreenRepeatedTabSelectionEffects.popToRoot | popToRoot} has
+ * {@link TabsScreenRepeatedTabSelectionEffects.popsToRoot | popsToRoot} has
  * priority over
- * {@link TabsScreenRepeatedTabSelectionEffects.scrollToTop | scrollToTop}.
+ * {@link TabsScreenRepeatedTabSelectionEffects.scrollsToTop | scrollsToTop}.
  */
 export interface TabsScreenRepeatedTabSelectionEffects {
   /**
@@ -62,7 +63,7 @@ export interface TabsScreenRepeatedTabSelectionEffects {
    * @defaultValue `true`
    * @platform android, ios
    */
-  popToRoot?: boolean | undefined;
+  popsToRoot?: boolean | undefined;
   /**
    * When repeated selection is detected, the content scroll view of the tab
    * screen is scrolled to the top.
@@ -73,7 +74,7 @@ export interface TabsScreenRepeatedTabSelectionEffects {
    * @defaultValue `true`
    * @platform android, ios
    */
-  scrollToTop?: boolean | undefined;
+  scrollsToTop?: boolean | undefined;
 }
 
 /**
@@ -97,7 +98,7 @@ export interface TabsScreenPropsBase {
   // Control
   /**
    * Identifies screen, e.g. when receiving
-   * {@link TabsHostPropsBase.onTabSelected | onTabSelected} event.
+   * {@link TabsHostPropsBase.onTabSelect | onTabSelect} event.
    *
    * @platform android, ios
    */
@@ -108,7 +109,7 @@ export interface TabsScreenPropsBase {
    * @defaultValue `false`
    * @platform android, ios
    */
-  preventNativeSelection?: boolean | undefined;
+  preventsNativeSelection?: boolean | undefined;
   // General
   /**
    * Content of the tab screen.
@@ -127,7 +128,7 @@ export interface TabsScreenPropsBase {
    *
    * @platform android, ios
    */
-  title?: string | undefined;
+  tabBarItemTitle?: string | undefined;
   /**
    * Specifies content of tab bar item badge.
    *
@@ -141,7 +142,7 @@ export interface TabsScreenPropsBase {
    *
    * @platform android, ios
    */
-  badgeValue?: string | undefined;
+  tabBarItemBadgeValue?: string | undefined;
   /**
    * Specifies which special effects (also known as microinteractions) are
    * enabled for the tab screen.
@@ -169,7 +170,7 @@ export interface TabsScreenPropsBase {
    * @defaultValue `'inherit'`
    * @platform ios
    */
-  orientation?: TabsOrientation | undefined;
+  orientation?: TabsInterfaceOrientation | undefined;
   /**
    * Specifies the transition played when this tab screen gets selected.
    *

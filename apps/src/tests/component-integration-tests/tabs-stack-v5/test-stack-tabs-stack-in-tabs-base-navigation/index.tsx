@@ -22,7 +22,7 @@ const TABS_ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'First',
     element: <FirstTabScreen />,
     options: {
-      title: 'First',
+      tabBarItemTitle: 'First',
       tabBarItemAccessibilityLabel: 'first-tab-item-label',
       ...DEFAULT_TAB_ROUTE_OPTIONS,
     },
@@ -31,7 +31,7 @@ const TABS_ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Second',
     element: <SecondTabScreen />,
     options: {
-      title: 'Second',
+      tabBarItemTitle: 'Second',
       tabBarItemAccessibilityLabel: 'second-tab-item-label',
       ...DEFAULT_TAB_ROUTE_OPTIONS,
     },
@@ -40,7 +40,7 @@ const TABS_ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Stack',
     element: <StackTabScreen />,
     options: {
-      title: 'Stack',
+      tabBarItemTitle: 'Stack',
       tabBarItemAccessibilityLabel: 'stack-tab-item-label',
       ...DEFAULT_TAB_ROUTE_OPTIONS,
     },

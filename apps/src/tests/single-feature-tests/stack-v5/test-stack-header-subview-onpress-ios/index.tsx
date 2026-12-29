@@ -5,7 +5,7 @@ import {
   useStackNavigationContext,
 } from '@apps/shared/containers/stack';
 import type {
-  StackHeaderButtonItemIOS,
+  StackHeaderConfigButtonItemIOS,
   StackHeaderConfigProps,
 } from 'react-native-screens/components/stack/header';
 import { Button, ScrollView } from 'react-native';
@@ -38,7 +38,7 @@ function buildHeaderConfig(
   const trailingItems: NonNullable<
     StackHeaderConfigProps['ios']
   >['trailingItems'] = Array.from({ length: itemsCount }).map(
-    (_, i): StackHeaderButtonItemIOS => ({
+    (_, i): StackHeaderConfigButtonItemIOS => ({
       type: 'button',
       id: `item-${i}`,
       title: i % 2 == 0 ? `Item ${i}` : `Menu ${i}`,

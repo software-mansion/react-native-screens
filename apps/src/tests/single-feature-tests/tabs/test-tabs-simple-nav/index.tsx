@@ -54,7 +54,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ContentView />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'First',
+      tabBarItemTitle: 'First',
       tabBarItemTestID: 'tab-bar-item-first',
       tabBarItemAccessibilityLabel: 'FirstTab',
     },
@@ -64,7 +64,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ContentView />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Second',
+      tabBarItemTitle: 'Second',
       tabBarItemTestID: 'tab-bar-item-second',
     },
   },
@@ -73,7 +73,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ContentView />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Third',
+      tabBarItemTitle: 'Third',
       tabBarItemTestID: 'tab-bar-item-third',
     },
   },

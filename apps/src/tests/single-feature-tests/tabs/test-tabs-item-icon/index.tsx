@@ -18,7 +18,8 @@ function TintTab() {
         <Text style={{ color: Colors.GreenDark100 }}>GreenDark100</Text>
         {'\n'}
         `icon`: imageSource icon.png, `renderingMode`: template{'\n'}
-        `selectedIcon`: imageSource icon_fill.png, `renderingMode`: template
+        `tabBarItemSelectedIcon`: imageSource icon_fill.png, `renderingMode`:
+        template
         {'\n'}
         `tabBarItemIconColor` is NOT set.{'\n'}
         {'\n'}
@@ -43,7 +44,7 @@ function OverrideTab() {
         <Text style={{ color: Colors.RedLight100 }}>RedLight100</Text>
         {'\n'}
         `icon`: SF Symbol "star"{'\n'}
-        `selectedIcon`: SF Symbol "star.fill"{'\n'}
+        `tabBarItemSelectedIcon`: SF Symbol "star.fill"{'\n'}
         {'\n'}
         Selected: filled star, tinted{' '}
         <Text style={{ color: Colors.RedLight100 }}>RED</Text>
@@ -84,7 +85,7 @@ function XcassetDrawableResourceTab() {
           <Text style={styles.label}>Drawable Resource</Text>
           <Text style={styles.hint}>
             `icon`: drawableResource sym_call_missed{'\n'}
-            `selectedIcon`: drawableResource sym_call_incoming{'\n'}
+            `tabBarItemSelectedIcon`: drawableResource sym_call_incoming{'\n'}
             `tabBarItemIconColor` is NOT set.{'\n'}
             {'\n'}
             Both icons (for selected and unselected tabs) displayed in the
@@ -112,7 +113,8 @@ function ImageTab() {
             <Text style={{ color: Colors.BlueDark100 }}>BlueDark100</Text>
             {'\n'}
             `icon`: imageSource icon.png, `renderingMode`: original{'\n'}
-            `selectedIcon`: imageSource icon_fill.png, `renderingMode`: original
+            `tabBarItemSelectedIcon`: imageSource icon_fill.png,
+            `renderingMode`: original
             {'\n'}
             {'\n'}
             With `renderingMode`: original, the icons render in their own colors
@@ -139,7 +141,7 @@ function ImageTab() {
             <Text style={{ color: Colors.NavyLight100 }}>NavyLight100</Text>
             {'\n'}
             `icon`: imageSource icon.png{'\n'}
-            `selectedIcon`: imageSource icon_fill.png{'\n'}
+            `tabBarItemSelectedIcon`: imageSource icon_fill.png{'\n'}
             {'\n'}
             Selected: filled image in{' '}
             <Text style={{ color: Colors.RedDark100 }}>RED</Text> color.
@@ -163,14 +165,14 @@ const IOS_ROUTES: TabRouteConfig[] = [
     element: <TintTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tint',
+      tabBarItemTitle: 'Tint',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
           renderingMode: 'template',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon_fill.png'),
           renderingMode: 'template',
@@ -183,13 +185,13 @@ const IOS_ROUTES: TabRouteConfig[] = [
     element: <OverrideTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Override',
+      tabBarItemTitle: 'Override',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'sfSymbol',
           name: 'star',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'sfSymbol',
           name: 'star.fill',
         },
@@ -208,9 +210,9 @@ const IOS_ROUTES: TabRouteConfig[] = [
     element: <XcassetDrawableResourceTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Xcasset',
+      tabBarItemTitle: 'Xcasset',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: { uri: 'custom-icon-fill' },
           renderingMode: 'template',
@@ -223,14 +225,14 @@ const IOS_ROUTES: TabRouteConfig[] = [
     element: <ImageTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Image',
+      tabBarItemTitle: 'Image',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
           renderingMode: 'original',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon_fill.png'),
           renderingMode: 'original',
@@ -253,13 +255,13 @@ const ANDROID_ROUTES: TabRouteConfig[] = [
     element: <XcassetDrawableResourceTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'DrawableResource',
+      tabBarItemTitle: 'DrawableResource',
       android: {
-        icon: {
+        tabBarItemIcon: {
           type: 'drawableResource',
           name: 'sym_call_missed',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'drawableResource',
           name: 'sym_call_incoming',
         },
@@ -271,13 +273,13 @@ const ANDROID_ROUTES: TabRouteConfig[] = [
     element: <ImageTab />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Image',
+      tabBarItemTitle: 'Image',
       android: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon.png'),
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: require('@assets/variableIcons/icon_fill.png'),
         },

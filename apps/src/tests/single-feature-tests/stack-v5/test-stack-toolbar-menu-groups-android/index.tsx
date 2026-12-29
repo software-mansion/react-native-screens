@@ -13,10 +13,10 @@ import {
 } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
-  type StackHeaderConfigRef,
-  type StackHeaderToolbarMenuBaseAndroid,
-  type StackHeaderToolbarMenuElementAndroid,
-  type StackHeaderToolbarMenuElementOptionsAndroid,
+  type StackHeaderConfigCommands,
+  type StackHeaderConfigToolbarMenuBaseAndroid,
+  type StackHeaderConfigToolbarMenuElementAndroid,
+  type StackHeaderConfigToolbarMenuElementOptionsAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
@@ -67,21 +67,21 @@ const DEFAULT_CONFIG: MenuConfig = {
 function buildMenu(
   config: MenuConfig,
   onItemPress: (id: string) => void,
-  onGroupChange: (groupId: string, selectedIds: string[]) => void,
-): StackHeaderToolbarMenuBaseAndroid {
-  const colorItems: StackHeaderToolbarMenuElementAndroid[] = [
+  onGroupChange: (groupID: string, selectedIds: string[]) => void,
+): StackHeaderConfigToolbarMenuBaseAndroid {
+  const colorItems: StackHeaderConfigToolbarMenuElementAndroid[] = [
     {
       type: 'menuItem',
       id: 'red',
       title: 'Red',
-      groupId: 'colors',
-      initialToggleState: true,
+      groupID: 'colors',
+      defaultToggled: true,
     },
     {
       type: 'menuItem',
       id: 'green',
       title: 'Green',
-      groupId: 'colors',
+      groupID: 'colors',
     },
   ];
 
@@ -90,19 +90,19 @@ function buildMenu(
       type: 'menuItem',
       id: 'blue',
       title: 'Blue',
-      groupId: 'colors',
+      groupID: 'colors',
     });
   }
 
   return {
     groups: [
       {
-        groupId: 'colors',
+        groupID: 'colors',
         singleSelection: config.singleSelectionOnColors,
         onSelectionChange: ids => onGroupChange('colors', ids),
       },
       {
-        groupId: 'size',
+        groupID: 'size',
         singleSelection: true,
         onSelectionChange: ids => onGroupChange('size', ids),
       },
@@ -113,20 +113,20 @@ function buildMenu(
         type: 'menuItem',
         id: 'small',
         title: 'Small',
-        groupId: 'size',
+        groupID: 'size',
       },
       {
         type: 'menuItem',
         id: 'medium',
         title: 'Medium',
-        groupId: 'size',
-        initialToggleState: true,
+        groupID: 'size',
+        defaultToggled: true,
       },
       {
         type: 'menuItem',
         id: 'large',
         title: 'Large',
-        groupId: 'size',
+        groupID: 'size',
       },
       {
         type: 'menuItem',
@@ -140,7 +140,7 @@ function buildMenu(
         title: 'More',
         groups: [
           {
-            groupId: 'theme',
+            groupID: 'theme',
             singleSelection: true,
             onSelectionChange: ids => onGroupChange('theme', ids),
           },
@@ -150,14 +150,14 @@ function buildMenu(
             type: 'menuItem',
             id: 'light',
             title: 'Light',
-            groupId: 'theme',
-            initialToggleState: true,
+            groupID: 'theme',
+            defaultToggled: true,
           },
           {
             type: 'menuItem',
             id: 'dark',
             title: 'Dark',
-            groupId: 'theme',
+            groupID: 'theme',
           },
           {
             type: 'menuItem',
@@ -209,7 +209,7 @@ function MainScreen() {
   const [cmdTitle, setCmdTitle] = useState<CmdTitleOption>('no change');
   const [cmdHidden, setCmdHidden] = useState<CmdHiddenOption>('no change');
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
   const toast = useToast();
 
@@ -230,8 +230,8 @@ function MainScreen() {
   );
 
   const handleGroupChange = useCallback(
-    (groupId: string, selectedIds: string[]) => {
-      const msg = `${groupId}: ${JSON.stringify(selectedIds)}`;
+    (groupID: string, selectedIds: string[]) => {
+      const msg = `${groupID}: ${JSON.stringify(selectedIds)}`;
       setLastEvent(msg);
       showToast(msg);
     },
@@ -268,13 +268,14 @@ function MainScreen() {
   );
 
   const sendCommand = useCallback(() => {
-    const options: StackHeaderToolbarMenuElementOptionsAndroid = {
-      ...(cmdChecked !== 'no change' && { checked: cmdChecked === 'true' }),
+    const options: StackHeaderConfigToolbarMenuElementOptionsAndroid = {
+      ...(cmdChecked !== 'no change' && { isToggled: cmdChecked === 'true' }),
       ...(cmdTitle !== 'no change' && {
         title: cmdTitle === 'undefined' ? undefined : cmdTitle,
       }),
       ...(cmdHidden !== 'no change' && {
-        hidden: cmdHidden === 'undefined' ? undefined : cmdHidden === 'true',
+        isVisible:
+          cmdHidden === 'undefined' ? undefined : cmdHidden === 'false',
       }),
     };
     headerConfigRef.current?.android?.updateToolbarMenuElements({

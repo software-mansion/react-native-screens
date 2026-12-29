@@ -69,7 +69,7 @@ selection events, and take effect once the header is shown again.
          (with a submenu indicator).
    - [ ] Open **More**: its popup header reads "More options" — the `menuTitle`
          prop, not the "More" title — above a single **Nested** row.
-   - [ ] **Events: 0** — `initialToggleState` does not emit at mount.
+   - [ ] **Events: 0** — `defaultToggled` does not emit at mount.
 
 ---
 
@@ -148,7 +148,7 @@ selection events, and take effect once the header is shown again.
          prop one is back.
    - [ ] **Filter A** is checked, **Filter B** is unchecked and **Sort
          ascending** is selected: the selections are back to their
-         `initialToggleState`.
+         `defaultToggled`.
    - [ ] **Events: 2** — the reset does not emit `onSelectionChange`.
 
 ---

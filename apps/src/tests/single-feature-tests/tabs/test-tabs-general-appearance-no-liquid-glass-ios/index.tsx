@@ -15,7 +15,7 @@ import { Colors } from '@apps/shared/styling';
 type BlurEffect = NonNullable<TabsScreenAppearanceIOS['tabBarBlurEffect']>;
 
 const BLUR_EFFECT_OPTIONS: BlurEffect[] = [
-  'systemDefault',
+  'default',
   'systemChromeMaterialDark',
   'none',
 ];
@@ -198,7 +198,7 @@ function Tab2Screen() {
 
 function Tab3Screen() {
   const { routeKey, setRouteOptions } = useTabsNavigationContext();
-  const [blurEffect, setBlurEffect] = useState<BlurEffect>('systemDefault');
+  const [blurEffect, setBlurEffect] = useState<BlurEffect>('default');
 
   const onBlurChange = useCallback(
     (value: BlurEffect) => {
@@ -269,7 +269,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <Tab1Screen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab1',
+      tabBarItemTitle: 'Tab1',
       ios: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
       },
@@ -280,7 +280,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <Tab2Screen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab2',
+      tabBarItemTitle: 'Tab2',
       ios: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
         standardAppearance: STANDARD_APPEARANCE,
@@ -293,12 +293,12 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <Tab3Screen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Tab3',
+      tabBarItemTitle: 'Tab3',
       ios: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.ios,
         standardAppearance: {
           ...TAB3_BASE_STANDARD_APPEARANCE,
-          tabBarBlurEffect: 'systemDefault',
+          tabBarBlurEffect: 'default',
         },
         scrollEdgeAppearance: TAB3_SCROLL_EDGE_APPEARANCE,
       },

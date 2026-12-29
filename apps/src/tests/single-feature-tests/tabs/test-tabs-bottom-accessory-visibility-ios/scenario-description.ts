@@ -5,7 +5,7 @@ export const scenarioDescription: ScenarioDescription = {
   key: 'test-tabs-bottom-accessory-visibility-ios',
   details:
     'Test bottom accessory visibility toggling via bottomAccessory ' +
-    'and bottomAccessoryHidden props.',
+    'and bottomAccessoryVisible props.',
   platforms: ['ios'],
   devices: ['iphone'],
   osVersions: {

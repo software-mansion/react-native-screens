@@ -9,24 +9,26 @@ const SplitShowColumn = () => {
   return (
     <Split.Host
       ref={splitRef}
-      preferredDisplayMode="twoBesideSecondary"
-      preferredSplitBehavior="tile"
-      topColumnForCollapsing="primary">
+      ios={{
+        preferredDisplayMode: 'twoBesideSecondary',
+        preferredSplitBehavior: 'tile',
+        topColumnForCollapsing: 'primary',
+      }}>
       <Split.Column>
         <View style={[styles.container, { backgroundColor: Colors.White }]}>
           <Text style={styles.text}>Primary</Text>
           <View style={styles.buttons}>
             <Button
               title="Show Primary"
-              onPress={() => splitRef.current?.show('primary')}
+              onPress={() => splitRef.current?.ios?.show('primary')}
             />
             <Button
               title="Show Supplementary"
-              onPress={() => splitRef.current?.show('supplementary')}
+              onPress={() => splitRef.current?.ios?.show('supplementary')}
             />
             <Button
               title="Show Secondary"
-              onPress={() => splitRef.current?.show('secondary')}
+              onPress={() => splitRef.current?.ios?.show('secondary')}
             />
           </View>
         </View>
@@ -37,15 +39,15 @@ const SplitShowColumn = () => {
           <View style={styles.buttons}>
             <Button
               title="Show Primary"
-              onPress={() => splitRef.current?.show('primary')}
+              onPress={() => splitRef.current?.ios?.show('primary')}
             />
             <Button
               title="Show Supplementary"
-              onPress={() => splitRef.current?.show('supplementary')}
+              onPress={() => splitRef.current?.ios?.show('supplementary')}
             />
             <Button
               title="Show Secondary"
-              onPress={() => splitRef.current?.show('secondary')}
+              onPress={() => splitRef.current?.ios?.show('secondary')}
             />
           </View>
         </View>
@@ -57,15 +59,15 @@ const SplitShowColumn = () => {
           <View style={styles.buttons}>
             <Button
               title="Show Primary"
-              onPress={() => splitRef.current?.show('primary')}
+              onPress={() => splitRef.current?.ios?.show('primary')}
             />
             <Button
               title="Show Supplementary"
-              onPress={() => splitRef.current?.show('supplementary')}
+              onPress={() => splitRef.current?.ios?.show('supplementary')}
             />
             <Button
               title="Show Secondary"
-              onPress={() => splitRef.current?.show('secondary')}
+              onPress={() => splitRef.current?.ios?.show('secondary')}
             />
           </View>
         </View>

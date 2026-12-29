@@ -24,9 +24,9 @@ const TAB_CONFIGS: TabRouteConfig[] = [
       'Tab icon is from Xcassets.\nOnly icon prop is defined.',
     ),
     options: {
-      title: 'Tab 1',
+      tabBarItemTitle: 'Tab 1',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: { uri: 'custom-icon' },
           renderingMode: 'template',
@@ -41,14 +41,14 @@ const TAB_CONFIGS: TabRouteConfig[] = [
       'Tab icon is from Xcassets.\nBoth icon and selectedIcon props are defined.',
     ),
     options: {
-      title: 'Tab 2',
+      tabBarItemTitle: 'Tab 2',
       ios: {
-        icon: {
+        tabBarItemIcon: {
           type: 'imageSource',
           imageSource: { uri: 'custom-icon' },
           renderingMode: 'template',
         },
-        selectedIcon: {
+        tabBarItemSelectedIcon: {
           type: 'imageSource',
           imageSource: { uri: 'custom-icon-fill' },
           renderingMode: 'template',

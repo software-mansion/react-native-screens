@@ -43,7 +43,7 @@ function StackSetup() {
           name: 'B',
           element: <BScreen />,
           options: {
-            preventNativeDismiss: true,
+            preventsNativeDismiss: true,
             onNativeDismissPrevented: () => {
               console.info('Native dismiss prevented');
               toast.push({
@@ -99,7 +99,7 @@ function TogglePreventNativeDismiss() {
       title="Toggle Prevent Native Dismiss"
       onPress={() =>
         navigation.setRouteOptions(navigation.routeKey, {
-          preventNativeDismiss: !navigation.routeOptions.preventNativeDismiss,
+          preventsNativeDismiss: !navigation.routeOptions.preventsNativeDismiss,
         })
       }
     />
@@ -115,7 +115,7 @@ function PreventNativeDismissInfo() {
         style={styles.routeInformation}
         testID="prevent-native-dismiss-info">
         Prevent native dismiss:{' '}
-        {navContext.routeOptions.preventNativeDismiss ? 'Enabled' : 'Disabled'}
+        {navContext.routeOptions.preventsNativeDismiss ? 'Enabled' : 'Disabled'}
       </Text>
     </View>
   );

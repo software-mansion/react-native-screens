@@ -36,8 +36,8 @@ function ContentView() {
       <Text
         testID={`${routeKey}-reject-stale-label`}
         style={{ textAlign: 'center' }}>
-        rejectStaleNavStateUpdates:{' '}
-        {JSON.stringify(hostConfig.rejectStaleNavStateUpdates)}
+        rejectsStaleNavStateUpdates:{' '}
+        {JSON.stringify(hostConfig.rejectsStaleNavStateUpdates)}
       </Text>
       <HeavyRenderHierarchy enabled={heavyRenderEnabled} timeMs={3000} />
       <TabsNavigationButtons />
@@ -48,10 +48,11 @@ function ContentView() {
       />
       <Button
         testID={`${routeKey}-toggle-reject-stale`}
-        title="Toggle rejectStaleNavStateUpdates"
+        title="Toggle rejectsStaleNavStateUpdates"
         onPress={() =>
           updateHostConfig({
-            rejectStaleNavStateUpdates: !hostConfig.rejectStaleNavStateUpdates,
+            rejectsStaleNavStateUpdates:
+              !hostConfig.rejectsStaleNavStateUpdates,
           })
         }
       />
@@ -94,7 +95,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ContentView />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'First',
+      tabBarItemTitle: 'First',
       tabBarItemTestID: 'stale-rejection-tab-first',
       tabBarItemAccessibilityLabel: 'stale-rejection-tab-first-label',
     },
@@ -104,7 +105,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ContentView />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Second',
+      tabBarItemTitle: 'Second',
       tabBarItemTestID: 'stale-rejection-tab-second',
       tabBarItemAccessibilityLabel: 'stale-rejection-tab-second-label',
     },
@@ -114,7 +115,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ContentView />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Third',
+      tabBarItemTitle: 'Third',
       tabBarItemTestID: 'stale-rejection-tab-third',
       tabBarItemAccessibilityLabel: 'stale-rejection-tab-third-label',
     },
@@ -124,7 +125,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <ContentView />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Fourth',
+      tabBarItemTitle: 'Fourth',
       tabBarItemTestID: 'stale-rejection-tab-fourth',
       tabBarItemAccessibilityLabel: 'stale-rejection-tab-fourth-label',
     },
@@ -145,7 +146,7 @@ function AppContents() {
   return (
     <TabsContainerWithHostConfigContext
       routeConfigs={ROUTE_CONFIGS}
-      rejectStaleNavStateUpdates={true}
+      rejectsStaleNavStateUpdates={true}
       onTabSelectionRejected={event => {
         const message = `onTabSelectionRejected: ${JSON.stringify(
           event.nativeEvent,

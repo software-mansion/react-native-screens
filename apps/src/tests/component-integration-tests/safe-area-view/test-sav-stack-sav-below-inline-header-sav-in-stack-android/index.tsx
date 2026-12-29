@@ -54,9 +54,9 @@ const TAB_ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <StackContainer routeConfigs={ROUTE_CONFIGS} />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Stack',
+      tabBarItemTitle: 'Stack',
       // The scenario brings its own SafeAreaView.
-      safeAreaConfiguration: { edges: { bottom: 'off' } },
+      safeAreaConfiguration: { edges: { bottom: 'none' } },
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: { tabBarBackgroundColor: 'transparent' },

@@ -93,9 +93,9 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     element: <NestedScreen />,
     options: {
       ...DEFAULT_TAB_ROUTE_OPTIONS,
-      title: 'Nested',
+      tabBarItemTitle: 'Nested',
       // The scenario brings its own SafeAreaViews.
-      safeAreaConfiguration: { edges: { bottom: 'off' } },
+      safeAreaConfiguration: { edges: { bottom: 'none' } },
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: { tabBarBackgroundColor: 'transparent' },
@@ -105,7 +105,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
   {
     name: 'Other',
     element: <DummyScreen />,
-    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'Other' },
+    options: { ...DEFAULT_TAB_ROUTE_OPTIONS, tabBarItemTitle: 'Other' },
   },
 ];
 

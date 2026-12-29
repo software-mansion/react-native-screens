@@ -11,23 +11,29 @@ import {
 import { StackNavigationButtons } from '@apps/tests/shared/components/stack-v5/StackNavigationButtons';
 import { Colors } from '@apps/shared/styling';
 
-// The column does not set `disableStackIntegration`. The stack is rendered
+// The column does not set `disablesStackIntegration`. The stack is rendered
 // inside Tabs, so it is not integrated with the column.
 function TestSplitStackV5InTabs() {
   return (
-    <Split.Host preferredDisplayMode="oneBesideSecondary">
+    <Split.Host ios={{ preferredDisplayMode: 'oneBesideSecondary' }}>
       <Split.Column>
         <TabsContainer
           routeConfigs={[
             {
               name: 'Stack',
               element: <NestedStack />,
-              options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'Stack' },
+              options: {
+                ...DEFAULT_TAB_ROUTE_OPTIONS,
+                tabBarItemTitle: 'Stack',
+              },
             },
             {
               name: 'Plain',
               element: <PlainTab />,
-              options: { ...DEFAULT_TAB_ROUTE_OPTIONS, title: 'Plain' },
+              options: {
+                ...DEFAULT_TAB_ROUTE_OPTIONS,
+                tabBarItemTitle: 'Plain',
+              },
             },
           ]}
         />

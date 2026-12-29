@@ -61,7 +61,7 @@ manual scenario covers iOS only.
 - **`soft`** - a soft-edged effect, visually like `automatic` here: a
   gradual blur/fade of the content near the edge, **no dividing
   line**, no sharp boundary.
-- **`hidden`** - the effect is disabled entirely: the rectangles stay
+- **`none`** - the effect is disabled entirely: the rectangles stay
   fully crisp and undistorted all the way to the edge - **no blur, no
   fade, no dividing line**, the content simply clips.
 
@@ -96,7 +96,7 @@ manual scenario covers iOS only.
    - [ ] The soft fade renders consistently in both scroll directions
          and disappears when the content rests at the very top.
 
-5. Tap `hidden`, then scroll up and down past the top edge.
+5. Tap `none`, then scroll up and down past the top edge.
 
    - [ ] The rectangles stay fully crisp up to the edge - no blur, no
          fade, no dividing line, in both directions.

@@ -340,7 +340,7 @@ describeIfAndroid('@smoke Stack Toolbar Menu Groups', () => {
 
   it('should switch the colors group between multi-toggle and single-selection', async () => {
     await toggleSwitch(SWITCHES.singleSelection, true);
-    // Rebuilt: check boxes became radio buttons, `initialToggleState` restored.
+    // Rebuilt: check boxes became radio buttons, `defaultToggled` restored.
     await withOverflowMenu(async () => {
       await expectRadioButton('Red', true);
       await expectRadioButton('Green', false);
@@ -372,7 +372,7 @@ describeIfAndroid('@smoke Stack Toolbar Menu Groups', () => {
 
     await toggleSwitch(SWITCHES.includeBlue, true);
     await withOverflowMenu(async () => {
-      // `blue` comes back unchecked — it has no initialToggleState.
+      // `blue` comes back unchecked — it has no defaultToggled.
       await expectCheckBox('Blue', false);
       await expectCheckBox('Red', true);
     });

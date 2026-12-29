@@ -17,7 +17,7 @@ type LabelVisibilityMode = NonNullable<
 >;
 
 const LABEL_VISIBILITY_OPTIONS: LabelVisibilityMode[] = [
-  'auto',
+  'automatic',
   'selected',
   'labeled',
   'unlabeled',
@@ -37,7 +37,7 @@ function DefaultTab() {
 function LabelTab() {
   const { routeKey, setRouteOptions } = useTabsNavigationContext();
   const [labelVisibility, setLabelVisibility] =
-    useState<LabelVisibilityMode>('auto');
+    useState<LabelVisibilityMode>('automatic');
 
   const onLabelVisibilityChange = useCallback(
     (value: LabelVisibilityMode) => {
@@ -115,7 +115,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Default',
     element: <DefaultTab />,
     options: {
-      title: 'Default',
+      tabBarItemTitle: 'Default',
       tabBarItemTestID: 'general-appearance-android-tab-default',
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
@@ -126,12 +126,12 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Label',
     element: <LabelTab />,
     options: {
-      title: 'Label',
+      tabBarItemTitle: 'Label',
       tabBarItemTestID: 'general-appearance-android-tab-label',
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
         standardAppearance: {
-          tabBarItemLabelVisibilityMode: 'auto',
+          tabBarItemLabelVisibilityMode: 'automatic',
         },
       },
     },
@@ -140,7 +140,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Ripple',
     element: <RippleTab />,
     options: {
-      title: 'Ripple',
+      tabBarItemTitle: 'Ripple',
       tabBarItemTestID: 'general-appearance-android-tab-ripple',
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,
@@ -158,7 +158,7 @@ const ROUTE_CONFIGS: TabRouteConfig[] = [
     name: 'Indicator',
     element: <IndicatorTab />,
     options: {
-      title: 'Indicator',
+      tabBarItemTitle: 'Indicator',
       tabBarItemTestID: 'general-appearance-android-tab-indicator',
       android: {
         ...DEFAULT_TAB_ROUTE_OPTIONS.android,

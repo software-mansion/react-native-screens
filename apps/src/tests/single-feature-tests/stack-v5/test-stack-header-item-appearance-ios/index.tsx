@@ -19,50 +19,52 @@ import { scenarioDescription } from './scenario-description';
 import { SettingsSwitch, ToastProvider, useToast } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import type {
-  StackHeaderAppearanceIOS,
-  StackHeaderButtonAppearanceIOS,
-  StackHeaderButtonStateAppearanceIOS,
+  StackHeaderConfigAppearanceIOS,
+  StackHeaderConfigButtonAppearanceIOS,
+  StackHeaderConfigButtonStateAppearanceIOS,
 } from 'react-native-screens';
 
 // Predefined, visually distinct styles — one per scenario step. Each style
 // pairs a unique color with a second attribute, so it is immediately visible
 // which configuration a given label follows (derived vs overridden).
-const BUTTON_STYLE: StackHeaderButtonStateAppearanceIOS = {
+const BUTTON_STYLE: StackHeaderConfigButtonStateAppearanceIOS = {
   fontColor: 'darkred',
   fontStyle: 'italic',
 };
-const PROMINENT_BUTTON_STYLE: StackHeaderButtonStateAppearanceIOS = {
+const PROMINENT_BUTTON_STYLE: StackHeaderConfigButtonStateAppearanceIOS = {
   fontColor: 'orange',
   fontFamily: 'Courier New',
 };
-const SCROLL_EDGE_BUTTON_STYLE: StackHeaderButtonStateAppearanceIOS = {
+const SCROLL_EDGE_BUTTON_STYLE: StackHeaderConfigButtonStateAppearanceIOS = {
   fontColor: 'green',
   fontSize: 22,
 };
-const SCROLL_EDGE_PROMINENT_BUTTON_STYLE: StackHeaderButtonStateAppearanceIOS =
+const SCROLL_EDGE_PROMINENT_BUTTON_STYLE: StackHeaderConfigButtonStateAppearanceIOS =
   {
     fontColor: 'teal',
   };
-const DISABLED_STYLE: StackHeaderButtonStateAppearanceIOS = {
+const DISABLED_STYLE: StackHeaderConfigButtonStateAppearanceIOS = {
   fontColor: 'purple',
   fontWeight: '100',
 };
-const SCROLL_EDGE_DISABLED_STYLE: StackHeaderButtonStateAppearanceIOS = {
+const SCROLL_EDGE_DISABLED_STYLE: StackHeaderConfigButtonStateAppearanceIOS = {
   fontColor: 'red',
 };
-const HIGHLIGHTED_STYLE: StackHeaderButtonStateAppearanceIOS = {
+const HIGHLIGHTED_STYLE: StackHeaderConfigButtonStateAppearanceIOS = {
   fontColor: 'blue',
   fontSize: 22,
 };
-const SCROLL_EDGE_HIGHLIGHTED_STYLE: StackHeaderButtonStateAppearanceIOS = {
-  fontColor: 'magenta',
-};
-const BACK_BUTTON_STYLE: StackHeaderButtonStateAppearanceIOS = {
+const SCROLL_EDGE_HIGHLIGHTED_STYLE: StackHeaderConfigButtonStateAppearanceIOS =
+  {
+    fontColor: 'magenta',
+  };
+const BACK_BUTTON_STYLE: StackHeaderConfigButtonStateAppearanceIOS = {
   fontColor: 'deeppink',
 };
-const BACK_BUTTON_HIGHLIGHTED_STYLE: StackHeaderButtonStateAppearanceIOS = {
-  fontColor: 'darkcyan',
-};
+const BACK_BUTTON_HIGHLIGHTED_STYLE: StackHeaderConfigButtonStateAppearanceIOS =
+  {
+    fontColor: 'darkcyan',
+  };
 
 interface Config {
   // When enabled, items render short text labels instead of sfSymbol icons,
@@ -95,10 +97,10 @@ const DEFAULT_CONFIG: Config = {
 };
 
 function makeButtonAppearance(
-  normal?: StackHeaderButtonStateAppearanceIOS,
-  highlighted?: StackHeaderButtonStateAppearanceIOS,
-  disabled?: StackHeaderButtonStateAppearanceIOS,
-): StackHeaderButtonAppearanceIOS | undefined {
+  normal?: StackHeaderConfigButtonStateAppearanceIOS,
+  highlighted?: StackHeaderConfigButtonStateAppearanceIOS,
+  disabled?: StackHeaderConfigButtonStateAppearanceIOS,
+): StackHeaderConfigButtonAppearanceIOS | undefined {
   if (!normal && !highlighted && !disabled) {
     return undefined;
   }
@@ -106,8 +108,8 @@ function makeButtonAppearance(
 }
 
 function buildAppearances(config: Config): {
-  standardAppearance?: StackHeaderAppearanceIOS | undefined;
-  scrollEdgeAppearance?: StackHeaderAppearanceIOS | undefined;
+  standardAppearance?: StackHeaderConfigAppearanceIOS | undefined;
+  scrollEdgeAppearance?: StackHeaderConfigAppearanceIOS | undefined;
 } {
   const standardButton = makeButtonAppearance(
     config.styleButtons ? BUTTON_STYLE : undefined,
@@ -208,7 +210,7 @@ const buildHeaderConfig = (
           ...itemContent('dd', 'Prominent Disabled', '4.circle'),
           variant: 'prominent',
           tintColor,
-          disabled: true,
+          isEnabled: false,
           onPress: () => showToast('Prominent disabled item pressed'),
         },
         {
@@ -234,7 +236,7 @@ const buildHeaderConfig = (
           id: 'disabled-item',
           ...itemContent('bb', 'Disabled', '2.circle'),
           tintColor,
-          disabled: true,
+          isEnabled: false,
           onPress: () => showToast('Disabled item pressed'),
         },
         {
@@ -402,7 +404,7 @@ function TestStackHeaderItemAppearanceIOS() {
                 headerConfig: {
                   ios: {
                     backButtonTitle: 'Back',
-                    backButtonDisplayMode: 'default',
+                    backButtonDisplayMode: 'automatic',
                   },
                 },
               },

@@ -165,7 +165,7 @@ react::RNSTabsHostIOSEventEmitter::OnTabSelectedActionOrigin RNSOnTabSelectedAct
     case RNSTabsActionOriginUser:
       return User;
     case RNSTabsActionOriginProgrammaticJs:
-      return ProgrammaticJs;
+      return ProgrammaticJS;
     case RNSTabsActionOriginProgrammaticNative:
       return ProgrammaticNative;
     case RNSTabsActionOriginImplicit:
@@ -333,7 +333,7 @@ RNSTabsScreenSystemItem RNSTabsScreenSystemItemFromReactRNSTabsScreenSystemItem(
     case TopRated:
       return RNSTabsScreenSystemItemTopRated;
     default:
-      RCTLogError(@"[RNScreens] unsupported tabs screen systemItem");
+      RCTLogError(@"[RNScreens] unsupported tabs screen tabBarItemSystemItem");
       return RNSTabsScreenSystemItemNone;
   }
 }

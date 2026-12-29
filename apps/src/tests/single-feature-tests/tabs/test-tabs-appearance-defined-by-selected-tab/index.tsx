@@ -58,7 +58,7 @@ const TAB4_APPEARANCE_ANDROID: TabsScreenAppearanceAndroid = {
 
 const DEFAULT_APPEARANCE_IOS: TabsScreenAppearanceIOS = {
   tabBarBackgroundColor: Colors.NavyLight100,
-  tabBarBlurEffect: 'systemDefault',
+  tabBarBlurEffect: 'default',
   stacked: {
     normal: {
       tabBarItemIconColor: Colors.BlueLight100,
@@ -163,13 +163,13 @@ function TestTabsAppearanceDefinedBySelectedTab() {
           name: 'Tab1',
           element: <TabScreen />,
           options: {
-            title: 'Tab1',
+            tabBarItemTitle: 'Tab1',
             ios: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'sfSymbol',
                 name: 'house.fill',
               },
-              selectedIcon: {
+              tabBarItemSelectedIcon: {
                 type: 'sfSymbol',
                 name: 'house.fill',
               },
@@ -177,11 +177,11 @@ function TestTabsAppearanceDefinedBySelectedTab() {
               scrollEdgeAppearance: DEFAULT_APPEARANCE_IOS,
             },
             android: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon.png'),
               },
-              selectedIcon: {
+              tabBarItemSelectedIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon_fill.png'),
               },
@@ -193,9 +193,9 @@ function TestTabsAppearanceDefinedBySelectedTab() {
           name: 'Tab2',
           element: <TabScreen />,
           options: {
-            title: 'Tab2',
+            tabBarItemTitle: 'Tab2',
             ios: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon.png'),
                 renderingMode: 'template',
@@ -204,7 +204,7 @@ function TestTabsAppearanceDefinedBySelectedTab() {
               scrollEdgeAppearance: TAB2_APPEARANCE_IOS,
             },
             android: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'drawableResource',
                 name: 'sym_call_missed',
               },
@@ -238,10 +238,10 @@ function TestTabsAppearanceDefinedBySelectedTab() {
           name: 'Tab3',
           element: <TabScreen />,
           options: {
-            title: 'Tab3',
-            badgeValue: '123',
+            tabBarItemTitle: 'Tab3',
+            tabBarItemBadgeValue: '123',
             ios: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon_fill.png'),
                 renderingMode: 'template',
@@ -250,7 +250,7 @@ function TestTabsAppearanceDefinedBySelectedTab() {
               scrollEdgeAppearance: TAB3_APPEARANCE_IOS,
             },
             android: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon_fill.png'),
               },
@@ -266,10 +266,10 @@ function TestTabsAppearanceDefinedBySelectedTab() {
           name: 'Tab4',
           element: <TabScreen />,
           options: {
-            title: 'Tab4',
-            badgeValue: 'Platform',
+            tabBarItemTitle: 'Tab4',
+            tabBarItemBadgeValue: 'Platform',
             ios: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'sfSymbol',
                 name: 'star.fill',
               },
@@ -277,7 +277,7 @@ function TestTabsAppearanceDefinedBySelectedTab() {
               scrollEdgeAppearance: TAB4_APPEARANCE_IOS,
             },
             android: {
-              icon: {
+              tabBarItemIcon: {
                 type: 'imageSource',
                 imageSource: require('@assets/variableIcons/icon_fill.png'),
               },

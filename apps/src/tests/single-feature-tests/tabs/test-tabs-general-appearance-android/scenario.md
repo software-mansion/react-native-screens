@@ -30,7 +30,7 @@ animation and the persistent active indicator shape.
   only for the Android platform.
 - The four tabs (Default, Label, Ripple, Indicator) are independent;
   changes on one tab do not affect the others.
-- The Label tab picker resets to `auto` on every fresh launch.
+- The Label tab picker resets to `automatic` on every fresh launch.
 - The Ripple and Indicator tabs are static — they have no interactive
   controls. Verification is purely visual.
 - The ripple (`tabBarItemRippleColor`) is a **transient** touch-feedback
@@ -60,7 +60,7 @@ animation and the persistent active indicator shape.
 1. Tap the second tab from the left side.
 
    - [ ] The Label tab content ("Label Visibility Mode") is visible.
-   - [ ] The `tabBarItemLabelVisibilityMode` picker shows `auto`.
+   - [ ] The `tabBarItemLabelVisibilityMode` picker shows `automatic`.
    - [ ] Tab bar renders labels using the system default behavior - only selected
          tab title is visible.
 
@@ -87,7 +87,7 @@ animation and the persistent active indicator shape.
    - [ ] Labels for all four tabs are hidden; only icons
          are shown in the tab bar.
 
-7. Cycle through all four values (`auto` → `selected` → `labeled`
+7. Cycle through all four values (`automatic` → `selected` → `labeled`
    → `unlabeled`) in quick succession.
 
    - [ ] The tab bar updates immediately after each change with no crash or layout freeze.

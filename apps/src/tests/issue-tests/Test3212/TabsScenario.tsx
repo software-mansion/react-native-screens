@@ -36,13 +36,13 @@ export function TabsScenario() {
               {
                 name: 'config',
                 element: <ConfigComponent />,
-                options: { title: 'Config' },
+                options: { tabBarItemTitle: 'Config' },
               },
               {
                 name: 'stack',
                 element: <ScrollViewTemplate />,
                 options: {
-                  title: 'Scroll',
+                  tabBarItemTitle: 'Scroll',
                 },
               },
             ]}

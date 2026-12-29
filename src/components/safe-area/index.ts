@@ -1,7 +1,7 @@
 export { SafeAreaView } from './SafeAreaView';
 
 export type {
-  SafeAreaViewEdge,
   SafeAreaViewEdgeMode,
+  SafeAreaViewEdges,
   SafeAreaViewProps,
 } from './SafeAreaView.types';

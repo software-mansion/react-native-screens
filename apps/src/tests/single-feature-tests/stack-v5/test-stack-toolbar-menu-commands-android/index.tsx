@@ -8,9 +8,9 @@ import {
 import { SettingsPicker, SettingsSwitch } from '@apps/shared';
 import { Colors } from '@apps/shared/styling';
 import {
-  type StackHeaderToolbarMenuElementAndroid,
-  type StackHeaderConfigRef,
-  type StackHeaderToolbarMenuElementOptionsAndroid,
+  type StackHeaderConfigToolbarMenuElementAndroid,
+  type StackHeaderConfigCommands,
+  type StackHeaderConfigToolbarMenuElementOptionsAndroid,
   ScrollViewMarker,
 } from 'react-native-screens';
 import { scenarioDescription } from './scenario-description';
@@ -56,18 +56,20 @@ function resolveTitle(t: TitleOption): string | undefined {
   return t === 'undefined' ? undefined : t;
 }
 
-function resolveHidden(h: HiddenOption): boolean | undefined {
-  return h === 'undefined' ? undefined : h === 'true';
+function resolveIsVisible(h: HiddenOption): boolean | undefined {
+  return h === 'undefined' ? undefined : h === 'false';
 }
 
-function buildItems(slots: Slots): StackHeaderToolbarMenuElementAndroid[] {
+function buildItems(
+  slots: Slots,
+): StackHeaderConfigToolbarMenuElementAndroid[] {
   return slots
     .filter(s => s.include)
     .map(({ id, title, hidden }) => ({
       type: 'menuItem',
       id,
       title: resolveTitle(title),
-      hidden: resolveHidden(hidden),
+      isVisible: resolveIsVisible(hidden),
     }));
 }
 
@@ -118,7 +120,7 @@ function MainScreen() {
   const [cmdTitle, setCmdTitle] = useState<CmdTitleOption>('no change');
   const [cmdHidden, setCmdHidden] = useState<CmdHiddenOption>('no change');
 
-  const headerConfigRef = useRef<StackHeaderConfigRef>(null);
+  const headerConfigRef = useRef<StackHeaderConfigCommands>(null);
   const { setRouteOptions, routeKey } = useStackNavigationContext();
 
   useLayoutEffect(() => {
@@ -153,9 +155,11 @@ function MainScreen() {
   );
 
   const sendCommand = useCallback(() => {
-    const options: StackHeaderToolbarMenuElementOptionsAndroid = {
+    const options: StackHeaderConfigToolbarMenuElementOptionsAndroid = {
       ...(cmdTitle !== 'no change' && { title: resolveTitle(cmdTitle) }),
-      ...(cmdHidden !== 'no change' && { hidden: resolveHidden(cmdHidden) }),
+      ...(cmdHidden !== 'no change' && {
+        isVisible: resolveIsVisible(cmdHidden),
+      }),
     };
     headerConfigRef.current?.android?.updateToolbarMenuElements({
       id: cmdTargetId,

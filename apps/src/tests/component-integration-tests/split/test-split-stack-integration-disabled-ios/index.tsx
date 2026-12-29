@@ -9,8 +9,8 @@ import { Colors } from '@apps/shared/styling';
 
 function TestSplitStackIntegrationDisabled() {
   return (
-    <Split.Host preferredDisplayMode="oneBesideSecondary">
-      <Split.Column disableStackIntegration>
+    <Split.Host ios={{ preferredDisplayMode: 'oneBesideSecondary' }}>
+      <Split.Column ios={{ disablesStackIntegration: true }}>
         <StackContainer
           routeConfigs={[
             {

@@ -19,10 +19,10 @@
 
 ## Description
 
-Validates the `bottomAccessoryHidden` prop on
+Validates the `bottomAccessoryVisible` prop on
 TabsHost. The test verifies that the bottom accessory can be hidden
 and shown with animation via the `hidden` toggle (which sets
-`bottomAccessoryHidden`), independently from unmounting the React
+`bottomAccessoryVisible`), independently from unmounting the React
 tree via the `rendered` toggle (which sets `bottomAccessory` to
 `undefined`). The key success criterion is that toggling `hidden`
 produces a smooth animation with visible content, while toggling
