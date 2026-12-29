@@ -54,8 +54,11 @@ class ScreenFooter(
     }
 
     internal fun handleKeyboardInsetsProgress(insets: WindowInsetsCompat) {
-        val imeBottomInset = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+        updateKeyboardInset(insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+    }
 
+    // Also called by SheetAnimationCoordinator when a content resize changes the sheet's keyboard lift.
+    internal fun updateKeyboardInset(imeBottomInset: Int) {
         // The footer is a child of the Screen, so the sheet's keyboard translationY (applied by
         // SheetAnimationCoordinator just before this callback) already lifts the footer along with
         // the rest of the sheet. The only extra offset the footer needs is the part of the keyboard
@@ -233,6 +236,7 @@ class ScreenFooter(
             containerHeight,
             reactHeight,
             sheetTopInStableState(requireSheetBehavior().state),
+            lastBottomInset,
         )
     }
 
