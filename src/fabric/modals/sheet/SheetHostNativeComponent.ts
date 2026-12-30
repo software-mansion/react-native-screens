@@ -65,6 +65,7 @@ interface NativeProps extends ViewProps {
   >;
   preferredPlacement?: CT.WithDefault<PreferredPlacement, 'automatic'>;
   preventNativeDismiss?: CT.WithDefault<boolean, false>;
+  defaultResizeAnimationEnabled?: CT.WithDefault<boolean, true>;
   nativeContainerBackgroundColor?: ColorValue | undefined;
   backgroundEffect?: CT.WithDefault<BackgroundEffect, 'automatic'>;
   backgroundEffectColor?: ColorValue | undefined;

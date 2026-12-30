@@ -15,17 +15,21 @@
                                               controller:(RNSSheetContentController *)controller
                                              coordinator:(RNSSheetUpdateCoordinator *)coordinator
 {
-  RNSSheetUpdateFlags configFlags =
-      RNSSheetUpdateFlagsAppearance | RNSSheetUpdateFlagsBehavior | RNSSheetUpdateFlagsInitialDetent;
+  RNSSheetUpdateFlags configFlags = RNSSheetUpdateFlagsAppearance | RNSSheetUpdateFlagsBehavior |
+      RNSSheetUpdateFlagsInitialDetent | RNSSheetUpdateFlagsContentsHeight;
 
   BOOL shouldSelectInitialDetent = [coordinator needsAny:RNSSheetUpdateFlagsInitialDetent];
+
+  BOOL shouldAnimateDetents =
+      behaviorProvider.defaultResizeAnimationEnabled || ![coordinator needsAny:RNSSheetUpdateFlagsContentsHeight];
 
   [coordinator updateIfAnyNeeded:configFlags
                performOperations:^{
                  [self applyConfigurationWithAppearanceProvider:appearanceProvider
                                                behaviorProvider:behaviorProvider
                                                      controller:controller
-                                            selectInitialDetent:shouldSelectInitialDetent];
+                                            selectInitialDetent:shouldSelectInitialDetent
+                                                 animateDetents:shouldAnimateDetents];
                }];
 }
 
@@ -35,6 +39,7 @@
                                 behaviorProvider:(id<RNSSheetBehaviorProvider>)behaviorProvider
                                       controller:(RNSSheetContentController *)controller
                              selectInitialDetent:(BOOL)selectInitialDetent
+                                  animateDetents:(BOOL)animateDetents
 {
 #if !TARGET_OS_TV
   UISheetPresentationController *sheet = controller.sheetPresentationController;
@@ -70,9 +75,8 @@
   UIView *sourceView = appearanceProvider.sourceView;
 
   // Sheet updates
-  [sheet animateChanges:^{
+  void (^updateSheet)(void) = ^{
     // Behavior updates
-    sheet.detents = nativeDetents;
     sheet.prefersScrollingExpandsWhenScrolledToEdge = prefersScrollingExpands;
     sheet.prefersEdgeAttachedInCompactHeight = prefersEdgeAttachedInCompactHeight;
     sheet.widthFollowsPreferredContentSizeWhenEdgeAttached = widthFollowsPreferredContentSize;
@@ -96,7 +100,21 @@
       sheet.backgroundEffect = appearanceProvider.backgroundEffect;
     }
 #endif // !TARGET_OS_TV && !TARGET_OS_VISION && RNS_IPHONE_OS_VERSION_AVAILABLE(26_1)
-  }];
+  };
+
+  if (animateDetents) {
+    [sheet animateChanges:^{
+      sheet.detents = nativeDetents;
+      updateSheet();
+    }];
+  } else {
+    [UIView performWithoutAnimation:^{
+      sheet.detents = nativeDetents;
+      // Without this layout pass the new detents stay pending and `animateChanges:` below animates them as well.
+      [sheet.containerView layoutIfNeeded];
+    }];
+    [sheet animateChanges:updateSheet];
+  }
 #endif // !TARGET_OS_TV
 
   controller.view.backgroundColor = appearanceProvider.nativeContainerBackgroundColor ?: UIColor.clearColor;

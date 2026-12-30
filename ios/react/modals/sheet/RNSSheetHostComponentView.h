@@ -28,6 +28,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) UISheetPresentationControllerPlacement preferredPlacement API_AVAILABLE(ios(27.0));
 #endif // Check for iOS >= 27 && !TARGET_OS_VISION && !TARGET_OS_TV
 @property (nonatomic, readonly) BOOL preventNativeDismiss;
+@property (nonatomic, readonly) BOOL defaultResizeAnimationEnabled;
 @property (nonatomic, readonly, nullable) UIColor *nativeContainerBackgroundColor;
 @property (nonatomic, readonly, nullable) UIVisualEffect *backgroundEffect;
 
