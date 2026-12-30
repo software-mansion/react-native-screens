@@ -1,4 +1,5 @@
 #import "RNSContainedModalPresentationContextWrapperView.h"
+#import "RNSContainedModalPresentationContextView.h"
 #import "RNSLog.h"
 
 @implementation RNSContainedModalPresentationContextWrapperView
@@ -13,6 +14,7 @@
     // Added once and never removed or re-added here: UIKit takes the view out
     // for the time of a replacing presentation and puts it back itself.
     [self addSubview:self.contextView];
+    static_cast<RNSContainedModalPresentationContextView *>(self.contextView).wrapperView = self;
   }
   return self;
 }

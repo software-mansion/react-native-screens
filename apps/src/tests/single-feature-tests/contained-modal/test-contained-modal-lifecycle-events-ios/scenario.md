@@ -24,7 +24,8 @@ dismissed programmatically. Also verify that pushing a stack screen over the
 open modal and popping it produces both full pairs, and that opening a modal
 while another one occupies the shared provider is rejected
 (`onPresentationRejected`) at once, for both the over-content and the
-replacing-content variant.
+replacing-content variant, both for a modal mounted beforehand (second) and
+one mounted at that moment (third).
 
 ## Note
 
@@ -45,7 +46,8 @@ replacing-content variant.
 
 ### Presentation and suspension
 
-1. Tap "Open modal" and wait for the modal to present over the provider box.
+1. Tap "Open first modal" and wait for the modal to present over the provider
+   box.
 
    - [ ] The log shows exactly two new entries, in order: `onWillAppear`,
          `onDidAppear`.
@@ -63,7 +65,7 @@ replacing-content variant.
 
 ### Rejection while over content
 
-1. With the modal still open, tap "Open second modal".
+1. With the modal still open, tap "Open second modal (pre-mount)".
 
    - [ ] The dark-red second modal does NOT appear; the first modal stays
          presented.
@@ -72,20 +74,28 @@ replacing-content variant.
          `onPresentationRejected (second modal)`, and no appearance events for
          the second modal.
 
-2. Tap "Dismiss from JS" inside the modal and wait for it to dismiss.
+2. Tap "Open third modal (late mount)".
+
+   - [ ] The dark-red third modal does NOT appear; the first modal stays
+         presented.
+
+   - [ ] The log shows exactly one new entry:
+         `onPresentationRejected (third modal)`.
+
+3. Tap "Dismiss from JS" inside the modal and wait for it to dismiss.
 
    - [ ] The modal dismisses; the provider content is visible again.
 
    - [ ] The log shows exactly two new entries, in order: `onWillDisappear`,
          `onDidDisappear`.
 
-3. Tap "Open second modal".
+4. Tap "Open second modal (pre-mount)".
 
    - [ ] The dark-red modal presents; the log shows
          `onWillAppear (second modal)` and `onDidAppear (second modal)`, no
          rejection entry.
 
-4. With the second modal still open, tap "Open modal".
+5. With the second modal still open, tap "Open first modal".
 
    - [ ] The first modal does NOT appear; the dark-red second modal stays
          presented.
@@ -93,7 +103,15 @@ replacing-content variant.
    - [ ] The log shows exactly one new entry: `onPresentationRejected` (for the
          first modal).
 
-5. Tap "Dismiss second modal".
+6. Tap "Open third modal (late mount)".
+
+   - [ ] The third modal does NOT appear; the dark-red second modal stays
+         presented.
+
+   - [ ] The log shows exactly one new entry:
+         `onPresentationRejected (third modal)`.
+
+7. Tap "Dismiss second modal".
 
    - [ ] The dark-red modal dismisses; the log shows
          `onWillDisappear (second modal)` and `onDidDisappear (second modal)`.
@@ -102,7 +120,7 @@ replacing-content variant.
 
 ### Rejection while replacing content
 
-1. Tap "Clear Logs", tap "Variant: over content", then tap "Open modal".
+1. Tap "Clear Logs", tap "Variant: over content", then tap "Open first modal".
 
    - [ ] The variant button reads "Variant: replacing content".
 
@@ -112,7 +130,7 @@ replacing-content variant.
    - [ ] The log shows exactly two entries, in order: `onWillAppear`,
          `onDidAppear`.
 
-2. With the modal still open, tap "Open second modal".
+2. With the modal still open, tap "Open second modal (pre-mount)".
 
    - [ ] The dark-red second modal does NOT appear; the first modal stays
          presented.
@@ -120,7 +138,15 @@ replacing-content variant.
    - [ ] `onPresentationRejected (second modal)` appears in the log right
          after the tap, while the first modal is still presented.
 
-3. Tap "Push screen over", tap "Pop", then tap "Open second modal".
+3. Tap "Open third modal (late mount)".
+
+   - [ ] The dark-red third modal does NOT appear; the first modal stays
+         presented.
+
+   - [ ] `onPresentationRejected (third modal)` appears in the log right after
+         the tap, while the first modal is still presented.
+
+4. Tap "Push screen over", tap "Pop", then tap "Open second modal (pre-mount)".
 
    - [ ] After popping, the modal is still presented over the provider box and
          "Provider area" is not visible through it.
@@ -131,27 +157,28 @@ replacing-content variant.
    - [ ] A new `onPresentationRejected (second modal)` entry appears right
          after the tap; the dark-red modal does NOT appear.
 
-4. Tap "Dismiss from JS" inside the modal and wait for it to dismiss.
+5. Tap "Dismiss from JS" inside the modal and wait for it to dismiss.
 
    - [ ] The modal dismisses; "Provider area" is visible again.
 
-   - [ ] The log ends with `onWillDisappear`, `onDidDisappear`, and no
-         `onPresentationRejected (second modal)` entry follows them.
+   - [ ] The log ends with `onWillDisappear`, `onDidDisappear`; no rejection
+         entry and no third modal entry follows them, and the third modal does
+         NOT appear.
 
-5. Tap "Open second modal".
+6. Tap "Open second modal (pre-mount)".
 
    - [ ] The dark-red modal presents; the log shows
          `onWillAppear (second modal)` and `onDidAppear (second modal)`, no
          rejection entry.
 
-6. With the second modal still open, tap "Open modal".
+7. With the second modal still open, tap "Open first modal".
 
    - [ ] The replacing modal does NOT appear; the dark-red second modal stays
          presented.
 
    - [ ] The log shows exactly one new entry: `onPresentationRejected`.
 
-7. Tap "Dismiss second modal", then tap "Variant: replacing content".
+8. Tap "Dismiss second modal", then tap "Variant: replacing content".
 
    - [ ] The dark-red modal dismisses; the log shows
          `onWillDisappear (second modal)` and `onDidDisappear (second modal)`.
