@@ -174,11 +174,17 @@ open class CustomToolbar(
         // respective edge is not opted out. If there are no cutout displays, we want to apply the
         // additional top padding to respect the status bar. Top and bottom are controlled
         // independently so that disabling one does not silently drop the other.
+        val dispatchedTopInset = max(cutoutInsets.top, if (shouldApplyTopInset) systemBarInsets.top else 0)
         val topInset =
-            if (shouldHandleTopInset) {
-                max(cutoutInsets.top, if (shouldApplyTopInset) systemBarInsets.top else 0)
-            } else {
-                0
+            when {
+                !shouldHandleTopInset -> 0
+                // Before API 30 a parent passes each child the insets returned by its previous
+                // sibling. The screen is added before the AppBarLayout, so content that returns
+                // the insets with a reduced top would leave this header under the status bar.
+                // Anchor the top to the decor view, as `applyDecorViewTopInsetIfNeeded` does.
+                !config.legacyTopInsetBehavior && Build.VERSION.SDK_INT < Build.VERSION_CODES.R ->
+                    max(dispatchedTopInset, resolveDecorViewTopInset())
+                else -> dispatchedTopInset
             }
         val bottomInset = if (shouldHandleBottomInset) cutoutInsets.bottom else 0
         val verticalInsets = InsetsCompat.of(0, topInset, 0, bottomInset)
@@ -227,6 +233,11 @@ open class CustomToolbar(
     ) {
         requestForceShadowStateUpdateOnLayout()
         setPadding(left, top, right, bottom)
+    }
+
+    private fun resolveDecorViewTopInset(): Int {
+        val activity = (context as? ThemedReactContext)?.currentActivity ?: return 0
+        return getDecorViewTopInset(activity.window.decorView)
     }
 
     private fun resetInsetsState() {
