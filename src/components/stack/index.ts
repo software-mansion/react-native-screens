@@ -23,6 +23,8 @@ export type {
   StackScreenAnimationEasingName,
   StackScreenAnimationBezier,
   StackScreenAnimationLength,
+  // iOS
+  StackScreenPropsIOS,
 } from './screen';
 
 export type {

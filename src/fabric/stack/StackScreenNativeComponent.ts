@@ -110,6 +110,12 @@ export interface NativeProps extends ViewProps {
   // not lay out, so it reports the frame it got there to the shadow tree
   // through the state.
   reportsFrameToShadowTree?: CT.WithDefault<boolean, false>;
+
+  // iOS-specific
+  overrideScrollViewContentInsetAdjustmentBehavior?: CT.WithDefault<
+    boolean,
+    true
+  >;
 }
 
 export default codegenNativeComponent<NativeProps>('RNSStackScreen', {

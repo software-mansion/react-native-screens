@@ -1,5 +1,6 @@
 #import "RNSStackScreenComponentView.h"
 #import <React/RCTConversions.h>
+#import <React/RCTLog.h>
 #import <React/RCTMountingTransactionObserving.h>
 #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
 #import <react/renderer/components/rnscreens/EventEmitters.h>
@@ -10,6 +11,8 @@
 #import "RNSConversions-Stack.h"
 #import "RNSDefines.h"
 #import "RNSSafeAreaViewNotifications.h"
+#import "RNSScrollViewBehaviorOverriding.h"
+#import "RNSScrollViewHelper.h"
 #import "RNSScrollViewSeeking.h"
 #import "RNSStackHeaderConfigComponentView.h"
 #import "RNSStackHostComponentView.h"
@@ -22,6 +25,7 @@
 namespace react = facebook::react;
 
 @interface RNSStackScreenComponentView () <RCTMountingTransactionObserving,
+                                           RNSScrollViewBehaviorOverriding,
                                            RNSScrollViewSeeking,
                                            RNSStackScreenControllerDelegate,
                                            RNSStackContainerItemConfigProviding>
@@ -42,6 +46,12 @@ namespace react = facebook::react;
   // Flags
   BOOL _hasUpdatedActivityMode;
   BOOL _reportsFrameToShadowTree;
+
+  // We need this information to warn users about dynamic changes to behavior being currently unsupported.
+  BOOL _isOverrideScrollViewContentInsetAdjustmentBehaviorSet;
+  // Tracks that the first child was mounted before props were set.
+  // The pending override will be applied once updateProps runs.
+  BOOL _needsScrollViewBehaviorOverride;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame
@@ -101,6 +111,9 @@ namespace react = facebook::react;
   // container state
   _screenKey = nil;
   _activityMode = RNSStackScreenActivityModeDetached;
+
+  _overrideScrollViewContentInsetAdjustmentBehavior = YES;
+  _isOverrideScrollViewContentInsetAdjustmentBehaviorSet = NO;
 }
 
 - (void)setupController
@@ -136,6 +149,20 @@ namespace react = facebook::react;
 - (nullable UIScrollView *)cachedContentScrollView
 {
   return _contentScrollView;
+}
+
+#pragma mark - RNSScrollViewBehaviorOverriding
+
+- (BOOL)shouldOverrideScrollViewContentInsetAdjustmentBehavior
+{
+  return self.overrideScrollViewContentInsetAdjustmentBehavior;
+}
+
+- (void)overrideScrollViewBehaviorInFirstDescendantChainIfNeeded
+{
+  if ([self shouldOverrideScrollViewContentInsetAdjustmentBehavior]) {
+    [RNSScrollViewHelper overrideScrollViewBehaviorInFirstDescendantChainFrom:self];
+  }
 }
 
 #pragma mark - Events
@@ -245,6 +272,28 @@ RNS_IGNORE_SUPER_CALL_END
         : UIViewAutoresizingNone;
   }
 
+  if (oldComponentProps.overrideScrollViewContentInsetAdjustmentBehavior !=
+      newComponentProps.overrideScrollViewContentInsetAdjustmentBehavior) {
+    _overrideScrollViewContentInsetAdjustmentBehavior =
+        newComponentProps.overrideScrollViewContentInsetAdjustmentBehavior;
+
+    if (_isOverrideScrollViewContentInsetAdjustmentBehaviorSet) {
+      RCTLogWarn(
+          @"[RNScreens] changing overrideScrollViewContentInsetAdjustmentBehavior dynamically is currently unsupported");
+    }
+  }
+
+  // This flag is set to YES when overrideScrollViewContentInsetAdjustmentBehavior prop
+  // is assigned for the first time. This allows us to identify any subsequent changes to this prop,
+  // enabling us to warn users that dynamic changes are not supported.
+  _isOverrideScrollViewContentInsetAdjustmentBehaviorSet = YES;
+
+  // Apply deferred scroll view override if a child was mounted before props arrived
+  if (_needsScrollViewBehaviorOverride) {
+    [self overrideScrollViewBehaviorInFirstDescendantChainIfNeeded];
+    _needsScrollViewBehaviorOverride = NO;
+  }
+
   [super updateProps:props oldProps:oldProps];
 }
 
@@ -265,6 +314,18 @@ RNS_IGNORE_SUPER_CALL_END
     _controller.headerCoordinator.imageLoader = _headerConfig.imageLoader;
   }
   [super mountChildComponentView:childComponentView index:index];
+
+  // overrideScrollViewBehavior uses first descendant chain from screen to find ScrollView,
+  // that's why we're only interested in child mounted at index 0.
+  if (index == 0) {
+    // Before the props are set (first render) defer acting to after
+    // we receive props, as user might have decided to disable this feature.
+    if (_isOverrideScrollViewContentInsetAdjustmentBehaviorSet) {
+      [self overrideScrollViewBehaviorInFirstDescendantChainIfNeeded];
+    } else {
+      _needsScrollViewBehaviorOverride = YES;
+    }
+  }
 }
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
