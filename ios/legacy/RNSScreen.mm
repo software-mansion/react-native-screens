@@ -651,7 +651,10 @@ RNS_IGNORE_SUPER_CALL_END
   // For RN touches to work we need to instantiate and connect RCTSurfaceTouchHandler. This only applies
   // for screens that aren't mounted under RCTRootComponentView e.g., modals that are mounted directly to
   // root application window.
-  if (self.window != nil && ![self isMountedUnderScreenOrReactRoot]) {
+  // A second handler above the same view would dispatch each touch twice, so that a pressable within another would
+  // lose its touch to the outer one.
+  if (self.window != nil && ![self isMountedUnderScreenOrReactRoot] &&
+      [self rnscreens_findTouchHandlerInAncestorChain] == nil) {
     if (_touchHandler == nil) {
       _touchHandler = [RCTSurfaceTouchHandler new];
     }
