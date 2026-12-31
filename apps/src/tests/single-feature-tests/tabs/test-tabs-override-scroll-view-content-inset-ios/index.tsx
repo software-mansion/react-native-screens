@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View, StyleSheet } from 'react-native';
 import {
   NavigationContainer,
@@ -44,6 +44,27 @@ function DefaultTab() {
   );
 }
 
+function DelayedTab() {
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => setIsReady(true), 300);
+    return () => clearTimeout(timeout);
+  }, []);
+
+  // The wrapper stays mounted, so the tab screen's direct child never changes.
+  return (
+    <View style={styles.wrapper} collapsable={false}>
+      {isReady && (
+        <ScrollContent
+          label="true, ScrollView mounted after 300 ms"
+          testID="override-inset-delayed"
+        />
+      )}
+    </View>
+  );
+}
+
 function TestTabsOverrideScrollViewContentInset() {
   return (
     <NavigationIndependentTree>
@@ -83,6 +104,18 @@ function TestTabsOverrideScrollViewContentInset() {
                 ios: { icon: { type: 'sfSymbol', name: 'circle.dashed' } },
               },
             },
+            {
+              name: 'Delayed',
+              element: <DelayedTab />,
+              options: {
+                title: 'Delayed',
+                tabBarItemAccessibilityLabel: 'override-inset-tab-delayed',
+                ios: {
+                  overrideScrollViewContentInsetAdjustmentBehavior: true,
+                  icon: { type: 'sfSymbol', name: 'clock' },
+                },
+              },
+            },
           ]}
         />
       </NavigationContainer>
@@ -92,6 +125,9 @@ function TestTabsOverrideScrollViewContentInset() {
 
 const styles = StyleSheet.create({
   scrollView: {
+    flex: 1,
+  },
+  wrapper: {
     flex: 1,
   },
   header: {

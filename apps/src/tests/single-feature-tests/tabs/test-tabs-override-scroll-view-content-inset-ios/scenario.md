@@ -25,9 +25,11 @@ view from respecting navigation bar and tab bar insets. When this prop
 is `true` (the default), the behavior is overridden back to UIKit's
 `automatic`, so content is inset from the bars. When set to `false`,
 the content scrolls behind the bars without insets.
-The test verifies that the three tabs — **False**, **True**, and
-**Default** — each exhibit the expected inset behavior and that the
-**Default** tab (prop omitted) matches the **True** tab.
+The test verifies that the four tabs — **False**, **True**,
+**Default**, and **Delayed** — each exhibit the expected inset behavior,
+that the **Default** tab (prop omitted) matches the **True** tab, and
+that the override also reaches a ScrollView mounted after the tab screen
+(**Delayed** renders an empty wrapper for the first 300 ms).
 
 ## Note
 
@@ -47,9 +49,9 @@ The test verifies that the three tabs — **False**, **True**, and
 1. Launch the app and navigate to the
    **Override Scroll View Content Inset** screen.
 
-   - [ ] Three tabs are displayed in the tab bar: **False**,
-         **True**, and **Default**. The **False** tab is selected and shows
-         a scrollable list of 30 items.
+   - [ ] Four tabs are displayed in the tab bar: **False**,
+         **True**, **Default**, and **Delayed**. The **False** tab is
+         selected and shows a scrollable list of 30 items.
 
 ---
 
@@ -115,6 +117,21 @@ The test verifies that the three tabs — **False**, **True**, and
 (not set, defaults to true)` at the top of the scroll content
          is fully visible below the navigation bar and not obscured
          behind it — identical behavior to the **True** tab.
+
+---
+
+### Delayed ScrollView — same as `true`
+
+1. Tap the **Delayed** tab.
+
+   - [ ] The **Delayed** tab becomes active and shows a
+         scrollable list of 30 items. The text label at the top of the
+         scroll content is fully visible below the navigation bar.
+
+2. Scroll the list to the bottom.
+
+   - [ ] The last item is fully visible and not obscured by
+         the tab bar — identical behavior to the **True** tab.
 
 ---
 
