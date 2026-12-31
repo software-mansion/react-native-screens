@@ -1,5 +1,5 @@
 import { expect as jestExpect } from '@jest/globals';
-import { device, expect, element, by } from 'detox';
+import { device, expect, element, by, waitFor } from 'detox';
 import { IosElementAttributes } from 'detox/detox';
 import { selectSingleFeatureTestsScreen } from '@e2e/app/test-screen-navigation';
 import { forceTapByLabelIOS } from '@e2e/framework/gestures';
@@ -137,6 +137,24 @@ describeIfIOS('Override Scroll View Content Inset (iOS)', () => {
     it('should show the header label visible (not hidden behind inset)', async () => {
       await scrollToMaxTop('override-inset-default-scrollview');
       await assertHeaderBehindStatusBar('override-inset-default', false);
+    });
+  });
+
+  describe('Delayed tab (ScrollView mounted after the tab screen)', () => {
+    beforeAll(async () => {
+      await forceTapByLabelIOS('override-inset-tab-delayed');
+      await waitFor(element(by.id('override-inset-delayed-scrollview')))
+        .toBeVisible()
+        .withTimeout(5000);
+    });
+
+    it('should show the header label visible (not hidden behind inset)', async () => {
+      await assertHeaderBehindStatusBar('override-inset-delayed', false);
+    });
+
+    it('should render the last item fully above the tab bar (proper inset applied)', async () => {
+      await scrollToMaxBottom('override-inset-delayed-scrollview');
+      await assertLastItemAboveTabBar('override-inset-delayed', true);
     });
   });
 

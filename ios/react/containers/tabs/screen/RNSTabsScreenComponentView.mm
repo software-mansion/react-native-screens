@@ -13,6 +13,7 @@
 #import <React/RCTConversions.h>
 #import <React/RCTImageSource.h>
 #import <React/RCTLog.h>
+#import <React/RCTMountingTransactionObserving.h>
 #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
 #import <react/renderer/components/rnscreens/EventEmitters.h>
 #import <react/renderer/components/rnscreens/Props.h>
@@ -24,7 +25,9 @@ namespace react = facebook::react;
 
 #pragma mark - View implementation
 
-@interface RNSTabsScreenComponentView () <RNSScrollViewSeeking, RNSTabsScreenViewControllerDelegate>
+@interface RNSTabsScreenComponentView () <RNSScrollViewSeeking,
+                                          RNSTabsScreenViewControllerDelegate,
+                                          RCTMountingTransactionObserving>
 @end
 
 @implementation RNSTabsScreenComponentView {
@@ -40,9 +43,6 @@ namespace react = facebook::react;
 
   // We need this information to warn users about dynamic changes to behavior being currently unsupported.
   BOOL _isOverrideScrollViewContentInsetAdjustmentBehaviorSet;
-  // Tracks that the first child was mounted before props were set.
-  // The pending override will be applied once updateProps runs.
-  BOOL _needsScrollViewBehaviorOverride;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame
@@ -369,12 +369,6 @@ RNS_IGNORE_SUPER_CALL_END
   // enabling us to warn users that dynamic changes are not supported.
   _isOverrideScrollViewContentInsetAdjustmentBehaviorSet = YES;
 
-  // Apply deferred scroll view override if a child was mounted before props arrived
-  if (_needsScrollViewBehaviorOverride) {
-    [self overrideScrollViewBehaviorInFirstDescendantChainIfNeeded];
-    _needsScrollViewBehaviorOverride = NO;
-  }
-
   if (newComponentProps.systemItem != oldComponentProps.systemItem) {
     _systemItem =
         rnscreens::conversion::RNSTabsScreenSystemItemFromReactRNSTabsScreenSystemItem(newComponentProps.systemItem);
@@ -442,24 +436,22 @@ RNS_IGNORE_SUPER_CALL_END
 {
   RNSLogD(@"TabScreen [%ld] mount [%ld] at %ld", self.tag, childComponentView.tag, index);
   [super mountChildComponentView:childComponentView index:index];
-
-  // overrideScrollViewBehavior uses first descendant chain from screen to find ScrollView,
-  // that's why we're only interested in child mounted at index 0.
-  if (index == 0) {
-    // Before the props are set (first render) defer acting to after
-    // we receive props, as user might have decided to disable this feature.
-    if (_isOverrideScrollViewContentInsetAdjustmentBehaviorSet) {
-      [self overrideScrollViewBehaviorInFirstDescendantChainIfNeeded];
-    } else {
-      _needsScrollViewBehaviorOverride = YES;
-    }
-  }
 }
 
 - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
 {
   RNSLogD(@"TabScreen [%ld] unmount [%ld] from %ld", self.tag, childComponentView.tag, index);
   [super unmountChildComponentView:childComponentView index:index];
+}
+
+#pragma mark - RCTMountingTransactionObserving
+
+- (void)mountingTransactionDidMount:(const facebook::react::MountingTransaction &)transaction
+               withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
+{
+  // The ScrollView can be mounted long after the screen's first child, e.g. once a loading state finishes.
+  // Looking for it after every transaction also means that the props are always up to date here.
+  [self overrideScrollViewBehaviorInFirstDescendantChainIfNeeded];
 }
 
 + (react::ComponentDescriptorProvider)componentDescriptorProvider
