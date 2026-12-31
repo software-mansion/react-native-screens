@@ -58,7 +58,8 @@ function TabsHost(props: TabsHostProps) {
       tabBarTintColor={ios?.tabBarTintColor}
       bottomAccessoryHidden={ios?.bottomAccessoryHidden}
       prominentScreenKey={ios?.prominentScreenKey}
-      onMoreTabSelected={ios?.onMoreTabSelected}>
+      onMoreTabSelected={ios?.onMoreTabSelected}
+      onTabBarLayout={ios?.onTabBarLayout}>
       <SplitColumnMarkerContext.Provider value={false}>
         {children}
         {ios?.bottomAccessory && isIOS26OrHigher && (

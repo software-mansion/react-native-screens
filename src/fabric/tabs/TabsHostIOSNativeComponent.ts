@@ -42,6 +42,10 @@ type MoreTabSelectedEvent = Readonly<{
   provenance: CT.Int32;
 }>;
 
+type TabBarLayoutEvent = Readonly<{
+  height: CT.Double;
+}>;
+
 type TabsHostColorScheme = 'inherit' | 'light' | 'dark';
 
 type LayoutDirection = 'inherit' | 'ltr' | 'rtl';
@@ -76,6 +80,7 @@ export interface NativeProps extends ViewProps {
     | CT.DirectEventHandler<TabSelectionPreventedEvent>
     | undefined;
   onMoreTabSelected?: CT.DirectEventHandler<MoreTabSelectedEvent> | undefined;
+  onTabBarLayout?: CT.DirectEventHandler<TabBarLayoutEvent> | undefined;
 
   // General
   tabBarHidden?: CT.WithDefault<boolean, false>;

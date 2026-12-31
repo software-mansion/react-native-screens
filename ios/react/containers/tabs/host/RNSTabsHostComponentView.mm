@@ -35,7 +35,9 @@ namespace react = facebook::react;
 
 #pragma mark - View implementation
 
-@interface RNSTabsHostComponentView () <RCTMountingTransactionObserving, RNSOrientationDelegate>
+@interface RNSTabsHostComponentView () <RCTMountingTransactionObserving,
+                                        RNSOrientationDelegate,
+                                        RNSTabBarControllerLayoutDelegate>
 @end
 
 @implementation RNSTabsHostComponentView {
@@ -82,6 +84,7 @@ namespace react = facebook::react;
   _imageLoader = [RNSImageLoader new];
   _controller.imageLoader = _imageLoader;
   _controller.orientationDelegate = self;
+  _controller.layoutDelegate = self;
   [[maybe_unused]] BOOL didRegisterObserver = [_controller addNavigationStateObserver:self];
   RCTAssert(didRegisterObserver,
             @"[RNScreens] Failed to register RNSTabsHostComponentView as navigation state observer");
@@ -499,6 +502,13 @@ namespace react = facebook::react;
 - (void)containerDidRequestOrientationUpdate:(UIViewController *)container
 {
   [RNSScreenWindowTraits enforceDesiredDeviceOrientation];
+}
+
+#pragma mark - RNSTabBarControllerLayoutDelegate
+
+- (void)tabBarController:(RNSTabBarController *)tabBarController didChangeTabBarHeight:(CGFloat)tabBarHeight
+{
+  [self.reactEventEmitter emitOnTabBarLayout:{.height = tabBarHeight}];
 }
 
 #pragma mark - RNSTabsNavigationStateObserver

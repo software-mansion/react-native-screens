@@ -31,6 +31,18 @@ export type MoreTabSelectedEvent = {
 };
 
 /**
+ * Payload of the event emitted when the tab bar height changes.
+ */
+export type TabBarLayoutEvent = {
+  /**
+   * Height of the tab bar, including the bottom safe area inset.
+   *
+   * @platform ios
+   */
+  height: number;
+};
+
+/**
  * Function that renders the content of the bottom accessory.
  *
  * @param environment - Environment the content is rendered for.
@@ -230,4 +242,15 @@ export interface TabsHostPropsIOS {
    * @platform ios
    */
   onMoreTabSelected?: NativeEventHandler<MoreTabSelectedEvent> | undefined;
+  /**
+   * A callback that gets invoked when the tab bar height changes.
+   *
+   * @remarks
+   * Use it to place UI above the native tab bar (e.g. toasts or floating
+   * buttons). The height includes the bottom safe area inset.
+   *
+   * @see {@link TabBarLayoutEvent}
+   * @platform ios
+   */
+  onTabBarLayout?: NativeEventHandler<TabBarLayoutEvent> | undefined;
 }
