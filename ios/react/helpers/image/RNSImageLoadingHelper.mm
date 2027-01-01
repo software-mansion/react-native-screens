@@ -68,6 +68,18 @@
   return image;
 }
 
++ (nullable UIImage *)symbolImageNamed:(nonnull NSString *)name renderingMode:(nullable NSString *)renderingMode
+{
+  UIImage *image = [self symbolImageNamed:name];
+  if ([renderingMode isEqualToString:@"monochrome"]) {
+    return [image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+  }
+  if ([renderingMode isEqualToString:@"original"]) {
+    return [image imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+  }
+  return image;
+}
+
 + (nullable UIImage *)handleRenderingModeForImage:(nullable UIImage *)image isTemplate:(BOOL)isTemplate
 {
   if (isTemplate) {

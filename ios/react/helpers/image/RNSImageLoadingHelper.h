@@ -34,6 +34,12 @@
  */
 + (nullable UIImage *)symbolImageNamed:(nonnull NSString *)name;
 
+/**
+ * Same as `symbolImageNamed:`, with `renderingMode` applied: `monochrome` renders the symbol in the tint
+ * color, `original` in its own colors, anything else leaves the image as loaded.
+ */
++ (nullable UIImage *)symbolImageNamed:(nonnull NSString *)name renderingMode:(nullable NSString *)renderingMode;
+
 @end
 
 #endif // defined(__cplusplus)

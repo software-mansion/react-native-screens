@@ -1,0 +1,15 @@
+{
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "symbol-rendering-intent": "multicolor"
+  },
+  "symbols": [
+    {
+      "filename": "nano.swm.multicolor.svg",
+      "idiom": "universal"
+    }
+  ]
+}

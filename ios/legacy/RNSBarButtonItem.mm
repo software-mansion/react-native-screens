@@ -164,7 +164,7 @@ static UIMenuOptions RNSMakeUIMenuOptionsFromConfig(NSDictionary *config);
 {
   NSString *sfSymbolName = dict[@"sfSymbolName"];
   if (sfSymbolName != nil) {
-    completionBlock([UIImage systemImageNamed:sfSymbolName]);
+    completionBlock([RNSImageLoadingHelper symbolImageNamed:sfSymbolName renderingMode:dict[@"sfSymbolRenderingMode"]]);
     return;
   }
 
