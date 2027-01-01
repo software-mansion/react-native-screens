@@ -169,9 +169,9 @@ A callback that gets called when the current screen will disappear. This is call
 
 Boolean indicating whether to prevent current screen from being dismissed. Defaults to `false`.
 
-### `popAnimation`
+### `popAnimation` (Android and iOS only)
 
-Allows for the customization of the type of animation to use when the stack goes back to this screen because the screens above it were removed from JS. The screen stays mounted in both cases. Dismissals that start natively, such as the swipe gesture, and dismissals of modals always use the pop animation. A back action handled in JS counts as a removal from JS. The following values are currently supported:
+Allows for the customization of the type of animation to use when the stack goes back to this screen because the screens above it were removed from JS. The screen stays mounted in both cases. Dismissals that start natively, such as the swipe gesture, and dismissals of modals always use the pop animation. So does going back to a transparent modal. A back action handled in JS counts as a removal from JS. The following values are currently supported:
 
 - `push` – this screen comes in over the removed one with its own push animation
 - `pop` – the removed screen performs its pop animation (default)
