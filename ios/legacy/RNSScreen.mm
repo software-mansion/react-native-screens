@@ -92,6 +92,7 @@ struct ContentWrapperBox {
   _stackAnimation = RNSScreenStackAnimationDefault;
   _gestureEnabled = YES;
   _replaceAnimation = RNSScreenReplaceAnimationPop;
+  _popAnimation = RNSScreenPopAnimationPop;
   _dismissed = NO;
   _hasStatusBarStyleSet = NO;
   _hasStatusBarAnimationSet = NO;
@@ -1474,6 +1475,10 @@ RNS_IGNORE_SUPER_CALL_END
 
   if (newScreenProps.replaceAnimation != oldScreenProps.replaceAnimation) {
     [self setReplaceAnimation:[RNSConvert RNSScreenReplaceAnimationFromCppEquivalent:newScreenProps.replaceAnimation]];
+  }
+
+  if (newScreenProps.popAnimation != oldScreenProps.popAnimation) {
+    [self setPopAnimation:[RNSConvert RNSScreenPopAnimationFromCppEquivalent:newScreenProps.popAnimation]];
   }
 
   if (newScreenProps.screenId != oldScreenProps.screenId) {

@@ -72,6 +72,7 @@ class Screen(
     private var isTransitioning = false
     var stackPresentation = StackPresentation.PUSH
     var replaceAnimation = ReplaceAnimation.POP
+    var popAnimation = PopAnimation.POP
     var stackAnimation = StackAnimation.DEFAULT
     var isGestureEnabled = true
     var screenOrientation: Int? = null
@@ -667,6 +668,11 @@ class Screen(
     }
 
     enum class ReplaceAnimation {
+        PUSH,
+        POP,
+    }
+
+    enum class PopAnimation {
         PUSH,
         POP,
     }

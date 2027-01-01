@@ -818,6 +818,17 @@ RNS_IGNORE_SUPER_CALL_END
         // either, so we need to turn off animations, when the view is not yet mounted, but it will appear after the
         // transition of previous replacement.
         [_controller setViewControllers:controllers animated:previousTop.view.window != nil];
+      } else if (
+          [_controller.viewControllers containsObject:top] &&
+          ((RNSScreenView *)top.view).popAnimation == RNSScreenPopAnimationPush && previousTop.view.window != nil) {
+        // UIKit pops to a controller that is already on the stack. We take the new top off it first, without
+        // animation, so that it enters again with `push` animation.
+        NSMutableArray *newControllers = [NSMutableArray arrayWithArray:controllers];
+        [newControllers removeLastObject];
+        [newControllers addObject:previousTop];
+
+        [_controller setViewControllers:newControllers animated:NO];
+        [_controller setViewControllers:controllers animated:YES];
       } else {
         // last top controller is no longer on stack
         // in this case we set the controllers stack to the new list with

@@ -66,6 +66,8 @@ type SwipeDirection = 'vertical' | 'horizontal';
 
 type ReplaceAnimation = 'pop' | 'push';
 
+type PopAnimation = 'pop' | 'push';
+
 type ScrollEdgeEffect = 'automatic' | 'hard' | 'soft' | 'hidden';
 
 type OptionalBoolean = 'undefined' | 'false' | 'true';
@@ -118,6 +120,7 @@ export interface NativeProps extends ViewProps {
   stackAnimation?: CT.WithDefault<StackAnimation, 'default'>;
   transitionDuration?: CT.WithDefault<CT.Int32, 500>;
   replaceAnimation?: CT.WithDefault<ReplaceAnimation, 'pop'>;
+  popAnimation?: CT.WithDefault<PopAnimation, 'pop'>;
   swipeDirection?: CT.WithDefault<SwipeDirection, 'horizontal'>;
   hideKeyboardOnSwipe?: boolean | undefined;
   activityState?: CT.WithDefault<CT.Float, -1.0>;

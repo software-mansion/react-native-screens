@@ -41,6 +41,11 @@ typedef NS_ENUM(NSInteger, RNSScreenReplaceAnimation) {
   RNSScreenReplaceAnimationPush,
 };
 
+typedef NS_ENUM(NSInteger, RNSScreenPopAnimation) {
+  RNSScreenPopAnimationPop,
+  RNSScreenPopAnimationPush,
+};
+
 typedef NS_ENUM(NSInteger, RNSScreenSwipeDirection) {
   RNSScreenSwipeDirectionHorizontal,
   RNSScreenSwipeDirectionVertical,

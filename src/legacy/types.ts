@@ -76,6 +76,7 @@ export type StackAnimationTypes =
 export type BlurEffectTypes = BlurEffect;
 
 export type ScreenReplaceTypes = 'push' | 'pop';
+export type ScreenPopTypes = 'push' | 'pop';
 
 export type SwipeDirectionTypes = 'vertical' | 'horizontal';
 
@@ -366,6 +367,17 @@ export interface ScreenProps extends ViewProps {
    * - "pop" – the new screen will perform pop animation.
    */
   replaceAnimation?: ScreenReplaceTypes | undefined;
+  /**
+   * How should the stack animate when it goes back to this screen because the screens above it
+   * were removed from JS. Defaults to `pop`. The screen stays mounted in both cases.
+   * The following values are currently supported:
+   * - "push" – this screen comes in over the removed one with its own push animation.
+   * - "pop" – the removed screen performs its pop animation.
+   *
+   * Dismissals that start natively, such as the swipe gesture, and dismissals of modals always
+   * use the pop animation. A back action handled in JS counts as a removal from JS.
+   */
+  popAnimation?: ScreenPopTypes | undefined;
   /**
    * A way to identify the screen in native code. This value will be passed down to native side,
    * where it can be later consulted. Meant for native integration with the library.

@@ -211,8 +211,13 @@ class ScreenStack(
             }
         } else if (newTop != null && topScreenWrapper != null && topScreenWillChange) {
             // otherwise if we are performing top screen change we do "close animation"
-            shouldUseOpenAnimation = false
-            stackAnimation = topScreenWrapper?.screen?.stackAnimation
+            // unless JS removed the previous top screen and the new one asks for the "open animation".
+            val isPushPop =
+                newTop.screen.popAnimation === Screen.PopAnimation.PUSH &&
+                    !newTop.fragment.isAdded &&
+                    topScreenWrapper?.let { screenWrappers.contains(it) } == false
+            shouldUseOpenAnimation = isPushPop
+            stackAnimation = if (isPushPop) newTop.screen.stackAnimation else topScreenWrapper?.screen?.stackAnimation
         }
 
         goingForward = shouldUseOpenAnimation
