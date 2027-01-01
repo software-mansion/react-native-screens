@@ -375,8 +375,8 @@ export interface ScreenProps extends ViewProps {
    * - "pop" – the removed screen performs its pop animation.
    *
    * Dismissals that start natively, such as the swipe gesture, and dismissals of modals always
-   * use the pop animation. So does going back to a transparent modal. A back action handled in JS
-   * counts as a removal from JS.
+   * use the pop animation. So does going back to a `transparentModal` or a `formSheet`. A back
+   * action handled in JS counts as a removal from JS.
    *
    * @platform android, ios
    */
