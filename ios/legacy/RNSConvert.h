@@ -45,6 +45,8 @@ namespace react = facebook::react;
 + (RNSScreenReplaceAnimation)RNSScreenReplaceAnimationFromCppEquivalent:
     (react::RNSScreenReplaceAnimation)replaceAnimation;
 
++ (RNSScreenPopAnimation)RNSScreenPopAnimationFromCppEquivalent:(react::RNSScreenPopAnimation)popAnimation;
+
 + (RNSScreenSwipeDirection)RNSScreenSwipeDirectionFromCppEquivalent:(react::RNSScreenSwipeDirection)swipeDirection;
 
 + (RNSScreenSheetBackgroundEffect)RNSScreenSheetBackgroundEffectFromCppEquivalent:

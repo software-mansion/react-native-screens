@@ -164,6 +164,17 @@
   }
 }
 
++ (RNSScreenPopAnimation)RNSScreenPopAnimationFromCppEquivalent:(react::RNSScreenPopAnimation)popAnimation
+{
+  switch (popAnimation) {
+    using enum react::RNSScreenPopAnimation;
+    case Pop:
+      return RNSScreenPopAnimationPop;
+    case Push:
+      return RNSScreenPopAnimationPush;
+  }
+}
+
 + (RNSScreenSwipeDirection)RNSScreenSwipeDirectionFromCppEquivalent:(react::RNSScreenSwipeDirection)swipeDirection
 {
   switch (swipeDirection) {

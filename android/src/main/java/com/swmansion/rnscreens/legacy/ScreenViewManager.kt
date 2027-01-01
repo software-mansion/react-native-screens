@@ -167,6 +167,18 @@ open class ScreenViewManager :
             }
     }
 
+    override fun setPopAnimation(
+        view: Screen,
+        animation: String?,
+    ) {
+        view.popAnimation =
+            when (animation) {
+                null, "pop" -> Screen.PopAnimation.POP
+                "push" -> Screen.PopAnimation.PUSH
+                else -> throw JSApplicationIllegalArgumentException("Unknown pop animation type $animation")
+            }
+    }
+
     override fun setScreenOrientation(
         view: Screen,
         screenOrientation: String?,
