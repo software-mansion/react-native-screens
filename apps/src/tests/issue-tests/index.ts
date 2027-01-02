@@ -262,3 +262,4 @@ export { default as TestSplit } from './TestSplit';
 export { default as TestSafeAreaViewIOS } from './TestSafeAreaViewIOS';
 export { default as TestStackNesting } from './TestStackNesting';
 export { default as TestScreenFooterKeyboardInsets } from './TestScreenFooterKeyboardInsets';
+export { default as TestTransitionHardwareLayer } from './TestTransitionHardwareLayer'; // [E2E skipped]: frame cost can't be checked in E2E

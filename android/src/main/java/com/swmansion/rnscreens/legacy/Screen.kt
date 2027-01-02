@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Parcelable
 import android.util.SparseArray
 import android.view.MotionEvent
+import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -84,6 +85,9 @@ class Screen(
 
     // Keeps `startTransitionRecursive` / `endTransitionRecursive` calls paired. Should be used on UI thread only.
     private var isRemovalTransitionStarted = false
+
+    // React detaches the children before the exit animation starts, so this is checked earlier.
+    private var canUseHardwareLayerForRemoval = true
 
     // Props for controlling modal presentation
     var isSheetGrabberVisible: Boolean = false
@@ -300,14 +304,15 @@ class Screen(
             return
         }
         isTransitioning = transitioning
-        val isWebViewInScreen = hasWebView(this)
-        if (isWebViewInScreen && layerType != LAYER_TYPE_HARDWARE) {
-            return
+        if (transitioning) {
+            val canUseHardwareLayer =
+                (!isRemovalTransitionStarted || canUseHardwareLayerForRemoval) && !hasWebViewOrSurfaceView(this)
+            if (canUseHardwareLayer) {
+                super.setLayerType(LAYER_TYPE_HARDWARE, null)
+            }
+        } else {
+            super.setLayerType(LAYER_TYPE_NONE, null)
         }
-        super.setLayerType(
-            if (transitioning && !isWebViewInScreen) LAYER_TYPE_HARDWARE else LAYER_TYPE_NONE,
-            null,
-        )
     }
 
     /**
@@ -322,13 +327,14 @@ class Screen(
             else -> false
         }
 
-    private fun hasWebView(viewGroup: ViewGroup): Boolean {
+    // In a hardware layer, the content of a SurfaceView is a hole that shows the other screen.
+    private fun hasWebViewOrSurfaceView(viewGroup: ViewGroup): Boolean {
         for (i in 0 until viewGroup.childCount) {
             val child = viewGroup.getChildAt(i)
-            if (child is WebView) {
+            if (child is WebView || child is SurfaceView) {
                 return true
             } else if (child is ViewGroup) {
-                if (hasWebView(child)) {
+                if (hasWebViewOrSurfaceView(child)) {
                     return true
                 }
             }
@@ -455,6 +461,7 @@ class Screen(
         isBeingRemoved = true
         if (!isRemovalTransitionStarted) {
             isRemovalTransitionStarted = true
+            canUseHardwareLayerForRemoval = !hasWebViewOrSurfaceView(this)
             startTransitionRecursive(this)
         }
     }
