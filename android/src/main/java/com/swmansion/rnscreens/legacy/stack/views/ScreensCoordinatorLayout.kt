@@ -28,6 +28,8 @@ internal class ScreensCoordinatorLayout(
 
     override fun onApplyWindowInsets(insets: WindowInsets?): WindowInsets = super.onApplyWindowInsets(insets)
 
+    private val endScreenTransition = Runnable { fragment.screen.setTransitioning(false) }
+
     private val animationListener: Animation.AnimationListener =
         object : Animation.AnimationListener {
             override fun onAnimationStart(animation: Animation) {
@@ -41,6 +43,8 @@ internal class ScreensCoordinatorLayout(
                 }
                 fragment.onViewAnimationEnd()
                 needsTransitionFinalization = false
+                // This can run during a draw, so change the layer type after it.
+                post(endScreenTransition)
             }
 
             override fun onAnimationRepeat(animation: Animation) {}
@@ -57,6 +61,10 @@ internal class ScreensCoordinatorLayout(
         // are correctly dispatched then.
         // We also add fakeAnimation to the set of animations, which sends the progress of animation
         val fakeAnimation = ScreensAnimation(fragment).apply { duration = animation.duration }
+
+        // Draw the screen once into a hardware layer and move the layer in each frame.
+        removeCallbacks(endScreenTransition)
+        fragment.screen.setTransitioning(true)
 
         if (fragment.isRemoving) {
             // This is a hack.
@@ -95,7 +103,17 @@ internal class ScreensCoordinatorLayout(
         blockFrameworkTransitionFinalization = false
         needsTransitionFinalization = false
 
+        // A finished animation is also cleared during a draw. `onAnimationEnd` handles that case.
+        if (animation?.hasEnded() != true) {
+            fragment.screen.setTransitioning(false)
+        }
+
         super.clearAnimation()
+    }
+
+    override fun onDetachedFromWindow() {
+        fragment.screen.setTransitioning(false)
+        super.onDetachedFromWindow()
     }
 
     /**
