@@ -63,8 +63,11 @@ internal class ScreensCoordinatorLayout(
         val fakeAnimation = ScreensAnimation(fragment).apply { duration = animation.duration }
 
         // Draw the screen once into a hardware layer and move the layer in each frame.
+        // `StackAnimation.NONE` also runs a (very short) animation, but nothing moves there.
         removeCallbacks(endScreenTransition)
-        fragment.screen.setTransitioning(true)
+        if (animation.duration > NO_ANIMATION_DURATION_MS) {
+            fragment.screen.setTransitioning(true)
+        }
 
         if (fragment.isRemoving) {
             // This is a hack.
@@ -112,6 +115,7 @@ internal class ScreensCoordinatorLayout(
     }
 
     override fun onDetachedFromWindow() {
+        removeCallbacks(endScreenTransition)
         fragment.screen.setTransitioning(false)
         super.onDetachedFromWindow()
     }
@@ -143,5 +147,10 @@ internal class ScreensCoordinatorLayout(
         if (fragment.screen.usesFormSheetPresentation()) {
             fragment.screen.onBottomSheetBehaviorDidLayout(changed)
         }
+    }
+
+    companion object {
+        // Duration of `rns_no_animation_20`.
+        private const val NO_ANIMATION_DURATION_MS = 20L
     }
 }

@@ -304,15 +304,15 @@ class Screen(
             return
         }
         isTransitioning = transitioning
-        val canUseHardwareLayer =
-            if (isRemovalTransitionStarted) canUseHardwareLayerForRemoval else !hasWebViewOrSurfaceView(this)
-        if (!canUseHardwareLayer && layerType != LAYER_TYPE_HARDWARE) {
-            return
+        if (transitioning) {
+            val canUseHardwareLayer =
+                (!isRemovalTransitionStarted || canUseHardwareLayerForRemoval) && !hasWebViewOrSurfaceView(this)
+            if (canUseHardwareLayer) {
+                super.setLayerType(LAYER_TYPE_HARDWARE, null)
+            }
+        } else {
+            super.setLayerType(LAYER_TYPE_NONE, null)
         }
-        super.setLayerType(
-            if (transitioning && canUseHardwareLayer) LAYER_TYPE_HARDWARE else LAYER_TYPE_NONE,
-            null,
-        )
     }
 
     /**
